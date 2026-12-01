@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="3.2 — Picking objects by colour with cv.inRange">3.2 — เลือกวัตถุตามสีด้วย cv.inRange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch3_2.js?v=8"></script>
+<style>
+/* page 3.2: colour chips on the colour buttons, the score line and the pick-point table */
+.btn .cs{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
+.score{display:flex;flex-wrap:wrap;gap:4px 16px;font-variant-numeric:tabular-nums}
+.score b{font-size:16.5px}
+table.tbl.picks{font-size:14px}
+table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">เลือกวัตถุตามสีด้วย cv.inRange <span class="en">Picking objects by colour with cv.inRange</span></h1>
+<h1 data-l="en">Picking objects by colour <span class="en">cv.inRange in RGB and in HSV</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 236" role="img" aria-label="an orange part in light and the same part in shadow: in RGB the shadowed one falls outside a box tuned in light; in HSV only V changes, so a range with a wide V catches both">
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12">
+        <rect x="14" y="20" width="186" height="196" rx="10" fill="var(--panel2)" stroke="var(--line)"/><rect x="220" y="20" width="186" height="196" rx="10" fill="var(--panel2)" stroke="var(--line)"/>
+        <text x="107" y="40" text-anchor="middle" font-weight="700" fill="var(--ink)">RGB</text><text x="313" y="40" text-anchor="middle" font-weight="700" fill="var(--ink)">HSV</text>
+        <!-- RGB: two dots on the gray diagonal direction, a box around the lit one only -->
+        <line x1="34" y1="200" x2="186" y2="56" stroke="var(--muted)" stroke-dasharray="3 4"/>
+        <rect x="120" y="66" width="56" height="50" fill="var(--good)" opacity=".16" stroke="var(--good)" stroke-width="1.6"/>
+        <circle cx="152" cy="88" r="9" fill="rgb(236,131,28)" stroke="var(--ink)"/><circle cx="76" cy="160" r="9" fill="rgb(103,63,11)" stroke="var(--ink)"/>
+        <text x="152" y="134" text-anchor="middle" fill="var(--good)" font-size="11" data-l="th">ช่วง RGB</text><text x="152" y="134" text-anchor="middle" fill="var(--good)" font-size="11" data-l="en">RGB box</text>
+        <text x="76" y="186" text-anchor="middle" fill="var(--bad)" font-size="11" data-l="th">ในเงา: หลุดกล่อง</text><text x="76" y="186" text-anchor="middle" fill="var(--bad)" font-size="11" data-l="en">in shadow: outside</text>
+        <text x="186" y="208" text-anchor="end" fill="var(--muted)" font-size="10.5" data-l="th">R, G, B ลดลงพร้อมกัน</text><text x="186" y="208" text-anchor="end" fill="var(--muted)" font-size="10.5" data-l="en">R, G, B all fall</text>
+        <!-- HSV: H angle the same, V lower; a sector spanning both -->
+        <line x1="313" y1="200" x2="313" y2="58" stroke="var(--muted)" stroke-width="1.2"/><text x="320" y="62" fill="var(--muted)" font-size="11">V</text>
+        <path d="M313,200 L375,70 L392,78 L313,200 Z" fill="var(--good)" opacity=".18" stroke="var(--good)" stroke-width="1.6"/>
+        <circle cx="372" cy="90" r="9" fill="rgb(236,131,28)" stroke="var(--ink)"/><circle cx="347" cy="140" r="9" fill="rgb(103,63,11)" stroke="var(--ink)"/>
+        <text x="300" y="120" text-anchor="end" fill="var(--good)" font-size="11" data-l="th">H เท่าเดิม</text><text x="300" y="120" text-anchor="end" fill="var(--good)" font-size="11" data-l="en">same H</text>
+        <text x="300" y="136" text-anchor="end" fill="var(--good)" font-size="11" data-l="th">V ต่ำลงเท่านั้น</text><text x="300" y="136" text-anchor="end" fill="var(--good)" font-size="11" data-l="en">only V lower</text>
+        <text x="392" y="208" text-anchor="end" fill="var(--muted)" font-size="10.5" data-l="th">ทั้งสองจุดอยู่ในช่วง H</text><text x="392" y="208" text-anchor="end" fill="var(--muted)" font-size="10.5" data-l="en">both inside the H range</text>
+      </g>
+    </svg>
+    <figcaption data-l="th">ชิ้นงานสีส้มเดียวกันในแสงเต็ม (236, 131, 28) และในเงา (103, 63, 11): ใน RGB ทุกช่องลดลง จุดในเงาจึงหลุดกล่องที่ตั้งไว้ตอนแสงเต็ม ใน HSV สีสัน H ยังเท่าเดิม ต่างกันแค่ความสว่าง V</figcaption>
+    <figcaption data-l="en">The same orange part in full light (236, 131, 28) and in shadow (103, 63, 11): in RGB every channel falls, so the shadowed point leaves a box set in full light; in HSV the hue H stays the same and only the brightness V differs</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หุ่นยนต์คัดแยกชิ้นงานตามสีต้องรู้ว่าพิกเซลไหนเป็น "สีส้ม" วิธีที่ง่ายที่สุดคือ <code>cv.inRange</code>: กำหนดช่วงต่ำสุดและสูงสุดของแต่ละช่องสี พิกเซลที่ทุกช่องอยู่ในช่วงได้ 255 ที่เหลือได้ 0 ผลคือ <b>mask</b> ภาพไบนารีที่บอกตำแหน่งของสีนั้น</p>
+    <p class="sub" data-l="th">คำถามสำคัญคือจะตั้งช่วงใน <b>RGB</b> หรือ <b>HSV</b> (แบบจำลองสีทั้งสองอยู่ในหน้า 3.1) บนถาดของหน้านี้ หนึ่งในสามด้านขวาอยู่ในเงา (แสงเหลือ 45 %) ซึ่งเกิดขึ้นจริงในโรงงานเมื่อมีแขนหุ่นยนต์หรือคนบังแสง หน้านี้แสดงว่าช่วง HSV ทนต่อเงาได้อย่างไร จัดการกับสีแดงที่อยู่ทั้งสองปลายของ H อย่างไร และเปลี่ยน mask เป็นพิกัดให้หุ่นยนต์หยิบได้อย่างไร</p>
+    <p class="sub" data-l="en">A sorting robot must know which pixels are "orange". The simplest tool is <code>cv.inRange</code>: give a lowest and a highest value for each channel; pixels with every channel inside get 255, the rest 0. The result is a <b>mask</b>, a binary picture of where that colour is.</p>
+    <p class="sub" data-l="en">The key question is whether to set the ranges in <b>RGB</b> or in <b>HSV</b> (both colour models are on page 3.1). On this page's tray the right third lies in shadow (45 % of the light), as happens in factories when a robot arm or a person blocks the light. The page shows why an HSV range survives the shadow, how to handle red, which sits at both ends of H, and how to turn a mask into coordinates a robot can pick.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><code>mask = cv.inRange(img, lo, hi)</code> ให้ 255 เมื่อ <b>ทุกช่อง</b>อยู่ในช่วง \([lo, hi]\) (รวมปลายทั้งสอง) แล้วใช้ <code>cv.bitwise_and(img, img, mask=mask)</code> เพื่อดูเฉพาะส่วนที่เลือก</li>
+  <li><b>ตั้งช่วงใน HSV</b> (<code>cv.cvtColor(img, cv.COLOR_BGR2HSV)</code>): เงาหรือแสงที่เปลี่ยนทำให้ R, G, B เปลี่ยนพร้อมกัน แต่ใน HSV เปลี่ยนแค่ V ตั้ง H ให้แคบรอบสีที่ต้องการ ตั้ง S ให้สูงพอที่จะตัดถาดสีเทาออก (ถาดมี S ไม่เกิน 66) และตั้ง V ให้กว้าง</li>
+  <li><b>สีแดงอยู่สองปลาย</b>: OpenCV เก็บ H เป็น 0–179 (องศาหารสอง) สีแดงอยู่ทั้งใกล้ 0 และใกล้ 179 ต้องใช้สองช่วงแล้วรวมด้วย <code>cv.bitwise_or</code></li>
+  <li><b>จาก mask ถึงหุ่นยนต์</b>: <code>cv.morphologyEx(mask, cv.MORPH_OPEN, k)</code> ลบจุดเล็ก ๆ แล้ว <code>cv.connectedComponentsWithStats</code> ให้จุดศูนย์กลาง (x, y) หน่วยเป็นพิกเซล ต้องแปลงเป็นมิลลิเมตรด้วยการสอบเทียบ (หน้า 1.3 และบทที่ 12) ก่อนส่งให้หุ่นยนต์</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><code>mask = cv.inRange(img, lo, hi)</code> gives 255 when <b>every channel</b> lies in \([lo, hi]\) (both ends included); <code>cv.bitwise_and(img, img, mask=mask)</code> then shows only the chosen part.</li>
+  <li><b>Set the ranges in HSV</b> (<code>cv.cvtColor(img, cv.COLOR_BGR2HSV)</code>): shadow or changing light moves R, G and B together, but in HSV only V changes. Keep H narrow around the colour, S high enough to leave the gray tray out (the tray's S stays under 66), and V wide.</li>
+  <li><b>Red sits at both ends</b>: OpenCV stores H as 0–179 (degrees halved), and red lies both near 0 and near 179, so it needs two ranges joined with <code>cv.bitwise_or</code>.</li>
+  <li><b>From the mask to the robot</b>: <code>cv.morphologyEx(mask, cv.MORPH_OPEN, k)</code> removes small specks, then <code>cv.connectedComponentsWithStats</code> gives each part's centre (x, y) in pixels; turning that into millimetres takes a calibration (page 1.3 and chapter 12) before a robot can use it.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ช่วงใน RGB กับช่วงใน HSV</a><a href="#ex2"><b>2</b>สีแดงที่ข้ามรอยต่อ</a><a href="#ex3"><b>3</b>จาก mask ถึงจุดที่หุ่นยนต์หยิบ</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A box in RGB against a box in HSV</a><a href="#ex2"><b>2</b>Red across the seam</a><a href="#ex3"><b>3</b>From the mask to pick points</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ช่วงใน RGB กับช่วงใน HSV เมื่อมีเงา</h2><h2 data-l="en">A box in RGB against a box in HSV, under a shadow</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 6.7 · OpenCV tutorial ของ <code>cv.inRange</code> · ลากภาพสามมิติเพื่อหมุน · ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 6.7 · OpenCV's <code>cv.inRange</code> tutorial · drag the 3-D view to turn it · point at a picture to read values</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv1c" class="grab"></canvas></div>
+      <div class="views"><div><canvas id="cv1w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: เฉพาะส่วนที่ mask เลือก</div><div class="vcap" data-l="en">Left: original · right: only what the mask picks</div></div>
+        <div><canvas id="cv1m"></canvas><div class="vcap" data-l="th">mask (ขาว = 255) · วงเขียว = ชิ้นที่หาเจอ · วงแดงประ = ชิ้นที่พลาด</div><div class="vcap" data-l="en">mask (white = 255) · green ring = part found · dashed red ring = part missed</div></div></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">ภาพสามมิติ: พิกเซลราวหนึ่งพันจุดของภาพวางตามค่าสี ในโหมด RGB เป็นลูกบาศก์ (แกน R, G, B) ในโหมด HSV เป็นทรงกระบอก (มุม = H, รัศมี = S, ความสูง = V) กล่องหรือชิ้นเค้กโปร่งแสงคือช่วงของ <code>cv.inRange</code> จุดที่อยู่ในช่วงแสดงสีจริง จุดนอกช่วงเป็นสีจาง ชิ้นงานนับเมื่ออย่างน้อยครึ่งหนึ่งของพิกเซลอยู่ใน mask (หลัง open 3 × 3)</div>
+      <div class="simnote" data-l="en">3-D view: about a thousand of the picture's pixels placed by their colour; in RGB mode a cube (axes R, G, B), in HSV mode a cylinder (angle = H, radius = S, height = V). The see-through box or wedge is the <code>cv.inRange</code> range; points inside show their true colour, points outside are faded. A part counts when at least half of its pixels are in the mask (after a 3 × 3 opening).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ถาดมีชิ้นงานสีส้มสองชิ้น ชิ้นหนึ่งอยู่ในแสงเต็ม อีกชิ้นอยู่ในเงา ตั้งช่วงจากชิ้นที่อยู่ในแสง: ใน RGB คือ R 180–255, G 90–160, B 0–60 และใน HSV คือ H 9–20, S 150–255, V 60–255 <b>(ก)</b> ช่วง RGB หาชิ้นงานสีส้มเจอกี่ชิ้น <b>(ข)</b> ช่วง HSV หาเจอกี่ชิ้น</div>
+        <div data-l="en">The tray has two orange parts, one in full light and one in shadow. Ranges were set from the part in the light: in RGB R 180–255, G 90–160, B 0–60; in HSV H 9–20, S 150–255, V 60–255. <b>(a)</b> How many orange parts does the RGB range find? <b>(b)</b> How many does the HSV range find?</div></div>
+      <div id="code1"></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">สีแดงที่ข้ามรอยต่อ H = 0/180</h2><h2 data-l="en">Red across the seam at H = 0/180</h2>
+    <div class="src" data-l="th">เอกสาร OpenCV ของ <code>cv.cvtColor</code> (H 0–180 สำหรับภาพ 8 บิต) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV documentation of <code>cv.cvtColor</code> (H 0–180 for 8-bit pictures) · drag the divider to compare</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv2h"></canvas><div class="vcap" data-l="th">วงล้อ H ของ OpenCV (0 อยู่บนสุด ไปทางขวา) · แท่งด้านนอก = จำนวนพิกเซลสีแดงที่มี H นั้น · ส่วนโค้งด้านใน = ช่วงที่ตั้ง</div><div class="vcap" data-l="en">OpenCV's H wheel (0 at the top, increasing clockwise) · outer bars = red pixels at that H · inner arcs = the ranges set</div></div>
+        <div><canvas id="cv2w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ส่วนที่ mask สีแดงเลือก</div><div class="vcap" data-l="en">Left: original · right: what the red mask picks</div></div></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">พิกเซลสีแดงมี G กับ B ใกล้กันมาก สัญญาณรบกวนเล็กน้อยจึงพลิก H ไปมาระหว่างเกือบ 180 กับเกือบ 0 ทั้งสองค่าคือสีเดียวกัน (มุม 358° กับ 2° ใกล้กัน) แต่บนแกน 0–179 อยู่คนละปลาย S ต่ำสุด 120 และ V ต่ำสุด 40 คงที่ตลอดข้อนี้</div>
+      <div class="simnote" data-l="en">Red pixels have G and B very close, so a little noise flips H between nearly 180 and nearly 0. Both are the same colour (358° and 2° are close), but on the 0–179 axis they sit at opposite ends. S ≥ 120 and V ≥ 40 are fixed in this problem.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ต้องการ mask ของชิ้นงานสีแดงทั้งสองชิ้น (S ≥ 120, V ≥ 40) ใช้ช่วงของ H แบบใดจึงได้พิกเซลสีแดงครบโดยไม่ติดสีส้ม</div>
+        <div data-l="en">We want a mask of both red parts (S ≥ 120, V ≥ 40). Which H range gets every red pixel without picking up orange?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">จาก mask ถึงจุดที่หุ่นยนต์หยิบ</h2><h2 data-l="en">From the mask to the robot's pick points</h2>
+    <div class="src" data-l="th">OpenCV: <code>cv.morphologyEx</code>, <code>cv.connectedComponentsWithStats</code> · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV: <code>cv.morphologyEx</code>, <code>cv.connectedComponentsWithStats</code> · drag the divider to compare</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div>
+      <div class="simnote" data-l="th">ซ้าย: ต้นฉบับ · ขวา: mask ของสีที่เลือก (ช่วง HSV ของแต่ละสี สีแดงใช้สองช่วง) เครื่องหมาย + และตัวเลขคือจุดศูนย์กลางของแต่ละชิ้น (x = คอลัมน์, y = แถว) ซึ่งเป็นตำแหน่งที่หุ่นยนต์ควรหยิบ</div>
+      <div class="simnote" data-l="en">Left: original · right: the mask of the chosen colour (each colour's HSV range; red uses two). The + marks and numbers are each part's centre (x = column, y = row), where the robot should pick.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">หุ่นยนต์ต้องหยิบชิ้นงานทีละสี <b>(ก)</b> สีเหลืองมีจุดที่ต้องหยิบกี่จุด <b>(ข)</b> จุดศูนย์กลางของชิ้นงานสีน้ำเงิน (x, y) เป็นพิกเซลคือเท่าไร</div>
+        <div data-l="en">The robot picks the parts one colour at a time. <b>(a)</b> How many pick points does yellow have? <b>(b)</b> What is the centre (x, y) of the blue part, in pixels?</div></div>
+      <div id="code3"></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>การลบจุดเล็ก ๆ ด้วย opening อยู่ในบทที่ 10 (morphology) การหาจุดศูนย์กลาง พื้นที่ และรูปร่างของแต่ละชิ้นอยู่ในบทที่ 12 ส่วน <a href="ch3_3_affine.html">หน้า 3.3</a> เปลี่ยนเรื่องจากสีไปที่ตำแหน่ง: เลื่อน หมุน และย่อขยายภาพด้วยเมทริกซ์</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Removing small specks by opening is chapter 10 (morphology); the centre, area and shape of each part are chapter 12. <a href="ch3_3_affine.html">Page 3.3</a> moves from colour to position: shifting, rotating and scaling a picture with a matrix.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), G = CH3.seg, P = G.pic();
+const narrow = (cam, W, H, base = 0.62) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const pc = x => (100 * x).toFixed(1) + ' %', K = key => G.COL.find(c => c.key === key).k, chip = c => `<span class="cs" style="background:rgb(${c.rgb.join(',')})"></span>`;
+const CHN = { rgb: ['R', 'G', 'B'], hsv: ['H', 'S', 'V'] };
+
+/* ================= 1: a box in RGB against a box in HSV ================= */
+const S1 = { mode: 'rgb', col: 'blue', lo: null, hi: null, step: 0, cam: { az: -55, el: 26, dist: 3.9, tgt: [0, 0, 0.5], fov: 30 } };
+const load1 = () => { const p = G.PRE[S1.col][S1.mode]; S1.lo = [...p[0]]; S1.hi = [...p[1]]; };
+let D1 = {};
+const calc1 = () => { const m = G.mask(S1.mode, S1.lo, S1.hi); D1 = { m, sc: G.score(m, K(S1.col)), view: G.masked(m) }; M3.key = ''; [st1c, w1, m1].forEach(s => s && s.redraw()); read1(); code1(); };
+/* the 3-D view: sample points placed by colour, and the range as a box (RGB) or a wedge of the cylinder (HSV) */
+const SAMP = G.samples(), ZV = 1.1;
+const posRGB = q => [q[0] / 255 - 0.5, q[1] / 255 - 0.5, q[2] / 255 * ZV], posHSV = q => { const a = q[0] * Math.PI / 90, r = q[1] / 255; return [r * Math.cos(a), r * Math.sin(a), q[2] / 255 * ZV]; };
+const M3 = { key: '' };
+const build3 = () => { const key = `${S1.mode}|${S1.lo}|${S1.hi}|${IPW.dark()}`; if (M3.key === key) return; M3.key = key; ['pin', 'pout', 'reg', 'ring', 'floor'].forEach(k => { G3.free(M3[k]); M3[k] = null; });
+  const pos = S1.mode === 'rgb' ? posRGB : posHSV, inn = [], out = [], s = 0.026;
+  SAMP.forEach(p => { const v = S1.mode === 'rgb' ? p.rgb : p.hsv, [x, y, z] = pos(v), b = { x, y, z0: z - s / 2, z1: z + s / 2, sx: s, sy: s, col: p.rgb.map(c => c / 255) }; (G.inside(v, S1.lo, S1.hi) ? inn : out).push(b); });
+  M3.pin = inn.length ? G3.boxes(inn) : null; M3.pout = out.length ? G3.boxes(out) : null;
+  const acc = IPW.rgb(C().good), lo = S1.lo, hi = S1.hi;
+  if (lo[0] <= hi[0] && lo[1] <= hi[1] && lo[2] <= hi[2]) {
+    if (S1.mode === 'rgb') { const a = posRGB(lo), b = posRGB(hi); M3.reg = G3.box([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [Math.max(0.004, b[0] - a[0]), Math.max(0.004, b[1] - a[1]), Math.max(0.004, b[2] - a[2])], acc); }
+    else { const a0 = lo[0] * Math.PI / 90, a1 = (hi[0] + 1) * Math.PI / 90, r0 = lo[1] / 255, r1 = hi[1] / 255, z0 = lo[2] / 255 * ZV, z1 = hi[2] / 255 * ZV, A = s => a0 + (a1 - a0) * s, n = Math.max(2, Math.round((a1 - a0) * 12));
+      const at = (r, a, z) => [r * Math.cos(a), r * Math.sin(a), z];
+      M3.reg = G3.merge([G3.surf((u, v) => at(r1, A(u), z0 + (z1 - z0) * v), n, 1, acc), r0 > 0.01 ? G3.surf((u, v) => at(r0, A(u), z0 + (z1 - z0) * v), n, 1, acc) : null,
+        G3.surf((u, v) => at(r0 + (r1 - r0) * v, A(u), z1), n, 1, acc), G3.surf((u, v) => at(r0 + (r1 - r0) * v, A(u), z0), n, 1, acc),
+        G3.surf((u, v) => at(r0 + (r1 - r0) * u, a0, z0 + (z1 - z0) * v), 1, 1, acc), G3.surf((u, v) => at(r0 + (r1 - r0) * u, a1, z0 + (z1 - z0) * v), 1, 1, acc)]); } }
+  if (S1.mode === 'hsv') M3.ring = G3.surf((u, v) => { const a = 2 * Math.PI * u, R = 1.02 + 0.07 * v; return [R * Math.cos(a), R * Math.sin(a), -0.004]; }, 90, 1, u => IP.rgb1(Math.round(u * 180) % 180, 255, 255).map(c => c / 255));
+  M3.floor = G3.plane(-1.25, 1.25, -1.25, 1.25, -0.01, IPW.dark() ? [0.2, 0.25, 0.32] : [0.88, 0.9, 0.93]); };
+const st1c = GL ? IPW.stage(el('cv1c'), { aspect: 0.6, maxH: 380, minH: 230, draw: (c, W, H, st) => { if (!D1.m) return; build3(); const CC = C();
+  const items = [{ m: M3.floor }]; if (M3.ring) items.push({ m: M3.ring }); if (M3.pin) items.push({ m: M3.pin }); if (M3.pout) items.push({ m: M3.pout, k: [0.42, 0.42, 0.42], a: 0.5 }); if (M3.reg) items.push({ m: M3.reg, a: 0.2 });
+  const pj = IPW.gl(c, st, items, narrow(S1.cam, W, H)), seg = (a, b, col, w, d) => IPW.seg(c, pj, a, b, col, w, d), tag = (p, s, o) => IPW.tag(c, pj, p, s, { px: 11.5, ...o });
+  if (S1.mode === 'rgb') { const v = [[0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [255, 0, 255], [0, 255, 255], [255, 255, 255]].map(posRGB);
+    [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [2, 4], [2, 6], [3, 5], [3, 6], [4, 7], [5, 7], [6, 7]].forEach(([a, b]) => seg(v[a], v[b], CC.muted, 1, [3, 3]));
+    seg(v[0], v[1], '#e5484d', 2.2); seg(v[0], v[2], '#30a46c', 2.2); seg(v[0], v[3], '#3e63dd', 2.2); tag(v[1], 'R 255', { col: '#e5484d' }); tag(v[2], 'G 255', { col: '#30a46c' }); tag(v[3], 'B 255', { col: '#3e63dd' }); tag(v[0], t('ดำ (0, 0, 0)', 'black (0, 0, 0)'), { col: CC.muted, dy: 6 }); }
+  else { for (const z of [0, ZV]) { let prev = null; for (let i = 0; i <= 48; i++) { const a = 2 * Math.PI * i / 48, p = [Math.cos(a), Math.sin(a), z]; if (prev) seg(prev, p, CC.muted, 1, [3, 3]); prev = p; } }
+    seg([0, 0, 0], [0, 0, ZV], CC.ink, 1.6); tag([0, 0, ZV], 'V 255', { col: CC.ink }); seg([0, 0, 0], [1, 0, 0], CC.muted, 1.2); tag([1.12, 0, 0], 'H 0', { col: CC.muted }); tag([0, 1.12, 0], 'H 45', { col: CC.muted }); tag([-1.12, 0, 0], 'H 90', { col: CC.muted }); tag([0, -1.12, 0], 'H 135', { col: CC.muted });
+    tag([0.5, 0, 0], 'S →', { col: CC.muted, dy: 4 }); }
+  IPW.chip(c, 8, 8, S1.mode === 'rgb' ? t('ลูกบาศก์ RGB · กล่อง = ช่วงของ inRange', 'RGB cube · box = the inRange range') : t('ทรงกระบอก HSV · ชิ้นเค้ก = ช่วงของ inRange', 'HSV cylinder · wedge = the inRange range'), { col: CC.good, px: 11.5 }); } }) : null;
+if (GL) G3.orbit(el('cv1c'), S1.cam, () => st1c.redraw()); else el('cv1c').parentElement.style.display = 'none';
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.62, maxH: 300, get: () => D1.view ? { a: P.img, b: D1.view, la: t('ต้นฉบับ', 'original'), lb: t('ที่เลือก', 'picked') } : null, loupeTitle: () => t('ค่าเทาของพิกเซลรอบจุด', 'gray of the pixels around'), hover: h => { S1.hov = h; read1(); } });
+const m1 = IPW.stage(el('cv1m'), { aspect: 0.62, maxH: 300, minH: 140, draw: (c, W, H) => { if (!D1.m) return; const CC = C(); c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); const B = IPW.fit(P.W, P.H, 6, 6, W - 12, H - 12);
+  c.imageSmoothingEnabled = B.k < 1.5; c.drawImage(IPW.canvasOf(D1.m), B.x, B.y, B.w, B.h);
+  D1.sc.parts.forEach(p => { const q = P.parts[p.i]; c.strokeStyle = p.found ? CC.good : CC.bad; c.lineWidth = 2.4; c.setLineDash(p.found ? [] : [5, 4]); c.beginPath(); c.arc(B.x + q.x * B.k, B.y + q.y * B.k, (q.r + 4) * B.k, 0, 7); c.stroke(); c.setLineDash([]); });
+  c.fillStyle = CC.bad; c.globalAlpha = 0.12; c.fillRect(B.x + P.W * 0.64 * B.k, B.y, P.W * 0.36 * B.k, B.h); c.globalAlpha = 1; IPW.chip(c, B.x + B.w - 4, B.y + B.h - 26, t('เงา (แสง 45 %)', 'shadow (45 % light)'), { right: true, px: 11, col: CC.muted }); } });
+const ctl1 = el('ctl1');
+const mode1 = ui.radio(ctl1, [{ id: 'm-rgb', label: t('ช่วงใน RGB', 'range in RGB'), on: true }, { id: 'm-hsv', label: t('ช่วงใน HSV', 'range in HSV') }], id => { S1.mode = id.slice(2); load1(); sliders1(); calc1(); });
+const col1 = ui.radio(ctl1, G.COL.map(c => ({ id: 'c-' + c.key, label: t(c.th, c.en), on: c.key === S1.col })), id => { S1.col = id.slice(2); load1(); sliders1(); calc1(); });
+ctl1.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; }); Object.values(col1.btns).forEach(b => { const c = G.COL.find(q => 'c-' + q.key === b.id); b.innerHTML = chip(c) + b.textContent; });
+const SL = []; for (let ch = 0; ch < 3; ch++) for (const end of ['lo', 'hi']) { const s = ui.slider(ctl1, { id: `s1${ch}${end}`, label: '', min: 0, max: 255, step: 1, value: 0, fmt: v => String(v), oninput: v => { S1[end][ch] = v; calc1(); } }); SL.push({ s, ch, end }); }
+const sliders1 = () => SL.forEach(({ s, ch, end }) => { s.el.max = S1.mode === 'hsv' && ch === 0 ? 179 : 255; s.block.querySelector('label').textContent = `${CHN[S1.mode][ch]} ${end === 'lo' ? t('ต่ำสุด', 'low') : t('สูงสุด', 'high')}`; s.set(S1[end][ch]); });
+const read1 = () => { if (!D1.sc) return; const s = D1.sc, c = G.COL.find(q => q.key === S1.col); let h = `<div class="score"><span>${chip(c)}${t(c.th, c.en)}: ${t('หาเจอ', 'found')} <b style="color:var(--good)">${s.found}</b> / ${s.parts.length}</span><span>${t('พลาด', 'missed')} <b style="color:var(${s.missed ? '--bad' : '--muted'})">${s.missed}</b></span><span>${t('ชิ้นปลอม', 'false')} <b>${s.fake}</b></span><span>${t('พิกเซลของสีนี้ที่ได้', 'pixels of this colour caught')} ${pc(s.recall)}</span></div>`;
+  if (S1.hov) { const j = S1.hov.r * P.W + S1.hov.c, rgb = [P.img.d[3 * j], P.img.d[3 * j + 1], P.img.d[3 * j + 2]], hsv = [P.hsv.d[3 * j], P.hsv.d[3 * j + 1], P.hsv.d[3 * j + 2]];
+    h += `<div><code>[${S1.hov.r}, ${S1.hov.c}]</code> RGB (${rgb.join(', ')}) · HSV (${hsv.join(', ')}) → mask <b>${D1.m.d[j]}</b></div>`; } el('ro1').innerHTML = h; };
+const code1 = IPW.code(el('code1'), () => !S1.lo ? [''] : S1.mode === 'rgb' ? [`rgb = cv.cvtColor(img, cv.COLOR_BGR2RGB)`, `mask = cv.inRange(rgb, (⟦${S1.lo.join(', ')}⟧), (⟦${S1.hi.join(', ')}⟧))`, `picked = cv.bitwise_and(img, img, mask=mask)`]
+  : [`hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)   # H 0…179`, `mask = cv.inRange(hsv, (⟦${S1.lo.join(', ')}⟧), (⟦${S1.hi.join(', ')}⟧))`, `picked = cv.bitwise_and(img, img, mask=mask)`]);
+load1(); sliders1(); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('(ก) RGB หาเจอ', '(a) RGB finds'), ok: x => x === 1, w: 3 }, { label: t('(ข) HSV หาเจอ', '(b) HSV finds'), ok: x => x === 2, w: 3 }],
+  check: v => v[0] === 2 ? t('ดูชิ้นในเงา: R ของมันเหลือราว 100 ต่ำกว่า 180 ที่ตั้งไว้', 'Look at the part in the shadow: its R is down to about 100, below the 180 that was set') : v[1] === 1 ? t('ใน HSV เงาลด V เท่านั้น V ของชิ้นในเงาราว 100 ยังอยู่ในช่วง 60–255', 'In HSV the shadow only lowers V; the shadowed part\'s V, about 100, is still inside 60–255') : '' });
+const oL = P.parts.find(q => q.k === K('orange') && q.x < 200), oS = P.parts.find(q => q.k === K('orange') && q.x > 250), px = q => { const j = q.y * P.W + q.x; return { rgb: [P.img.d[3 * j], P.img.d[3 * j + 1], P.img.d[3 * j + 2]], hsv: [P.hsv.d[3 * j], P.hsv.d[3 * j + 1], P.hsv.d[3 * j + 2]] }; };
+const pL = px(oL), pS = px(oS), sR = G.score(G.preset('orange', 'rgb'), K('orange')), sH = G.score(G.preset('orange', 'hsv'), K('orange'));
+const put1 = k => { S1.col = 'orange'; col1.set('c-orange'); S1.mode = k >= 3 ? 'hsv' : 'rgb'; mode1.set('m-' + S1.mode); load1(); sliders1(); G3.home(S1.cam); S1.hov = k === 2 ? { r: oS.y, c: oS.x } : null; calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.col = 'blue'; col1.set('c-blue'); S1.mode = 'rgb'; mode1.set('m-rgb'); load1(); sliders1(); S1.hov = null; calc1(); } }, steps: [
+  { why: t(`<b>ช่วง RGB ตั้งจากชิ้นที่อยู่ในแสง</b>: ชิ้นนั้นมีค่ากลาง (${pL.rgb.join(', ')}) จึงตั้ง R 180–255, G 90–160, B 0–60 ได้ชิ้นในแสงครบ (${pc(sR.parts.find(p => !p.shade).frac)} ของพิกเซล) แต่ชิ้นในเงาได้ ${pc(sR.parts.find(p => p.shade).frac)} หาเจอ ${sR.found} จาก 2`, `<b>The RGB range is set from the part in the light</b>: its centre is (${pL.rgb.join(', ')}), so R 180–255, G 90–160, B 0–60 gets all of that part (${pc(sR.parts.find(p => !p.shade).frac)} of its pixels) but ${pc(sR.parts.find(p => p.shade).frac)} of the one in the shadow: ${sR.found} of 2 found.`) },
+  { why: t(`<b>ทำไมพลาด</b>: ชิ้นในเงามีค่ากลาง (${pS.rgb.join(', ')}) ทุกช่องลดลงเหลือราว 45 % R ต่ำกว่า 180 จึงหลุดกล่อง ในลูกบาศก์ จุดของชิ้นนี้อยู่บนเส้นเดียวกับจุดในแสงแต่ใกล้มุมดำกว่า`, `<b>Why it misses</b>: the shadowed part's centre is (${pS.rgb.join(', ')}); every channel is down to about 45 %, R below 180, so it falls outside the box. In the cube its points lie on the same line as the lit ones, but nearer the black corner.`),
+    tex: `(${pL.rgb.join(',\\ ')}) \\times 0.45 \\approx (${pL.rgb.map(v => Math.round(v * 0.45)).join(',\\ ')})` },
+  { why: t(`<b>ใน HSV</b>: ชิ้นในแสงมี HSV (${pL.hsv.join(', ')}) ชิ้นในเงา (${pS.hsv.join(', ')}) H และ S แทบเท่าเดิม ต่างกันแค่ V ช่วง H 9–20, S 150–255, V 60–255 จึงได้ทั้งสองชิ้น หาเจอ ${sH.found} จาก 2 ในทรงกระบอก ทั้งสองกลุ่มจุดอยู่ในชิ้นเค้กเดียวกัน คนละความสูง`, `<b>In HSV</b>: the lit part is (${pL.hsv.join(', ')}), the shadowed one (${pS.hsv.join(', ')}); H and S hardly change, only V. H 9–20, S 150–255, V 60–255 therefore gets both: ${sH.found} of 2 found. In the cylinder both groups of points lie in the same wedge, at different heights.`) },
+  { why: t('<b>หลักการตั้งช่วง HSV</b>: H แคบรอบสีที่ต้องการ (ไม่ทับสีข้างเคียง) S ต่ำสุดสูงกว่าถาดสีเทา (S ของถาดไม่เกิน 66) และ V ให้กว้างเพื่อรับทั้งแสงเต็มและเงา ลองสีเขียว: ทั้งสองชิ้นอยู่ในเงา ช่วง RGB ที่ตั้งจากสีในแสงเต็มหาไม่เจอเลย', '<b>How to set an HSV range</b>: H narrow around the colour (not overlapping its neighbours), the lowest S above the gray tray (whose S stays under 66), and V wide to take both full light and shadow. Try green: both its parts are in the shadow, and the RGB range set from the full-light colour finds none.') } ],
+  answer: t(`(ก) <b>${sR.found}</b> ชิ้น (พลาดชิ้นในเงา) · (ข) <b>${sH.found}</b> ชิ้น`, `(a) <b>${sR.found}</b> part (the shadowed one is missed) · (b) <b>${sH.found}</b> parts`) });
+
+/* ================= 2: red across the seam ================= */
+const RH = G.redHues(), S2 = { a: [170, 179], two: false, b: [0, 8], step: 0 }; let D2 = {};
+const ranges2 = () => S2.two ? [S2.a, S2.b] : [S2.a];
+const calc2 = () => { const r = G.redCatch(ranges2()); D2 = { ...r, view: G.masked(r.mask) }; h2.redraw(); w2.redraw(); read2(); code2(); };
+const h2 = IPW.stage(el('cv2h'), { aspect: 0.9, maxH: 320, minH: 200, draw: (c, W, H) => { const CC = C(), cx = W / 2, cy = H / 2 + 6, R1 = Math.min(W, H) * 0.3, R0 = R1 - 14, ang = h => -Math.PI / 2 + h * Math.PI / 90;
+  for (let h = 0; h < 180; h++) { const q = IP.rgb1(h, 255, 255); c.strokeStyle = `rgb(${q.join(',')})`; c.lineWidth = R1 - R0; c.beginPath(); c.arc(cx, cy, (R0 + R1) / 2, ang(h) - 0.002, ang(h + 1) + 0.002); c.stroke(); }
+  let mx = 1; for (let h = 0; h < 180; h++) mx = Math.max(mx, RH[h]); const L = Math.min(W, H) * 0.16;
+  for (let h = 0; h < 180; h++) { if (!RH[h]) continue; const a = ang(h + 0.5), l = 3 + L * RH[h] / mx; c.strokeStyle = CC.ink; c.lineWidth = 3; c.beginPath(); c.moveTo(cx + (R1 + 2) * Math.cos(a), cy + (R1 + 2) * Math.sin(a)); c.lineTo(cx + (R1 + 2 + l) * Math.cos(a), cy + (R1 + 2 + l) * Math.sin(a)); c.stroke(); }
+  ranges2().forEach(([a, b], i) => { if (a > b) return; c.strokeStyle = i ? CC.accent : CC.accent2; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, R0 - 10 - i * 11, ang(a), ang(b + 1)); c.stroke(); c.lineCap = 'butt'; });
+  c.fillStyle = CC.muted; c.font = IPW.mono(11); c.textAlign = 'center'; c.textBaseline = 'middle'; [0, 30, 60, 90, 120, 150].forEach(h => { const a = ang(h), r = R0 - 40; c.fillText(String(h), cx + r * Math.cos(a), cy + r * Math.sin(a)); });
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.fillText(t(`ได้ ${pc(D2.recall || 0)}`, `${pc(D2.recall || 0)} caught`), cx, cy - 4); c.font = IPW.font(11, 400); c.fillStyle = CC.muted; c.fillText(t('ของพิกเซลสีแดง', 'of red pixels'), cx, cy + 12);
+  c.textAlign = 'left'; c.fillText('179 | 0', cx + 6, cy - R1 - L - 8); } });
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.62, maxH: 300, get: () => D2.view ? { a: P.img, b: D2.view, la: t('ต้นฉบับ', 'original'), lb: t('mask สีแดง', 'red mask') } : null, loupeTitle: () => t('ค่าเทาของพิกเซลรอบจุด', 'gray of the pixels around') });
+const ctl2 = el('ctl2');
+const sa0 = ui.slider(ctl2, { id: 's2a0', label: t('ช่วง 1: H ต่ำสุด', 'range 1: H low'), min: 0, max: 179, step: 1, value: S2.a[0], fmt: v => String(v), oninput: v => { S2.a[0] = v; calc2(); } });
+const sa1 = ui.slider(ctl2, { id: 's2a1', label: t('ช่วง 1: H สูงสุด', 'range 1: H high'), min: 0, max: 179, step: 1, value: S2.a[1], fmt: v => String(v), oninput: v => { S2.a[1] = v; calc2(); } });
+const tw2 = ui.buttons(ctl2, [{ id: 'two', label: '', onclick: () => { S2.two = !S2.two; lab2(); calc2(); } }]); ctl2.querySelector('.toggles').style.gridColumn = '1 / -1';
+const sb0 = ui.slider(ctl2, { id: 's2b0', label: t('ช่วง 2: H ต่ำสุด', 'range 2: H low'), min: 0, max: 179, step: 1, value: S2.b[0], fmt: v => String(v), oninput: v => { S2.b[0] = v; calc2(); } });
+const sb1 = ui.slider(ctl2, { id: 's2b1', label: t('ช่วง 2: H สูงสุด', 'range 2: H high'), min: 0, max: 179, step: 1, value: S2.b[1], fmt: v => String(v), oninput: v => { S2.b[1] = v; calc2(); } });
+const lab2 = () => { tw2.two.textContent = S2.two ? t('✓ ใช้ช่วงที่ 2 (รวมด้วย bitwise_or)', '✓ second range on (joined with bitwise_or)') : t('＋ เพิ่มช่วงที่ 2', '＋ add a second range'); tw2.two.classList.toggle('on', S2.two); [sb0, sb1].forEach(s => { s.block.style.opacity = S2.two ? 1 : 0.4; s.el.disabled = !S2.two; }); }; lab2();
+const read2 = () => { const tot = RH.reduce((a, b) => a + b, 0); let inA = 0; for (let h = S2.a[0]; h <= S2.a[1]; h++) inA += RH[h] || 0;
+  el('ro2').innerHTML = `<div class="score"><span>${t('พิกเซลสีแดงที่ได้', 'red pixels caught')} <b style="color:var(${D2.recall > 0.995 ? '--good' : '--bad'})">${pc(D2.recall)}</b></span><span>${t('ช่วง 1 อย่างเดียว', 'range 1 alone')} ${pc(inA / tot)}</span><span>${t('พิกเซลสีอื่นที่ติดมา', 'other pixels caught')} <b style="color:var(${D2.wrong ? '--bad' : '--muted'})">${D2.wrong}</b></span></div>`; };
+const code2 = IPW.code(el('code2'), () => [`hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)`, `m1 = cv.inRange(hsv, (⟦${S2.a[0]}⟧, 120, 40), (⟦${S2.a[1]}⟧, 255, 255))`, ...(S2.two ? [`m2 = cv.inRange(hsv, (⟦${S2.b[0]}⟧, 120, 40), (⟦${S2.b[1]}⟧, 255, 255))`, `mask = cv.bitwise_or(m1, m2)`] : [`mask = m1`])]);
+calc2();
+LS.choose(el('ask2'), { options: ['H 170–179', 'H 0–8', t('H 0–8 รวมกับ H 170–179 (bitwise_or)', 'H 0–8 together with H 170–179 (bitwise_or)'), 'H 8–170'], answer: 2 });
+const r170 = G.redCatch([[170, 179]]), r0 = G.redCatch([[0, 8]]), r10 = G.redCatch([[0, 10], [170, 179]]), lo8 = (() => { let n = 0, tot = 0; for (let h = 0; h < 180; h++) { tot += RH[h]; if (h <= 8) n += RH[h]; } return n / tot; })();
+const put2 = k => { S2.a = [170, 179]; S2.two = k >= 3; S2.b = k === 2 ? [0, 8] : [0, 8]; if (k === 2) { S2.a = [0, 8]; } sa0.set(S2.a[0]); sa1.set(S2.a[1]); sb0.set(S2.b[0]); sb1.set(S2.b[1]); lab2(); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.a = [170, 179]; S2.two = false; S2.b = [0, 8]; sa0.set(170); sa1.set(179); sb0.set(0); sb1.set(8); lab2(); calc2(); } }, steps: [
+  { why: t(`<b>สีแดงอยู่ที่รอยต่อ</b>: สีแดงคือมุม 0° ของวงล้อสี OpenCV หารมุมด้วยสองเพื่อให้ H อยู่ใน 1 ไบต์ จึงได้ 0–179 สีแดงที่ G ต่ำกว่า B นิดหน่อยได้มุมเกือบ 360° (H ≈ 178–179) ส่วนที่ G สูงกว่า B นิดหน่อยได้ H ≈ 0–2 ใช้ช่วง 170–179 อย่างเดียวได้แค่ ${pc(r170.recall)} ชิ้นงานกลายเป็นรูพรุน`, `<b>Red sits on the seam</b>: red is 0° on the colour wheel, and OpenCV halves the angle so H fits one byte, 0–179. Red with G a little below B lands near 360° (H ≈ 178–179); with G a little above B, at H ≈ 0–2. The range 170–179 alone catches only ${pc(r170.recall)}; the parts come out full of holes.`) },
+  { why: t(`<b>ช่วง 0–8 อย่างเดียว</b> ได้อีกฝั่งหนึ่ง ${pc(r0.recall)} (พิกเซลสีแดง ${pc(lo8)} อยู่ที่ H ≤ 8) สองช่วงนี้รวมกันเป็นสีแดงทั้งหมด แต่ <code>cv.inRange</code> รับได้แค่ช่วงต่อเนื่องเดียว (ต่ำสุด ≤ สูงสุด)`, `<b>The range 0–8 alone</b> gets the other side, ${pc(r0.recall)} (${pc(lo8)} of red pixels have H ≤ 8). Together the two are all of red, but <code>cv.inRange</code> takes only one continuous range (low ≤ high).`) },
+  { why: t('<b>สองช่วงแล้วรวม</b>: ทำ mask สองอัน แล้ว <code>cv.bitwise_or</code> ได้พิกเซลสีแดง 100 % และไม่มีสีอื่นติดมา ระวังอย่าขยายช่วงล่างเกิน 8: ที่ 0–10 จะเริ่มติดขอบของชิ้นสีส้ม (H ของสีส้มเริ่มที่ 9)', '<b>Two ranges, joined</b>: make two masks and <code>cv.bitwise_or</code> them: 100 % of the red pixels and nothing else. Do not widen the low range past 8: at 0–10 it starts to catch the edges of the orange parts (orange begins at H 9).'),
+    tex: `\\text{mask} = \\text{inRange}(0\\ldots 8) \\lor \\text{inRange}(170\\ldots 179) \\;\\Rightarrow\\; 100\\,\\%,\\quad 0\\text{–}10:\\ ${r10.wrong}\\ \\text{orange pixels}` } ],
+  answer: t('<b>H 0–8 รวมกับ H 170–179</b> ด้วย <code>cv.bitwise_or</code>', '<b>H 0–8 together with H 170–179</b>, joined with <code>cv.bitwise_or</code>') });
+
+/* ================= 3: from the mask to the robot ================= */
+const S3 = { col: 'green', open: true, s0: 120, step: 0 }; let D3 = {};
+const calc3 = () => { const m = G.preset(S3.col, 'hsv', S3.s0), r = G.picks(m, S3.open), raw = S3.open ? G.picks(m, false).all : r.all; D3 = { m, ...r, raw }; w3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.62, maxH: 420, get: () => D3.clean ? { a: P.img, b: D3.clean, la: t('ต้นฉบับ', 'original'), lb: S3.open ? 'mask + open 3×3' : 'mask' } : null, loupeTitle: () => t('ค่าเทาของพิกเซลรอบจุด', 'gray of the pixels around'),
+  overlay: (c, B) => { const CC = C(); (D3.picks || []).forEach((p, i) => { const x = B.x + (p.x + 0.5) * B.k, y = B.y + (p.y + 0.5) * B.k; c.strokeStyle = CC.accent2; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.moveTo(x, y - 9); c.lineTo(x, y + 9); c.stroke();
+    IPW.chip(c, x + 8, y - 24, `#${i + 1} (${p.x.toFixed(1)}, ${p.y.toFixed(1)})`, { px: 11, col: CC.accent2 }); }); } });
+const col3 = ui.radio(el('ctl3'), G.COL.map(c => ({ id: 'd-' + c.key, label: t(c.th, c.en), on: c.key === S3.col })), id => { S3.col = id.slice(2); calc3(); });
+Object.values(col3.btns).forEach(b => { const c = G.COL.find(q => 'd-' + q.key === b.id); b.innerHTML = chip(c) + b.textContent; });
+const op3 = ui.buttons(el('ctl3'), [{ id: 'op', label: '', on: true, onclick: () => { S3.open = !S3.open; lab3(); calc3(); } }]);
+const ss3 = ui.slider(el('ctl3'), { id: 's3s', label: t('S ต่ำสุด', 'lowest S'), min: 0, max: 200, step: 5, value: S3.s0, fmt: v => String(v), oninput: v => { S3.s0 = v; calc3(); } });
+el('ctl3').querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const lab3 = () => { op3.op.textContent = (S3.open ? '✓ ' : '✗ ') + t('opening 3 × 3 ก่อนนับ', '3 × 3 opening before counting'); op3.op.classList.toggle('on', S3.open); }; lab3();
+const read3 = () => { const c = G.COL.find(q => q.key === S3.col); el('ro3').innerHTML = `<div>${chip(c)}<b>${t(c.th, c.en)}</b>: ${t('ก้อนใน mask ดิบ', 'blobs in the raw mask')} <b>${D3.raw}</b>${S3.open ? ` → ${t('หลัง opening', 'after opening')} <b>${D3.all}</b>` : ''} · ${t('จุดที่ต้องหยิบ (≥ 40 px)', 'pick points (≥ 40 px)')} <b>${D3.picks.length}</b></div>` +
+  `<div style="overflow-x:auto"><table class="tbl picks"><tr><th>#</th><th>x (${t('คอลัมน์', 'column')})</th><th>y (${t('แถว', 'row')})</th><th>${t('พื้นที่ (px)', 'area (px)')}</th></tr>${D3.picks.map((p, i) => `<tr><td>${i + 1}</td><td>${p.x.toFixed(1)}</td><td>${p.y.toFixed(1)}</td><td>${p.area}</td></tr>`).join('')}</table></div>`; };
+const code3 = IPW.code(el('code3'), () => { const p = G.PRE[S3.col].hsv, p2 = G.PRE[S3.col].hsv2, lo = q => [q[0], S3.s0, q[2]].join(', '); return [`hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)`, `mask = cv.inRange(hsv, (⟦${lo(p[0])}⟧), (⟦${p[1].join(', ')}⟧))`, ...(p2 ? [`mask = cv.bitwise_or(mask, cv.inRange(hsv, (⟦${lo(p2[0])}⟧), (⟦${p2[1].join(', ')}⟧)))`] : []),
+  ...(S3.open ? [`mask = cv.morphologyEx(mask, cv.MORPH_OPEN, np.ones((3, 3), np.uint8))`] : []), `n, lab, stats, cent = cv.connectedComponentsWithStats(mask)`, `picks = [cent[k] for k in range(1, n) if stats[k, cv.CC_STAT_AREA] >= 40]   # ⟦${D3.picks ? D3.picks.length : ''}⟧ ${t('จุด', 'points')}`]; });
+calc3();
+const PY = G.picks(G.preset('yellow')).picks, PB = G.picks(G.preset('blue')).picks[0];
+LS.ask(el('ask3'), { fields: [{ label: t('(ก) สีเหลือง: จุด =', '(a) yellow: points ='), ok: x => x === PY.length, w: 3 }, { label: t('(ข) น้ำเงิน x =', '(b) blue x ='), ok: x => Math.abs(x - PB.x) <= 1, w: 4 }, { label: 'y =', ok: x => Math.abs(x - PB.y) <= 1, w: 4 }],
+  check: v => Math.abs(v[1] - PB.y) <= 1 && Math.abs(v[2] - PB.x) <= 1 ? t('x คือคอลัมน์ y คือแถว: สลับกันอยู่', 'x is the column and y the row: they are swapped') : '' });
+const put3 = k => { S3.col = k >= 4 ? 'blue' : 'yellow'; col3.set('d-' + S3.col); S3.open = k !== 1; S3.s0 = k <= 2 ? 30 : 150; ss3.set(S3.s0); lab3(); calc3(); };
+const rawY = G.picks(G.preset('yellow', 'hsv', 30), false), openY = G.picks(G.preset('yellow', 'hsv', 30), true);
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.col = 'green'; col3.set('d-green'); S3.open = true; S3.s0 = 120; ss3.set(120); lab3(); calc3(); } }, steps: [
+  { why: t(`<b>mask ดิบของสีเหลือง</b> เมื่อตั้ง S ต่ำสุดไว้แค่ 30: พิกเซลของถาดสีเทาบางจุดมี S สูงถึง 30–66 จากสัญญาณรบกวน (โดยเฉพาะในเงา) และ H สุ่มไปตกในช่วงสีเหลือง mask จึงแตกเป็น ${rawY.all} ก้อน: ชิ้นงาน ${rawY.picks.length} ก้อน ที่เหลือเป็นจุดเล็ก ๆ`, `<b>The raw yellow mask</b> with the lowest S only 30: some gray tray pixels reach S 30–66 from noise (mostly in the shadow) and their H falls in yellow's range by chance, so the mask breaks into ${rawY.all} blobs: ${rawY.picks.length} parts and the rest small specks.`) },
+  { why: t(`<b>Opening 3 × 3</b> (erosion แล้ว dilation บทที่ 10): ลบทุกอย่างที่เล็กกว่า 3 × 3 แล้วคืนขนาดก้อนใหญ่ เหลือ ${openY.all} ก้อน คือชิ้นงานพอดี (การตั้ง S ให้สูงกว่าถาดก็กันจุดเหล่านี้ได้ตั้งแต่ต้น)`, `<b>A 3 × 3 opening</b> (erosion then dilation, chapter 10): removes everything smaller than 3 × 3 and restores the big blobs, leaving ${openY.all} blobs, exactly the parts. (Setting S above the tray keeps these specks out from the start.)`) },
+  { why: t(`<b>Connected components</b>: <code>cv.connectedComponentsWithStats</code> ให้แต่ละก้อนมีพื้นที่และจุดศูนย์กลาง (ค่าเฉลี่ยของ x และ y ของทุกพิกเซลในก้อน) สีเหลืองได้ ${PY.length} จุด: ${PY.map(p => `(${p.x.toFixed(1)}, ${p.y.toFixed(1)})`).join(', ')}`, `<b>Connected components</b>: <code>cv.connectedComponentsWithStats</code> gives each blob its area and centre (the mean x and y of all its pixels). Yellow gives ${PY.length} points: ${PY.map(p => `(${p.x.toFixed(1)}, ${p.y.toFixed(1)})`).join(', ')}.`),
+    tex: '\\bar x = \\tfrac{1}{A}\\sum_{(x, y) \\in \\text{blob}} x, \\qquad \\bar y = \\tfrac{1}{A}\\sum_{(x, y) \\in \\text{blob}} y' },
+  { why: t(`<b>ชิ้นสีน้ำเงิน</b> มีจุดเดียวที่ (${PB.x.toFixed(1)}, ${PB.y.toFixed(1)}) หน่วยเป็นพิกเซล x ไปทางขวา y ลงล่าง ก่อนส่งให้หุ่นยนต์ต้องแปลงเป็นมิลลิเมตรด้วยค่า mm ต่อพิกเซล (หน้า 1.3) และการสอบเทียบระหว่างกล้องกับหุ่นยนต์ (บทที่ 12)`, `<b>The blue part</b> has one point, (${PB.x.toFixed(1)}, ${PB.y.toFixed(1)}), in pixels, x to the right and y down. Before it goes to the robot it must become millimetres, with the mm per pixel of page 1.3 and a camera-to-robot calibration (chapter 12).`) } ],
+  answer: () => t(`(ก) <b>${PY.length}</b> จุด · (ข) <b>(${PB.x.toFixed(0)}, ${PB.y.toFixed(0)})</b>`, `(a) <b>${PY.length}</b> points · (b) <b>(${PB.x.toFixed(0)}, ${PB.y.toFixed(0)})</b>`) });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

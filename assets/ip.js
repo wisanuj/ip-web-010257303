@@ -1,0 +1,286 @@
+/* ip.js — the image-processing engine of the Image Processing course site (Dec 2026). Plain JavaScript on typed arrays, no library:
+   it runs in the browser and in deno (tests: deno run --allow-read assets/run_tests.mjs). Every function follows OpenCV's rules for
+   8-bit images, so the numbers on a page are the numbers students get from cv2 in the lab.
+   A gray image is { w, h, d } with d a Uint8ClampedArray of w·h values, row by row: pixel (row r, column c) is d[r·w + c].
+   (Gonzalez writes f(x, y) with x the row; OpenCV's Point(x, y) has x the column. The pages say which they mean.) */
+(function (global) {
+'use strict';
+const IP = {};
+/* number helpers used by shell.js's sliders (the IRE site has them in robot.js) */
+const NUM = global.NUM || {};
+NUM.fmt = NUM.fmt || ((x, d = 3) => { if (x === null || x === undefined || Number.isNaN(x)) return '—'; if (!isFinite(x)) return x > 0 ? '∞' : '−∞';
+  let s = (+x).toFixed(d); if (s.includes('.')) s = s.replace(/0+$/, '').replace(/\.$/, ''); return (s === '-0' ? '0' : s).replace('-', '−'); });
+NUM.clamp = NUM.clamp || ((x, lo, hi) => Math.max(lo, Math.min(hi, x)));
+global.NUM = NUM;
+
+IP.img = (w, h, d) => ({ w, h, d: d || new Uint8ClampedArray(w * h) });
+IP.fromRows = rows => { const h = rows.length, w = rows[0].length, im = IP.img(w, h); rows.forEach((r, i) => r.forEach((v, j) => { im.d[i * w + j] = v; })); return im; };
+IP.rows = im => Array.from({ length: im.h }, (_, i) => Array.from(im.d.subarray(i * im.w, (i + 1) * im.w)));
+IP.at = (im, r, c) => im.d[r * im.w + c];
+
+/* colour to gray as cv.cvtColor(img, cv.COLOR_BGR2GRAY): Y = 0.299 R + 0.587 G + 0.114 B in OpenCV's 14-bit fixed point, rounded */
+IP.Y = (R, G, B) => (4899 * R + 9617 * G + 1868 * B + 8192) >> 14;
+IP.grayRGBA = (rgba, w, h) => { const im = IP.img(w, h); for (let i = 0, n = w * h; i < n; i++) im.d[i] = IP.Y(rgba[4 * i], rgba[4 * i + 1], rgba[4 * i + 2]); return im; };
+
+/* ---------- histogram ---------- */
+IP.hist = im => { const H = new Uint32Array(256); for (let i = 0, d = im.d, n = d.length; i < n; i++) H[d[i]]++; return H; };
+IP.lut = (im, L) => { const o = IP.img(im.w, im.h); for (let i = 0, n = im.d.length; i < n; i++) o.d[i] = L[im.d[i]]; return o; };
+
+/* ---------- thresholding: the five types of cv.threshold. OpenCV compares src > thresh (strictly) and, for an 8-bit image,
+   floors a fractional threshold first (cvFloor). A pixel equal to T is "not above" it. ---------- */
+IP.TYPES = ['binary', 'binary_inv', 'trunc', 'tozero', 'tozero_inv'];
+IP.CVNAME = { binary: 'cv.THRESH_BINARY', binary_inv: 'cv.THRESH_BINARY_INV', trunc: 'cv.THRESH_TRUNC', tozero: 'cv.THRESH_TOZERO', tozero_inv: 'cv.THRESH_TOZERO_INV' };
+IP.thr1 = (r, T, maxv, type) => { const up = r > T;
+  switch (type) { case 'binary': return up ? maxv : 0; case 'binary_inv': return up ? 0 : maxv; case 'trunc': return up ? T : r;
+    case 'tozero': return up ? r : 0; case 'tozero_inv': return up ? 0 : r; default: throw new Error('threshold type ' + type); } };
+IP.thrLUT = (T, maxv = 255, type = 'binary') => { T = Math.floor(T); maxv = Math.round(maxv); const L = new Uint8ClampedArray(256); for (let r = 0; r < 256; r++) L[r] = IP.thr1(r, T, maxv, type); return L; };
+IP.threshold = (im, T, maxv = 255, type = 'binary') => IP.lut(im, IP.thrLUT(T, maxv, type));
+IP.countAbove = (H, T) => { let n = 0; for (let r = Math.floor(T) + 1; r < 256; r++) n += H[r]; return n; };
+
+/* Otsu's threshold as OpenCV computes it (getThreshVal_Otsu_8u): the t of largest between-class variance q1·q2·(μ1 − μ2)², class 1 = values ≤ t;
+   ties keep the first t. Also returns the whole curve σ_B²(t) for plotting */
+IP.otsu = H => { const EPS = 1.1920929e-7; let N = 0, mu = 0; for (let i = 0; i < 256; i++) { N += H[i]; mu += i * H[i]; } mu /= N;
+  let q1 = 0, mu1 = 0, best = 0, bestT = 0; const s = new Float64Array(256);
+  for (let i = 0; i < 256; i++) { const p = H[i] / N; mu1 *= q1; q1 += p; const q2 = 1 - q1;
+    if (Math.min(q1, q2) < EPS || Math.max(q1, q2) > 1 - EPS) continue;
+    mu1 = (mu1 + i * p) / q1; const mu2 = (mu - q1 * mu1) / q2, v = q1 * q2 * (mu1 - mu2) * (mu1 - mu2); s[i] = v; if (v > best) { best = v; bestT = i; } }
+  return { T: bestT, sigma: s, max: best }; };
+
+/* fraction of pixels a binary result puts on the wrong side of a known answer (truth: 1 = object) */
+IP.wrong = (bw, truth) => { let n = 0; for (let i = 0, m = bw.d.length; i < m; i++) if ((bw.d[i] > 0) !== (truth[i] > 0)) n++; return n / bw.d.length; };
+
+/* area-average shrink so that the long side is at most n (for the 3-D terrain); returns a gray image */
+IP.shrink = (im, n) => { const k = Math.max(1, Math.max(im.w, im.h) / n), w = Math.max(1, Math.round(im.w / k)), h = Math.max(1, Math.round(im.h / k)), o = IP.img(w, h);
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { const r0 = Math.floor(r * im.h / h), r1 = Math.max(r0 + 1, Math.floor((r + 1) * im.h / h)), c0 = Math.floor(c * im.w / w), c1 = Math.max(c0 + 1, Math.floor((c + 1) * im.w / w));
+    let s = 0; for (let i = r0; i < r1; i++) for (let j = c0; j < c1; j++) s += im.d[i * im.w + j]; o.d[r * w + c] = Math.round(s / ((r1 - r0) * (c1 - c0))); }
+  return o; };
+
+/* ---------- seeded random numbers (the same synthetic picture every time) ---------- */
+IP.rng = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+IP.gauss = rnd => { let u = 0; while (u < 1e-12) u = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rnd()); };
+
+/* ---------- synthetic pictures, drawn by code (no copyright question, and the right answer is known) ----------
+   parts(): metal parts on a dark conveyor belt seen from above, 320 × 200. Washers (rings), a plate and pins, bright on a dark belt,
+   light falling off a little to the right, the belt's weave, and camera noise. truth[i] = 1 where a part is. */
+IP.synth = {};
+IP.synth.parts = (o = {}) => { const w = o.w || 320, h = o.h || 200, rnd = IP.rng(o.seed || 7), im = IP.img(w, h), truth = new Uint8Array(w * h), f = new Float32Array(w * h);
+  const P = [ { k: 'ring', x: 62, y: 58, R: 34, r: 13 }, { k: 'ring', x: 158, y: 136, R: 40, r: 16 }, { k: 'ring', x: 268, y: 52, R: 30, r: 11 },
+    { k: 'plate', x: 246, y: 140, a: 0.42, L: 56, W: 30, hole: 7 }, { k: 'pin', x: 132, y: 44, R: 12 }, { k: 'pin', x: 48, y: 156, R: 15 }, { k: 'pin', x: 296, y: 182, R: 9 } ];
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { const i = r * w + c, light = 1.06 - 0.12 * c / w;
+    let v = (62 + 3.5 * Math.sin(c * 0.9) * Math.sin(r * 0.9) + 2.5 * ((r >> 2) & 1)) * light, on = 0;
+    for (const p of P) { const dx = c - p.x, dy = r - p.y, d = Math.hypot(dx, dy);
+      if (p.k === 'ring' && d <= p.R && d >= p.r) { on = 1; v = (170 + 22 * Math.cos((d - p.r) / (p.R - p.r) * Math.PI) * 0.5 + 10 * Math.sin(Math.atan2(dy, dx) * 2)) * light; }
+      if (p.k === 'pin' && d <= p.R) { on = 1; v = (196 - 30 * (d / p.R) ** 2) * light; }
+      if (p.k === 'plate') { const ca = Math.cos(p.a), sa = Math.sin(p.a), u = dx * ca + dy * sa, q = -dx * sa + dy * ca;
+        if (Math.abs(u) <= p.L / 2 && Math.abs(q) <= p.W / 2 && Math.hypot(u - p.L / 4, q) > p.hole && Math.hypot(u + p.L / 4, q) > p.hole) { on = 1; v = (176 + 0.25 * u) * light; } } }
+    truth[i] = on; f[i] = v + 7 * IP.gauss(rnd); }
+  for (let i = 0; i < w * h; i++) im.d[i] = Math.round(f[i]);
+  return { img: im, truth }; };
+
+/* uneven(): handwriting on paper lit from one corner (for "a single T cannot work"): dark strokes on paper whose brightness runs from about 220 down to 50.
+   truth: 1 = ink, 2 = the faint ruled lines of the paper (neither ink nor clean paper: IP.inkScore leaves them out), 0 = paper */
+IP.synth.uneven = (o = {}) => { const w = o.w || 320, h = o.h || 220, rnd = IP.rng(o.seed || 11), im = IP.img(w, h), truth = new Uint8Array(w * h);
+  const ink = new Uint8Array(w * h), stroke = (x0, y0, x1, y1, th) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); for (let k = 0; k <= n; k++) { const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n;
+    for (let a = -th; a <= th; a++) for (let b = -th; b <= th; b++) { const c = Math.round(x + a), r = Math.round(y + b); if (c >= 0 && c < w && r >= 0 && r < h && a * a + b * b <= th * th) ink[r * w + c] = 1; } } };
+  const circ = (cx, cy, R, th) => { for (let k = 0; k < 64; k++) { const a0 = 2 * Math.PI * k / 64, a1 = 2 * Math.PI * (k + 1) / 64; stroke(cx + R * Math.cos(a0), cy + R * Math.sin(a0), cx + R * Math.cos(a1), cy + R * Math.sin(a1), th); } };
+  circ(70, 70, 22, 2); circ(70, 70, 15, 1.5); circ(190, 70, 22, 2); circ(150, 160, 24, 2); circ(150, 160, 17, 1.5); circ(258, 156, 22, 4);
+  stroke(92, 64, 168, 64, 2); stroke(92, 78, 168, 78, 2); stroke(184, 92, 160, 136, 2); stroke(208, 88, 240, 134, 2); stroke(174, 160, 236, 156, 2);
+  for (let r = 195; r <= 202; r++) stroke(40, r, 290, r, 1);   // a thick marker underline, 10 pixels tall (page 5.3: a block smaller than a stroke hollows it)
+  for (let r = 10; r < h; r += 22) for (let c = 0; c < w; c++) ink[r * w + c] = ink[r * w + c] || 2;   // the ruled lines of the paper (faint)
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { const i = r * w + c, paper = 40 + 180 * Math.exp(-((c - 30) ** 2 + (r - 20) ** 2) / (2 * 150 ** 2));
+    const v = ink[i] === 1 ? paper * 0.45 : ink[i] === 2 ? paper * 0.88 : paper; truth[i] = ink[i]; im.d[i] = Math.round(v + 4 * IP.gauss(rnd)); }
+  return { img: im, truth }; };
+
+/* ---------- statistics, the iterative threshold and Otsu's separability ---------- */
+IP.stats = H => { let N = 0, s = 0, s2 = 0; for (let v = 0; v < H.length; v++) { N += H[v]; s += v * H[v]; s2 += v * v * H[v]; } const mean = s / N; return { N, mean, var: s2 / N - mean * mean }; };
+IP.histOf = vals => { const H = new Uint32Array(256); vals.forEach(v => { H[v]++; }); return H; };
+/* basic global thresholding (Gonzalez 4e, 10.3): start at the mean; split into G1 (f > T) and G2 (f ≤ T); T ← (m1 + m2) / 2; stop when T moves
+   less than eps. Returns every round { T, m1, m2, n1, n2, next } */
+IP.iterT = (H, eps = 0.5, T0) => { let T = T0 ?? IP.stats(H).mean; const out = [];
+  for (let k = 0; k < 100; k++) { let n1 = 0, s1 = 0, n2 = 0, s2 = 0; for (let v = 0; v < 256; v++) { if (!H[v]) continue; if (v > T) { n1 += H[v]; s1 += v * H[v]; } else { n2 += H[v]; s2 += v * H[v]; } }
+    if (!n1 || !n2) { out.push({ T, m1: n1 ? s1 / n1 : NaN, m2: n2 ? s2 / n2 : NaN, n1, n2, next: T }); break; }
+    const m1 = s1 / n1, m2 = s2 / n2, next = (m1 + m2) / 2; out.push({ T, m1, m2, n1, n2, next }); if (Math.abs(next - T) < eps) break; T = next; }
+  return out; };
+/* the pieces of Otsu's method at one T (class 0 = f ≤ T, OpenCV's side): weights, means, σ_B², and η = σ_B² / σ_G² */
+IP.otsuAt = (H, T) => { const S = IP.stats(H); let n0 = 0, s0 = 0; for (let v = 0; v <= Math.floor(T); v++) { n0 += H[v]; s0 += v * H[v]; }
+  const w0 = n0 / S.N, w1 = 1 - w0, m0 = n0 ? s0 / n0 : NaN, m1 = n0 < S.N ? (S.mean * S.N - s0) / (S.N - n0) : NaN, sb = n0 && n0 < S.N ? w0 * w1 * (m0 - m1) ** 2 : 0;
+  return { w0, w1, m0, m1, sb, mG: S.mean, sG: S.var, eta: S.var > 0 ? sb / S.var : 0 }; };
+/* every T where σ_B² reaches its largest value (OpenCV returns the first; Gonzalez averages them) */
+IP.otsuTies = H => { const o = IP.otsu(H), out = []; for (let v = 0; v < 256; v++) if (o.max > 0 && Math.abs(o.sigma[v] - o.max) <= 1e-9 * o.max) out.push(v); return out; };
+
+/* ---------- noise and neighbourhood averages (OpenCV's rules, borders as OpenCV names them) ---------- */
+IP.addNoise = (im, sigma, seed = 5) => { const rnd = IP.rng(seed), o = IP.img(im.w, im.h); for (let i = 0; i < im.d.length; i++) o.d[i] = Math.round(im.d[i] + sigma * IP.gauss(rnd)); return o; };
+IP.BORDER = { replicate: (i, n) => i < 0 ? 0 : i >= n ? n - 1 : i,
+  reflect101: (i, n) => { if (n === 1) return 0; while (i < 0 || i >= n) i = i < 0 ? -i : 2 * n - 2 - i; return i; } };
+/* cv.getGaussianKernel(n, sigma): σ ≤ 0 means σ = 0.3((n − 1)/2 − 1) + 0.8, and n ≤ 7 then uses OpenCV's fixed small tables */
+const SMALL = { 1: [1], 3: [0.25, 0.5, 0.25], 5: [0.0625, 0.25, 0.375, 0.25, 0.0625], 7: [0.03125, 0.109375, 0.21875, 0.28125, 0.21875, 0.109375, 0.03125] };
+IP.gaussSigma = n => 0.3 * ((n - 1) * 0.5 - 1) + 0.8;
+IP.gaussKernel = (n, sigma = 0) => { if (sigma <= 0 && SMALL[n]) return Float64Array.from(SMALL[n]); const s = sigma > 0 ? sigma : IP.gaussSigma(n), k = new Float64Array(n); let sum = 0;
+  for (let i = 0; i < n; i++) { const x = i - (n - 1) / 2; k[i] = Math.exp(-x * x / (2 * s * s)); sum += k[i]; } for (let i = 0; i < n; i++) k[i] /= sum; return k; };
+/* separable filter of values a (w × h, any numbers) with the 1-D kernel k along x and then y; border by name. Returns Float64Array */
+IP.sep = (a, w, h, k, border = 'reflect101') => { const B = IP.BORDER[border], r = (k.length - 1) / 2, t = new Float64Array(w * h), o = new Float64Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let j = -r; j <= r; j++) s += k[j + r] * a[y * w + B(x + j, w)]; t[y * w + x] = s; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let j = -r; j <= r; j++) s += k[j + r] * t[B(y + j, h) * w + x]; o[y * w + x] = s; }
+  return o; };
+const toU8 = (f, w, h) => { const o = IP.img(w, h); for (let i = 0; i < f.length; i++) o.d[i] = Math.round(f[i]); return o; };
+/* cv.blur / cv.boxFilter (normalized) and cv.GaussianBlur for an 8-bit image: the result is rounded back to 8 bits
+   (OpenCV's own 8-bit Gaussian uses fixed-point arithmetic, so a value may differ from it by 1) */
+IP.boxMean = (im, b, border = 'reflect101') => toU8(IP.sep(im.d, im.w, im.h, new Float64Array(b).fill(1 / b), border), im.w, im.h);
+IP.gaussBlur = (im, n, sigma = 0, border = 'reflect101') => toU8(IP.sep(im.d, im.w, im.h, IP.gaussKernel(n, sigma), border), im.w, im.h);
+
+/* cv.adaptiveThreshold(src, maxv, method, type, b, C): the local mean (a b × b box or Gaussian window, border replicated, rounded to 8 bits)
+   minus C is each pixel's own threshold. OpenCV: BINARY → maxv where src − mean > −⌈C⌉; BINARY_INV → maxv where src − mean ≤ −⌊C⌋.
+   Returns { out, mean, T } with T(x, y) = mean − C (may leave 0…255) */
+IP.adaptive = (im, maxv, method, type, b, C) => { if (b % 2 === 0 || b < 3) throw new Error('blockSize must be odd and > 1');
+  const mean = method === 'gaussian' ? toU8(IP.sep(im.d, im.w, im.h, IP.gaussKernel(b, 0), 'replicate'), im.w, im.h) : IP.boxMean(im, b, 'replicate');
+  const id = type === 'binary_inv' ? Math.floor(C) : Math.ceil(C), out = IP.img(im.w, im.h), T = new Int16Array(im.d.length);
+  for (let i = 0; i < im.d.length; i++) { const dlt = im.d[i] - mean.d[i]; out.d[i] = type === 'binary_inv' ? (dlt <= -id ? maxv : 0) : (dlt > -id ? maxv : 0); T[i] = mean.d[i] - id; }
+  return { out, mean, T }; };
+/* a document result scored against known ink (truth 1 = ink, ink shown black = 0): how much of the ink is found, and how much paper turned black */
+IP.inkScore = (bw, truth) => { let ink = 0, found = 0, paper = 0, fake = 0; for (let i = 0; i < truth.length; i++) { const black = bw.d[i] === 0;
+    if (truth[i] === 1) { ink++; if (black) found++; } else if (!truth[i]) { paper++; if (black) fake++; } }
+  return { found: found / ink, fake: fake / paper, ink, paper }; };
+
+/* ---------- colour images: { w, h, c: 3, d } with d = R, G, B per pixel (the order on screen; OpenCV keeps B, G, R in memory) ---------- */
+IP.rgb = (w, h, d) => ({ w, h, c: 3, d: d || new Uint8ClampedArray(3 * w * h) });
+IP.rgbOfRGBA = (rgba, w, h) => { const o = IP.rgb(w, h); for (let i = 0, n = w * h; i < n; i++) { o.d[3 * i] = rgba[4 * i]; o.d[3 * i + 1] = rgba[4 * i + 1]; o.d[3 * i + 2] = rgba[4 * i + 2]; } return o; };
+IP.grayOf = im => { if (im.c !== 3) return im; const o = IP.img(im.w, im.h); for (let i = 0, n = im.w * im.h; i < n; i++) o.d[i] = IP.Y(im.d[3 * i], im.d[3 * i + 1], im.d[3 * i + 2]); return o; };
+IP.channel = (im, k) => { const o = IP.img(im.w, im.h); for (let i = 0, n = im.w * im.h; i < n; i++) o.d[i] = im.d[3 * i + k]; return o; };
+/* swap the first and third channel: what cv.imshow does to an RGB picture, or plt.imshow to a BGR one */
+IP.swapRB = im => { const o = IP.rgb(im.w, im.h); for (let i = 0, n = im.w * im.h; i < n; i++) { o.d[3 * i] = im.d[3 * i + 2]; o.d[3 * i + 1] = im.d[3 * i + 1]; o.d[3 * i + 2] = im.d[3 * i]; } return o; };
+
+/* ---------- colour models, as cv.cvtColor does them for 8-bit pictures ----------
+   HSV (COLOR_BGR2HSV): V = max, S = 255·(max − min)/max, H = hue in degrees / 2 (0…179), with OpenCV's own 12-bit fixed-point tables, so the
+   numbers are OpenCV's exactly. One pixel: IP.hsv1(R, G, B) → [H, S, V]; a picture: IP.toHSV(rgb) → { w, h, c: 3, d = H, S, V } */
+const SDIV = new Int32Array(256), HDIV = new Int32Array(256);
+for (let i = 1; i < 256; i++) { SDIV[i] = Math.round((255 << 12) / i); HDIV[i] = Math.round((180 << 12) / (6 * i)); }
+IP.hsv1 = (r, g, b) => { const v = Math.max(r, g, b), mn = Math.min(r, g, b), diff = v - mn, vr = v === r ? -1 : 0, vg = v === g ? -1 : 0;
+  const s = (diff * SDIV[v] + (1 << 11)) >> 12; let h = (vr & (g - b)) + (~vr & ((vg & (b - r + 2 * diff)) + (~vg & (r - g + 4 * diff))));
+  h = (h * HDIV[diff] + (1 << 11)) >> 12; if (h < 0) h += 180; return [Math.min(255, h), s, v]; };
+IP.toHSV = im => { const o = IP.rgb(im.w, im.h); for (let i = 0, n = im.w * im.h; i < n; i++) { const q = IP.hsv1(im.d[3 * i], im.d[3 * i + 1], im.d[3 * i + 2]); o.d[3 * i] = q[0]; o.d[3 * i + 1] = q[1]; o.d[3 * i + 2] = q[2]; } return o; };
+/* back from OpenCV's H (0…179), S, V (0…255) to R, G, B (the usual six-sector formula; for showing a chosen colour) */
+IP.rgb1 = (h, s, v) => { const H = ((h * 2) % 360 + 360) % 360 / 60, S = s / 255, V = v, i = Math.floor(H), f = H - i, p = V * (1 - S), q = V * (1 - S * f), t = V * (1 - S * (1 - f));
+  const k = [[V, t, p], [q, V, p], [p, V, t], [p, q, V], [t, p, V], [V, p, q]][i % 6]; return k.map(x => Math.round(x)); };
+/* YCrCb (COLOR_BGR2YCrCb): Y = 0.299R + 0.587G + 0.114B, Cr = 0.713(R − Y) + 128, Cb = 0.564(B − Y) + 128, in OpenCV's 14-bit fixed point */
+IP.ycc1 = (r, g, b) => { const Y = (r * 4899 + g * 9617 + b * 1868 + 8192) >> 14, cl = x => Math.max(0, Math.min(255, x));
+  return [Y, cl(((r - Y) * 11682 + (128 << 14) + 8192) >> 14), cl(((b - Y) * 9241 + (128 << 14) + 8192) >> 14)]; };
+/* cv.inRange(img, lo, hi): 255 where every channel lies in [lo, hi] (both ends included), else 0. Gray: numbers; colour: [a, b, c] */
+IP.inRange = (im, lo, hi) => { const o = IP.img(im.w, im.h), C = im.c === 3 ? 3 : 1, L = C === 3 ? lo : [lo], U = C === 3 ? hi : [hi];
+  for (let i = 0, n = im.w * im.h; i < n; i++) { let ok = 255; for (let k = 0; k < C; k++) { const v = im.d[i * C + k]; if (v < L[k] || v > U[k]) { ok = 0; break; } } o.d[i] = ok; } return o; };
+IP.or = (a, b) => { const o = IP.img(a.w, a.h); for (let i = 0; i < a.d.length; i++) o.d[i] = a.d[i] | b.d[i]; return o; };
+IP.and = (a, b) => { const o = IP.img(a.w, a.h); for (let i = 0; i < a.d.length; i++) o.d[i] = a.d[i] & b.d[i]; return o; };
+
+/* ---------- geometry. Points are [x, y] = [column, row], as in OpenCV. Matrices are rows of numbers ----------
+   IP.solve(A, b): Gaussian elimination with partial pivoting (small systems). */
+IP.solve = (A, b) => { const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r; [M[c], M[p]] = [M[p], M[c]]; if (Math.abs(M[c][c]) < 1e-12) return null;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; } }
+  return M.map((r, i) => r[n] / r[i]); };
+/* cv.getRotationMatrix2D(centre, angle in degrees (positive = anticlockwise on screen), scale) → 2 × 3 */
+IP.rotMat = (c, deg, s = 1) => { const a = s * Math.cos(deg * Math.PI / 180), b = s * Math.sin(deg * Math.PI / 180); return [[a, b, (1 - a) * c[0] - b * c[1]], [-b, a, b * c[0] + (1 - a) * c[1]]]; };
+/* cv.getAffineTransform(3 source points, 3 destination points) → 2 × 3; cv.getPerspectiveTransform(4, 4) → 3 × 3 with h33 = 1 */
+IP.affine3 = (src, dst) => { const A = [], b = []; src.forEach(([x, y], i) => { A.push([x, y, 1, 0, 0, 0]); b.push(dst[i][0]); A.push([0, 0, 0, x, y, 1]); b.push(dst[i][1]); });
+  const q = IP.solve(A, b); return q && [[q[0], q[1], q[2]], [q[3], q[4], q[5]]]; };
+IP.persp4 = (src, dst) => { const A = [], b = []; src.forEach(([x, y], i) => { const [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -x * u, -y * u]); b.push(u); A.push([0, 0, 0, x, y, 1, -x * v, -y * v]); b.push(v); });
+  const q = IP.solve(A, b); return q && [[q[0], q[1], q[2]], [q[3], q[4], q[5]], [q[6], q[7], 1]]; };
+/* where a point goes: 2 × 3 affine or 3 × 3 perspective */
+IP.mapPt = (M, [x, y]) => { if (M.length === 2) return [M[0][0] * x + M[0][1] * y + M[0][2], M[1][0] * x + M[1][1] * y + M[1][2]];
+  const w = M[2][0] * x + M[2][1] * y + M[2][2]; return [(M[0][0] * x + M[0][1] * y + M[0][2]) / w, (M[1][0] * x + M[1][1] * y + M[1][2]) / w]; };
+/* inverses (cv.invertAffineTransform, and a 3 × 3 inverse) */
+IP.invAffine = M => { const [[a, b, c], [d, e, f]] = M, D = a * e - b * d; return [[e / D, -b / D, (b * f - c * e) / D], [-d / D, a / D, (c * d - a * f) / D]]; };
+IP.inv3 = M => { const [[a, b, c], [d, e, f], [g, h, i]] = M, A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, D = a * A + b * B + c * C;
+  return [[A / D, -(b * i - c * h) / D, (b * f - c * e) / D], [B / D, (a * i - c * g) / D, -(a * f - c * d) / D], [C / D, -(a * h - b * g) / D, (a * e - b * d) / D]]; };
+/* cv.warpAffine / cv.warpPerspective(img, M, (w, h), flags, borderValue 0): every output pixel looks back through the inverse map
+   (no holes); 'nearest' rounds the source position, 'linear' blends 4 neighbours, positions outside take the border value
+   (OpenCV's 8-bit 'linear' works on a 1/32-pixel grid in fixed point, so a value may differ from it by 1) */
+IP.warp = (im, M, w, h, mode = 'linear', border = 0) => { const C = im.c === 3 ? 3 : 1, o = C === 3 ? IP.rgb(w, h) : IP.img(w, h), Mi = M.length === 2 ? IP.invAffine(M) : IP.inv3(M), sw = im.w, sh = im.h;
+  const px = (r, c, k) => r < 0 || c < 0 || r >= sh || c >= sw ? border : im.d[(r * sw + c) * C + k];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const [sx, sy] = IP.mapPt(Mi, [x, y]), at = (y * w + x) * C;
+    if (mode === 'nearest') { const c = Math.round(sx), r = Math.round(sy); for (let k = 0; k < C; k++) o.d[at + k] = px(r, c, k); continue; }
+    const x0 = Math.floor(sx), y0 = Math.floor(sy), ax = sx - x0, ay = sy - y0;
+    for (let k = 0; k < C; k++) o.d[at + k] = Math.round((px(y0, x0, k) * (1 - ax) + px(y0, x0 + 1, k) * ax) * (1 - ay) + (px(y0 + 1, x0, k) * (1 - ax) + px(y0 + 1, x0 + 1, k) * ax) * ay); }
+  return o; };
+
+/* ---------- a colour picture for chapter 3: parts of six colours on a gray tray, the right third in shadow (light falls to 45 %).
+   truth: the colour index of every pixel (−1 = tray). PARTS lists each part: colour key, centre, radius, R G B under full light ---------- */
+IP.synth.SORT = [{ key: 'red', rgb: [210, 35, 40] }, { key: 'orange', rgb: [235, 130, 30] }, { key: 'yellow', rgb: [230, 205, 45] }, { key: 'green', rgb: [45, 165, 75] }, { key: 'blue', rgb: [40, 90, 200] }, { key: 'purple', rgb: [130, 60, 170] }];
+IP.synth.sorting = (o = {}) => { const w = o.w || 360, h = o.h || 220, rnd = IP.rng(o.seed || 17), im = IP.rgb(w, h), truth = new Int8Array(w * h).fill(-1), S = IP.synth.SORT;
+  const P = []; [[50, 55], [130, 60], [210, 50], [290, 62], [60, 150], [145, 160], [225, 148], [305, 165], [95, 105], [255, 108]].forEach(([x, y], i) => P.push({ x, y, k: i % S.length, r: 22 + (i * 7) % 6 }));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, light = x > w * 0.64 ? 0.45 : x > w * 0.6 ? 1 - 0.55 * (x - w * 0.6) / (w * 0.04) : 1;
+    let c = null, sh = 1; for (const p of P) { const d = Math.hypot(x - p.x, y - p.y); if (d <= p.r) { c = S[p.k].rgb.map(v => v * (0.82 + 0.18 * Math.cos(d / p.r * 1.4))); truth[i] = p.k; break; } if (Math.hypot(x - p.x - 4, y - p.y - 5) <= p.r) sh = 0.8; }
+    const tray = 168 + 18 * y / h; for (let k = 0; k < 3; k++) { const v = (c ? c[k] : tray * sh) * light + 3.5 * IP.gauss(rnd); im.d[3 * i + k] = Math.round(v); } }
+  return { img: im, truth, parts: P }; };
+
+/* ---------- cv.resize(img, (w, h), interpolation) for gray or colour pictures ----------
+   'nearest' (INTER_NEAREST): source index = floor(dst · src/dst), as OpenCV (not centred);
+   'linear' (INTER_LINEAR): bilinear at x_src = (x_dst + 0.5)·scale − 0.5, clamped at the edges (OpenCV's 8-bit path uses 11-bit fixed point, so a value may differ by 1);
+   'area' (INTER_AREA): when shrinking, each output pixel is the mean of the source area it covers (partial pixels weighted); when enlarging OpenCV uses linear-like weights, here 'linear' */
+IP.resize = (im, w, h, mode = 'linear') => { const C = im.c === 3 ? 3 : 1, sw = im.w, sh = im.h, o = C === 3 ? IP.rgb(w, h) : IP.img(w, h), sx = sw / w, sy = sh / h;
+  if (mode === 'area' && (sx < 1 || sy < 1)) mode = 'linear';
+  if (mode === 'nearest') { for (let y = 0; y < h; y++) { const yy = Math.min(sh - 1, Math.floor(y * sy)); for (let x = 0; x < w; x++) { const xx = Math.min(sw - 1, Math.floor(x * sx)); for (let k = 0; k < C; k++) o.d[(y * w + x) * C + k] = im.d[(yy * sw + xx) * C + k]; } } return o; }
+  if (mode === 'linear') { for (let y = 0; y < h; y++) { let fy = (y + 0.5) * sy - 0.5; fy = Math.max(0, Math.min(sh - 1, fy)); const y0 = Math.floor(fy), y1 = Math.min(sh - 1, y0 + 1), ay = fy - y0;
+      for (let x = 0; x < w; x++) { let fx = (x + 0.5) * sx - 0.5; fx = Math.max(0, Math.min(sw - 1, fx)); const x0 = Math.floor(fx), x1 = Math.min(sw - 1, x0 + 1), ax = fx - x0;
+        for (let k = 0; k < C; k++) { const p = (r, c) => im.d[(r * sw + c) * C + k]; o.d[(y * w + x) * C + k] = Math.round((p(y0, x0) * (1 - ax) + p(y0, x1) * ax) * (1 - ay) + (p(y1, x0) * (1 - ax) + p(y1, x1) * ax) * ay); } } } return o; }
+  /* area: overlap of [x·sx, (x+1)·sx) with every source pixel */
+  for (let y = 0; y < h; y++) { const ya = y * sy, yb = (y + 1) * sy; for (let x = 0; x < w; x++) { const xa = x * sx, xb = (x + 1) * sx, acc = [0, 0, 0]; let wsum = 0;
+      for (let r = Math.floor(ya); r < Math.min(sh, Math.ceil(yb)); r++) { const wy = Math.min(yb, r + 1) - Math.max(ya, r); if (wy <= 0) continue;
+        for (let c = Math.floor(xa); c < Math.min(sw, Math.ceil(xb)); c++) { const wx = Math.min(xb, c + 1) - Math.max(xa, c); if (wx <= 0) continue; const wgt = wx * wy; wsum += wgt; for (let k = 0; k < C; k++) acc[k] += wgt * im.d[(r * sw + c) * C + k]; } }
+      for (let k = 0; k < C; k++) o.d[(y * w + x) * C + k] = Math.round(acc[k] / wsum); } }
+  return o; };
+
+/* ---------- cv.equalizeHist: lut[v] = round((cdf(v) − cdf(first non-zero)) · 255 / (N − n_first)) ---------- */
+IP.equalize = im => { const H = IP.hist(im), N = im.d.length; let i = 0; while (!H[i]) i++; const L = new Uint8ClampedArray(256);
+  if (H[i] === N) { L.fill(i); return IP.lut(im, L); } const k = 255 / (N - H[i]); let s = 0; L[i] = 0; for (let v = i + 1; v < 256; v++) { s += H[v]; L[v] = Math.round(s * k); } return IP.lut(im, L); };
+/* ---------- cv.medianBlur(img, k) for k = 3 or 5, border replicated ---------- */
+IP.median = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h), B = IP.BORDER.replicate, win = new Uint8Array(k * k);
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let n = 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) win[n++] = im.d[B(y + j, im.h) * im.w + B(x + i, im.w)];
+    win.sort(); o.d[y * im.w + x] = win[(k * k - 1) / 2]; } return o; };
+/* ---------- binary/gray morphology with a k × k square (cv.erode / cv.dilate with the default border: outside counts as "no effect") ---------- */
+IP.erode = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let m = 255;
+    for (let j = -r; j <= r; j++) { const yy = y + j; if (yy < 0 || yy >= im.h) continue; for (let i = -r; i <= r; i++) { const xx = x + i; if (xx < 0 || xx >= im.w) continue; const v = im.d[yy * im.w + xx]; if (v < m) m = v; } }
+    o.d[y * im.w + x] = m; } return o; };
+IP.dilate = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let m = 0;
+    for (let j = -r; j <= r; j++) { const yy = y + j; if (yy < 0 || yy >= im.h) continue; for (let i = -r; i <= r; i++) { const xx = x + i; if (xx < 0 || xx >= im.w) continue; const v = im.d[yy * im.w + xx]; if (v > m) m = v; } }
+    o.d[y * im.w + x] = m; } return o; };
+IP.open = (im, k = 3) => IP.dilate(IP.erode(im, k), k);
+IP.close = (im, k = 3) => IP.erode(IP.dilate(im, k), k);
+/* ---------- cv.connectedComponentsWithStats(bw, connectivity 8): label 0 = background (pixels equal to 0); objects numbered 1…n−1 in the order
+   their first pixel is met scanning row by row. stats[k] = { area, x, y, w, h, cx, cy } (cx, cy: centroid, column and row) ---------- */
+IP.label = (bw, conn = 8) => { const { w, h } = bw, L = new Int32Array(w * h), stats = [null], stack = new Int32Array(w * h);
+  const nb = conn === 4 ? [[1, 0], [-1, 0], [0, 1], [0, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+  let n = 1; let bgA = 0, bgX = 0, bgY = 0;
+  for (let i = 0; i < w * h; i++) { if (!bw.d[i]) { bgA++; bgX += i % w; bgY += (i / w) | 0; continue; } if (L[i]) continue;
+    let sp = 0, area = 0, sx = 0, sy = 0, x0 = w, y0 = h, x1 = -1, y1 = -1; stack[sp++] = i; L[i] = n;
+    while (sp) { const p = stack[--sp], x = p % w, y = (p / w) | 0; area++; sx += x; sy += y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (const [dx, dy] of nb) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const q = yy * w + xx; if (bw.d[q] && !L[q]) { L[q] = n; stack[sp++] = q; } } }
+    stats.push({ area, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, cx: sx / area, cy: sy / area }); n++; }
+  stats[0] = { area: bgA, cx: bgA ? bgX / bgA : 0, cy: bgA ? bgY / bgA : 0 }; return { n, labels: L, stats }; };
+
+/* ---------- a 5 × 7 dot font, for text drawn by code into synthetic pictures (no font files, the same in deno and in every browser) ---------- */
+const GLYPH = { '0': '01110100011001110101110011000101110', '1': '00100011000010000100001000010001110', '2': '01110100010000100010001000100011111', '3': '11111000100010000010000011000101110',
+  '4': '00010001100101010010111110001000010', '5': '11111100001111000001000011000101110', '6': '00110010001000011110100011000101110', '7': '11111000010001000100010000100001000',
+  '8': '01110100011000101110100011000101110', '9': '01110100011000101111000010001001100', 'A': '01110100011000111111100011000110001', 'B': '11110100011000111110100011000111110',
+  'C': '01110100011000010000100001000101110', 'D': '11100100101000110001100011001011100', 'E': '11111100001000011110100001000011111', 'G': '01110100011000010111100011000101111',
+  'I': '01110001000010000100001000010001110', 'K': '10001100101010011000101001001010001', 'L': '10000100001000010000100001000011111', 'M': '10001110111010110101100011000110001',
+  'N': '10001100011100110101100111000110001', 'O': '01110100011000110001100011000101110', 'P': '11110100011000111110100001000010000', 'R': '11110100011000111110101001001010001',
+  'S': '01111100001000001110000010000111110', 'T': '11111001000010000100001000010000100', 'U': '10001100011000110001100011000101110', 'X': '10001100010101000100010101000110001',
+  '/': '00001000010001000100010001000010000', '-': '00000000000000011111000000000000000', '.': '00000000000000000000000000110001100', ':': '00000011000110000000011000110000000', ' ': '00000000000000000000000000000000000' };
+IP.GLYPH = GLYPH;
+/* stamp text into a mask (Uint8Array, width w): each dot is a s × s block, one blank dot between letters; returns the width used */
+IP.text = (mask, w, h, str, x0, y0, s = 2, val = 1) => { let x = x0; for (const ch of String(str).toUpperCase()) { const g = GLYPH[ch] || GLYPH[' '];
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (g[r * 5 + c] === '1') for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) { const xx = x + c * s + i, yy = y0 + r * s + j; if (xx >= 0 && yy >= 0 && xx < w && yy < h) mask[yy * w + xx] = val; }
+    x += 6 * s; } return x - x0 - s; };
+
+/* ---------- pictures from files (browser only): decoded, drawn on a canvas, turned to gray; the long side limited to max ---------- */
+IP.fromImageEl = (el, max = 640) => { const k = Math.min(1, max / Math.max(el.naturalWidth || el.width, el.naturalHeight || el.height)), w = Math.max(1, Math.round((el.naturalWidth || el.width) * k)), h = Math.max(1, Math.round((el.naturalHeight || el.height) * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(el, 0, 0, w, h);
+  return IP.grayRGBA(c.getImageData(0, 0, w, h).data, w, h); };
+/* the same, kept in colour (R, G, B) */
+IP.fromImageElRGB = (el, max = 640) => { const k = Math.min(1, max / Math.max(el.naturalWidth || el.width, el.naturalHeight || el.height)), w = Math.max(1, Math.round((el.naturalWidth || el.width) * k)), h = Math.max(1, Math.round((el.naturalHeight || el.height) * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(el, 0, 0, w, h);
+  return IP.rgbOfRGBA(c.getImageData(0, 0, w, h).data, w, h); };
+IP.load = (src, max, rgb) => new Promise((ok, no) => { const el = new Image(); el.onload = () => ok(rgb ? IP.fromImageElRGB(el, max) : IP.fromImageEl(el, max)); el.onerror = () => no(new Error('cannot load ' + src)); el.src = src; });
+IP.fromFile = (file, max, rgb) => new Promise((ok, no) => { const u = URL.createObjectURL(file); IP.load(u, max, rgb).then(im => { URL.revokeObjectURL(u); ok(im); }, e => { URL.revokeObjectURL(u); no(e); }); });
+
+global.IP = IP;
+})(typeof window !== 'undefined' ? window : globalThis);

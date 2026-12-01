@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="2.2 — Sampling and quantization">2.2 — Sampling และ quantization</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch2_2.js?v=8"></script>
+<style>
+/* page 2.2: the readout chips that say yes / no */
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.dotrow{display:flex;flex-wrap:wrap;gap:2px 14px}
+.dotrow span{white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Sampling และ quantization: จากภาพต่อเนื่องเป็นตัวเลข <span class="en">Sampling and quantization — from a continuous scene to numbers</span></h1>
+<h1 data-l="en">Sampling and quantization <span class="en">From a continuous scene to numbers</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 236" role="img" aria-label="a continuous brightness curve, ten sample positions, eight quantization levels, and the staircase of sampled and quantized values">
+      <rect x="40" y="30" width="360" height="160" fill="var(--panel2)" stroke="var(--line)"/>
+      <g stroke="var(--muted)" stroke-width="0.8" stroke-dasharray="2 4" opacity=".8"><line x1="40" y1="169.9" x2="400" y2="169.9"/><line x1="40" y1="149.8" x2="400" y2="149.8"/><line x1="40" y1="129.8" x2="400" y2="129.8"/><line x1="40" y1="109.7" x2="400" y2="109.7"/><line x1="40" y1="89.6" x2="400" y2="89.6"/><line x1="40" y1="69.5" x2="400" y2="69.5"/><line x1="40" y1="49.5" x2="400" y2="49.5"/></g>
+      <g stroke="var(--line)" stroke-width="1"><line x1="58" y1="30" x2="58" y2="190"/><line x1="94" y1="30" x2="94" y2="190"/><line x1="130" y1="30" x2="130" y2="190"/><line x1="166" y1="30" x2="166" y2="190"/><line x1="202" y1="30" x2="202" y2="190"/><line x1="238" y1="30" x2="238" y2="190"/><line x1="274" y1="30" x2="274" y2="190"/><line x1="310" y1="30" x2="310" y2="190"/><line x1="346" y1="30" x2="346" y2="190"/><line x1="382" y1="30" x2="382" y2="190"/></g>
+      <polyline fill="none" stroke="var(--muted)" stroke-width="2" points="40.0,92.6 49.0,79.0 58.0,66.9 67.0,57.3 76.0,50.9 85.0,48.2 94.0,49.0 103.0,53.1 112.0,59.7 121.0,67.9 130.0,76.7 139.0,85.0 148.0,92.1 157.0,97.2 166.0,100.1 175.0,101.0 184.0,100.1 193.0,98.3 202.0,96.3 211.0,95.2 220.0,95.7 229.0,98.5 238.0,103.8 247.0,111.8 256.0,121.8 265.0,133.3 274.0,145.3 283.0,156.7 292.0,166.3 301.0,173.2 310.0,176.8 319.0,176.6 328.0,172.7 337.0,165.5 346.0,155.7 355.0,144.3 364.0,132.4 373.0,121.1 382.0,111.4 391.0,103.8 400.0,98.8"/>
+      <g stroke="var(--accent)" stroke-width="3" stroke-linecap="square"><line x1="40" y1="59.5" x2="76" y2="59.5"/><line x1="76" y1="39.4" x2="112" y2="39.4"/><line x1="112" y1="79.6" x2="148" y2="79.6"/><line x1="148" y1="99.6" x2="184" y2="99.6"/><line x1="184" y1="99.6" x2="220" y2="99.6"/><line x1="220" y1="99.6" x2="256" y2="99.6"/><line x1="256" y1="139.8" x2="292" y2="139.8"/><line x1="292" y1="180" x2="328" y2="180"/><line x1="328" y1="159.9" x2="364" y2="159.9"/><line x1="364" y1="119.7" x2="400" y2="119.7"/></g>
+      <g fill="var(--ink)"><circle cx="58" cy="66.9" r="3.4"/><circle cx="94" cy="49" r="3.4"/><circle cx="130" cy="76.7" r="3.4"/><circle cx="166" cy="100.1" r="3.4"/><circle cx="202" cy="96.3" r="3.4"/><circle cx="238" cy="103.8" r="3.4"/><circle cx="274" cy="145.3" r="3.4"/><circle cx="310" cy="176.8" r="3.4"/><circle cx="346" cy="155.7" r="3.4"/><circle cx="382" cy="111.4" r="3.4"/></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)"><text x="34" y="194" text-anchor="end">0</text><text x="34" y="34" text-anchor="end">255</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" font-weight="600">
+        <text x="220" y="210" text-anchor="middle" fill="var(--ink)" data-l="th">sampling: วัดที่ 10 ตำแหน่ง (เส้นตั้ง)</text><text x="220" y="210" text-anchor="middle" fill="var(--ink)" data-l="en">sampling: 10 positions (upright lines)</text>
+        <text x="220" y="226" text-anchor="middle" fill="var(--accent)" data-l="th">quantization: ปัดเป็น 8 ระดับ (k = 3 บิต)</text><text x="220" y="226" text-anchor="middle" fill="var(--accent)" data-l="en">quantization: rounded to 8 levels (k = 3 bits)</text>
+        <text x="404" y="112" fill="var(--muted)" font-size="11" font-weight="400">Δ</text></g>
+    </svg>
+    <figcaption data-l="th">เส้นเทาคือความสว่างต่อเนื่องตามแนวหนึ่งของฉาก จุดดำคือค่าที่วัดได้ ณ ตำแหน่งสุ่มตัวอย่าง เส้นฟ้าคือค่าหลังปัดให้เหลือ 8 ระดับ (เส้นประแนวนอนคือขอบของแต่ละระดับ ห่างกัน Δ)</figcaption>
+    <figcaption data-l="en">The gray curve is the continuous brightness along one line of a scene; the black dots are the values measured at the sample positions; the blue steps are those values rounded to 8 levels (the dashed lines are the level boundaries, Δ apart).</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">ฉากจริงต่อเนื่องทั้งในตำแหน่งและในความสว่าง แต่คอมพิวเตอร์เก็บได้เฉพาะตัวเลขจำนวนจำกัด การแปลงจึงมีสองขั้น: <b>sampling</b> คือการวัดเฉพาะบางตำแหน่ง (ทำให้พิกัดเป็นตัวเลข) และ <b>quantization</b> คือการปัดความสว่างที่วัดได้ให้เหลือระดับจำนวนจำกัด (ทำให้ค่าเป็นตัวเลข) ผลคือเมทริกซ์ \(M \times N\) ของจำนวนเต็มที่มี \(L = 2^k\) ระดับ</p>
+    <p class="sub" data-l="th">จำนวนตัวอย่างกำหนด<b>ความละเอียดเชิงพื้นที่</b> (spatial resolution) ถ้าน้อยไป รายละเอียดเล็กหายไปหรือกลายเป็นลายปลอม (aliasing) จำนวนบิตกำหนด<b>ความละเอียดของความสว่าง</b> (intensity resolution) ถ้าน้อยไป บริเวณเรียบกลายเป็นแถบขั้นบันได (false contouring) และทั้งสองอย่างกำหนดขนาดข้อมูล \(b = M \cdot N \cdot k\) บิต</p>
+    <p class="sub" data-l="en">A real scene is continuous in position and in brightness, but a computer can keep only a finite set of numbers. The conversion has two steps: <b>sampling</b> measures the scene at some positions only (it makes the coordinates numbers), and <b>quantization</b> rounds each measured brightness to one of a finite set of levels (it makes the values numbers). The result is an \(M \times N\) matrix of integers with \(L = 2^k\) levels.</p>
+    <p class="sub" data-l="en">The number of samples sets the <b>spatial resolution</b>: too few, and small details vanish or turn into false patterns (aliasing). The number of bits sets the <b>intensity resolution</b>: too few, and smooth areas break into staircase bands (false contouring). Together they set the size of the data, \(b = M \cdot N \cdot k\) bits.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>Sampling</b> ทำให้พิกัดเป็นตัวเลข: ภาพมี \(M\) แถว \(N\) คอลัมน์ ยิ่งมากยิ่งเห็นรายละเอียดเล็ก <b>Quantization</b> ทำให้ค่าเป็นตัวเลข: \(k\) บิตให้ \(L = 2^k\) ระดับ ภาพ 8 บิตมี 256 ระดับ (0–255)</li>
+  <li>ตัว quantize ของหน้านี้: ขั้น \(\Delta = 2^{8-k}\) ระดับที่ \(n = \lfloor v/\Delta \rfloor\) แสดงที่กึ่งกลางของช่อง \(n\Delta + \Delta/2\) จึงคลาดเคลื่อนไม่เกิน \(\Delta/2\) ใน NumPy: <code>q = (img // step) * step + step // 2</code></li>
+  <li><b>ทฤษฎีการสุ่มตัวอย่าง</b>: รายละเอียดที่ละเอียดที่สุดต้องได้อย่างน้อย <b>2 ตัวอย่างต่อหนึ่งคาบ</b> ถ้าน้อยกว่า จะเห็นลายปลอมที่คาบผิด (aliasing, moiré) เวลาย่อภาพด้วย <code>cv.resize</code> ใช้ <code>cv.INTER_AREA</code> ซึ่งเฉลี่ยก่อนเก็บตัวอย่าง ลายปลอมจึงจางลงมาก</li>
+  <li>บิตน้อยเกินทำให้เกิด <b>false contouring</b>: ขอบปลอมในบริเวณที่ความสว่างค่อย ๆ เปลี่ยน ขนาดข้อมูลตามทฤษฎีคือ \(b = M \cdot N \cdot k\) บิต (ภาพสีคูณ 3) แต่ใน OpenCV ภาพ <code>uint8</code> ใช้ 1 ไบต์ต่อพิกเซลต่อช่องเสมอ</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Sampling</b> makes the coordinates numbers: the picture has \(M\) rows and \(N\) columns, and more of them show smaller detail. <b>Quantization</b> makes the values numbers: \(k\) bits give \(L = 2^k\) levels; an 8-bit picture has 256 (0–255).</li>
+  <li>This page's quantizer: step \(\Delta = 2^{8-k}\), level \(n = \lfloor v/\Delta \rfloor\), shown at the centre of its bin, \(n\Delta + \Delta/2\), so the error is at most \(\Delta/2\). In NumPy: <code>q = (img // step) * step + step // 2</code>.</li>
+  <li><b>The sampling theorem</b>: the finest detail needs at least <b>2 samples per period</b>. With fewer, false patterns of the wrong period appear (aliasing, moiré). To shrink a picture with <code>cv.resize</code>, use <code>cv.INTER_AREA</code>, which averages before it samples, so false patterns fade.</li>
+  <li>Too few bits give <b>false contouring</b>: false edges where the brightness changes slowly. The theoretical size is \(b = M \cdot N \cdot k\) bits (×3 for colour), but in OpenCV a <code>uint8</code> picture always takes 1 byte per pixel per channel.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>sampling และ quantization</a><a href="#ex2"><b>2</b>ย่อภาพและ aliasing</a><a href="#ex3"><b>3</b>จำนวนบิต ขอบปลอม และขนาดข้อมูล</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Sampling and quantization</a><a href="#ex2"><b>2</b>Shrinking and aliasing</a><a href="#ex3"><b>3</b>Bits, false contours and size</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">จากฉากต่อเนื่องเป็นตัวอย่างและระดับ</h2><h2 data-l="en">From a continuous scene to samples and levels</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 · สไลด์ Pre-processing หน้า 6 · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Gonzalez 4e section 2.4 · Pre-processing slides p. 6 · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv1t" class="grab"></canvas></div>
+      <div class="views"><div><canvas id="cv1i"></canvas><div class="vcap" data-l="th">ภาพที่ได้ (ขยายให้เห็นทุกพิกเซล) · เส้นชมพูคือแถวที่กราฟด้านขวาแสดง</div><div class="vcap" data-l="en">The picture (enlarged to show every pixel) · the pink line is the row plotted on the right</div></div>
+        <div><canvas id="cv1p"></canvas><div class="vcap" data-l="th">ตามแถว: เส้นเทาคือฉากต่อเนื่อง จุดดำคือตัวอย่าง (8 บิต) ขั้นสีฟ้าคือค่าหลัง quantize</div><div class="vcap" data-l="en">Along the row: gray, the continuous scene; black dots, the samples (8 bits); blue steps, the values after quantization</div></div></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">ฉากเป็นสูตรคณิตศาสตร์ (ต่อเนื่อง): พื้นไล่ระดับ ลูกบอลสว่าง แถบสว่างแคบ ๆ และช่องมืด ภาพวัดที่กึ่งกลางของแต่ละพิกเซล N คอลัมน์ × M แถว (M = 0.625 N) แล้ว quantize เป็น k บิต ภาพสามมิติใช้ความสว่างเป็นความสูง: ตัวอย่างน้อยเห็นเป็นก้อนใหญ่ บิตน้อยเห็นเป็นขั้นบันได</div>
+      <div class="simnote" data-l="en">The scene is a formula (continuous): a gradient, a bright ball, a narrow bright stripe and a dark notch. It is measured at the centre of each of N columns × M rows (M = 0.625 N), then quantized to k bits. The 3-D view uses brightness as height: few samples show as big blocks, few bits as terraces.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพ 8 บิต (ค่า 0–255) ถูก quantize เหลือ \(k = 3\) บิตด้วย \(\Delta = 2^{8-k}\), \(n = \lfloor v/\Delta \rfloor\) และแสดงที่ \(n\Delta + \Delta/2\) จะมีกี่ระดับ \(L\) ขั้นระหว่างระดับ \(\Delta\) เท่าไร และค่าที่แสดงคลาดจากค่าเดิมได้มากที่สุดเท่าไร</div>
+        <div data-l="en">An 8-bit picture (values 0–255) is quantized to \(k = 3\) bits with \(\Delta = 2^{8-k}\), \(n = \lfloor v/\Delta \rfloor\), shown at \(n\Delta + \Delta/2\). How many levels \(L\) are there, what is the step \(\Delta\), and how far can a shown value be from the original at most?</div></div>
+      <div id="code1"></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ย่อภาพ: ตัวอย่างน้อยเกินทำให้เห็นลายปลอม</h2><h2 data-l="en">Shrinking: too few samples make false patterns</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 (spatial resolution) และ 4.5 (aliasing) · ลากเส้นแบ่ง ◀▶ เพื่อเทียบสองวิธี</div><div class="src" data-l="en">Gonzalez 4e sections 2.4 (spatial resolution) and 4.5 (aliasing) · drag the ◀▶ divider to compare the two methods</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <div class="vcap" data-l="th">ภาพย่อด้วยตัวประกอบ s แล้วขยายกลับเพื่อดู (ทุกพิกเซลของภาพย่อเป็นสี่เหลี่ยม) · ซ้าย: INTER_NEAREST · ขวา: INTER_AREA</div><div class="vcap" data-l="en">The picture shrunk by s and enlarged back to look at (each pixel of the small picture is a square) · left: INTER_NEAREST · right: INTER_AREA</div>
+      <canvas id="cv2p"></canvas>
+      <div class="vcap" data-l="th">แถวกลางของแผงลายเส้นในภาพย่อ: ชมพู = INTER_NEAREST, ฟ้า = INTER_AREA (แกนนอน: พิกเซลของภาพย่อ)</div><div class="vcap" data-l="en">The middle row of the stripe panel in the small picture: pink = INTER_NEAREST, blue = INTER_AREA (across: pixels of the small picture)</div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
+      <div class="simnote" data-l="th">ภาพต้นฉบับ 480 × 300 สร้างด้วยโค้ด: ซ้ายเป็น zone plate (วงที่ถี่ขึ้นเรื่อย ๆ จากกลางออกไป) ขวาบนเป็นลายเส้นรูปคลื่นไซน์คาบ 6 พิกเซล ขวาล่างเป็นตัวอักษรและไม้บรรทัดขีดทุก 4 พิกเซล ค่า "คาบที่เห็น" วัดจากความถี่เด่นของแถวลายเส้นในภาพย่อ</div>
+      <div class="simnote" data-l="en">A 480 × 300 picture drawn by code: on the left a zone plate (rings getting finer from the centre out); top right, sine stripes with a 6-pixel period; bottom right, letters and a ruler with a mark every 4 pixels. "Period seen" is measured from the strongest frequency of the stripe row in the small picture.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพมีลายเส้นคาบ 6 พิกเซล ต้องการย่อภาพด้วยตัวประกอบ \(s\) (ภาพเล็กลง \(s\) เท่าทั้งสองด้าน) <b>(ก)</b> \(s\) มากที่สุดเท่าไรที่ลายเส้นยังได้อย่างน้อย 2 ตัวอย่างต่อคาบ <b>(ข)</b> ถ้าต้องย่อมากกว่านั้น ควรใช้ interpolation แบบใดของ <code>cv.resize</code></div>
+        <div data-l="en">A picture has stripes with a 6-pixel period and is to be shrunk by a factor \(s\) (\(s\) times smaller each way). <b>(a)</b> What is the largest \(s\) that still gives at least 2 samples per period of the stripes? <b>(b)</b> If it must be shrunk more, which interpolation of <code>cv.resize</code> should be used?</div></div>
+      <div id="code2"></div>
+      <div id="ask2a"></div><div id="ask2b"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">จำนวนบิต ขอบปลอม และขนาดข้อมูล</h2><h2 data-l="en">Bits, false contours and the size of the data</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 (intensity resolution, สมการ b = M·N·k) · ลากเส้นแบ่งเพื่อเทียบ 8 บิตกับ k บิต</div><div class="src" data-l="en">Gonzalez 4e section 2.4 (intensity resolution, b = M·N·k) · drag the divider to compare 8 bits with k bits</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: 8 บิต · ขวา: k บิต · เส้นชมพูคือแถวของกราฟด้านล่าง</div><div class="vcap" data-l="en">Left: 8 bits · right: k bits · the pink line is the row of the plot below</div></div>
+        <div><canvas id="cv3h"></canvas><div class="vcap" data-l="th">histogram ของภาพ k บิต: เหลือแท่งได้ไม่เกิน 2^k แท่ง</div><div class="vcap" data-l="en">Histogram of the k-bit picture: at most 2^k bars are left</div></div></div>
+      <canvas id="cv3p"></canvas>
+      <div class="vcap" data-l="th">ตามแถวที่ผ่านกลางลูกบอล: เทา = 8 บิต, ฟ้า = k บิต (ขั้นบันไดคือขอบปลอม)</div><div class="vcap" data-l="en">Along the row through the middle of the ball: gray = 8 bits, blue = k bits (the steps are the false contours)</div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ลูกบอลที่ส่องแสงจากซ้ายบนบนพื้นไล่ระดับ (360 × 240 สร้างด้วยโค้ด ไม่มีสัญญาณรบกวน) ความสว่างเปลี่ยนช้า ๆ ทั่วทั้งภาพ จึงเห็นขอบปลอมได้ชัดเมื่อบิตน้อย</div>
+      <div class="simnote" data-l="en">A ball lit from the top left on a gradient (360 × 240, drawn by code, no noise). The brightness changes slowly everywhere, so false contours show clearly with few bits.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพเทาขนาด 1024 × 1024 พิกเซล 8 บิต <b>(ก)</b> ตามทฤษฎี \(b = M \cdot N \cdot k\) ภาพนี้มีกี่บิต <b>(ข)</b> ภาพสี RGB ขนาดเดียวกัน 8 บิตต่อช่อง ใช้กี่ไบต์ <b>(ค)</b> ถ้าลดเหลือ 3 บิต ภาพที่มีบริเวณเรียบจะเห็นอะไร</div>
+        <div data-l="en">A 1024 × 1024 gray picture of 8 bits. <b>(a)</b> In theory, \(b = M \cdot N \cdot k\): how many bits is it? <b>(b)</b> How many bytes is an RGB colour picture of the same size, 8 bits per channel? <b>(c)</b> Cut to 3 bits, what shows up in smooth areas?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>หน้า 2.3 ดูชนิดของภาพ (ไบนารี เทา สี) ซึ่งต่างกันที่จำนวนบิตและจำนวนช่องของแต่ละพิกเซล การขยายภาพ (ประมาณค่าระหว่างพิกเซลด้วย nearest, bilinear, bicubic) อยู่ในบทที่ 3 ส่วนคำอธิบาย aliasing ด้วยความถี่ของภาพ (ทำไมต้องสองตัวอย่างต่อคาบ) อยู่ในบทที่ 8 โดเมนความถี่</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Page 2.3 looks at the kinds of picture (binary, gray, colour), which differ in the bits and channels of each pixel. Enlarging a picture (estimating values between pixels: nearest, bilinear, bicubic) is chapter 3; the explanation of aliasing through image frequencies (why two samples per period) is chapter 8, the frequency domain.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), sq = CH2.sq;
+const narrow = (cam, W, H, base = 0.56) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const near = (a, b, e) => Math.abs(a - b) <= e, fmt = n => n.toLocaleString('en-US');
+
+/* ================= 1: samples and levels ================= */
+const S1 = { N: 40, k: 6, step: 0, cam: { az: -104, el: 36, dist: 4.3, tgt: [0, 0.05, 0.12], fov: 30 } }; let D1 = {};
+const calc1 = () => { const im = sq.sample(S1.N), q = sq.quant(im, S1.k), p = sq.profile(S1.N);
+  if (GL) { if (D1.mesh) G3.free(D1.mesh); const up = Math.max(1, Math.floor(150 / S1.N)), big = IP.resize(q, S1.N * up, q.h * up, 'nearest');
+    D1.mesh = G3.terrain(big, { size: 2.4, hz: 0.45, col: v => { const g = 0.12 + 0.85 * v / 255; return [g * 0.95, g * 0.97, g, 1]; } }); D1.up = up; D1.big = big; }
+  Object.assign(D1, { im, q, p }); st1t && st1t.redraw(); st1i.redraw(); st1p.redraw(); read1(); code1(); };
+const st1t = GL ? IPW.stage(el('cv1t'), { aspect: 0.5, maxH: 340, minH: 210, draw: (c, W, H, st) => { if (!D1.mesh) return; const m = D1.mesh, pj = IPW.gl(c, st, [{ m }], narrow(S1.cam, W, H, 0.5));
+  const w = D1.big.w, kk = (m.span[1] - m.span[0]) / Math.max(1, w - 1), ru = sq.row(S1.N) * D1.up + Math.floor(D1.up / 2);
+  c.strokeStyle = C().accent2; c.lineWidth = 2; c.beginPath(); let on = false;
+  for (let x = 0; x < w; x++) { const q = pj([m.span[0] + x * kk, m.span[3] - ru * kk, m.Z(D1.big.d[ru * w + x]) + 0.01]); if (!q) continue; if (on) c.lineTo(q[0], q[1]); else { c.moveTo(q[0], q[1]); on = true; } } c.stroke();
+  IPW.chip(c, 8, 8, `${S1.N} × ${sq.rows(S1.N)} ${t('พิกเซล', 'pixels')} · ${S1.k} ${t('บิต', 'bits')} = ${sq.levels(S1.k)} ${t('ระดับ', 'levels')}`, { col: C().accent }); } }) : null;
+if (GL) G3.orbit(el('cv1t'), S1.cam, () => st1t.redraw()); else el('cv1t').parentElement.style.display = 'none';
+const st1i = IPW.stage(el('cv1i'), { aspect: 0.66, maxH: 280, minH: 150, draw: (c, W, H) => { if (!D1.q) return; c.fillStyle = C().panel2; c.fillRect(0, 0, W, H);
+  const B = IPW.fit(D1.q.w, D1.q.h, 6, 6, W - 12, H - 12); c.imageSmoothingEnabled = false; c.drawImage(IPW.canvasOf(D1.q), B.x, B.y, B.w, B.h);
+  const y = B.y + (sq.row(S1.N) + 0.5) * B.h / D1.q.h; c.strokeStyle = C().accent2; c.lineWidth = 2; c.beginPath(); c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); c.stroke(); } });
+const st1p = IPW.stage(el('cv1p'), { aspect: 0.66, maxH: 280, minH: 170, draw: (c, W, H) => { if (!D1.p) return; const CC = C(), x0 = 32, x1 = W - 8, y0 = 10, y1 = H - 22, X = s => x0 + s * (x1 - x0), Y = v => y1 - v / 255 * (y1 - y0), N = S1.N, k = S1.k;
+  c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.strokeStyle = CC.line; c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  if (k <= 5) { c.strokeStyle = CC.muted; c.globalAlpha = 0.5; c.setLineDash([2, 4]); for (let n = 1; n < sq.levels(k); n++) { const y = Y(n * sq.step(k)); c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke(); } c.setLineDash([]); c.globalAlpha = 1; }
+  if (N <= 48) { c.strokeStyle = CC.line; c.lineWidth = 1; for (let i = 0; i < N; i++) { const x = X(D1.p.s[i]); c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); } }
+  c.fillStyle = CC.warn; c.globalAlpha = 0.18; c.fillRect(X(sq.STRIPE.u - sq.STRIPE.half), y0, Math.max(1.5, X(sq.STRIPE.u + sq.STRIPE.half) - X(sq.STRIPE.u - sq.STRIPE.half)), y1 - y0); c.globalAlpha = 1;
+  c.strokeStyle = CC.muted; c.lineWidth = 1.6; c.beginPath(); for (let i = 0; i <= 800; i++) { const s = i / 800, y = Y(sq.scene(s, D1.p.v)); if (i) c.lineTo(X(s), y); else c.moveTo(X(s), y); } c.stroke();
+  c.strokeStyle = CC.accent; c.lineWidth = 2.6; c.beginPath(); for (let i = 0; i < N; i++) { const y = Y(sq.recon(D1.p.f[i], k)); if (i) c.lineTo(X(i / N), y); else c.moveTo(X(0), y); c.lineTo(X((i + 1) / N), y); } c.stroke();
+  if (N <= 80) { c.fillStyle = CC.ink; D1.p.f.forEach((v, i) => { c.beginPath(); c.arc(X(D1.p.s[i]), Y(v), N <= 32 ? 3.2 : 2.2, 0, 7); c.fill(); }); }
+  c.fillStyle = CC.muted; c.font = IPW.mono(10.5); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 128, 255].forEach(v => c.fillText(String(v), x0 - 4, Y(v)));
+  c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(t('ตำแหน่งตามแถว', 'position along the row'), (x0 + x1) / 2, y1 + 5);
+  c.fillStyle = CC.warn; c.font = IPW.font(11, 700); c.fillText(t('แถบแคบ', 'stripe'), X(sq.STRIPE.u), y0 + 2); } });
+const ctl1 = el('ctl1');
+const sN1 = ui.slider(ctl1, { id: 'sN1', label: t('จำนวนตัวอย่างต่อแถว N', 'samples per row N'), min: 4, max: 160, step: 1, value: S1.N, fmt: v => String(v), oninput: v => { S1.N = v; calc1(); } });
+const sK1 = ui.slider(ctl1, { id: 'sK1', label: t('จำนวนบิต k', 'bits k'), min: 1, max: 8, step: 1, value: S1.k, fmt: v => `${v} (L = ${2 ** v})`, oninput: v => { S1.k = v; calc1(); } });
+const read1 = () => { const k = S1.k, hit = sq.hitsStripe(S1.N);
+  el('ro1').innerHTML = `<div class="dotrow"><span>${t('ตัวอย่าง', 'samples')} <b>${S1.N} × ${sq.rows(S1.N)} = ${fmt(S1.N * sq.rows(S1.N))}</b></span><span>L = 2<sup>${k}</sup> = <b>${sq.levels(k)}</b> ${t('ระดับ', 'levels')}</span><span>Δ = <b>${sq.step(k)}</b></span><span>${t('คลาดได้มากสุด', 'largest error')} Δ/2 = <b>${sq.maxErr(k)}</b></span>` +
+    `<span>${t('แถบแคบ', 'narrow stripe')}: <span class="${hit ? 'ok' : 'no'}">${hit ? t('มีตัวอย่างตกบนแถบ ✓', 'a sample lands on it ✓') : t('ไม่มีตัวอย่างตกบนแถบ ✗', 'no sample lands on it ✗')}</span></span></div>`; };
+const code1 = IPW.code(el('code1'), () => [`import cv2 as cv`, `N, M, k = ⟦${S1.N}⟧, ⟦${sq.rows(S1.N)}⟧, ⟦${S1.k}⟧`, `img = cv.resize(scene, (N, M), interpolation=cv.INTER_NEAREST)   # sampling (scene: a very fine picture)`,
+  `step = 2 ** (8 - k)                        # Δ = ⟦${sq.step(S1.k)}⟧`, `q = (img // step) * step + step // 2        # quantization: ⟦${sq.levels(S1.k)}⟧ ${t('ระดับ', 'levels')}`]);
+calc1();
+LS.ask(el('ask1'), { fields: [{ label: 'L =', ok: x => x === 8, w: 3.5 }, { label: 'Δ =', ok: x => x === 32, w: 3.5 }, { label: t('คลาดมากสุด =', 'largest error ='), ok: x => x === 16, w: 3.5 }],
+  check: v => v[0] === 3 ? t('k คือจำนวนบิต จำนวนระดับคือ L = 2^k', 'k is the number of bits; the number of levels is L = 2^k') : v[1] === 36 || near(v[1], 255 / 7, 0.1) ? t('หน้านี้ใช้ Δ = 2^(8−k) = 256 / 8 ไม่ใช่ 255/7', 'This page uses Δ = 2^(8−k) = 256 / 8, not 255/7') : v[2] === 32 ? t('ค่าแสดงที่กึ่งกลางช่อง จึงคลาดได้ไม่เกินครึ่งขั้น', 'The value is shown at the centre of its bin, so it is off by at most half a step') : '' });
+const put1 = k => { [S1.N, S1.k] = k === 1 ? [16, 8] : k === 2 ? [64, 8] : [64, 3]; sN1.set(S1.N); sK1.set(S1.k); G3.home(S1.cam); calc1(); };
+const ex100 = sq.recon(100, 3);
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.N = 40; S1.k = 6; sN1.set(40); sK1.set(6); calc1(); } }, steps: [
+  { why: t('<b>Sampling</b> (N = 16, 8 บิต): วัดความสว่างเพียง 16 ตำแหน่งต่อแถว ที่กึ่งกลางของแต่ละพิกเซล แต่ละพิกเซลแทนทั้งช่องด้วยค่าเดียว แถบสว่างแคบ ๆ (กว้างไม่ถึงหนึ่งพิกเซล) ตกอยู่ระหว่างตัวอย่างจึง<b>หายไปทั้งแถบ</b> ในภาพสามมิติเห็นเป็นก้อนใหญ่', '<b>Sampling</b> (N = 16, 8 bits): the brightness is measured at only 16 positions per row, at the centre of each pixel, and each pixel stands for its whole cell with one value. The narrow bright stripe (under a pixel wide) falls between samples and <b>vanishes</b>; the 3-D view shows big blocks.') },
+  { why: t('<b>ตัวอย่างมากขึ้น</b> (N = 64): ระยะระหว่างตัวอย่างแคบกว่าแถบ จึงมีตัวอย่างตกบนแถบ และขอบของลูกบอลคมขึ้น จำนวนตัวอย่างคือความละเอียดเชิงพื้นที่ (spatial resolution)', '<b>More samples</b> (N = 64): the spacing is now narrower than the stripe, so a sample lands on it, and the edge of the ball is sharper. The number of samples is the spatial resolution.') },
+  { why: t('<b>Quantization</b> (k = 3): ช่วง 0–255 ถูกแบ่งเป็น \\(L = 2^3 = 8\\) ช่อง กว้างช่องละ \\(\\Delta = 2^{8-3} = 32\\) ทุกค่าในช่องเดียวกันแสดงเป็นค่ากึ่งกลางช่อง กราฟกลายเป็นขั้นบันได ภาพสามมิติกลายเป็นขั้นลานดิน', '<b>Quantization</b> (k = 3): 0–255 is cut into \\(L = 2^3 = 8\\) bins, each \\(\\Delta = 2^{8-3} = 32\\) wide; every value in a bin is shown as the bin\'s centre. The plot becomes a staircase, the 3-D view terraces.'),
+    tex: 'L = 2^k = 8, \\qquad \\Delta = 2^{8-k} = 32, \\qquad n = \\left\\lfloor \\tfrac{v}{32} \\right\\rfloor' },
+  { why: t(`<b>ความคลาดเคลื่อน</b>: เช่น v = 100 อยู่ช่อง n = 3 (96–127) แสดงเป็น 3·32 + 16 = ${ex100} คลาด 12 ค่าที่คลาดมากที่สุดอยู่ที่ขอบช่อง เช่น v = 96 แสดงเป็น 112 คลาด 16 = Δ/2`, `<b>The error</b>: v = 100, say, is in bin n = 3 (96–127) and is shown as 3·32 + 16 = ${ex100}, off by 12. The largest error is at the edge of a bin: v = 96 is shown as 112, off by 16 = Δ/2.`),
+    tex: '|v - (n\\Delta + \\Delta/2)| \\le \\tfrac{\\Delta}{2} = 16' } ],
+  answer: t('L = <b>8</b> ระดับ · Δ = <b>32</b> · คลาดได้มากสุด <b>16</b>', 'L = <b>8</b> levels · Δ = <b>32</b> · largest error <b>16</b>') });
+
+/* ================= 2: shrinking and aliasing ================= */
+const FINE = sq.fine(), S2 = { i: 1, step: 0 }; let D2 = {};
+const sOf = () => sq.SHRINK[S2.i];
+const calc2 = () => { const s = sOf(), a = sq.shrink(FINE, s, 'nearest'), b = sq.shrink(FINE, s, 'area'), ra = sq.stripeRow(a), rb = sq.stripeRow(b), pa = sq.period(ra), pb = sq.period(rb);
+  D2 = { s, a, b, ra, rb, A: IP.resize(a, FINE.w, FINE.h, 'nearest'), Bm: IP.resize(b, FINE.w, FINE.h, 'nearest'), pa: pa ? pa * FINE.w / a.w : 0, pb: pb ? pb * FINE.w / b.w : 0, ca: sq.contrast(ra), cb: sq.contrast(rb) };
+  w2.redraw(); p2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.625, maxH: 380, get: () => ({ a: D2.A, b: D2.Bm, la: 'INTER_NEAREST', lb: 'INTER_AREA' }), loupeTitle: () => t('ค่าในภาพที่ขยายกลับ', 'values after enlarging back') });
+const p2 = IPW.lines(el('cv2p'), { aspect: 0.32, maxH: 200, get: () => D2.ra ? { n: D2.ra.length, series: [{ v: D2.ra, col: C().accent2, w: 2, text: 'INTER_NEAREST' }, { v: D2.rb, col: C().accent, w: 2, text: 'INTER_AREA' }], xLabel: t('พิกเซลของภาพย่อ', 'pixels of the small picture') } : null });
+const sl2 = ui.slider(el('ctl2'), { id: 'sl2', label: t('ย่อด้วยตัวประกอบ s', 'shrink factor s'), min: 0, max: sq.SHRINK.length - 1, step: 1, value: S2.i, fmt: v => `${sq.SHRINK[v]} (${sq.small(sq.SHRINK[v]).join(' × ')})`, oninput: v => { S2.i = v; calc2(); } });
+const pr = (p, c) => p ? `${p.toFixed(1)} px · ${t('ความต่าง', 'contrast')} ${Math.round(c * 100)} %` : t('ไม่เหลือลาย (เรียบ)', 'no stripes left (flat)');
+const read2 = () => { const s = D2.s, pp = sq.perPeriod(s), ok = pp >= 2 - 1e-9, fa = D2.pa && Math.abs(D2.pa - 6) < 0.3;
+  el('ro2').innerHTML = `<div class="dotrow"><span>s = <b>${s}</b> → ${D2.a.w} × ${D2.a.h}</span><span>${t('ตัวอย่างต่อคาบ', 'samples per period')} 6 / ${s} = <b>${pp.toFixed(2)}</b> <span class="${ok ? 'ok' : 'no'}">${ok ? '≥ 2 ✓' : '< 2 ✗'}</span></span></div>` +
+    `<div>${t('คาบที่เห็น', 'period seen')} (${t('คาบจริง', 'true period')} 6 px): <b style="color:var(--accent2)">NEAREST</b> ${pr(D2.pa, D2.ca)} ${D2.pa && !fa ? `<span class="no">${t('ลายปลอม', 'false pattern')}</span>` : ''} · <b style="color:var(--accent)">AREA</b> ${pr(D2.pb, D2.cb)}</div>`; };
+const code2 = IPW.code(el('code2'), () => [`w, h = ⟦${D2.a ? D2.a.w : ''}⟧, ⟦${D2.a ? D2.a.h : ''}⟧                    # 480 × 300 ÷ ⟦${sOf()}⟧`, `small_n = cv.resize(img, (w, h), interpolation=cv.INTER_NEAREST)`, `small_a = cv.resize(img, (w, h), interpolation=cv.INTER_AREA)`,
+  `look = cv.resize(small_n, (480, 300), interpolation=cv.INTER_NEAREST)   # ${t('ขยายกลับเพื่อดูเท่านั้น', 'enlarged only to look at')}`]);
+calc2();
+LS.ask(el('ask2a'), { fields: [{ label: t('(ก) s มากที่สุด =', '(a) largest s ='), ok: x => x === 3, w: 3.5 }],
+  check: v => v[0] === 6 ? t('s = 6 ได้ตัวอย่างเดียวต่อคาบ ทุกตัวอย่างตกที่ตำแหน่งเดียวกันของคลื่น ลายหายหมด', 's = 6 gives one sample per period; every sample hits the same point of the wave, so the stripes vanish') : v[0] === 2 ? t('s = 2 ยังได้ 3 ตัวอย่างต่อคาบ ย่อได้มากกว่านี้', 's = 2 still gives 3 samples per period; it can shrink more') : v[0] === 12 ? t('ต้องการตัวอย่างอย่างน้อย 2 ตัวต่อคาบ: 6 / s ≥ 2', 'At least 2 samples per period: 6 / s ≥ 2') : '' });
+LS.choose(el('ask2b'), { options: ['cv.INTER_NEAREST', 'cv.INTER_AREA'], answer: 1, labels: [t('(ข)', '(b)'), ''] });
+const c3n = sq.contrast(sq.stripeRow(sq.shrink(FINE, 3, 'nearest'))), c4n = sq.contrast(sq.stripeRow(sq.shrink(FINE, 4, 'nearest'))), c4a = sq.contrast(sq.stripeRow(sq.shrink(FINE, 4, 'area')));
+const p4 = (() => { const a = sq.shrink(FINE, 4, 'nearest'); return sq.period(sq.stripeRow(a)) * FINE.w / a.w; })();
+const put2 = k => { S2.i = sq.SHRINK.indexOf(k === 1 ? 2 : k === 2 ? 3 : 4); sl2.set(S2.i); calc2(); w2.S.x = k === 3 ? 0.85 : k === 4 ? 0.15 : 0.5; w2.redraw(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.i = 1; sl2.set(1); w2.S.x = 0.5; calc2(); } }, steps: [
+  { why: t('<b>ย่อภาพคือการสุ่มตัวอย่างใหม่</b> (s = 2): INTER_NEAREST เก็บหนึ่งพิกเซลทุก ๆ s พิกเซลของภาพเดิม ลายคาบ 6 พิกเซลเหลือ 3 ตัวอย่างต่อคาบ ยังเห็นลายที่คาบถูกต้อง', '<b>Shrinking is sampling again</b> (s = 2): INTER_NEAREST keeps one pixel in every s of the original. The 6-pixel stripes get 3 samples per period and still show the right period.') },
+  { why: t(`<b>ทฤษฎีการสุ่มตัวอย่าง</b>: ต้องได้อย่างน้อย 2 ตัวอย่างต่อคาบ ที่ s = 3 ได้พอดี 2 ตัว ลายยังคาบถูก แต่ความต่างขึ้นกับว่าตัวอย่างตกที่จุดใดของคลื่น (ที่นี่เหลือ ${Math.round(c3n * 100)} %) จึงควรเผื่อไว้บ้าง`, `<b>The sampling theorem</b>: at least 2 samples per period. At s = 3 there are exactly 2; the period is still right, but the contrast depends on where the samples fall on the wave (here ${Math.round(c3n * 100)} %), so leave some margin.`),
+    tex: '\\frac{6}{s} \\ge 2 \\;\\Rightarrow\\; s \\le 3' },
+  { why: t(`<b>s = 4 กับ INTER_NEAREST</b>: เหลือ 1.5 ตัวอย่างต่อคาบ ตัวอย่างข้ามคลื่นไม่เท่ากัน จึงเห็น<b>ลายปลอมคาบ ${p4.toFixed(0)} พิกเซล</b> ที่ความต่าง ${Math.round(c4n * 100)} % และ zone plate มีวงซ้อนที่ไม่มีในภาพจริง (moiré) นี่คือ aliasing`, `<b>s = 4 with INTER_NEAREST</b>: 1.5 samples per period; the samples step unevenly over the wave, so <b>false stripes with a ${p4.toFixed(0)}-pixel period</b> appear at ${Math.round(c4n * 100)} % contrast, and the zone plate grows rings that are not in the picture (moiré). This is aliasing.`) },
+  { why: t(`<b>INTER_AREA</b>: เฉลี่ยทุกพิกเซลในช่อง s × s ก่อนแล้วจึงเก็บเป็นหนึ่งพิกเซล เท่ากับกรองรายละเอียดที่ละเอียดกว่าพิกเซลใหม่ออกก่อน ลายปลอมเหลือความต่าง ${Math.round(c4a * 100)} % (จาก ${Math.round(c4n * 100)} %) และวงของ zone plate ที่ละเอียดเกินกลายเป็นสีเทาแทนวงปลอม เมื่อย่อภาพจึงควรใช้ INTER_AREA`, `<b>INTER_AREA</b>: it averages every pixel of each s × s cell before keeping one pixel, which filters out detail finer than the new pixel first. The false stripes drop to ${Math.round(c4a * 100)} % contrast (from ${Math.round(c4n * 100)} %), and the too-fine zone-plate rings turn gray instead of false rings. To shrink, use INTER_AREA.`) } ],
+  answer: t('(ก) s = <b>3</b> · (ข) <b>cv.INTER_AREA</b>', '(a) s = <b>3</b> · (b) <b>cv.INTER_AREA</b>') });
+
+/* ================= 3: bits, false contours, size ================= */
+const BALL = sq.ball(), R3 = sq.ballRow(), S3 = { k: 6, step: 0 }; let D3 = {};
+const calc3 = () => { const q = sq.quant(BALL, S3.k); D3 = { q, H: IP.hist(q) }; w3.redraw(); h3.redraw(); p3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.66, maxH: 300, get: () => ({ a: BALL, b: D3.q, la: '8 bits', lb: `${S3.k} bits` }), loupeTitle: () => t('ค่า 8 บิตรอบจุด', '8-bit values around the point'),
+  overlay: (c, B) => { const y = B.y + (R3 + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 1.5; c.beginPath(); c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); c.stroke(); } });
+const h3 = IPW.hist(el('cv3h'), { aspect: 0.66, maxH: 300, get: () => D3.H ? { H: D3.H, T: null, lo: C().accent } : null });
+const p3 = IPW.lines(el('cv3p'), { aspect: 0.3, maxH: 190, get: () => D3.q ? { n: BALL.w, series: [{ v: Array.from(BALL.d.subarray(R3 * BALL.w, (R3 + 1) * BALL.w)), col: C().muted, w: 1.6, text: '8 bits' }, { v: Array.from(D3.q.d.subarray(R3 * BALL.w, (R3 + 1) * BALL.w)), col: C().accent, w: 2.2, text: `${S3.k} bits` }], xLabel: t('คอลัมน์', 'column') } : null });
+const sK3 = ui.slider(el('ctl3'), { id: 'sK3', label: t('จำนวนบิต k', 'bits k'), min: 1, max: 8, step: 1, value: S3.k, fmt: v => `${v} (L = ${2 ** v})`, oninput: v => { S3.k = v; calc3(); } });
+const read3 = () => { const k = S3.k, b = sq.bits(BALL.h, BALL.w, k);
+  el('ro3').innerHTML = `<div class="dotrow"><span>L = <b>${sq.levels(k)}</b></span><span>Δ = <b>${sq.step(k)}</b></span><span>${t('ค่าเทาที่ใช้จริง', 'gray values used')} <b>${sq.distinct(D3.q)}</b></span></div>` +
+    `<div>${t('ขนาดตามทฤษฎี', 'theoretical size')} 240 × 360 × ${k} = <b>${fmt(b)}</b> ${t('บิต', 'bits')} = ${fmt(b / 8)} ${t('ไบต์', 'bytes')} · ${t('ใน OpenCV (uint8)', 'in OpenCV (uint8)')} ${fmt(BALL.w * BALL.h)} ${t('ไบต์เสมอ', 'bytes always')}</div>`; };
+const code3 = IPW.code(el('code3'), () => [`k = ⟦${S3.k}⟧; step = 2 ** (8 - k)`, `q = (img // step) * step + step // 2`, `print(len(np.unique(q)))            # ⟦${D3.q ? sq.distinct(D3.q) : ''}⟧ ${t('ค่าเทา', 'gray values')}`, `bits = img.shape[0] * img.shape[1] * k   # ⟦${fmt(sq.bits(BALL.h, BALL.w, S3.k))}⟧`]);
+calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('(ก) บิต =', '(a) bits ='), ok: x => x === 8388608, w: 7.5 }, { label: t('(ข) ไบต์ =', '(b) bytes ='), ok: x => x === 3145728, w: 7.5 }],
+  check: v => v[0] === 1048576 ? t('1 048 576 คือจำนวนไบต์ (หรือจำนวนพิกเซล) ข้อ (ก) ถามจำนวนบิต: คูณ 8', '1 048 576 is the bytes (or the pixels); (a) asks for bits: times 8') : v[1] === 25165824 ? t('นั่นคือจำนวนบิตของภาพสี ข้อ (ข) ถามไบต์: หาร 8', 'That is the colour picture in bits; (b) asks for bytes: divide by 8') : v[1] === 1048576 ? t('ภาพสีมี 3 ช่อง (R, G, B) คูณ 3', 'A colour picture has 3 channels (R, G, B): times 3') : '' });
+const dk = k => sq.distinct(sq.quant(BALL, k));
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) { S3.k = [8, 5, 3, 8][k - 1]; sK3.set(S3.k); calc3(); } else if (was) { S3.k = 6; sK3.set(6); calc3(); } }, steps: [
+  { why: t(`<b>8 บิต</b>: 256 ระดับ ลูกบอลใช้ค่าเทาจริง ${dk(8)} ค่า ความสว่างไล่อย่างต่อเนื่อง`, `<b>8 bits</b>: 256 levels; the ball uses ${dk(8)} different gray values, and the shading looks continuous.`) },
+  { why: t(`<b>5 บิต</b>: 32 ระดับ Δ = 8 ใช้ค่าเทา ${dk(5)} ค่า บนจอส่วนใหญ่ยังแทบไม่เห็นความต่าง แต่ histogram เหลือแท่งห่างกันทุก 8`, `<b>5 bits</b>: 32 levels, Δ = 8, ${dk(5)} gray values. On most screens it hardly shows, but the histogram is down to bars 8 apart.`) },
+  { why: t(`<b>3 บิต</b>: 8 ระดับ Δ = 32 ลูกบอลแตกเป็นแถบพร้อมขอบคม ๆ ที่ไม่มีในฉากจริง คือ <b>false contouring</b> กราฟตามแถวเป็นขั้นบันได ขอบปลอมเห็นชัดที่สุดในบริเวณที่ความสว่างเปลี่ยนช้า คำตอบของ (ค)`, `<b>3 bits</b>: 8 levels, Δ = 32. The ball breaks into bands with sharp edges that are not in the scene: <b>false contouring</b>. The row plot is a staircase. False contours show most where the brightness changes slowly. This answers (c).`) },
+  { why: t('<b>ขนาดข้อมูล</b>: ตามทฤษฎี \\(b = M \\cdot N \\cdot k\\) ภาพสี RGB มี 3 ช่องจึงคูณ 3 ในทางปฏิบัติ OpenCV เก็บภาพ <code>uint8</code> ไว้ 1 ไบต์ต่อพิกเซลต่อช่องเสมอ การลด k จะประหยัดที่ได้จริงก็ต่อเมื่อบีบอัดหรืออัดบิตลงไฟล์', '<b>The size</b>: in theory \\(b = M \\cdot N \\cdot k\\), and an RGB picture has 3 channels, so times 3. In practice OpenCV keeps a <code>uint8</code> picture at 1 byte per pixel per channel; a smaller k saves space only when the file is compressed or bit-packed.'),
+    tex: '\\begin{aligned} b &= 1024 \\times 1024 \\times 8 = 8\\,388\\,608 \\text{ bits} = 1\\,048\\,576 \\text{ bytes} \\\\ b_{RGB} &= 3 \\times 1\\,048\\,576 = 3\\,145\\,728 \\text{ bytes} \\end{aligned}' } ],
+  answer: t('(ก) <b>8 388 608</b> บิต (1 MiB) · (ข) <b>3 145 728</b> ไบต์ · (ค) แถบและขอบปลอม (false contouring)', '(a) <b>8 388 608</b> bits (1 MiB) · (b) <b>3 145 728</b> bytes · (c) bands and false edges (false contouring)') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

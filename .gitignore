@@ -1,0 +1,4 @@
+img_local/
+.DS_Store
+*.swp
+__pycache__/

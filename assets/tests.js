@@ -1,0 +1,139 @@
+/* tests.js — numeric tests of ip.js against hand calculations and OpenCV's documented rules.
+   Used by tests.html (browser) and by deno:  deno run --allow-read assets/run_tests.mjs  (no node on this Mac).
+   IPTESTS(T): T(name, got, expected, tol) records one test; expected may be a string (exact match). */
+(function (global) {
+'use strict';
+/* every test file pushes its own function into IPTESTS_ALL (tests_ch1_1.js … are loaded the same way); IPTESTS(T) runs them all */
+const ALL = global.IPTESTS_ALL = global.IPTESTS_ALL || [];
+global.IPTESTS = T => ALL.forEach(f => f(T));
+ALL.push(T => {
+  const IP = global.IP;
+  /* colour → gray: OpenCV's fixed-point weights give pure red 76, green 150, blue 29 */
+  T('gray of pure red = 76', IP.Y(255, 0, 0), 76, 0); T('gray of pure green = 150', IP.Y(0, 255, 0), 150, 0); T('gray of pure blue = 29', IP.Y(0, 0, 255), 29, 0);
+  T('gray of white = 255', IP.Y(255, 255, 255), 255, 0); T('gray of (100, 150, 200)', IP.Y(100, 150, 200), Math.round(0.299 * 100 + 0.587 * 150 + 0.114 * 200), 0);
+
+  /* the five threshold types on one row, T = 100: a pixel equal to T is not above it */
+  const row = IP.fromRows([[0, 99, 100, 101, 255]]), Q = { binary: '0,0,0,255,255', binary_inv: '255,255,255,0,0', trunc: '0,99,100,100,100', tozero: '0,0,0,101,255', tozero_inv: '0,99,100,0,0' };
+  IP.TYPES.forEach(k => T(`threshold ${k}, T = 100`, Array.from(IP.threshold(row, 100, 255, k).d).join(','), Q[k]));
+  T('fractional T is floored: 100.7 acts as 100', Array.from(IP.threshold(row, 100.7).d).join(','), Q.binary);
+  T('maxval 1 gives a 0/1 image', Array.from(IP.threshold(row, 100, 1).d).join(','), '0,0,0,1,1');
+
+  /* page 5.1, problem 2: the 4 × 4 example, T = 150 */
+  const F = IP.fromRows([[52, 61, 150, 203], [47, 150, 221, 238], [58, 149, 230, 245], [40, 55, 151, 199]]), H = IP.hist(F);
+  T('4×4: white pixels with cv.THRESH_BINARY (f > 150)', IP.countAbove(H, 150), 7, 0);
+  T('4×4: with f ≥ 150 there would be 9', IP.countAbove(H, 149), 9, 0);
+  T('4×4: result row 1', IP.rows(IP.threshold(F, 150))[0].join(','), '0,0,0,255');
+  T('4×4: histogram sums to 16', H.reduce((a, b) => a + b, 0), 16, 0);
+
+  /* Otsu: against a direct search over every t of w0·w1·(μ0 − μ1)², first maximum kept */
+  const brute = H => { let N = 0; for (const v of H) N += v; let best = -1, bt = 0;
+    for (let t = 0; t < 256; t++) { let n0 = 0, s0 = 0, n1 = 0, s1 = 0; for (let i = 0; i < 256; i++) { if (i <= t) { n0 += H[i]; s0 += i * H[i]; } else { n1 += H[i]; s1 += i * H[i]; } }
+      if (!n0 || !n1) continue; const v = (n0 / N) * (n1 / N) * (s0 / n0 - s1 / n1) ** 2; if (v > best * (1 + 1e-12) + 1e-15) { best = v; bt = t; } } return bt; };
+  const two = new Uint32Array(256); two[50] = 100; two[200] = 100; T('Otsu: two equal spikes 50 and 200 → T = 50 (first of the ties)', IP.otsu(two).T, 50, 0);
+  const three = new Uint32Array(256); three[40] = 300; three[120] = 100; three[200] = 100; T('Otsu: three spikes = direct search', IP.otsu(three).T, brute(three), 0);
+  const P = IP.synth.parts(), PH = IP.hist(P.img); T('Otsu on the parts picture = direct search', IP.otsu(PH).T, brute(PH), 0);
+
+  /* the synthetic parts picture: two humps, a wide valley between them */
+  const area = P.truth.reduce((a, b) => a + b, 0) / P.truth.length;
+  T('parts: the parts cover 15–30 % of the picture', area > 0.15 && area < 0.3 ? 'yes' : 'no', 'yes');
+  T('parts: T = 120 misclassifies under 1 %', IP.wrong(IP.threshold(P.img, 120), P.truth) < 0.01 ? 'yes' : 'no', 'yes');
+  T('parts: T = 60 (inside the belt hump) misclassifies over 25 %', IP.wrong(IP.threshold(P.img, 60), P.truth) > 0.25 ? 'yes' : 'no', 'yes');
+  T('parts: T = 215 (above the parts) misclassifies over 15 %', IP.wrong(IP.threshold(P.img, 215), P.truth) > 0.15 ? 'yes' : 'no', 'yes');
+  T('parts: Otsu misclassifies under 1 %', IP.wrong(IP.threshold(P.img, IP.otsu(PH).T), P.truth) < 0.01 ? 'yes' : 'no', 'yes');
+  T('parts: same picture every time (seeded)', IP.synth.parts().img.d.reduce((a, b) => a + b, 0), P.img.d.reduce((a, b) => a + b, 0), 0);
+
+  /* uneven lighting: no single T does well, which is page 5.3's point */
+  const U = IP.synth.uneven();
+  T('parts: every T from 85 to 145 misclassifies under 1 % (a wide valley)', [85, 100, 115, 130, 145].every(t => IP.wrong(IP.threshold(P.img, t), P.truth) < 0.01) ? 'yes' : 'no', 'yes');
+
+  /* ---------- page 5.2 ---------- */
+  /* the iterative threshold on ten pixels (worked by hand): 86 → 110 → 132.5, stops */
+  const ten = IP.iterT(IP.histOf([20, 30, 40, 50, 60, 70, 80, 90, 200, 220]));
+  T('iterative: rounds', ten.length, 3, 0); T('iterative: T0 = mean = 86', ten[0].T, 86, 1e-12); T('iterative: m1, m2 of round 1 = 170, 50', ten[0].m1 + ten[0].m2 / 1000, 170.05, 1e-12);
+  T('iterative: T1 = 110', ten[1].T, 110, 1e-12); T('iterative: m1, m2 of round 2 = 210, 55', ten[1].m1 + ten[1].m2 / 1000, 210.055, 1e-12); T('iterative: T2 = 132.5 (stops)', ten[2].next, 132.5, 1e-12);
+  T('iterative on the parts picture ends in the valley (90…145)', (t => t > 90 && t < 145 ? 'yes' : 'no')(ten.length && IP.iterT(PH).slice(-1)[0].next), 'yes');
+  /* Otsu on 16 pixels: every T from 70 to 179 gives the same split; OpenCV returns 70, Gonzalez's average is 124.5 */
+  const tiny = IP.histOf([30, 30, 30, 50, 50, 50, 50, 50, 70, 70, 180, 200, 200, 200, 220, 220]), ti = IP.otsuTies(tiny);
+  T('Otsu 16 px: σ_B²(100) = 0.625·0.375·(48 − 203.33)²', IP.otsuAt(tiny, 100).sb, 0.625 * 0.375 * (48 - 1220 / 6) ** 2, 1e-9);
+  T('Otsu 16 px: σ_B²(100) ≈ 5655.10', IP.otsuAt(tiny, 100).sb, 5655.10, 0.01); T('Otsu 16 px: σ_B²(50) = 4064.06', IP.otsuAt(tiny, 50).sb, 4064.0625, 1e-6);
+  T('Otsu 16 px: OpenCV T = 70', IP.otsu(tiny).T, 70, 0); T('Otsu 16 px: ties from 70', ti[0], 70, 0); T('Otsu 16 px: ties to 179', ti[ti.length - 1], 179, 0);
+  T('otsuAt agrees with otsu() at its T (parts)', IP.otsuAt(PH, IP.otsu(PH).T).sb, IP.otsu(PH).max, 1e-6 * IP.otsu(PH).max);
+  T('η of the parts picture > 0.9 (well separated)', IP.otsuAt(PH, IP.otsu(PH).T).eta > 0.9 ? 'yes' : 'no', 'yes');
+  /* Gaussian kernels and borders as OpenCV */
+  T('getGaussianKernel(5) = [1 4 6 4 1]/16', Array.from(IP.gaussKernel(5)).map(x => x * 16).join(' '), '1 4 6 4 1');
+  T('σ for ksize 9 = 0.3(4 − 1) + 0.8 = 1.7', IP.gaussSigma(9), 1.7, 1e-12); T('getGaussianKernel(9) sums to 1', IP.gaussKernel(9).reduce((a, b) => a + b, 0), 1, 1e-12);
+  T('BORDER_REFLECT_101: −1 → 1, n → n − 2', IP.BORDER.reflect101(-1, 5) * 10 + IP.BORDER.reflect101(5, 5), 13, 0); T('BORDER_REPLICATE: −2 → 0, n + 1 → n − 1', IP.BORDER.replicate(-2, 5) * 10 + IP.BORDER.replicate(6, 5), 4, 0);
+  T('box mean 3×3 of one row [10 20 60], replicate: 13 30 47', IP.boxMean(IP.fromRows([[10, 20, 60]]), 3, 'replicate').d.join(' '), '13 30 47');
+  /* noise and smoothing before Otsu: σ = 40 hurts, a 5 × 5 Gaussian blur first repairs it */
+  const N40 = IP.addNoise(P.img, 40), B40 = IP.gaussBlur(N40, 5), tN = IP.otsu(IP.hist(N40)).T, tB = IP.otsu(IP.hist(B40)).T;
+  T('noise σ 40: Otsu misclassifies over 10 %', IP.wrong(IP.threshold(N40, tN), P.truth) > 0.1 ? 'yes' : 'no', 'yes');
+  T('noise σ 40, GaussianBlur 5×5 first: under 1 %', IP.wrong(IP.threshold(B40, tB), P.truth) < 0.01 ? 'yes' : 'no', 'yes');
+  /* ---------- page 5.3 ---------- */
+  /* the 7 × 7 patch: paper brightening to the right, one dark stroke at column 3; block 3, C = 5 */
+  const patch = IP.fromRows(Array.from({ length: 7 }, (_, r) => [60 + 2 * r, 70 + 2 * r, 80 + 2 * r, 40 + r, 100 + 2 * r, 110 + 2 * r, 120 + 2 * r])), AP = IP.adaptive(patch, 255, 'mean', 'binary', 3, 5);
+  T('patch: mean around (3, 1) = 684/9 = 76', AP.mean.d[3 * 7 + 1], 76, 0); T('patch: T(3, 1) = 76 − 5 = 71', AP.T[3 * 7 + 1], 71, 0); T('patch: g(3, 1) = 255 (76 > 71)', AP.out.d[3 * 7 + 1], 255, 0);
+  T('patch: mean around (3, 3) = round(705/9) = 78', AP.mean.d[3 * 7 + 3], 78, 0); T('patch: T(3, 3) = 73, g = 0 (43 ≤ 73)', AP.T[3 * 7 + 3] * 1000 + AP.out.d[3 * 7 + 3], 73000, 0);
+  T('patch: adaptive finds exactly the stroke (7 black pixels)', AP.out.d.filter(v => v === 0).length, 7, 0);
+  T('patch: one global T = 75 blackens 10 paper pixels on the left too (17 black)', IP.threshold(patch, 75).d.filter(v => v === 0).length, 17, 0);
+  T('adaptive BINARY_INV is the exact complement here', IP.adaptive(patch, 255, 'mean', 'binary_inv', 3, 5).out.d.every((v, i) => v === 255 - AP.out.d[i]) ? 'yes' : 'no', 'yes');
+  /* the uneven paper: one T finds well under 70 % of the ink; block 31, C 10 finds it all with few black specks */
+  let bestG = null; for (let t = 0; t < 256; t++) { const s = IP.inkScore(IP.threshold(U.img, t), U.truth), cost = (1 - s.found) * s.ink + s.fake * s.paper; if (!bestG || cost < bestG.c) bestG = { c: cost, s }; }
+  T('uneven: the best single T finds under 70 % of the ink', bestG.s.found < 0.7 ? 'yes' : 'no', 'yes');
+  const A31 = IP.inkScore(IP.adaptive(U.img, 255, 'mean', 'binary', 31, 10).out, U.truth);
+  T('uneven: adaptive mean, block 31, C 10 finds ≥ 99 % of the ink', A31.found >= 0.99 ? 'yes' : 'no', 'yes'); T('uneven: … and blackens under 1 % of the paper', A31.fake < 0.01 ? 'yes' : 'no', 'yes');
+  const bar = b => { const A = IP.adaptive(U.img, 255, 'mean', 'binary', b, 10).out; let n = 0, k = 0; for (let r = 196; r <= 201; r++) for (let c = 50; c < 280; c++) { n++; if (A.d[r * 320 + c] === 0) k++; } return k / n; };
+  T('uneven: block 7 hollows the thick underline (under 30 % of its inside stays black)', bar(7) < 0.3 ? 'yes' : 'no', 'yes'); T('uneven: block 31 keeps it solid (over 99 %)', bar(31) > 0.99 ? 'yes' : 'no', 'yes');
+
+  /* shrink by area averaging */
+  const S = IP.shrink(IP.fromRows([[0, 10, 100, 110], [20, 30, 120, 130], [200, 210, 0, 0], [220, 230, 0, 4]]), 2);
+  T('shrink 4×4 → 2×2', IP.rows(S).map(r => r.join(' ')).join(' / '), '15 115 / 215 1');
+
+  /* ---------- shared tools added with chapter 1 ---------- */
+  const L4 = IP.label(IP.fromRows([[255, 255, 0, 0, 0], [0, 255, 0, 255, 255], [0, 0, 0, 0, 255], [255, 0, 0, 0, 0]]));
+  T('connected components (8-conn): 3 objects + background', L4.n, 4, 0); T('component 1: area 3, centroid (0.67, 0.33)', L4.stats[1].area + L4.stats[1].cx + L4.stats[1].cy, 4, 1e-12);
+  T('component 3: the lone pixel at row 3', L4.stats[3].cy * 10 + L4.stats[3].area, 31, 0); T('4-connectivity splits a diagonal pair', IP.label(IP.fromRows([[255, 0], [0, 255]]), 4).n, 3, 0);
+  T('8-connectivity joins it', IP.label(IP.fromRows([[255, 0], [0, 255]])).n, 2, 0);
+  T('equalizeHist [50 50 100 200] → 0 0 128 255', IP.equalize(IP.fromRows([[50, 50, 100, 200]])).d.join(' '), '0 0 128 255');
+  T('equalizeHist of a flat picture leaves it', IP.equalize(IP.fromRows([[7, 7, 7]])).d.join(' '), '7 7 7');
+  T('medianBlur 3 removes a lone white pixel', IP.median(IP.fromRows([[0, 0, 0], [0, 255, 0], [0, 0, 0]])).d.join(''), '000000000');
+  T('medianBlur 3 keeps a step edge', IP.median(IP.fromRows([[0, 0, 255, 255], [0, 0, 255, 255], [0, 0, 255, 255]])).d.join(' '), '0 0 255 255 0 0 255 255 0 0 255 255');
+  T('opening 3×3 removes a 1-pixel speck, keeps a 3×3 block', (() => { const m = IP.img(9, 9); m.d[1 * 9 + 1] = 255; for (let r = 4; r < 7; r++) for (let c = 4; c < 7; c++) m.d[r * 9 + c] = 255; const o = IP.open(m); return o.d.reduce((a, v) => a + (v ? 1 : 0), 0); })(), 9, 0);
+  T('erode at the picture edge: outside does not erode', IP.erode(IP.fromRows([[255, 255], [255, 255]])).d.join(' '), '255 255 255 255');
+  const rgb = IP.rgb(1, 1, Uint8ClampedArray.from([255, 0, 0])); T('swap R and B (cv.imshow of an RGB picture)', Array.from(IP.swapRB(rgb).d).join(' '), '0 0 255'); T('gray of a red pixel = 76', IP.grayOf(rgb).d[0], 76, 0);
+  T('dot font: every glyph is 5 × 7', Object.values(IP.GLYPH).every(g => g.length === 35) ? 'yes' : 'no', 'yes');
+  T('text width of "LOT" at size 2 = 3 letters × 12 − 2', IP.text(new Uint8Array(100 * 20), 100, 20, 'LOT', 0, 0, 2), 34, 0);
+  /* cv.resize */
+  T('resize linear [0 255] → 4 wide: 0 64 191 255 (as OpenCV)', IP.resize(IP.fromRows([[0, 255]]), 4, 1, 'linear').d.join(' '), '0 64 191 255');
+  T('resize nearest 2×2 → 4×4 repeats each pixel 2×2', IP.rows(IP.resize(IP.fromRows([[10, 20], [30, 40]]), 4, 4, 'nearest')).map(r => r.join(' ')).join(' / '), '10 10 20 20 / 10 10 20 20 / 30 30 40 40 / 30 30 40 40');
+  T('resize nearest 4 → 2 takes columns 0 and 2', IP.resize(IP.fromRows([[1, 2, 3, 4]]), 2, 1, 'nearest').d.join(' '), '1 3');
+  T('resize area 4×4 → 2×2 = block means', IP.rows(IP.resize(IP.fromRows([[0, 10, 100, 110], [20, 30, 120, 130], [200, 210, 0, 0], [220, 230, 0, 4]]), 2, 2, 'area')).map(r => r.join(' ')).join(' / '), '15 115 / 215 1');
+  T('resize area 3 → 2 weights partial pixels: [0 90 180] → 30 150', IP.resize(IP.fromRows([[0, 90, 180]]), 2, 1, 'area').d.join(' '), '30 150');
+  /* colour models (OpenCV 8-bit rules) */
+  T('HSV of red (255, 0, 0) = (0, 255, 255)', IP.hsv1(255, 0, 0).join(' '), '0 255 255'); T('HSV of green = (60, 255, 255)', IP.hsv1(0, 255, 0).join(' '), '60 255 255');
+  T('HSV of blue = (120, 255, 255)', IP.hsv1(0, 0, 255).join(' '), '120 255 255'); T('HSV of yellow = (30, 255, 255)', IP.hsv1(255, 255, 0).join(' '), '30 255 255');
+  T('HSV of (200, 100, 50) = (10, 191, 200): 20° / 2, 150/200 · 255', IP.hsv1(200, 100, 50).join(' '), '10 191 200');
+  T('HSV of a gray: H = S = 0', IP.hsv1(120, 120, 120).join(' '), '0 0 120'); T('HSV of magenta (255, 0, 255) = (150, 255, 255)', IP.hsv1(255, 0, 255).join(' '), '150 255 255');
+  T('HSV of a slightly bluish red wraps to H near 179', IP.hsv1(200, 0, 6)[0] >= 175 ? 'yes' : 'no', 'yes');
+  T('HSV → RGB of OpenCV (60, 255, 255) = pure green', IP.rgb1(60, 255, 255).join(' '), '0 255 0'); T('HSV round trip of (40, 90, 200) within 3', (() => { const q = IP.hsv1(40, 90, 200), r = IP.rgb1(...q); return Math.max(Math.abs(r[0] - 40), Math.abs(r[1] - 90), Math.abs(r[2] - 200)) <= 3 ? 'yes' : 'no'; })(), 'yes');
+  T('YCrCb of white = (255, 128, 128)', IP.ycc1(255, 255, 255).join(' '), '255 128 128'); T('YCrCb of red: Y 76, Cr > 128, Cb < 128', (q => q[0] === 76 && q[1] > 200 && q[2] < 100 ? 'yes' : 'no')(IP.ycc1(255, 0, 0)), 'yes');
+  T('inRange gray [100, 150] includes both ends', IP.inRange(IP.fromRows([[99, 100, 150, 151]]), 100, 150).d.join(' '), '0 255 255 0');
+  T('inRange colour needs every channel inside', IP.inRange(IP.rgb(2, 1, Uint8ClampedArray.from([10, 200, 50, 10, 250, 50])), [0, 150, 0], [20, 220, 60]).d.join(' '), '255 0');
+  /* geometry */
+  const R90 = IP.rotMat([10, 20], 90); T('getRotationMatrix2D(90°) about (10, 20) = [[0 1 −10] [−1 0 30]]', R90.flat().map(v => Math.round(v * 1e9) / 1e9 + 0).join(' '), '0 1 -10 -1 0 30');
+  T('the centre stays put under rotation', IP.mapPt(IP.rotMat([7, 3], 33, 1.4), [7, 3]).map(v => +v.toFixed(9)).join(' '), '7 3');
+  const AF = IP.affine3([[0, 0], [10, 0], [0, 10]], [[5, 5], [25, 8], [3, 30]]); T('getAffineTransform maps its 3 points', [[0, 0], [10, 0], [0, 10]].map(p => IP.mapPt(AF, p).map(v => +v.toFixed(9)).join(',')).join(' '), '5,5 25,8 3,30');
+  const SRCQ = [[10, 10], [90, 20], [95, 80], [5, 70]], DSTQ = [[0, 0], [100, 0], [100, 60], [0, 60]], HP = IP.persp4(SRCQ, DSTQ);
+  T('getPerspectiveTransform maps its 4 points', SRCQ.map(p => IP.mapPt(HP, p).map(v => +v.toFixed(6)).join(',')).join(' '), '0,0 100,0 100,60 0,60');
+  T('inverse of the perspective map sends them back', DSTQ.map(p => IP.mapPt(IP.inv3(HP), p).map(v => +v.toFixed(6)).join(',')).join(' '), '10,10 90,20 95,80 5,70');
+  const sq = IP.fromRows([[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+  T('warpAffine: shift by (1, 0) with nearest moves columns right, border 0', IP.rows(IP.warp(sq, [[1, 0, 1], [0, 1, 0]], 3, 3, 'nearest')).map(r => r.join(' ')).join(' / '), '0 1 2 / 0 4 5 / 0 7 8');
+  T('warpAffine: 90° about the centre turns the 3 × 3 (anticlockwise)', IP.rows(IP.warp(sq, IP.rotMat([1, 1], 90), 3, 3, 'nearest')).map(r => r.join(' ')).join(' / '), '3 6 9 / 2 5 8 / 1 4 7');
+  T('warpPerspective with the identity leaves the picture', IP.warp(sq, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 3, 3, 'linear').d.join(' '), '1 2 3 4 5 6 7 8 9');
+  T('warpAffine linear: half a pixel shift averages neighbours', IP.warp(IP.fromRows([[0, 100, 200]]), [[1, 0, 0.5], [0, 1, 0]], 3, 1, 'linear').d.join(' '), '0 50 150');
+  /* the sorting picture */
+  const SP = IP.synth.sorting(); T('sorting picture: 360 × 220 colour, 10 parts', SP.img.w * 1e4 + SP.img.h * 10 + (SP.img.c === 3 ? 1 : 0) + SP.parts.length * 1e7, 360 * 1e4 + 2201 + 1e8, 0);
+  T('sorting picture: a part in the shadow keeps its hue (within 4) but loses brightness', (() => { const p = SP.parts.find(q => q.x > 240 && IP.synth.SORT[q.k].key !== 'red'); const i = p.y * 360 + p.x, q = IP.hsv1(SP.img.d[3 * i], SP.img.d[3 * i + 1], SP.img.d[3 * i + 2]), s = IP.synth.SORT[p.k].rgb, r = IP.hsv1(...s);
+    return Math.abs(q[0] - r[0]) <= 4 && q[2] < 0.6 * r[2] ? 'yes' : 'no'; })(), 'yes');
+  T('resize keeps colour: 1×1 red → 2×2 red', Array.from(IP.resize(IP.rgb(1, 1, Uint8ClampedArray.from([255, 0, 0])), 2, 2, 'nearest').d).join(' '), '255 0 0 255 0 0 255 0 0 255 0 0');
+});
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="2.3 — Kinds of images: binary, gray and colour">2.3 — ชนิดของภาพ: ไบนารี เทา และสี</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch2_3.js?v=8"></script>
+<style>
+/* page 2.3: the pixel readout, the storage table and the patch table */
+.pxl{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-variant-numeric:tabular-nums}
+.pxl .sw{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid var(--line);vertical-align:-4px;margin-right:4px}
+table.tbl.small{font-size:14px}
+table.tbl.small td,table.tbl.small th{padding:3px 8px;font-variant-numeric:tabular-nums}
+table.tbl.small tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+table.tbl.small td.sw{width:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">ชนิดของภาพ: ไบนารี เทา และสี <span class="en">Kinds of images — binary, gray and colour</span></h1>
+<h1 data-l="en">Kinds of images <span class="en">Binary, gray and colour</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 430 200" role="img" aria-label="three 4 by 4 pictures: binary with ones and zeros, gray with numbers from 0 to 255, and colour as three stacked layers red, green and blue">
+      <g font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle">
+        <!-- binary -->
+        <g transform="translate(14,34)">
+          <rect x="0" y="0" width="22" height="22" fill="#fff" stroke="var(--line)"/><rect x="22" y="0" width="22" height="22" fill="#000" stroke="var(--line)"/><rect x="44" y="0" width="22" height="22" fill="#000" stroke="var(--line)"/><rect x="66" y="0" width="22" height="22" fill="#fff" stroke="var(--line)"/>
+          <rect x="0" y="22" width="22" height="22" fill="#000" stroke="var(--line)"/><rect x="22" y="22" width="22" height="22" fill="#fff" stroke="var(--line)"/><rect x="44" y="22" width="22" height="22" fill="#fff" stroke="var(--line)"/><rect x="66" y="22" width="22" height="22" fill="#000" stroke="var(--line)"/>
+          <rect x="0" y="44" width="22" height="22" fill="#000" stroke="var(--line)"/><rect x="22" y="44" width="22" height="22" fill="#fff" stroke="var(--line)"/><rect x="44" y="44" width="22" height="22" fill="#fff" stroke="var(--line)"/><rect x="66" y="44" width="22" height="22" fill="#000" stroke="var(--line)"/>
+          <rect x="0" y="66" width="22" height="22" fill="#fff" stroke="var(--line)"/><rect x="22" y="66" width="22" height="22" fill="#000" stroke="var(--line)"/><rect x="44" y="66" width="22" height="22" fill="#000" stroke="var(--line)"/><rect x="66" y="66" width="22" height="22" fill="#fff" stroke="var(--line)"/>
+          <g fill="#888"><text x="11" y="15">1</text><text x="33" y="15">0</text><text x="55" y="15">0</text><text x="77" y="15">1</text><text x="11" y="37">0</text><text x="33" y="37">1</text><text x="55" y="37">1</text><text x="77" y="37">0</text>
+            <text x="11" y="59">0</text><text x="33" y="59">1</text><text x="55" y="59">1</text><text x="77" y="59">0</text><text x="11" y="81">1</text><text x="33" y="81">0</text><text x="55" y="81">0</text><text x="77" y="81">1</text></g></g>
+        <!-- gray -->
+        <g transform="translate(160,34)">
+          <rect x="0" y="0" width="22" height="22" fill="rgb(20,20,20)"/><rect x="22" y="0" width="22" height="22" fill="rgb(70,70,70)"/><rect x="44" y="0" width="22" height="22" fill="rgb(130,130,130)"/><rect x="66" y="0" width="22" height="22" fill="rgb(200,200,200)"/>
+          <rect x="0" y="22" width="22" height="22" fill="rgb(60,60,60)"/><rect x="22" y="22" width="22" height="22" fill="rgb(120,120,120)"/><rect x="44" y="22" width="22" height="22" fill="rgb(180,180,180)"/><rect x="66" y="22" width="22" height="22" fill="rgb(240,240,240)"/>
+          <rect x="0" y="44" width="22" height="22" fill="rgb(100,100,100)"/><rect x="22" y="44" width="22" height="22" fill="rgb(160,160,160)"/><rect x="44" y="44" width="22" height="22" fill="rgb(220,220,220)"/><rect x="66" y="44" width="22" height="22" fill="rgb(250,250,250)"/>
+          <rect x="0" y="66" width="22" height="22" fill="rgb(140,140,140)"/><rect x="22" y="66" width="22" height="22" fill="rgb(200,200,200)"/><rect x="44" y="66" width="22" height="22" fill="rgb(245,245,245)"/><rect x="66" y="66" width="22" height="22" fill="rgb(255,255,255)"/>
+          <g fill="#fff"><text x="11" y="15">20</text><text x="33" y="15">70</text><text x="11" y="37">60</text><text x="11" y="59">100</text></g>
+          <g fill="#111"><text x="55" y="15">130</text><text x="77" y="15">200</text><text x="33" y="37">120</text><text x="55" y="37">180</text><text x="77" y="37">240</text><text x="33" y="59">160</text><text x="55" y="59">220</text><text x="77" y="59">250</text>
+            <text x="11" y="81">140</text><text x="33" y="81">200</text><text x="55" y="81">245</text><text x="77" y="81">255</text></g>
+          <rect x="0" y="0" width="88" height="88" fill="none" stroke="var(--line)"/></g>
+        <!-- colour: three stacked layers -->
+        <g transform="translate(318,40)">
+          <rect x="16" y="-12" width="70" height="70" fill="#3050d0" opacity=".85" stroke="var(--line)"/><text x="80" y="-16" fill="#3050d0" font-weight="700">B</text>
+          <rect x="8" y="-4" width="70" height="70" fill="#30b050" opacity=".85" stroke="var(--line)"/><text x="88" y="2" fill="#30b050" font-weight="700">G</text>
+          <rect x="0" y="4" width="70" height="70" fill="#d03030" opacity=".9" stroke="var(--line)"/><text x="-8" y="20" fill="#d03030" font-weight="700">R</text>
+          <rect x="24" y="28" width="18" height="18" fill="rgb(240,210,40)" stroke="var(--ink)" stroke-width="1.5"/></g>
+      </g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" text-anchor="middle" font-weight="600">
+        <text x="58" y="22" fill="var(--ink)" data-l="th">ไบนารี</text><text x="58" y="22" fill="var(--ink)" data-l="en">binary</text>
+        <text x="204" y="22" fill="var(--ink)" data-l="th">เทา (ความเข้ม)</text><text x="204" y="22" fill="var(--ink)" data-l="en">gray (intensity)</text>
+        <text x="361" y="22" fill="var(--ink)" data-l="th">สี (RGB)</text><text x="361" y="22" fill="var(--ink)" data-l="en">colour (RGB)</text>
+        <g font-weight="400" fill="var(--muted)" font-size="12">
+          <text x="58" y="146" data-l="th">1 บิตต่อพิกเซล</text><text x="58" y="146" data-l="en">1 bit per pixel</text><text x="58" y="162">0, 1</text>
+          <text x="204" y="146" data-l="th">8 บิตต่อพิกเซล</text><text x="204" y="146" data-l="en">8 bits per pixel</text><text x="204" y="162">0 … 255</text>
+          <text x="361" y="146" data-l="th">3 × 8 = 24 บิตต่อพิกเซล</text><text x="361" y="146" data-l="en">3 × 8 = 24 bits per pixel</text><text x="361" y="162">(R, G, B)</text></g>
+        <text x="361" y="184" fill="var(--muted)" font-weight="400" font-size="11.5" data-l="th">พิกเซลเหลือง = (240, 210, 40)</text><text x="361" y="184" fill="var(--muted)" font-weight="400" font-size="11.5" data-l="en">yellow pixel = (240, 210, 40)</text>
+      </g>
+    </svg>
+    <figcaption data-l="th">ภาพสามชนิดในตาราง 4 × 4: ไบนารีมีสองค่า ภาพเทามีหนึ่งตัวเลขต่อพิกเซล ภาพสีมีสามตัวเลขต่อพิกเซล ซ้อนเป็นสามชั้น</figcaption>
+    <figcaption data-l="en">Three kinds of picture on a 4 × 4 grid: binary has two values, gray one number per pixel, colour three numbers per pixel in three stacked layers</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 2.1 เห็นแล้วว่าภาพคือเมทริกซ์ของตัวเลข หน้านี้ดูว่า<b>ในแต่ละช่องเก็บอะไร</b> ซึ่งแบ่งภาพได้สามชนิด: <b>ภาพไบนารี</b> (binary) แต่ละพิกเซลมีแค่สองค่า ดำหรือขาว <b>ภาพเทา</b> (intensity หรือ monochrome) แต่ละพิกเซลเป็นความสว่างหนึ่งค่า และ<b>ภาพสี</b> แต่ละพิกเซลเป็นเวกเตอร์ของสามค่า แดง เขียว น้ำเงิน</p>
+    <p class="sub" data-l="th">งาน machine vision มักเริ่มจากภาพสี แปลงเป็นภาพเทาให้ข้อมูลน้อยลงสามเท่า แล้ว threshold เป็นภาพไบนารีเพื่อนับและวัด ทุกขั้นทิ้งข้อมูลบางส่วนไปและย้อนกลับไม่ได้ หน้านี้ให้เห็นทั้งสิ่งที่เก็บไว้และสิ่งที่ทิ้งไป</p>
+    <p class="sub" data-l="en">Page 2.1 showed that a picture is a matrix of numbers. This page looks at <b>what each cell holds</b>, which gives three kinds of picture: a <b>binary</b> picture, where each pixel has only two values, black or white; a <b>gray</b> (intensity, monochrome) picture, where each pixel is one brightness; and a <b>colour</b> picture, where each pixel is a vector of three values, red, green and blue.</p>
+    <p class="sub" data-l="en">Machine vision jobs often start from colour, convert to gray (three times less data), then threshold to binary to count and measure. Every step throws something away and cannot be undone; this page shows both what is kept and what is lost.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>ภาพไบนารี</b>: 1 บิตต่อพิกเซล (0 ดำ, 1 ขาว) มักได้จากการ threshold แต่ OpenCV เก็บเป็น uint8 ที่มีค่า 0 กับ 255 จึงใช้ 1 ไบต์ต่อพิกเซลเท่าภาพเทา</li>
+  <li><b>ภาพเทา</b>: k บิตต่อพิกเซล มีระดับความเข้ม \(L = 2^k\) ระดับ คือ 0 ถึง \(L - 1\) ปกติ k = 8 จึงเป็น 0 ถึง 255 ใน OpenCV มี <code>shape</code> = (แถว, คอลัมน์)</li>
+  <li><b>ภาพสี</b>: แต่ละพิกเซลเป็นเวกเตอร์ (R, G, B) ช่องละ 8 บิต รวม 24 บิต <code>shape</code> = (แถว, คอลัมน์, 3) และ OpenCV เก็บลำดับเป็น B, G, R (ช่อง 0 คือน้ำเงิน) ดูกับดักการแสดงผลในหน้า 1.4</li>
+  <li><b>สีเป็นเทา</b>: <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code> คำนวณ \(Y = 0.299R + 0.587G + 0.114B\) แล้วปัดเศษ น้ำหนักเป็นไปตามความไวของตาคน ไวต่อสีเขียวมากที่สุด สีน้ำเงินน้อยที่สุด ค่าเฉลี่ยธรรมดา \((R + G + B)/3\) ให้ผลผิดจากที่ตาเห็น</li>
+  <li><b>ย้อนกลับไม่ได้</b>: หลายสีให้ค่าเทาเดียวกัน และ threshold เหลือแค่ "เกินหรือไม่เกิน T" ระบบสี HSV, YCbCr และการเลือกวัตถุตามสีอยู่ในบทที่ 3</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Binary</b>: 1 bit per pixel (0 black, 1 white), usually the result of a threshold; OpenCV keeps it as uint8 with values 0 and 255, so it takes 1 byte per pixel like a gray picture.</li>
+  <li><b>Gray</b>: k bits per pixel, \(L = 2^k\) intensity levels, 0 to \(L - 1\); usually k = 8, so 0 to 255. In OpenCV its <code>shape</code> is (rows, columns).</li>
+  <li><b>Colour</b>: each pixel is a vector (R, G, B), 8 bits per channel, 24 bits in all; <code>shape</code> = (rows, columns, 3), and OpenCV stores the order B, G, R (channel 0 is blue); see the display trap on page 1.4.</li>
+  <li><b>Colour to gray</b>: <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code> computes \(Y = 0.299R + 0.587G + 0.114B\) and rounds. The weights follow the eye's sensitivity, highest for green and lowest for blue; the plain mean \((R + G + B)/3\) disagrees with what the eye sees.</li>
+  <li><b>No way back</b>: many colours share one gray value, and a threshold keeps only "above T or not". Colour models such as HSV and YCbCr, and picking objects by colour, are chapter 3.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ภาพเดียว สามชนิด</a><a href="#ex2"><b>2</b>ภาพสีคือสามชั้น</a><a href="#ex3"><b>3</b>แปลงชนิดภาพและสิ่งที่หายไป</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>One scene, three kinds</a><a href="#ex2"><b>2</b>A colour picture is three layers</a><a href="#ex3"><b>3</b>Converting, and what is lost</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ภาพเดียว สามชนิด: สิ่งที่เก็บในแต่ละพิกเซล</h2><h2 data-l="en">One scene, three kinds: what each pixel holds</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 4–7 · notebook §1–2 · Gonzalez 4e หัวข้อ 2.4 · ชี้หรือแตะภาพเพื่ออ่านค่า</div><div class="src" data-l="en">Pre-processing slides pp. 4–7 · notebook §1–2 · Gonzalez 4e section 2.4 · point at or tap the picture to read values</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">ฝาขวดสี่สีบนถาดสีเทา (ภาพสี 320 × 200 สร้างด้วยโค้ด) ซ้ายของเส้นแบ่งเป็นภาพสีเสมอ ด้านขวาเลือกได้ว่าเป็นภาพสี เทา หรือไบนารี แว่นขยายแสดงค่าเทาของพิกเซลรอบจุด ส่วนบรรทัดใต้ภาพบอกค่าของพิกเซลนั้นในทั้งสามชนิด</div>
+      <div class="simnote" data-l="en">Four bottle caps on a gray tray (a 320 × 200 colour picture drawn by code). Left of the divider is always colour; the right side shows colour, gray or binary as chosen. The magnifier shows the gray values around the point; the line under the picture gives that pixel in all three kinds.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th"><b>(ก)</b> พิกเซลสี (R, G, B) = (200, 100, 50) เมื่อแปลงด้วย <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code> ได้ค่าเทาเท่าไร <b>(ข)</b> ภาพสีขนาด 640 × 480 พิกเซล แบบ 8 บิตต่อช่อง ใช้หน่วยความจำกี่ไบต์</div>
+        <div data-l="en"><b>(a)</b> What gray value does the colour pixel (R, G, B) = (200, 100, 50) become with <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code>? <b>(b)</b> How many bytes does a 640 × 480 colour picture take, at 8 bits per channel?</div></div>
+      <div id="code1"></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ภาพสีคือสามชั้นซ้อนกัน</h2><h2 data-l="en">A colour picture is three stacked layers</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 7 · notebook §1.2 (<code>cv.split</code>) · ลากภาพสามมิติเพื่อหมุน · ชี้หรือแตะภาพล่างเพื่อเลือกพิกเซล</div><div class="src" data-l="en">Pre-processing slides p. 7 · notebook §1.2 (<code>cv.split</code>) · drag the 3-D view to turn it · point at or tap the lower picture to choose a pixel</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv2t" class="grab"></canvas></div>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
+      <div class="simnote" data-l="th">ภาพสามมิติ: สามชั้นล่างคือช่อง B, G, R ตามลำดับที่ OpenCV เก็บ (ช่อง 0, 1, 2) แต่ละชั้นสว่างตามค่าของช่องนั้น ชั้นบนสุดคือภาพสีที่ได้จากการรวมสามชั้น แถบเลื่อนแยกชั้นออกจากกัน เส้นตั้งชมพูคือพิกเซลที่เลือก ภาพล่าง: ภาพสีและสามช่องในรูปภาพเทา</div>
+      <div class="simnote" data-l="en">3-D view: the three lower layers are channels B, G, R in the order OpenCV stores them (channels 0, 1, 2), each as bright as its channel's values; the top layer is the colour picture the three make together. The slider pulls the layers apart; the pink upright line is the chosen pixel. Lower picture: the colour picture and its three channels as gray pictures.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ที่ฝาขวดสีเหลือง ช่องสีใดมีค่าสูง และช่องใดมีค่าต่ำ เพราะอะไร (หลังจาก <code>b, g, r = cv.split(img)</code> แต่ละช่องเป็นภาพเทาหนึ่งภาพ)</div>
+        <div data-l="en">At the yellow cap, which channels are high and which is low, and why? (After <code>b, g, r = cv.split(img)</code> each channel is a gray picture of its own.)</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">แปลงชนิดภาพ และสิ่งที่หายไป</h2><h2 data-l="en">Converting between kinds, and what is lost</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 7–8 · notebook §2.1 · Gonzalez 4e หัวข้อ 6.1 · ชี้หรือแตะแผ่นสีเพื่ออ่านค่า</div><div class="src" data-l="en">Pre-processing slides pp. 7–8 · notebook §2.1 · Gonzalez 4e section 6.1 · point at or tap a patch to read its values</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">แผ่นสีเรียบแปดแผ่น (ภาพสี 320 × 164) ซ้ายของเส้นแบ่งเป็นภาพสี ด้านขวาเป็นผลของการแปลงที่เลือก "ค่าเฉลี่ย" คือ <code>img.mean(axis=2).astype(np.uint8)</code> ของ NumPy ซึ่งปัดเศษทิ้ง</div>
+      <div class="simnote" data-l="en">Eight flat colour patches (a 320 × 164 colour picture). Left of the divider is colour; the right side is the chosen conversion. "Mean" is NumPy's <code>img.mean(axis=2).astype(np.uint8)</code>, which drops the fraction.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">แผ่นสีเขียว (0, 200, 0) และแผ่นสีน้ำเงิน (0, 0, 200) ถ้าใช้ค่าเฉลี่ย (R + G + B)/3 จะได้ 66 เท่ากันทั้งคู่ แต่ตาเราเห็นสีเขียวสว่างกว่ามาก <code>cv.cvtColor</code> ให้ค่าเทาของสองแผ่นนี้เท่าไร</div>
+        <div data-l="en">The green patch (0, 200, 0) and the blue patch (0, 0, 200) both give 66 by the mean (R + G + B)/3, yet the eye sees the green as much brighter. What gray values does <code>cv.cvtColor</code> give these two patches?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>สามช่อง R, G, B ไม่ใช่วิธีเดียวที่ใช้บรรยายสี บทที่ 3 มีระบบสี HSV (สี ความอิ่ม ความสว่าง) ที่ใช้เลือกวัตถุตามสีได้ง่ายกว่า และการแยกและรวมช่องสีด้วย <code>cv.split</code> / <code>cv.merge</code> ส่วนการเลือก T ให้ภาพไบนารีอยู่ใน<a href="ch5_1_global_threshold.html">บทที่ 5</a> และ <a href="ch2_4_pixel_relations.html">หน้า 2.4</a> ดูความสัมพันธ์ระหว่างพิกเซลและการคำนวณกับภาพทั้งภาพ</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>R, G, B are not the only way to describe colour: chapter 3 has the HSV model (hue, saturation, value), which makes picking objects by colour much easier, and splitting and merging channels with <code>cv.split</code> / <code>cv.merge</code>. Choosing T for a binary picture is <a href="ch5_1_global_threshold.html">chapter 5</a>, and <a href="ch2_4_pixel_relations.html">page 2.4</a> looks at relations between pixels and arithmetic on whole pictures.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), S = CH2.types, GL = G3.ok();
+const narrow = (cam, W, H, base = 0.56) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const nf = n => n.toLocaleString('en-US'), sw = rgb => `<span class="sw" style="background:rgb(${rgb.join(',')})"></span>`;
+const CAPS = S.caps(), CW = CAPS.w, CH = CAPS.h;
+
+/* ================= 1: one scene, three kinds ================= */
+const S1 = { kind: 'gray', T: 100, hov: null, step: 0 }; let D1 = {};
+const calc1 = () => { const g = IP.grayOf(CAPS); D1 = { g, bw: IP.threshold(g, S1.T), otsu: IP.otsu(IP.hist(g)).T }; w1.redraw(); read1(); code1(); kb1.set('k-' + S1.kind); sT1.block.style.display = S1.kind === 'binary' ? '' : 'none'; };
+const right1 = () => S1.kind === 'colour' ? CAPS : S1.kind === 'gray' ? D1.g : D1.bw;
+const w1 = IPW.wipe(el('cv1'), { aspect: 0.66, maxH: 420, get: () => D1.g ? { a: CAPS, b: right1(), la: t('สี', 'colour'), lb: t(S.KIND[S1.kind].th, S.KIND[S1.kind].en) } : null,
+  loupeTitle: () => t('ค่าเทารอบจุด', 'gray values around the point'), hover: h => { S1.hov = h; read1(); code1(); } });
+const kb1 = ui.radio(el('ctl1'), ['colour', 'gray', 'binary'].map(k => ({ id: 'k-' + k, label: t(`ด้านขวา: ${S.KIND[k].th}`, `right: ${S.KIND[k].en}`), on: k === S1.kind })), id => { S1.kind = id.slice(2); calc1(); });
+el('ctl1').querySelector('.toggles').style.gridColumn = '1 / -1';
+const sT1 = ui.slider(el('ctl1'), { id: 'sT1', label: t('threshold T', 'threshold T'), min: 0, max: 255, step: 1, value: S1.T, fmt: v => String(v), oninput: v => { S1.T = v; calc1(); } });
+const read1 = () => { if (!D1.g) return; const h = S1.hov, W = CW, H = CH; let s = '';
+  if (h) { const rgb = S.rgbAt(CAPS, h.r, h.c), i = h.r * W + h.c, gv = D1.g.d[i], bv = D1.bw.d[i];
+    s += `<div class="pxl"><span>${sw(rgb)}<code>img[${h.r}, ${h.c}]</code></span><span>${t('สี', 'colour')} (R, G, B) = (${rgb.join(', ')})</span><span>${t('OpenCV เก็บ', 'OpenCV stores')} [B, G, R] = [${rgb.slice().reverse().join(', ')}]</span>` +
+      `<span>${t('เทา', 'gray')} = <b>${gv}</b></span><span>${t('ไบนารี', 'binary')} (T = ${S1.T}) = <b>${bv}</b></span></div>`; }
+  else s += `<div style="color:var(--muted)">${t('ชี้หรือแตะภาพเพื่ออ่านค่าของพิกเซลในทั้งสามชนิด', 'Point at or tap the picture to read a pixel in all three kinds')}</div>`;
+  s += `<div style="overflow-x:auto"><table class="tbl small"><tr><th>${t('ชนิด', 'kind')}</th><th>${t('บิต/พิกเซล', 'bits/pixel')}</th><th><code>shape</code></th><th>${t('ไบต์ของภาพนี้', 'bytes of this picture')}</th></tr>` +
+    ['colour', 'gray', 'binary'].map(k => `<tr class="${k === S1.kind ? 'hl' : ''}"><td>${t(S.KIND[k].th, S.KIND[k].en)}</td><td>${S.KIND[k].bits}</td><td>(${H}, ${W}${k === 'colour' ? ', 3' : ''})</td><td>${nf(S.bytes(W, H, k))}${k === 'binary' ? t(` (อัดบิต) · OpenCV ใช้ ${nf(S.bytesCV(W, H, k))}`, ` (packed) · OpenCV uses ${nf(S.bytesCV(W, H, k))}`) : ''}</td></tr>`).join('') + '</table></div>';
+  el('ro1').innerHTML = s; };
+const code1 = IPW.code(el('code1'), () => { const h = S1.hov || { r: 0, c: 0 }; if (!D1.g) return ['']; const rgb = S.rgbAt(CAPS, h.r, h.c), i = h.r * CW + h.c;
+  return [`img = cv.imread('caps.png')                  # shape (${CH}, ${CW}, 3), uint8`, `gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)    # shape (${CH}, ${CW})`, `ret, bw = cv.threshold(gray, ⟦${S1.T}⟧, 255, cv.THRESH_BINARY)`,
+    `print(img[⟦${h.r}⟧, ⟦${h.c}⟧], gray[⟦${h.r}⟧, ⟦${h.c}⟧], bw[⟦${h.r}⟧, ⟦${h.c}⟧])   # [⟦${rgb.slice().reverse().join(' ')}⟧] ⟦${D1.g.d[i]}⟧ ⟦${D1.bw.d[i]}⟧`]; });
+calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('(ก) ค่าเทา =', '(a) gray ='), ok: x => x === 124, w: 4 }, { label: t('(ข) ไบต์ =', '(b) bytes ='), ok: x => x === 921600, w: 6.5 }],
+  check: v => v[0] === 116 || v[0] === 117 ? t('นั่นคือค่าเฉลี่ย (R + G + B)/3 ต้องใช้น้ำหนัก 0.299, 0.587, 0.114', 'That is the plain mean (R + G + B)/3; use the weights 0.299, 0.587, 0.114')
+    : v[1] === 307200 ? t('307 200 คือจำนวนพิกเซล ภาพสีมี 3 ไบต์ต่อพิกเซล', '307 200 is the number of pixels; a colour picture has 3 bytes per pixel') : v[1] === 7372800 ? t('นั่นคือจำนวนบิต หารด้วย 8 เป็นไบต์', 'That is the number of bits; divide by 8 for bytes') : '' });
+const red = S.capAt('red'), redRGB = S.rgbAt(CAPS, red.r, red.c), redY = S.weighted(redRGB);
+const put1 = k => { S1.kind = k === 1 ? 'colour' : k === 3 ? 'binary' : 'gray'; if (k === 3) { S1.T = D1.otsu; sT1.set(S1.T); } w1.S.hov = { ...red }; S1.hov = { ...red }; calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.kind = 'gray'; S1.T = 100; sT1.set(100); w1.S.hov = null; S1.hov = null; calc1(); } }, steps: () => [
+  { why: t(`<b>ภาพสี: แต่ละพิกเซลคือเวกเตอร์สามค่า</b> ที่กลางฝาสีแดง <code>img[${red.r}, ${red.c}]</code> = (R, G, B) = (${redRGB.join(', ')}) ช่องละ 8 บิต รวม 24 บิต OpenCV พิมพ์ออกมาเป็น [B, G, R] = [${redRGB.slice().reverse().join(', ')}]`, `<b>Colour: each pixel is a vector of three values</b>. At the centre of the red cap <code>img[${red.r}, ${red.c}]</code> = (R, G, B) = (${redRGB.join(', ')}), 8 bits each, 24 bits in all; OpenCV prints it as [B, G, R] = [${redRGB.slice().reverse().join(', ')}].`) },
+  { why: t('<b>ภาพเทา: หนึ่งค่าต่อพิกเซล</b> คำนวณจากสามช่องด้วยน้ำหนักตามความไวของตา แล้วปัดเป็นจำนวนเต็ม', '<b>Gray: one value per pixel</b>, from the three channels with weights that follow the eye, rounded to a whole number'),
+    tex: `\\begin{aligned} Y &= 0.299R + 0.587G + 0.114B \\\\ Y_{\\text{red cap}} &= 0.299(${redRGB[0]}) + 0.587(${redRGB[1]}) + 0.114(${redRGB[2]}) = ${S.Yexact(redRGB).toFixed(2)} \\to ${redY} \\\\ Y_{(200, 100, 50)} &= 59.8 + 58.7 + 5.7 = 124.2 \\to 124 \\end{aligned}` },
+  { why: t(`<b>ภาพไบนารี: สองค่า</b> threshold ภาพเทาที่ T = ${D1.otsu} (ค่าที่ Otsu เลือก) ฝาแดง ${redY} ≤ ${D1.otsu} จึงเป็น 0 ในทางทฤษฎีใช้แค่ 1 บิตต่อพิกเซล แต่ OpenCV เก็บเป็น uint8 ค่า 0 กับ 255`, `<b>Binary: two values</b>. Threshold the gray picture at T = ${D1.otsu} (Otsu's choice): the red cap's ${redY} ≤ ${D1.otsu}, so it is 0. In theory 1 bit per pixel, but OpenCV keeps uint8 values 0 and 255.`) },
+  { why: t('<b>หน่วยความจำ</b> = แถว × คอลัมน์ × ไบต์ต่อพิกเซล ภาพนี้ 320 × 200: สี 192 000 ไบต์ เทา 64 000 ไบต์ ไบนารีถ้าอัดบิต 8 000 ไบต์ สำหรับภาพสี 640 × 480:', '<b>Memory</b> = rows × columns × bytes per pixel. For this 320 × 200 picture: colour 192 000 bytes, gray 64 000, binary 8 000 if packed. For a 640 × 480 colour picture:'),
+    tex: '640 \\times 480 \\times 3 = 921\\,600\\ \\text{bytes} \\;(\\approx 0.88\\ \\text{MiB})' } ],
+  answer: t('(ก) <b>124</b> (124.2 ปัดลง) · (ข) <b>921 600</b> ไบต์', '(a) <b>124</b> (124.2 rounded) · (b) <b>921 600</b> bytes') });
+
+/* ================= 2: three layers ================= */
+const SM = S.small(120), S2 = { gap: 0.12, pick: { ...S.TRAY }, step: 0, cam: { az: -58, el: 30, dist: 4.6, tgt: [0, 0, 0.32], fov: 30 } };
+const LX = 2.4, LY = LX * SM.h / SM.w, ZP = r => r / (CH - 1), XP = c => c / (CW - 1);
+let M2 = null;
+const build2 = () => { if (M2) return; const cell = (u, v) => { const c = Math.round(u * (SM.w - 1)), r = Math.round(v * (SM.h - 1)); return 3 * (r * SM.w + c); };
+  const P = (u, v) => [(u - 0.5) * LX, (0.5 - v) * LY, 0];
+  M2 = { layers: S.LAYERS.map(L => G3.surf(P, SM.w - 1, SM.h - 1, (u, v) => { const x = SM.d[cell(u, v) + L.k] / 255; return [0.05 + 0.95 * x * L.tint[0], 0.05 + 0.95 * x * L.tint[1], 0.05 + 0.95 * x * L.tint[2]]; })),
+    comp: G3.surf(P, SM.w - 1, SM.h - 1, (u, v) => { const i = cell(u, v); return [SM.d[i] / 255, SM.d[i + 1] / 255, SM.d[i + 2] / 255]; }) }; };
+const zOf = j => j * S2.gap;   /* j = 0, 1, 2: B, G, R; 3: the colour picture */
+const st2t = GL ? IPW.stage(el('cv2t'), { aspect: 0.62, maxH: 400, minH: 230, draw: (c, W, H, st) => { build2(); const CC = C(), p = S2.pick;
+  const items = [...M2.layers.map((m, j) => ({ m, t: [0, 0, zOf(j)] })), { m: M2.comp, t: [0, 0, zOf(3) + 0.02] }];
+  const pj = IPW.gl(c, st, items, narrow(S2.cam, W, H, 0.62));
+  const x = (XP(p.c) - 0.5) * LX, y = (0.5 - ZP(p.r)) * LY, rgb = S.rgbAt(CAPS, p.r, p.c);
+  IPW.seg(c, pj, [x, y, -0.02], [x, y, zOf(3) + 0.1], CC.accent2, 2.2);
+  /* labels: to the left of the pixel when it sits in the right part of the view (the zoom buttons are there); the channel names only when the view is wide and the layers apart */
+  const small = W < 480, qt = pj([x, y, zOf(3)]), left = qt && qt[0] > W * 0.55, dxv = left ? -84 : 10;
+  S.LAYERS.forEach((L, j) => { const q = pj([x, y, zOf(j)]); if (!q) return; c.fillStyle = CC.accent2; c.beginPath(); c.arc(q[0], q[1], 4, 0, 7); c.fill();
+    if (S2.gap > (small ? 0.2 : 0.04) || j === 2) IPW.tag(c, pj, [x, y, zOf(j)], `${L.name} = ${rgb[L.k]}`, { px: 11.5, col: CC.ink, dx: dxv, dy: -8 }); });
+  IPW.tag(c, pj, [x, y, zOf(3) + 0.02], `(${rgb.join(', ')})`, { px: 11.5, col: CC.accent2, dx: left ? -118 : 10, dy: -24 });
+  if (!small && S2.gap > 0.1) { S.LAYERS.forEach((L, j) => IPW.tag(c, pj, [-LX / 2, LY / 2, zOf(j)], t(`ช่อง ${L.cv}: ${L.name}`, `channel ${L.cv}: ${L.name}`), { px: 11, col: CC.muted, dx: -70, dy: -6 }));
+    IPW.tag(c, pj, [-LX / 2, LY / 2, zOf(3)], t('ภาพสี', 'colour'), { px: 11, col: CC.muted, dx: -50, dy: -6 }); } } }) : null;
+if (GL) G3.orbit(el('cv2t'), S2.cam, () => st2t.redraw()); else el('cv2t').parentElement.innerHTML = `<div class="simnote">${t('เบราว์เซอร์นี้ไม่มี WebGL จึงไม่แสดงภาพสามมิติ', 'This browser has no WebGL, so the 3-D view is not shown.')}</div>`;
+/* the picker: the colour picture and its three channels as gray pictures */
+const CHN = S.LAYERS.slice().reverse().map(L => ({ ...L, im: IP.channel(CAPS, L.k) }));   /* R, G, B for the thumbnails */
+let LAY2 = null;   /* the picker's layout, kept by its draw for the pointer */
+const lay2 = (W, H) => { const wide = W >= 440; if (wide) { const big = IPW.fit(CW, CH, 6, 6, W * 0.6 - 9, H - 12), tw = W * 0.4 - 9, th = (H - 12 - 12) / 3, thumbs = CHN.map((_, k) => IPW.fit(CW, CH, W * 0.6 + 3, 6 + k * (th + 6), tw, th)); return { big, thumbs }; }
+  const bigH = (H - 12) * 0.66, big = IPW.fit(CW, CH, 6, 6, W - 12, bigH - 6), tw = (W - 24) / 3, thumbs = CHN.map((_, k) => IPW.fit(CW, CH, 6 + k * (tw + 6), bigH + 6, tw, H - bigH - 12)); return { big, thumbs }; };
+const st2p = IPW.stage(el('cv2p'), { aspect: w => w >= 440 ? 0.42 : 0.92, maxH: 420, minH: 180, draw: (c, W, H) => { const CC = C(), L = lay2(W, H), p = S2.pick; LAY2 = L; c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H);
+  const mark = B => { c.strokeStyle = CC.accent2; c.lineWidth = 2; const x = B.x + (p.c + 0.5) * B.k, y = B.y + (p.r + 0.5) * B.k; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.moveTo(x, y - 9); c.lineTo(x, y + 9); c.stroke(); };
+  c.imageSmoothingEnabled = true; c.drawImage(IPW.canvasOf(CAPS), L.big.x, L.big.y, L.big.w, L.big.h); mark(L.big); IPW.chip(c, L.big.x + 4, L.big.y + 4, t('ภาพสี', 'colour'));
+  const rgb = S.rgbAt(CAPS, p.r, p.c); CHN.forEach((ch, k) => { const B = L.thumbs[k]; c.drawImage(IPW.canvasOf(ch.im), B.x, B.y, B.w, B.h); mark(B); IPW.chip(c, B.x + 3, B.y + 3, `${ch.name} = ${rgb[ch.k]}`, { px: 11.5, col: CC.ink }); }); } });
+const pick2 = e => { const L = LAY2; if (!L) return; const r = el('cv2p').getBoundingClientRect(), tt = e.touches ? e.touches[0] : e, px = tt.clientX - r.left, py = tt.clientY - r.top;
+  for (const B of [L.big, ...L.thumbs]) { const cc = Math.floor((px - B.x) / B.k), rr = Math.floor((py - B.y) / B.k); if (cc >= 0 && rr >= 0 && cc < CW && rr < CH) { S2.pick = { r: rr, c: cc }; st2p.redraw(); st2t && st2t.redraw(); read2(); return; } } };
+el('cv2p').addEventListener('mousemove', pick2); el('cv2p').addEventListener('touchstart', pick2, { passive: true }); el('cv2p').style.cursor = 'crosshair';
+const sG2 = ui.slider(el('ctl2'), { id: 'sG2', label: t('แยกชั้นออกจากกัน', 'pull the layers apart'), min: 0, max: 0.4, step: 0.01, value: S2.gap, fmt: v => `${Math.round(v / 0.4 * 100)} %`, oninput: v => { S2.gap = v; st2t && st2t.redraw(); } });
+const read2 = () => { const p = S2.pick, rgb = S.rgbAt(CAPS, p.r, p.c);
+  el('ro2').innerHTML = `<div class="pxl"><span>${sw(rgb)}<code>img[${p.r}, ${p.c}]</code> = [B, G, R] = [${rgb.slice().reverse().join(', ')}]</span><span><code>b[${p.r}, ${p.c}]</code> = ${rgb[2]} · <code>g</code> = ${rgb[1]} · <code>r</code> = ${rgb[0]}</span><span>${t('ช่องที่สูงสุด', 'highest channel')}: <b>${S.brightest(rgb).join(' = ')}</b></span></div>`; };
+read2();
+LS.choose(el('ask2'), { options: [t('B สูง R กับ G ต่ำ', 'B high, R and G low'), t('R และ G สูงทั้งคู่ B ต่ำ', 'R and G both high, B low'), t('G สูงช่องเดียว', 'only G high'), t('ทั้งสามช่องเท่ากัน', 'all three equal')], answer: 1 });
+const yel = S.capAt('yellow'), yelRGB = S.rgbAt(CAPS, yel.r, yel.c), tr = S.rgbAt(CAPS, S.TRAY.r, S.TRAY.c);
+const put2 = k => { S2.pick = k === 2 ? { ...red } : k === 3 ? { ...yel } : k === 4 ? { ...S.TRAY } : S2.pick; S2.gap = k === 1 ? 0.32 : Math.max(S2.gap, 0.3); sG2.set(S2.gap); if (k === 1) G3.home(S2.cam); st2p.redraw(); st2t && st2t.redraw(); read2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.pick = { ...S.TRAY }; S2.gap = 0.12; sG2.set(0.12); G3.home(S2.cam); st2p.redraw(); st2t && st2t.redraw(); read2(); } }, steps: [
+  { why: t('<b>แยกชั้นออก</b>: ภาพสีขนาด 200 × 320 คือเมทริกซ์สามชั้นขนาด 200 × 320 ซ้อนกัน <code>shape</code> = (200, 320, 3) ดัชนีสุดท้ายคือช่อง OpenCV เรียงช่อง 0, 1, 2 เป็น B, G, R', '<b>Pull the layers apart</b>: a 200 × 320 colour picture is three stacked 200 × 320 matrices, <code>shape</code> = (200, 320, 3); the last index is the channel, and OpenCV orders channels 0, 1, 2 as B, G, R.') },
+  { why: t(`<b>ฝาแดง</b>: R = ${redRGB[0]} สูง G = ${redRGB[1]} และ B = ${redRGB[2]} ต่ำ ในภาพเทาของช่อง r ฝาแดงจึงขาว ในช่อง g และ b ฝาแดงมืด`, `<b>The red cap</b>: R = ${redRGB[0]} is high, G = ${redRGB[1]} and B = ${redRGB[2]} low; in the gray picture of channel r the red cap is white, in g and b it is dark.`) },
+  { why: t(`<b>ฝาเหลือง</b>: R = ${yelRGB[0]} และ G = ${yelRGB[1]} สูงทั้งคู่ B = ${yelRGB[2]} ต่ำ บนจอ สีเหลืองเกิดจากแสงแดงบวกแสงเขียว (การผสมสีแบบบวก) จึงสว่างทั้งในช่อง r และ g แต่มืดในช่อง b`, `<b>The yellow cap</b>: R = ${yelRGB[0]} and G = ${yelRGB[1]} are both high, B = ${yelRGB[2]} low. On a screen yellow is red light plus green light (additive mixing), so it is bright in channels r and g and dark in b.`) },
+  { why: t(`<b>ถาดสีเทา</b>: R = G = B = ${tr[0]} สีเทาทุกระดับมีสามช่องเท่ากัน ภาพเทาจึงเหมือนภาพสีที่สามชั้นเหมือนกันทุกชั้น`, `<b>The gray tray</b>: R = G = B = ${tr[0]}. Every gray has three equal channels, so a gray picture is a colour picture whose three layers are identical.`) } ],
+  answer: t(`<b>R และ G สูง B ต่ำ</b>: ฝาเหลือง = (${yelRGB.join(', ')}) เพราะเหลือง = แดง + เขียว`, `<b>R and G high, B low</b>: the yellow cap = (${yelRGB.join(', ')}), because yellow = red + green`) });
+
+/* ================= 3: converting, and what is lost ================= */
+const STRIP = S.strip(), S3 = { method: 'mean', out: 'gray', T: 100, hov: null, step: 0 }; let D3 = {};
+const calc3 = () => { const g = S.gray(STRIP, S3.method); D3 = { g, bw: IP.threshold(g, S3.T) }; w3.redraw(); read3(); code3(); mb3.set('m-' + S3.method); ob3.set('o-' + S3.out); sT3.block.style.display = S3.out === 'binary' ? '' : 'none'; };
+const w3 = IPW.wipe(el('cv3'), { aspect: 0.56, maxH: 380, get: () => D3.g ? { a: STRIP, b: S3.out === 'gray' ? D3.g : D3.bw, la: t('สี', 'colour'), lb: S3.out === 'gray' ? (S3.method === 'mean' ? t('เทา: ค่าเฉลี่ย', 'gray: mean') : t('เทา: cvtColor', 'gray: cvtColor')) : t(`ไบนารี T = ${S3.T}`, `binary T = ${S3.T}`) } : null,
+  loupeTitle: () => t('ค่าเทารอบจุด (cvtColor)', 'gray around the point (cvtColor)'), hover: h => { S3.hov = h; read3(); } });
+const mb3 = ui.radio(el('ctl3'), [{ id: 'm-mean', label: t('ค่าเฉลี่ย (R+G+B)/3', 'mean (R+G+B)/3'), on: true }, { id: 'm-weighted', label: 'cv.cvtColor (0.299, 0.587, 0.114)' }], id => { S3.method = id.slice(2); calc3(); });
+const ob3 = ui.radio(el('ctl3'), [{ id: 'o-gray', label: t('ผล: ภาพเทา', 'result: gray'), on: true }, { id: 'o-binary', label: t('ผล: ภาพไบนารี', 'result: binary') }], id => { S3.out = id.slice(2); calc3(); });
+el('ctl3').querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const sT3 = ui.slider(el('ctl3'), { id: 'sT3', label: 'threshold T', min: 0, max: 255, step: 1, value: S3.T, fmt: v => String(v), oninput: v => { S3.T = v; calc3(); } });
+const read3 = () => { if (!D3.g) return; const h = S3.hov, hp = h ? S.patchOf(h.r, h.c) : -1;
+  el('ro3').innerHTML = `<div style="overflow-x:auto"><table class="tbl small"><tr><th></th><th>${t('แผ่น', 'patch')}</th><th>(R, G, B)</th><th>${t('ค่าเฉลี่ย', 'mean')}</th><th>cvtColor</th>${S3.out === 'binary' ? `<th>${t('ไบนารี', 'binary')}</th>` : ''}</tr>` +
+    S.PATCH.map((p, k) => { const gv = S3.method === 'mean' ? S.mean(p.rgb) : S.weighted(p.rgb); return `<tr class="${k === hp ? 'hl' : ''}"><td class="sw">${sw(p.rgb)}</td><td>${t(p.th, p.en)}</td><td>(${p.rgb.join(', ')})</td><td${S3.method === 'mean' ? ' style="font-weight:700"' : ''}>${S.mean(p.rgb)}</td><td${S3.method === 'weighted' ? ' style="font-weight:700"' : ''}>${S.weighted(p.rgb)}</td>${S3.out === 'binary' ? `<td>${gv > S3.T ? 255 : 0}</td>` : ''}</tr>`; }).join('') + '</table></div>'; };
+const code3 = IPW.code(el('code3'), () => [S3.method === 'mean' ? `gray = img.mean(axis=2).astype(np.uint8)   # ${t('ค่าเฉลี่ย ปัดเศษทิ้ง', 'the mean, fraction dropped')}` : `gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)   # 0.299 R + 0.587 G + 0.114 B`,
+  ...(S3.out === 'binary' ? [`ret, bw = cv.threshold(gray, ⟦${S3.T}⟧, 255, cv.THRESH_BINARY)`] : [])]);
+calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('เขียว →', 'green →'), ok: x => x === 117, w: 4 }, { label: t('น้ำเงิน →', 'blue →'), ok: x => x === 23, w: 4 }],
+  check: v => v[0] === 66 || v[1] === 66 || v[0] === 67 || v[1] === 67 ? t('นั่นคือค่าเฉลี่ย: cvtColor ใช้น้ำหนัก 0.587 กับสีเขียวและ 0.114 กับสีน้ำเงิน', 'That is the mean: cvtColor weights green by 0.587 and blue by 0.114') : v[0] === 118 ? t('0.587 × 200 = 117.4 ปัดเป็น 117', '0.587 × 200 = 117.4 rounds to 117') : '' });
+const P = k => S.PATCH.find(p => p.key === k).rgb, centre = k => { const b = S.patchBox(k); return { r: b.y + 32, c: b.x + 32 }; };
+const put3 = k => { S3.method = k === 1 ? 'mean' : 'weighted'; S3.out = k === 4 ? 'binary' : 'gray'; if (k === 4) { S3.T = 100; sT3.set(100); } const hk = k === 1 ? 1 : k === 2 ? 2 : 4; w3.S.hov = centre(hk); S3.hov = centre(hk); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.method = 'mean'; S3.out = 'gray'; S3.T = 100; sT3.set(100); w3.S.hov = null; S3.hov = null; calc3(); } }, steps: [
+  { why: t('<b>ค่าเฉลี่ยมองไม่เห็นความต่างที่ตาเห็น</b>: แผ่นแดง เขียว น้ำเงินได้ค่าเฉลี่ย 66 เท่ากันทั้งสาม ในภาพเทาจึงกลมกลืนกัน ทั้งที่ตาเห็นสีเขียวสว่างที่สุดและสีน้ำเงินมืดที่สุด', '<b>The mean misses what the eye sees</b>: the red, green and blue patches all average 66 and merge in the gray picture, although the eye sees green as the brightest and blue as the darkest.'),
+    tex: '\\tfrac{200 + 0 + 0}{3} = \\tfrac{0 + 200 + 0}{3} = \\tfrac{0 + 0 + 200}{3} = 66.7 \\to 66' },
+  { why: t('<b>น้ำหนักตามความไวของตา</b>: ตาไวต่อแสงสีเขียวมากที่สุด สีน้ำเงินน้อยที่สุด สูตรของ <code>cv.cvtColor</code> (มาตรฐานโทรทัศน์ ITU-R BT.601) จึงให้น้ำหนักสีเขียวมากที่สุด และน้ำหนักรวมกันได้ 1 สีขาวจึงยังเป็นค่าเดิม (230 → 230)', '<b>Weights that follow the eye</b>: the eye is most sensitive to green light and least to blue, so the <code>cv.cvtColor</code> formula (the ITU-R BT.601 television standard) weights green most; the weights add up to 1, so white keeps its value (230 → 230).'),
+    tex: '\\begin{aligned} Y_{\\text{green}} &= 0.587(200) = 117.4 \\to 117 \\\\ Y_{\\text{blue}} &= 0.114(200) = 22.8 \\to 23 \\\\ Y_{\\text{red}} &= 0.299(200) = 59.8 \\to 60 \\end{aligned}' },
+  { why: t('<b>หลายสีให้ค่าเทาเดียวกัน</b>: แผ่นส้ม (200, 100, 50) และแผ่นเทา (124, 124, 124) ได้ 124 เท่ากัน ในภาพเทาแยกสองแผ่นนี้ไม่ออก จากค่าเทาหนึ่งค่าจึงย้อนกลับไปหาสีเดิมไม่ได้', '<b>Many colours share one gray</b>: the orange patch (200, 100, 50) and the gray patch (124, 124, 124) both give 124 and cannot be told apart in the gray picture; one gray value cannot lead back to the colour.'),
+    tex: '0.299(200) + 0.587(100) + 0.114(50) = 124.2 \\to 124 = Y_{(124,124,124)}' },
+  { why: t(`<b>เทาเป็นไบนารี</b>: threshold ที่ T = 100 เหลือแค่ "เกิน T หรือไม่" แผ่นแดง (60) และน้ำเงิน (23) เป็น 0 แผ่นอื่นเป็น 255 หมด ทั้งเหลือง ส้ม ฟ้า ขาว ในข้อ 1 ที่ T ของ Otsu = ${D1.otsu} ฝาเหลือง (200) ก็ขาวเหมือนถาด (ราว 174) และหายไปจากภาพไบนารี`, `<b>Gray to binary</b>: a threshold at T = 100 keeps only "above T or not". Red (60) and blue (23) become 0 and every other patch 255: yellow, orange, cyan and white alike. In problem 1, at Otsu's T = ${D1.otsu}, the yellow cap (200) is as white as the tray (about 174) and vanishes from the binary picture.`) } ],
+  answer: t('เขียว → <b>117</b>, น้ำเงิน → <b>23</b> (ค่าเฉลี่ยให้ 66 ทั้งคู่)', 'green → <b>117</b>, blue → <b>23</b> (the mean gives 66 for both)') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

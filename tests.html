@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Numeric Tests">ชุดทดสอบตัวเลข</title>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script><script src="assets/ip.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ch1_1.js?v=8"></script><script src="assets/ch1_2.js?v=8"></script><script src="assets/ch1_3.js?v=8"></script><script src="assets/ch1_4.js?v=8"></script><script src="assets/ch2_1.js?v=8"></script><script src="assets/ch2_2.js?v=8"></script><script src="assets/ch2_3.js?v=8"></script><script src="assets/ch2_4.js?v=8"></script><script src="assets/ch3_1.js?v=8"></script><script src="assets/ch3_2.js?v=8"></script><script src="assets/ch3_3.js?v=8"></script><script src="assets/ch3_4.js?v=8"></script><script src="assets/tests.js?v=8"></script><script src="assets/tests_ch1_1.js?v=8"></script><script src="assets/tests_ch1_2.js?v=8"></script><script src="assets/tests_ch1_3.js?v=8"></script><script src="assets/tests_ch1_4.js?v=8"></script><script src="assets/tests_ch2_1.js?v=8"></script><script src="assets/tests_ch2_2.js?v=8"></script><script src="assets/tests_ch2_3.js?v=8"></script><script src="assets/tests_ch2_4.js?v=8"></script><script src="assets/tests_ch3_1.js?v=8"></script><script src="assets/tests_ch3_2.js?v=8"></script><script src="assets/tests_ch3_3.js?v=8"></script><script src="assets/tests_ch3_4.js?v=8"></script>
+<style>.t-ok{color:var(--good)}.t-bad{color:var(--bad);font-weight:700}table.tbl td{font-family:"IBM Plex Mono",monospace;font-size:13px;padding:2px 8px}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1><span data-l="th">ชุดทดสอบตัวเลข </span><span class="en">Numeric tests — ip.js against hand calculations and OpenCV's rules</span></h1>
+<p class="sub" data-l="th">ทุกหน้าใช้ ip.js ชุดเดียวกัน หน้านี้ตรวจกับค่าที่คำนวณด้วยมือและกฎของ OpenCV (สูตรแปลงเป็นภาพเทา, f &gt; T, Otsu) เปิดแล้วต้องขึ้น <b>ALL PASS</b> (ชุดเดียวกันรันด้วย deno ได้: <code>deno run --allow-read IP_Web/assets/run_tests.mjs</code>)</p>
+<p class="sub" data-l="en">Every page uses the same ip.js. This page checks it against hand calculations and OpenCV's rules (gray conversion, f &gt; T, Otsu). It must show <b>ALL PASS</b> (the same set runs in deno: <code>deno run --allow-read IP_Web/assets/run_tests.mjs</code>).</p>
+<div id="sum" class="status"></div>
+<div style="overflow-x:auto"><table class="tbl" id="tbl"><thead><tr><th>#</th><th>test</th><th>got</th><th>expected</th><th></th></tr></thead><tbody></tbody></table></div>
+</div>
+<script>
+(function(){
+const rows = []; let n = 0, bad = 0;
+IPTESTS((name, got, exp, tol = 1e-6) => { n++; const ok = typeof exp === 'string' ? String(got) === exp : Math.abs(+got - exp) <= tol; if (!ok) bad++;
+  rows.push(`<tr><td>${n}</td><td>${name}</td><td>${typeof got === 'number' ? +got.toPrecision(10) : got}</td><td>${exp}</td><td class="${ok ? 't-ok' : 't-bad'}">${ok ? 'PASS' : 'FAIL'}</td></tr>`); });
+document.querySelector('#tbl tbody').innerHTML = rows.join('');
+document.getElementById('sum').innerHTML = bad ? `<span class="pill bad">${bad} FAIL</span> ${n - bad} / ${n}` : `<span class="pill good">ALL PASS</span> ${n} / ${n}`;
+})();
+</script>
+</body>
+</html>

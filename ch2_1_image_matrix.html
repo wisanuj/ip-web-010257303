@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="2.1 — An image is a matrix of numbers">2.1 — ภาพคือเมทริกซ์ของตัวเลข</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch2_1.js?v=8"></script>
+<style>
+/* page 2.1: the zoom view is dragged (pan), the coordinate grid is clicked */
+#cv1z{cursor:grab;touch-action:none}
+#cv2g{cursor:pointer}
+.forms{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px;margin:2px 0}
+.forms code{font-size:14.5px}
+.forms .k{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">ภาพคือเมทริกซ์ของตัวเลข <span class="en">An image is a matrix of numbers</span></h1>
+<h1 data-l="en">An image is a matrix of numbers <span class="en">Pixels, coordinates and the uint8 trap</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 232" role="img" aria-label="a small picture of 4 rows and 6 columns; the origin at the top left; x or the row index runs down, y or the column index runs right; OpenCV points give the column first">
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <g id="cells"></g>
+      </g>
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent2)"/></marker>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+      <line x1="70" y1="34" x2="70" y2="206" stroke="var(--accent2)" stroke-width="2.2" marker-end="url(#a2)"/><line x1="70" y1="34" x2="378" y2="34" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#a3)"/>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" font-weight="600">
+        <text x="56" y="214" fill="var(--accent2)" text-anchor="middle" data-l="th">แถว r</text><text x="56" y="214" fill="var(--accent2)" text-anchor="middle" data-l="en">row r</text>
+        <text x="56" y="228" fill="var(--accent2)" text-anchor="middle" font-weight="400" font-size="11">(Gonzalez: x)</text>
+        <text x="392" y="30" fill="var(--accent)" text-anchor="end" data-l="th">คอลัมน์ c</text><text x="392" y="30" fill="var(--accent)" text-anchor="end" data-l="en">column c</text>
+        <text x="392" y="18" fill="var(--accent)" text-anchor="end" font-weight="400" font-size="11">(Gonzalez: y · OpenCV point: x)</text>
+        <text x="64" y="26" fill="var(--muted)" text-anchor="end">(0, 0)</text></g>
+    </svg>
+    <figcaption data-l="th">ภาพเทาขนาด 4 × 6 คือตาราง 4 แถว 6 คอลัมน์ของความสว่าง 0–255 จุดเริ่มต้นอยู่มุมซ้ายบน ช่องสีชมพูคือ <code>img[2, 3]</code> = 250 (แถว 2 คอลัมน์ 3 นับจาก 0)</figcaption>
+    <figcaption data-l="en">A 4 × 6 gray picture is a table of 4 rows and 6 columns of brightness 0–255, with the origin at the top left. The pink cell is <code>img[2, 3]</code> = 250 (row 2, column 3, counted from 0).</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">กล้องดิจิทัลไม่ได้เก็บ "ภาพ" แต่เก็บ<b>ตารางตัวเลข</b>: เซนเซอร์แบ่งภาพเป็นช่องเล็ก ๆ ที่เรียกว่า<b>พิกเซล</b> (picture element) แล้ววัดความสว่างของแต่ละช่องเป็นจำนวนเต็ม ภาพเทาแบบ 8 บิตใช้ค่า 0 (ดำ) ถึง 255 (ขาว) ภาพขนาด M × N จึงเป็นเมทริกซ์ M แถว N คอลัมน์ ทุกอย่างที่เราจะทำกับภาพตลอดวิชาคือการคำนวณกับตัวเลขในตารางนี้</p>
+    <p class="sub" data-l="th">หน้านี้ซูมภาพจริงจนเห็นตัวเลข ฝึกเขียนพิกัดให้ถูก ซึ่งเป็นจุดที่โค้ดผิดบ่อยที่สุด (NumPy ใช้แถวก่อน แต่ฟังก์ชันวาดของ OpenCV ใช้คอลัมน์ก่อน) และดูกับดักของชนิดข้อมูล <code>uint8</code> ที่ทำให้ภาพสว่างกลายเป็นดำ</p>
+    <p class="sub" data-l="en">A digital camera does not store a "picture" but a <b>table of numbers</b>: the sensor divides the scene into small cells called <b>pixels</b> (picture elements) and measures each one's brightness as a whole number. An 8-bit gray picture uses 0 (black) to 255 (white), so an M × N picture is a matrix of M rows and N columns. Everything we do to pictures in this course is arithmetic on that table.</p>
+    <p class="sub" data-l="en">This page zooms into a real picture until the numbers show, practises writing coordinates correctly, the most common source of bugs (NumPy puts the row first, OpenCV's drawing functions the column), and shows the trap of the <code>uint8</code> type that turns bright pixels black.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>ภาพดิจิทัล</b> \(f(x, y)\) คือเมทริกซ์ M × N ของค่าความสว่าง ภาพเทาแบบ 8 บิตเก็บแต่ละพิกเซลเป็น <code>uint8</code> (0–255) ใช้ 1 ไบต์ ภาพสีใช้ 3 ไบต์ต่อพิกเซล</li>
+  <li><code>img.shape</code> คือ <code>(แถว, คอลัมน์)</code> สำหรับภาพเทา และ <code>(แถว, คอลัมน์, 3)</code> สำหรับภาพสี ภาพกว้าง 640 สูง 480 จึงมี shape <code>(480, 640)</code></li>
+  <li><b>พิกัด</b>: Gonzalez เขียน \(f(x, y)\) โดย x คือแถว NumPy เขียน <code>img[แถว, คอลัมน์]</code> ลำดับเดียวกัน แต่ฟังก์ชันของ OpenCV ที่รับจุด (<code>cv.circle</code>, <code>cv.line</code>) และ <code>dsize</code> ของ <code>cv.resize</code> ใช้ <b>(x, y) = (คอลัมน์, แถว)</b> และ (กว้าง, สูง)</li>
+  <li><b>uint8 วนรอบ</b>: <code>img + 100</code> ใน NumPy คิดแบบมอดุโล 256 (200 + 100 = 44) ส่วน <code>cv.add</code> และ <code>cv.subtract</code> <b>อิ่มตัว</b> ที่ 255 และ 0 จะปรับความสว่างให้ใช้ฟังก์ชันของ OpenCV หรือแปลงเป็นชนิดที่ใหญ่กว่าก่อน</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>A digital image</b> \(f(x, y)\) is an M × N matrix of brightness values. An 8-bit gray picture stores each pixel as a <code>uint8</code> (0–255), one byte; a colour picture uses 3 bytes per pixel.</li>
+  <li><code>img.shape</code> is <code>(rows, columns)</code> for gray and <code>(rows, columns, 3)</code> for colour, so a picture 640 wide and 480 high has shape <code>(480, 640)</code>.</li>
+  <li><b>Coordinates</b>: Gonzalez writes \(f(x, y)\) with x the row; NumPy writes <code>img[row, column]</code>, the same order; but OpenCV's functions that take points (<code>cv.circle</code>, <code>cv.line</code>) and the <code>dsize</code> of <code>cv.resize</code> use <b>(x, y) = (column, row)</b> and (width, height).</li>
+  <li><b>uint8 wraps</b>: <code>img + 100</code> in NumPy works modulo 256 (200 + 100 = 44), while <code>cv.add</code> and <code>cv.subtract</code> <b>saturate</b> at 255 and 0. To change brightness use OpenCV's functions or convert to a larger type first.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ซูมจนเห็นตัวเลข</a><a href="#ex2"><b>2</b>พิกัด: แถวก่อนหรือคอลัมน์ก่อน</a><a href="#ex3"><b>3</b>กับดักของ uint8</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Zoom until the numbers show</a><a href="#ex2"><b>2</b>Coordinates: row first or column first</a><a href="#ex3"><b>3</b>The uint8 trap</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ซูมจนเห็นตัวเลข</h2><h2 data-l="en">Zoom until the numbers show</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 3–6 · notebook §1.1 · ลากภาพซ้ายเพื่อเลื่อน กด + − เพื่อซูม · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides pp. 3–6 · notebook §1.1 · drag the left picture to pan, + − to zoom · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div class="c3"><canvas id="cv1z"></canvas></div><div class="c3"><canvas id="cv1b" class="grab"></canvas></div></div>
+      <div class="ctl" id="ctl1"></div><div class="srcbar" id="src1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">ซ้าย: ภาพที่ซูมได้ เมื่อแต่ละพิกเซลกว้างพอจะเห็นเส้นตารางและตัวเลขในทุกช่อง ขวา: พิกเซล 12 × 12 ตรงกลางมุมมองเป็นแท่งสามมิติ สูงตามค่า ตัวเลขชุดเดียวกัน แค่วาดต่างกัน ภาพน็อตสร้างด้วยโค้ด ใช้ภาพของตัวเองได้ (ประมวลผลในเบราว์เซอร์นี้เท่านั้น)</div>
+      <div class="simnote" data-l="en">Left: the picture, zoomable; once each pixel is wide enough the grid and every number appear. Right: the 12 × 12 pixels at the centre of the view as 3-D bars, as tall as their values: the same numbers drawn another way. The nut picture is drawn by code; you can use your own picture (processed in this browser only).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องให้ภาพเทา 8 บิต กว้าง 640 สูง 480 พิกเซล <b>(ก)</b> ภาพนี้มีกี่พิกเซล และ <code>img.shape</code> พิมพ์อะไร <b>(ข)</b> ถ้าเป็นภาพสีขนาดเดียวกัน ใช้หน่วยความจำกี่ไบต์</div>
+        <div data-l="en">A camera gives an 8-bit gray picture 640 pixels wide and 480 high. <b>(a)</b> How many pixels does it have, and what does <code>img.shape</code> print? <b>(b)</b> If it were a colour picture of the same size, how many bytes would it take?</div></div>
+      <div id="code1"></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">พิกัด: แถวก่อนหรือคอลัมน์ก่อน</h2><h2 data-l="en">Coordinates: row first or column first</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 3 · Gonzalez 4e หัวข้อ 2.4 · คลิกหรือแตะช่องในตาราง</div><div class="src" data-l="en">Pre-processing slides p. 3 · Gonzalez 4e section 2.4 · click or tap a cell of the table</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2g"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
+      <div class="simnote" data-l="th">ภาพเทาขนาด 4 × 6 เลือกแบบของพิกัดด้วยปุ่ม ลูกศรบอกทิศของแกน คลิกช่องใดก็ได้เพื่อดูว่าแต่ละแบบเขียนพิกัดของช่องนั้นอย่างไร</div>
+      <div class="simnote" data-l="en">A 4 × 6 gray picture. Choose the convention with the buttons; the arrows show the axes. Click any cell to see how each convention writes it.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ในภาพหนึ่ง จุดกึ่งกลางของรูน็อตอยู่ที่<b>คอลัมน์ 120 แถว 45</b> <b>(ก)</b> อ่านค่าพิกเซลนั้นด้วย NumPy: <code>img[?, ?]</code> <b>(ข)</b> วาดวงกลมรอบจุดนั้นด้วย <code>cv.circle(img, (?, ?), 20, 255)</code> ต้องใส่จุดศูนย์กลางอย่างไร</div>
+        <div data-l="en">In a picture the centre of the nut's hole is at <b>column 120, row 45</b>. <b>(a)</b> Read that pixel with NumPy: <code>img[?, ?]</code>. <b>(b)</b> To draw a circle round it with <code>cv.circle(img, (?, ?), 20, 255)</code>, what centre goes in?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">กับดักของ uint8: วนรอบหรืออิ่มตัว</h2><h2 data-l="en">The uint8 trap: wrap around or saturate</h2>
+    <div class="src" data-l="th">notebook §5.3 (ความสว่าง) · เอกสาร OpenCV ของ <code>cv.add</code> · ชี้หรือแตะภาพเพื่อดูค่า</div><div class="src" data-l="en">notebook §5.3 (brightness) · OpenCV documentation of <code>cv.add</code> · point at or tap the picture to read values</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv3w"></canvas></div><div><canvas id="cv3h"></canvas></div></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ต้นฉบับกับผลลัพธ์ (ลากเส้นแบ่ง) ขวา: histogram ของผลลัพธ์ เมื่อบวกแบบ NumPy ค่าที่เกิน 255 วนกลับไปเริ่มที่ 0 ส่วนที่สว่างที่สุดจึงกลายเป็นมืด เมื่อบวกด้วย <code>cv.add</code> ค่าที่เกินจะติดอยู่ที่ 255</div>
+      <div class="simnote" data-l="en">Left: original and result (drag the divider). Right: the result's histogram. NumPy addition wraps values over 255 back round to 0, so the brightest parts turn dark; <code>cv.add</code> holds them at 255.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ต้องการให้ภาพเทาสว่างขึ้น 100 ระดับ พิกเซลหนึ่งมีค่า 200 <b>(ก)</b> ด้วย <code>img + 100</code> ใน NumPy (ชนิด uint8) พิกเซลนั้นได้ค่าเท่าไร <b>(ข)</b> ด้วย <code>cv.add(img, 100)</code> ได้ค่าเท่าไร</div>
+        <div data-l="en">We want a gray picture 100 levels brighter. One pixel is 200. <b>(a)</b> With <code>img + 100</code> in NumPy (type uint8), what does it become? <b>(b)</b> With <code>cv.add(img, 100)</code>?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p><a href="ch2_2_sampling_quantization.html">หน้า 2.2</a> ถามว่าตารางตัวเลขนี้ได้มาอย่างไร: แบ่งภาพต่อเนื่องเป็นกี่ช่อง (sampling) และใช้กี่ระดับความสว่าง (quantization) ส่วนการปรับความสว่างและความต่างอย่างถูกวิธี (\(g = \alpha f + \beta\) ด้วย <code>cv.convertScaleAbs</code>) อยู่ในบทที่ 4</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p><a href="ch2_2_sampling_quantization.html">Page 2.2</a> asks how this table of numbers is made: how many cells the continuous scene is cut into (sampling) and how many brightness levels are used (quantization). Changing brightness and contrast properly (\(g = \alpha f + \beta\) with <code>cv.convertScaleAbs</code>) is chapter 4.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), M = CH2.m;
+const narrow = (cam, W, H, base = 0.8) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const fmt = n => n.toLocaleString('en-US');
+
+/* the intro figure: the 4 × 6 cells as gray squares with their numbers */
+(() => { const g = document.getElementById('cells'); let s = ''; M.grid.d.forEach((v, i) => { const r = Math.floor(i / 6), c = i % 6, x = 70 + c * 50, y = 34 + r * 42;
+  s += `<rect x="${x}" y="${y}" width="50" height="42" fill="rgb(${v},${v},${v})" stroke="${r === 2 && c === 3 ? 'var(--accent2)' : 'var(--line)'}" stroke-width="${r === 2 && c === 3 ? 3 : 1}"/><text x="${x + 25}" y="${y + 26}" fill="${v < 128 ? '#fff' : '#111'}">${v}</text>`; });
+  for (let c = 0; c < 6; c++) s += `<text x="${95 + c * 50}" y="${30 - 0}" fill="var(--muted)" font-size="10.5" dy="-4">${c}</text>`; for (let r = 0; r < 4; r++) s += `<text x="${58}" y="${60 + r * 42}" fill="var(--muted)" font-size="10.5">${r}</text>`;
+  g.innerHTML = s; })();
+
+/* ================= 1: zoom until the numbers show ================= */
+const SRC = { nut: { th: 'น็อต (สร้างด้วยโค้ด)', en: 'nut (drawn by code)', file: 'nut.png', im: M.nut() }, parts: { th: 'ชิ้นงานบนสายพาน', en: 'parts on a belt', file: 'parts.png', im: IP.synth.parts().img },
+  eye: { th: 'ตา (notebook เดิม)', en: 'eye (old notebook)', file: 'eye.jpg', im: null }, own: { th: 'ภาพของฉัน', en: 'my picture', file: 'my_photo.jpg', im: null } };
+IP.load('img_local/eye.jpg', 640).then(im => { SRC.eye.im = im; sync1(); }, () => {});
+const S1 = { src: 'nut', z: 0, cx: 0, cy: 0, hov: null, step: 0, cam: { az: -60, el: 42, dist: 3.4, tgt: [0, 0, 0.25], fov: 30 } };
+const im1 = () => SRC[S1.src].im;
+let fitZ = 1, B1 = null;
+const barWin = () => { const im = im1(), n = Math.min(12, im.w), m = Math.min(12, im.h), c0 = Math.max(0, Math.min(im.w - n, Math.round(S1.cx - n / 2))), r0 = Math.max(0, Math.min(im.h - m, Math.round(S1.cy - m / 2))); return { c0, r0, n, m }; };
+const zoomTo = (z, cx, cy) => { const im = im1(); S1.z = Math.max(fitZ, Math.min(48, z)); if (cx !== undefined) { S1.cx = cx; S1.cy = cy; } S1.cx = Math.max(0, Math.min(im.w, S1.cx)); S1.cy = Math.max(0, Math.min(im.h, S1.cy)); z1.redraw(); bars1(); read1(); };
+const z1 = IPW.stage(el('cv1z'), { aspect: 0.72, maxH: 360, minH: 220, draw: (c, W, H) => { const im = im1(), CC = C(); fitZ = Math.min(W / im.w, H / im.h); if (!S1.z) { S1.z = fitZ; S1.cx = im.w / 2; S1.cy = im.h / 2; }
+  c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); const z = S1.z, ox = W / 2 - S1.cx * z, oy = H / 2 - S1.cy * z; B1 = { ox, oy, z, W, H };
+  c.imageSmoothingEnabled = z < 2; c.drawImage(IPW.canvasOf(im), ox, oy, im.w * z, im.h * z);
+  const c0 = Math.max(0, Math.floor(-ox / z)), c1 = Math.min(im.w, Math.ceil((W - ox) / z)), r0 = Math.max(0, Math.floor(-oy / z)), r1 = Math.min(im.h, Math.ceil((H - oy) / z));
+  if (z >= 12) { c.strokeStyle = IPW.dark() ? 'rgba(90,209,255,.35)' : 'rgba(11,111,184,.35)'; c.lineWidth = 1; c.beginPath();
+    for (let x = c0; x <= c1; x++) { c.moveTo(ox + x * z + 0.5, Math.max(0, oy)); c.lineTo(ox + x * z + 0.5, Math.min(H, oy + im.h * z)); } for (let y = r0; y <= r1; y++) { c.moveTo(Math.max(0, ox), oy + y * z + 0.5); c.lineTo(Math.min(W, ox + im.w * z), oy + y * z + 0.5); } c.stroke(); }
+  if (z >= 24) { c.font = IPW.mono(Math.min(15, z * 0.36)); c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let y = r0; y < r1; y++) for (let x = c0; x < c1; x++) { const v = im.d[y * im.w + x]; c.fillStyle = v < 128 ? '#fff' : '#111'; c.fillText(String(v), ox + (x + 0.5) * z, oy + (y + 0.5) * z); } }
+  /* the 12 × 12 window shown as bars, and the pointed pixel */
+  const bw = barWin(); c.strokeStyle = CC.accent2; c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeRect(ox + bw.c0 * z, oy + bw.r0 * z, bw.n * z, bw.m * z); c.setLineDash([]);
+  if (S1.hov) { c.strokeStyle = CC.accent; c.lineWidth = 2.5; c.strokeRect(ox + S1.hov.c * z - 1, oy + S1.hov.r * z - 1, z + 2, z + 2); }
+  IPW.chip(c, 6, 6, t(`ซูม ×${(z).toFixed(z < 10 ? 1 : 0)} (1 พิกเซล = ${z.toFixed(1)} px บนจอ)`, `zoom ×${(z).toFixed(z < 10 ? 1 : 0)} (1 pixel = ${z.toFixed(1)} screen px)`), { px: 11.5 }); } });
+/* pan by dragging, zoom with Ctrl/⌘ + wheel or the buttons; the pointer picks a pixel */
+(() => { const cv = el('cv1z'); let drag = null; const P = e => { const r = cv.getBoundingClientRect(), q = e.touches ? e.touches[0] : e; return [q.clientX - r.left, q.clientY - r.top]; };
+  const pix = p => { if (!B1) return null; const im = im1(), c = Math.floor((p[0] - B1.ox) / B1.z), r = Math.floor((p[1] - B1.oy) / B1.z); return r >= 0 && c >= 0 && r < im.h && c < im.w ? { r, c } : null; };
+  const down = e => { drag = { p: P(e), cx: S1.cx, cy: S1.cy, moved: false }; }, up = () => { drag = null; };
+  const move = e => { const p = P(e); if (drag) { const dx = p[0] - drag.p[0], dy = p[1] - drag.p[1]; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true; if (drag.moved) { e.preventDefault(); S1.cx = drag.cx - dx / S1.z; S1.cy = drag.cy - dy / S1.z; zoomTo(S1.z); return; } }
+    if (e.target === cv || e.touches) { const h = pix(p); S1.hov = h; z1.redraw(); read1(); } };
+  cv.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  cv.addEventListener('touchstart', e => { down(e); move(e); }, { passive: true }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', up, { passive: true });
+  cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const p = P(e), k = Math.exp(-e.deltaY * 0.01), wx = S1.cx + (p[0] - B1.W / 2) / S1.z, wy = S1.cy + (p[1] - B1.H / 2) / S1.z, nz = Math.max(fitZ, Math.min(48, S1.z * k));
+    zoomTo(nz, wx - (p[0] - B1.W / 2) / nz, wy - (p[1] - B1.H / 2) / nz); }, { passive: false }); })();
+let M1 = { key: '' };
+const bars1 = () => { if (!GL) return; const im = im1(), w = barWin(), key = `${S1.src}|${w.c0}|${w.r0}|${IPW.dark()}`; if (M1.key === key) { b1.redraw(); return; } M1.key = key; G3.free(M1.bars); G3.free(M1.floor);
+  const g = 0.16, list = []; for (let i = 0; i < w.m; i++) for (let j = 0; j < w.n; j++) { const v = im.d[(w.r0 + i) * im.w + w.c0 + j], k = 0.12 + 0.88 * v / 255; list.push({ x: (j - (w.n - 1) / 2) * g, y: ((w.m - 1) / 2 - i) * g, z0: 0, z1: 0.02 + v / 255 * 0.9, sx: g * 0.86, sy: g * 0.86, col: [k, k, k] }); }
+  M1.bars = G3.boxes(list); M1.floor = G3.plane(-1.05, 1.05, -1.05, 1.05, -0.003, IPW.dark() ? [0.2, 0.25, 0.32] : [0.86, 0.89, 0.93]); M1.w = w; b1.redraw(); };
+const b1 = GL ? IPW.stage(el('cv1b'), { aspect: 0.72, maxH: 360, minH: 220, draw: (c, W, H, st) => { if (!M1.bars) return; const CC = C(), w = M1.w, g = 0.16;
+  const pj = IPW.gl(c, st, [{ m: M1.floor }, { m: M1.bars }], narrow(S1.cam, W, H, 0.72));
+  const lab = (p, s, o) => IPW.tag(c, pj, p, s, { px: 11, col: CC.muted, ...o });
+  lab([(-(w.n - 1) / 2) * g, ((w.m - 1) / 2) * g + 0.2, 0], t(`คอลัมน์ ${w.c0} →`, `column ${w.c0} →`), { dx: -20 }); lab([-((w.n - 1) / 2) * g - 0.25, ((w.m - 1) / 2) * g, 0], t(`แถว ${w.r0} ↓`, `row ${w.r0} ↓`), { dx: -60, dy: 4 });
+  if (S1.hov && S1.hov.r >= w.r0 && S1.hov.r < w.r0 + w.m && S1.hov.c >= w.c0 && S1.hov.c < w.c0 + w.n) { const i = S1.hov.r - w.r0, j = S1.hov.c - w.c0, v = im1().d[S1.hov.r * im1().w + S1.hov.c];
+    lab([(j - (w.n - 1) / 2) * g, ((w.m - 1) / 2 - i) * g, 0.02 + v / 255 * 0.9 + 0.03], `${v}`, { col: CC.accent, px: 13 }); }
+  IPW.chip(c, 6, 6, t('12 × 12 พิกเซลในกรอบประ เป็นแท่ง', 'the 12 × 12 pixels in the dashed box, as bars'), { px: 11.5, col: CC.accent2 }); } }) : null;
+if (GL) G3.orbit(el('cv1b'), S1.cam, () => b1.redraw()); else el('cv1b').parentElement.style.display = 'none';
+const zb = ui.buttons(el('ctl1'), [{ id: 'zi', label: t('＋ ซูมเข้า', '＋ zoom in'), onclick: () => zoomTo(S1.z * 1.6) }, { id: 'zo', label: t('－ ซูมออก', '－ zoom out'), onclick: () => zoomTo(S1.z / 1.6) }, { id: 'zf', label: t('⤢ ทั้งภาพ', '⤢ whole picture'), onclick: () => { const im = im1(); zoomTo(fitZ, im.w / 2, im.h / 2); } }, { id: 'zn', label: t('🔍 จนเห็นตัวเลข', '🔍 down to the numbers'), on: true, onclick: () => zoomTo(30) }]);
+el('ctl1').querySelector('.toggles').style.gridColumn = '1 / -1';
+const sync1 = (() => { const box = el('src1'); box.innerHTML = `<span class="lab">${t('ภาพ:', 'Picture:')}</span>` + ['nut', 'parts', 'eye'].map(k => `<button type="button" class="btn" data-k="${k}"></button>`).join('') + `<label class="btn" data-k="own"><input type="file" accept="image/*">${t('ภาพของฉัน…', 'my picture…')}</label>`;
+  const sync = () => box.querySelectorAll('[data-k]').forEach(b => { const s = SRC[b.dataset.k]; if (b.tagName === 'BUTTON') { b.textContent = t(s.th, s.en); b.hidden = !s.im; } b.classList.toggle('on', b.dataset.k === S1.src); });
+  box.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) setSrc1(b.dataset.k); });
+  box.querySelector('input').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { SRC.own.im = await IP.fromFile(f, 800); SRC.own.file = f.name; setSrc1('own'); } catch (er) {} }); sync(); return sync; })();
+const setSrc1 = k => { if (!SRC[k].im) return; S1.src = k; S1.z = 0; S1.hov = null; M1.key = ''; sync1(); z1.redraw(); setTimeout(() => { bars1(); read1(); code1(); }, 30); };
+const read1 = () => { const im = im1(); let s = `<div><code>img.shape</code> = <b>(${im.h}, ${im.w})</b> · <code>img.dtype</code> = uint8 · ${t('จำนวนพิกเซล', 'pixels')} ${im.h} × ${im.w} = <b>${fmt(im.w * im.h)}</b> · ${t('หน่วยความจำ', 'memory')} ${fmt(im.w * im.h)} ${t('ไบต์', 'bytes')}</div>`;
+  if (S1.hov) { const { r, c } = S1.hov; s += `<div><code>img[${r}, ${c}]</code> = <b>${im.d[r * im.w + c]}</b> · ${t('แถว', 'row')} ${r}, ${t('คอลัมน์', 'column')} ${c}</div>`; } el('ro1').innerHTML = s; };
+const code1 = IPW.code(el('code1'), () => { const im = im1(), h = S1.hov; return [`img = cv.imread('⟦${SRC[S1.src].file}⟧', cv.IMREAD_GRAYSCALE)`, `print(img.shape, img.dtype, img.size)   # (⟦${im.h}⟧, ⟦${im.w}⟧) uint8 ⟦${im.w * im.h}⟧`,
+  h ? `print(img[⟦${h.r}⟧, ⟦${h.c}⟧])   # ⟦${im.d[h.r * im.w + h.c]}⟧` : `print(img[0, 0])   # ⟦${im.d[0]}⟧`]; });
+setTimeout(() => { bars1(); read1(); }, 50);
+LS.ask(el('ask1'), { fields: [{ label: t('(ก) จำนวนพิกเซล =', '(a) pixels ='), ok: x => x === 307200, w: 6.5 }, { label: t('(ข) ไบต์ (ภาพสี) =', '(b) bytes (colour) ='), ok: x => x === 921600, w: 6.5 }],
+  check: v => v[1] === 307200 ? t('ภาพสีมีสามช่อง (B, G, R) ช่องละ 1 ไบต์ต่อพิกเซล', 'A colour picture has three channels (B, G, R), one byte each per pixel') : v[1] === 2457600 || v[1] === 7372800 ? t('นั่นคือจำนวนบิต: 1 ไบต์ = 8 บิต', 'That is in bits: 1 byte = 8 bits') : v[1] === 1228800 ? t('OpenCV ใช้สามช่อง ไม่ใช่สี่', 'OpenCV uses three channels, not four') : '' });
+const put1 = k => { if (S1.src !== 'nut') setSrc1('nut'); G3.home(S1.cam); if (k === 1) zoomTo(fitZ, 120, 80); else zoomTo(30, 99, 70); S1.hov = k >= 2 ? { r: 70, c: 99 } : null; z1.redraw(); read1(); code1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.hov = null; zoomTo(fitZ, im1().w / 2, im1().h / 2); } }, steps: [
+  { why: t('<b>ภาพคือตาราง</b>: ภาพน็อตนี้มี 160 แถว 240 คอลัมน์ ทุกช่องเก็บความสว่างเป็นจำนวนเต็ม 0–255 ชนิด <code>uint8</code> (1 ไบต์) ภาพที่เห็นบนจอคือการระบายสีเทาตามตัวเลขเหล่านี้', '<b>A picture is a table</b>: this nut picture has 160 rows and 240 columns, and every cell holds a whole-number brightness 0–255 of type <code>uint8</code> (one byte). What you see on the screen is gray painted from these numbers.') },
+  { why: t('<b>ซูมเข้า</b>: ที่ซูม ×30 แต่ละพิกเซลเป็นช่องสี่เหลี่ยมที่มีตัวเลข ขอบระหว่างน็อตกับแผ่นรองไม่ใช่เส้น แต่เป็นตัวเลขที่เปลี่ยนจากมากเป็นน้อยภายในไม่กี่พิกเซล แท่งสามมิติทางขวาคือตัวเลขชุดเดียวกันในกรอบประ', '<b>Zoom in</b>: at ×30 each pixel is a square with its number. The edge between nut and plate is not a line but numbers dropping from high to low within a few pixels; the 3-D bars on the right are the same numbers in the dashed box.') },
+  { why: t('<b>(ก) จำนวนพิกเซล</b>: กว้าง 640 สูง 480 คือ 480 แถว 640 คอลัมน์ <code>img.shape</code> จึงพิมพ์แถวก่อน', '<b>(a) The pixels</b>: 640 wide and 480 high is 480 rows of 640 columns, so <code>img.shape</code> prints the rows first'),
+    tex: 'M \\times N = 480 \\times 640 = 307\\,200, \\qquad \\texttt{img.shape} = (480,\\ 640)' },
+  { why: t('<b>(ข) ภาพสี</b>: มีสามช่อง ช่องละ 1 ไบต์ต่อพิกเซล <code>img.shape</code> = (480, 640, 3)', '<b>(b) Colour</b>: three channels of one byte each per pixel; <code>img.shape</code> = (480, 640, 3)'),
+    tex: '480 \\times 640 \\times 3 = 921\\,600\\ \\text{bytes} \\approx 0.88\\ \\text{MiB}' } ],
+  answer: t('(ก) <b>307 200</b> พิกเซล, <code>(480, 640)</code> · (ข) <b>921 600</b> ไบต์', '(a) <b>307,200</b> pixels, <code>(480, 640)</code> · (b) <b>921,600</b> bytes') });
+
+/* ================= 2: coordinates ================= */
+const G2 = M.grid, S2 = { conv: 'gonzalez', sel: { r: 0, c: 5 }, step: 0 };
+const CONV = { gonzalez: { th: 'Gonzalez f(x, y)', en: 'Gonzalez f(x, y)', down: 'x', right: 'y' }, numpy: { th: 'NumPy img[r, c]', en: 'NumPy img[r, c]', down: t('แถว r (แกน 0)', 'row r (axis 0)'), right: t('คอลัมน์ c (แกน 1)', 'column c (axis 1)') },
+  cv: { th: 'OpenCV จุด (x, y)', en: 'OpenCV point (x, y)', down: 'y', right: 'x' } };
+let B2 = null;
+const st2 = IPW.stage(el('cv2g'), { aspect: 0.62, maxH: 340, minH: 200, draw: (c, W, H) => { const CC = C(), cv = CONV[S2.conv], m = 4, n = 6, q = Math.min((W - 110) / n, (H - 70) / m), ox = 70, oy = 44; B2 = { ox, oy, q };
+  for (let r = 0; r < m; r++) for (let k = 0; k < n; k++) { const v = G2.d[r * n + k], x = ox + k * q, y = oy + r * q; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(x, y, q - 2, q - 2);
+    c.fillStyle = v < 128 ? '#fff' : '#111'; c.font = IPW.mono(Math.min(15, q * 0.3)); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), x + q / 2 - 1, y + q / 2 - 1); }
+  const s = S2.sel; c.strokeStyle = CC.accent2; c.lineWidth = 3; c.strokeRect(ox + s.c * q - 1, oy + s.r * q - 1, q, q);
+  c.fillStyle = CC.muted; c.font = IPW.mono(11.5); c.textAlign = 'center'; c.textBaseline = 'bottom'; for (let k = 0; k < n; k++) c.fillText(String(k), ox + k * q + q / 2, oy - 4);
+  c.textAlign = 'right'; c.textBaseline = 'middle'; for (let r = 0; r < m; r++) c.fillText(String(r), ox - 6, oy + r * q + q / 2);
+  const arrow = (x0, y0, x1, y1, col, lab, al) => { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); const a = Math.atan2(y1 - y0, x1 - x0);
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - 10 * Math.cos(a - 0.4), y1 - 10 * Math.sin(a - 0.4)); c.lineTo(x1 - 10 * Math.cos(a + 0.4), y1 - 10 * Math.sin(a + 0.4)); c.closePath(); c.fill();
+    c.font = IPW.font(12.5, 700); c.textAlign = al; c.textBaseline = 'middle'; c.fillText(lab, al === 'left' ? x1 + 6 : x1, al === 'left' ? y1 : y1 + 14); };
+  arrow(ox - 30, oy - 24, ox + n * q + 6, oy - 24, CC.accent, cv.right, 'left'); arrow(ox - 30, oy - 24, ox - 30, oy + m * q + 6, CC.accent2, cv.down, 'center');
+  IPW.chip(c, W - 6, H - 28, t(CONV[S2.conv].th, CONV[S2.conv].en), { right: true, col: CC.accent }); } });
+el('cv2g').addEventListener('click', e => { if (!B2) return; const r = el('cv2g').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, c = Math.floor((x - B2.ox) / B2.q), rr = Math.floor((y - B2.oy) / B2.q);
+  if (rr >= 0 && rr < 4 && c >= 0 && c < 6) { S2.sel = { r: rr, c }; st2.redraw(); read2(); } });
+const rb2 = ui.radio(el('ctl2'), Object.entries(CONV).map(([k, v]) => ({ id: 'c-' + k, label: t(v.th, v.en), on: k === S2.conv })), id => { S2.conv = id.slice(2); st2.redraw(); read2(); });
+el('ctl2').querySelector('.toggles').style.gridColumn = '1 / -1';
+const read2 = () => { const { r, c } = S2.sel, v = G2.d[r * 6 + c], f = M.forms(r, c);
+  el('ro2').innerHTML = `<div class="forms"><span class="k">${t('ค่า', 'value')}</span><span><b>${v}</b> · ${t('แถว', 'row')} ${r}, ${t('คอลัมน์', 'column')} ${c}</span>` +
+    `<span class="k">Gonzalez</span><code>${f.gonzalez} = ${v}</code><span class="k">NumPy</span><code>${f.numpy}  # ${v}</code>` +
+    `<span class="k">OpenCV</span><code>cv.circle(img, ${f.cv}, 5, 255)</code><span class="k">cv.resize</span><code>cv.resize(img, (6, 4))  # ${t('(กว้าง, สูง) ได้ขนาดเดิม', '(width, height) keeps the size')}</code></div>`; };
+read2();
+LS.ask(el('ask2'), { fields: [{ label: '(a) img[', ok: x => x === 45, w: 3.2 }, { label: ',', ok: x => x === 120, w: 3.2 }, { label: '] · (b) cv.circle(img, (', ok: x => x === 120, w: 3.2 }, { label: ',', ok: x => x === 45, w: 3.2 }],
+  check: v => v[0] === 120 && v[1] === 45 ? t('NumPy ใช้แถวก่อน: img[แถว, คอลัมน์]', 'NumPy puts the row first: img[row, column]') : v[2] === 45 && v[3] === 120 ? t('จุดของ OpenCV คือ (x, y) = (คอลัมน์, แถว)', 'OpenCV points are (x, y) = (column, row)') : '' });
+const put2 = k => { S2.conv = ['gonzalez', 'gonzalez', 'numpy', 'cv', 'cv'][k] || 'gonzalez'; rb2.set('c-' + S2.conv); S2.sel = k >= 1 ? { r: 2, c: 3 } : { r: 0, c: 5 }; st2.redraw(); read2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) put2(k); }, steps: [
+  { why: t('<b>Gonzalez</b>: ภาพคือฟังก์ชัน \\(f(x, y)\\) จุดเริ่มต้นมุมซ้ายบน <b>x ลงตามแถว</b> y ไปทางขวาตามคอลัมน์ ช่องที่เลือก (ค่า 250) คือ \\(f(2, 3)\\)', '<b>Gonzalez</b>: the picture is a function \\(f(x, y)\\) with the origin at the top left, <b>x down the rows</b>, y right along the columns. The chosen cell (value 250) is \\(f(2, 3)\\).'),
+    tex: 'x = 0, 1, \\dots, M - 1 \\ (\\text{rows}), \\qquad y = 0, 1, \\dots, N - 1 \\ (\\text{columns})' },
+  { why: t('<b>NumPy</b>: ดัชนีของอาร์เรย์คือ <code>img[แถว, คอลัมน์]</code> ลำดับเดียวกับ Gonzalez ช่องเดิมคือ <code>img[2, 3]</code> แกน 0 คือแถว แกน 1 คือคอลัมน์ ตรงกับ <code>img.shape = (4, 6)</code>', '<b>NumPy</b>: an array is indexed <code>img[row, column]</code>, the same order as Gonzalez; the same cell is <code>img[2, 3]</code>. Axis 0 is the rows, axis 1 the columns, matching <code>img.shape = (4, 6)</code>.') },
+  { why: t('<b>OpenCV กลับลำดับ</b>: ฟังก์ชันที่รับ<b>จุด</b> เช่น <code>cv.circle</code>, <code>cv.line</code>, <code>cv.putText</code> ใช้ (x, y) แบบกราฟ: <b>x = คอลัมน์</b> ไปทางขวา <b>y = แถว</b> ลงล่าง ช่องเดิมจึงเป็นจุด (3, 2)', '<b>OpenCV reverses it</b>: functions that take a <b>point</b>, such as <code>cv.circle</code>, <code>cv.line</code>, <code>cv.putText</code>, use graph-style (x, y): <b>x = column</b> to the right, <b>y = row</b> downwards. The same cell is the point (3, 2).') },
+  { why: t('<b>ขนาดก็กลับด้วย</b>: <code>cv.resize(img, (กว้าง, สูง))</code> ส่วน <code>img.shape</code> ให้ (สูง, กว้าง) จะย่อภาพ 4 × 6 ให้เหลือครึ่งต้องเขียน <code>cv.resize(img, (3, 2))</code> คำตอบของโจทย์: รูอยู่ที่คอลัมน์ 120 แถว 45', '<b>Sizes are reversed too</b>: <code>cv.resize(img, (width, height))</code>, while <code>img.shape</code> gives (height, width); halving the 4 × 6 picture is <code>cv.resize(img, (3, 2))</code>. For the problem: the hole is at column 120, row 45.'),
+    tex: '\\texttt{img[45, 120]} \\quad\\longleftrightarrow\\quad \\texttt{cv.circle(img, (120, 45), 20, 255)}' } ],
+  answer: t('(ก) <code>img[45, 120]</code> · (ข) <code>cv.circle(img, (120, 45), 20, 255)</code>', '(a) <code>img[45, 120]</code> · (b) <code>cv.circle(img, (120, 45), 20, 255)</code>') });
+
+/* ================= 3: the uint8 trap ================= */
+const NUT = SRC.nut.im, S3 = { d: 40, mode: 'numpy', step: 0, hov: null }; let D3 = {};
+const calc3 = () => { D3 = M.add(NUT, S3.d, S3.mode); D3.H = IP.hist(D3.out); w3.redraw(); h3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.7, maxH: 300, get: () => ({ a: NUT, b: D3.out, la: t('ต้นฉบับ', 'original'), lb: S3.mode === 'numpy' ? 'NumPy' : 'cv.add', mark: (v, vb) => (v + S3.d > 255 || v + S3.d < 0) ? C().bad : '' }),
+  loupeTitle: () => t('f · แดง = เกินช่วง', 'f · red: out of range'), hover: h => { S3.hov = h; read3(); } });
+const h3 = IPW.hist(el('cv3h'), { aspect: 0.7, maxH: 300, get: () => D3.H ? { H: D3.H, T: null } : null });
+const sd3 = ui.slider(el('ctl3'), { id: 'sd3', label: t('บวกค่า', 'add'), min: -150, max: 150, step: 5, value: S3.d, fmt: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), oninput: v => { S3.d = v; calc3(); } });
+const md3 = ui.radio(el('ctl3'), [{ id: 'm-numpy', label: t('NumPy: img + d (วนรอบ)', 'NumPy: img + d (wraps)'), on: true }, { id: 'm-cv', label: t('cv.add / cv.subtract (อิ่มตัว)', 'cv.add / cv.subtract (saturates)') }], id => { S3.mode = id.slice(2); calc3(); });
+el('ctl3').querySelector('.toggles').style.gridColumn = '1 / -1';
+const read3 = () => { const n = NUT.d.length; let s = `<div>${t('พิกเซลที่ผลรวมเกินช่วง 0–255', 'pixels whose sum leaves 0–255')}: <b>${fmt(D3.n)}</b> (${(100 * D3.n / n).toFixed(1)} %) · ${S3.mode === 'numpy' ? t('วนรอบแบบมอดุโล 256', 'wrapped modulo 256') : t('ติดที่ 0 หรือ 255', 'held at 0 or 255')}</div>`;
+  if (S3.hov) { const v = IP.at(NUT, S3.hov.r, S3.hov.c), o = IP.at(D3.out, S3.hov.r, S3.hov.c); s += `<div><code>img[${S3.hov.r}, ${S3.hov.c}]</code>: ${v} ${S3.d >= 0 ? '+' : '−'} ${Math.abs(S3.d)} = ${v + S3.d} → <b>${o}</b></div>`; } el('ro3').innerHTML = s; };
+const code3 = IPW.code(el('code3'), () => { const a = Math.abs(S3.d), plus = S3.d >= 0; return S3.mode === 'numpy' ? [`out = img ${plus ? '+' : '-'} ⟦${a}⟧   # uint8: ${t('วนรอบมอดุโล 256', 'wraps modulo 256')}`] : [`out = cv.${plus ? 'add' : 'subtract'}(img, ⟦${a}⟧)   # ${t('อิ่มตัวที่', 'saturates at')} ${plus ? 255 : 0}`, `out = np.clip(img.astype(np.int16) ${plus ? '+' : '-'} ⟦${a}⟧, 0, 255).astype(np.uint8)   # ${t('ผลเหมือนกัน', 'the same result')}`]; });
+calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('(ก) NumPy →', '(a) NumPy →'), ok: x => x === 44, w: 3.6 }, { label: t('(ข) cv.add →', '(b) cv.add →'), ok: x => x === 255, w: 3.6 }],
+  check: v => v[0] === 300 ? t('uint8 เก็บได้แค่ 0–255: 300 เกินไป NumPy เก็บเศษของการหารด้วย 256', 'uint8 holds only 0–255; 300 does not fit, and NumPy keeps the remainder after dividing by 256') : v[0] === 255 ? t('นั่นคือ cv.add: NumPy ไม่หยุดที่ 255 แต่วนรอบ', 'That is cv.add; NumPy does not stop at 255, it wraps') : '' });
+const put3 = k => { S3.d = k >= 1 ? 100 : 40; sd3.set(S3.d); S3.mode = k >= 3 ? 'cv' : 'numpy'; md3.set('m-' + S3.mode); S3.hov = k >= 2 ? { r: 80, c: 80 } : null; calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: [
+  { why: t('<b>uint8 มี 8 บิต</b>: เก็บได้ \\(2^8 = 256\\) ค่า คือ 0–255 ผลรวมที่เกินเก็บไม่ได้ ต้องเลือกว่าจะทำอะไรกับส่วนที่เกิน', '<b>uint8 has 8 bits</b>: it holds \\(2^8 = 256\\) values, 0–255. A sum beyond that cannot be stored; something must be done with the excess.') },
+  { why: t('<b>NumPy วนรอบ</b>: ใช้เลขคณิตมอดุโล 256 เหมือนมาตรวัดระยะทางที่ครบรอบแล้วกลับไปเริ่ม 0 พิกเซลที่สว่างที่สุดของน็อตจึงกลายเป็นมืด (สีแดงในแว่นขยาย)', '<b>NumPy wraps</b>: it works modulo 256, like an odometer rolling over to 0, so the brightest pixels of the nut turn dark (red in the magnifier).'),
+    tex: '200 + 100 = 300 \\equiv 300 - 256 = 44 \\pmod{256}' },
+  { why: t('<b>ดูที่พิกเซลเดียว</b> <code>img[80, 80]</code> บนหน้าน็อต: ค่าเดิมเกิน 155 บวก 100 แล้วจึงวนกลับเป็นค่าน้อย ๆ ใน histogram ภูเขาด้านขวาย้ายไปทางซ้ายสุด', '<b>Look at one pixel</b>, <code>img[80, 80]</code> on the nut\'s face: its value is over 155, so adding 100 wraps it round to a small number; in the histogram the right-hand hump jumps to the far left.') },
+  { why: t('<b>cv.add อิ่มตัว</b>: ค่าที่เกิน 255 ถูกตัดไว้ที่ 255 (และ <code>cv.subtract</code> ตัดที่ 0) ภาพจึงสว่างขึ้นตามที่ต้องการ ส่วนที่สว่างเกินกลายเป็นขาวล้วน ทำแบบเดียวกันได้ด้วย <code>np.clip</code> หลังแปลงเป็นชนิดที่ใหญ่กว่า', '<b>cv.add saturates</b>: values over 255 are held at 255 (and <code>cv.subtract</code> holds at 0), so the picture brightens as wanted and the over-bright parts become plain white. <code>np.clip</code> after converting to a larger type does the same.'),
+    tex: '\\operatorname{saturate}(200 + 100) = \\min(255,\\ 300) = 255' } ],
+  answer: t('(ก) <b>44</b> · (ข) <b>255</b>', '(a) <b>44</b> · (b) <b>255</b>') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

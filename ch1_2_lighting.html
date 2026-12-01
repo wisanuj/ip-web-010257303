@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="1.2 — Lighting">1.2 — แสงสว่างสำหรับ machine vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch1_2.js?v=8"></script>
+<style>
+/* page 1.2: the light kinds as a small legend table */
+.lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0 0}
+.lights div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--panel);font-size:15px;line-height:1.5}
+.lights b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">แสงสว่าง: เลือกไฟให้เห็นสิ่งที่ต้องการ <span class="en">Lighting — choose the light that shows what you need</span></h1>
+<h1 data-l="en">Lighting <span class="en">Choose the light that shows what you need</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 236" role="img" aria-label="bright field: a light near the camera axis reflects off the flat surface into the lens, the scratch sends it away; dark field: a low light reflects off the flat surface away from the lens, the scratch wall sends it up into the lens">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="13" font-weight="700" fill="var(--ink)"><text x="105" y="226" text-anchor="middle">Bright field</text><text x="330" y="226" text-anchor="middle">Dark field</text></g>
+      <!-- bright field -->
+      <rect x="90" y="8" width="30" height="22" rx="3" fill="var(--muted)"/><rect x="97" y="30" width="16" height="9" fill="var(--ink)"/>
+      <rect x="66" y="42" width="16" height="7" rx="2" fill="var(--warn)"/><rect x="128" y="42" width="16" height="7" rx="2" fill="var(--warn)"/>
+      <path d="M12,180 L130,180 L140,193 L150,180 L198,180" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <line x1="76" y1="49" x2="92" y2="179" stroke="var(--warn)" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="92" y1="179" x2="104" y2="44" stroke="var(--good)" stroke-width="2" marker-end="url(#ah)"/>
+      <line x1="134" y1="49" x2="145" y2="186" stroke="var(--warn)" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="145" y1="186" x2="200" y2="120" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ah)"/>
+      <!-- dark field -->
+      <rect x="315" y="8" width="30" height="22" rx="3" fill="var(--muted)"/><rect x="322" y="30" width="16" height="9" fill="var(--ink)"/>
+      <rect x="232" y="160" width="16" height="9" rx="2" fill="var(--warn)"/><rect x="412" y="160" width="16" height="9" rx="2" fill="var(--warn)"/>
+      <path d="M237,180 L320,180 L330,193 L340,180 L423,180" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+      <line x1="248" y1="166" x2="288" y2="179" stroke="var(--warn)" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="288" y1="179" x2="372" y2="153" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#ah)"/>
+      <line x1="248" y1="168" x2="325" y2="186" stroke="var(--warn)" stroke-width="1.6" marker-end="url(#ah)"/>
+      <line x1="325" y1="186" x2="330" y2="44" stroke="var(--good)" stroke-width="2" marker-end="url(#ah)"/>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" fill="var(--muted)">
+        <text x="12" y="172" data-l="th">ผิวเรียบ: สว่าง</text><text x="12" y="172" data-l="en">flat: bright</text>
+        <text x="150" y="205" data-l="th">รอยขีด: มืด</text><text x="150" y="205" data-l="en">scratch: dark</text>
+        <text x="350" y="205" data-l="th">รอยขีด: สว่าง</text><text x="350" y="205" data-l="en">scratch: bright</text>
+        <text x="372" y="146" data-l="th">ผิวเรียบ: มืด</text><text x="372" y="146" data-l="en">flat: dark</text>
+        <text x="125" y="22" data-l="th">กล้อง</text><text x="125" y="22" data-l="en">camera</text><text x="350" y="22" data-l="th">กล้อง</text><text x="350" y="22" data-l="en">camera</text></g>
+    </svg>
+    <figcaption data-l="th">ผิวโลหะขัดเงาสะท้อนแสงแบบกระจก มุมตกกระทบเท่ากับมุมสะท้อน: ไฟใกล้แกนกล้อง (bright field) ผิวเรียบส่งแสงเข้าเลนส์ รอยขีดส่งแสงออกข้าง ไฟมุมต่ำ (dark field) กลับกัน</figcaption>
+    <figcaption data-l="en">Polished metal reflects like a mirror, angle in = angle out: with the light near the camera axis (bright field) the flat surface sends light into the lens and the scratch sends it away; with a low light (dark field) it is the other way round</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">ระบบ machine vision มีห้าส่วน (หน้า 1.1) ส่วนแรกและถูกที่สุดที่จะชนะได้คือ<b>แสง</b>: ไฟที่ถูกชนิดและถูกมุมทำให้สิ่งที่ต้องตรวจ (รอยขีด รู ตัวอักษร รอยบุบ) ต่างจากพื้นหลังอย่างชัดเจน ส่วนไฟที่ผิดทำให้ไม่มีอัลกอริทึมใดช่วยได้ เพราะข้อมูลไม่ได้อยู่ในภาพตั้งแต่ต้น</p>
+    <p class="sub" data-l="th">สิ่งที่ตัดสินคือ<b>เรขาคณิต</b>ของไฟ ชิ้นงาน และกล้อง ผิวด้าน (กระดาษ ยาง) กระจายแสงทุกทิศ ยิ่งแสงตกตั้งฉากยิ่งสว่าง ส่วนผิวมันวาว (โลหะขัด กระป๋อง) ทำตัวเหมือน<b>กระจก</b> กล้องเห็นแสงเฉพาะจุดที่ทิศสะท้อนชี้เข้าเลนส์พอดี หน้านี้คำนวณภาพที่กล้องเห็นจากแบบจำลองการสะท้อนแสงนี้ทุกครั้งที่เปลี่ยนไฟ</p>
+    <p class="sub" data-l="en">A machine vision system has five parts (page 1.1). The first, and the cheapest place to win, is the <b>light</b>: the right kind at the right angle makes what must be inspected (a scratch, a hole, a mark, a dent) stand out from its background. With the wrong light no algorithm can help, because the information never got into the picture.</p>
+    <p class="sub" data-l="en">What decides is the <b>geometry</b> of light, part and camera. A matte surface (paper, rubber) scatters light every way and is brightest when the light falls on it square. A shiny one (polished metal, a can) acts as a <b>mirror</b>: the camera sees light only where the mirror direction points into the lens. This page works out the camera's picture from that reflection model every time you change the light.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>กฎการสะท้อน</b>: ผิวกระจกที่เอียง α ส่งแสงที่มาจากมุมเงย \(90^\circ - 2\alpha\) เข้ากล้องที่มองลงตรง ๆ ผิวเรียบ (α = 0) จึงสว่างเฉพาะเมื่อไฟอยู่ใกล้แกนกล้อง</li>
+  <li><b>Bright field</b> (ไฟมุมสูง 45–90° ใกล้แกนกล้อง): ผิวเรียบมันวาวสว่าง รอยขีด รอยตอก ขอบ มืด · <b>Dark field</b> (ไฟมุมต่ำ 0–45°): ผิวเรียบมืด รอยขีด รอยตอก ขอบ ส่งแสงเข้าเลนส์จึงสว่าง เหมาะกับการหารอยบนผิวมันวาว</li>
+  <li><b>Backlight</b>: เงาดำของชิ้นงานบนพื้นสว่าง สำหรับวัดรูปร่าง รู ช่องว่าง (รายละเอียดบนผิวหายหมด) · <b>Coaxial</b>: แสงลงตามแกนกล้องผ่านกระจกครึ่งเงา ผิวเรียบมันวาวสว่างเรียบ เครื่องหมายเลเซอร์คม · <b>Dome</b>: แสงนุ่มจากทุกทิศ ผิวมันวาวโค้งหรือขรุขระไม่มีจุดสะท้อนจ้า · <b>Bar มุมต่ำ</b>: ผิวด้าน เห็นรอยนูน รอยบุบ · <b>Ring</b>: ไฟทั่วไป เงาน้อย แต่ให้จุดสะท้อนจ้าบนผิวมันวาว</li>
+  <li>ไม่มีไฟที่ดีที่สุดสำหรับทุกงาน: เลือกจาก<b>ผิวของชิ้นงาน</b>และ<b>สิ่งที่ต้องตรวจ</b> บางงานใช้สองไฟหรือสองกล้อง</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The law of reflection</b>: a mirror surface tilted by α sends light coming from elevation \(90^\circ - 2\alpha\) into a camera looking straight down. A flat one (α = 0) is bright only when the light is near the camera axis.</li>
+  <li><b>Bright field</b> (high light, 45–90°, near the camera axis): flat shiny surfaces bright; scratches, stamped marks and edges dark. <b>Dark field</b> (low light, 0–45°): flat surfaces dark; scratches, stamped marks and edges send light into the lens and shine. The way to find marks on shiny parts.</li>
+  <li><b>Backlight</b>: a black silhouette on a bright panel, for outlines, holes and gaps (all surface detail lost). <b>Coaxial</b>: light down the camera axis through a half mirror; flat shiny surfaces evenly bright, laser marks crisp. <b>Dome</b>: soft light from every side; no glare spots on shiny curved or bumpy parts. <b>Low bar</b>: matte surfaces, relief and dents. <b>Ring</b>: general purpose, few shadows, but glare spots on shiny parts.</li>
+  <li>No light is best for every job: choose from the <b>surface of the part</b> and <b>what must be inspected</b>. Some lines use two lights, or two cameras.</li></ul></section>
+
+<div class="lights" data-l="th"><div><b>Backlight</b> · ไฟส่องหลัง: รู ขอบ ขนาด</div><div><b>Bright field</b> · มุมสูง: ผิวเรียบ การพิมพ์</div><div><b>Dark field</b> · มุมต่ำ: รอยขีด รอยตอก ขอบ</div><div><b>Coaxial</b> · ตามแกน: ผิวเรียบมันวาว</div><div><b>Dome</b> · ทุกทิศ: ผิวโค้งมันวาว</div><div><b>Bar / Ring</b> · รอยนูนบนผิวด้าน / งานทั่วไป</div></div>
+<div class="lights" data-l="en"><div><b>Backlight</b> · from behind: holes, edges, size</div><div><b>Bright field</b> · high angle: flat surfaces, print</div><div><b>Dark field</b> · low angle: scratches, stamps, edges</div><div><b>Coaxial</b> · on the axis: flat shiny surfaces</div><div><b>Dome</b> · from all sides: curved shiny parts</div><div><b>Bar / Ring</b> · relief on matte / general use</div></div>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>Bright field กับ dark field</a><a href="#ex2"><b>2</b>Backlight: นับรูให้ถูก</a><a href="#ex3"><b>3</b>ผิวมันวาวและผิวโค้ง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Bright field and dark field</a><a href="#ex2"><b>2</b>Backlight: count the holes right</a><a href="#ex3"><b>3</b>Shiny and curved surfaces</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">Bright field กับ dark field: มุมของไฟเปลี่ยนสิ่งที่กล้องเห็น</h2><h2 data-l="en">Bright field and dark field: the angle of the light changes what the camera sees</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 9–10 · เลื่อนมุมเงยของไฟวงแหวน · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Introduction slides pp. 9–10 · move the elevation of the ring light · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv1s" class="grab"></canvas></div>
+      <div class="views"><div><canvas id="cv1i"></canvas><div class="vcap" data-l="th">ภาพที่กล้องเห็น (คำนวณจากแบบจำลองการสะท้อน)</div><div class="vcap" data-l="en">What the camera sees (worked out from the reflection model)</div></div>
+        <div><canvas id="cv1c"></canvas><div class="vcap" data-l="th">ความสว่างเฉลี่ยตามมุมเงยของไฟ: <b style="color:var(--muted)">ผิวเรียบ</b> กับ <b style="color:var(--warn)">รอยขีดและรอยตอก</b></div><div class="vcap" data-l="en">Mean brightness against the light's elevation: <b style="color:var(--muted)">flat plate</b> and <b style="color:var(--warn)">scratch and dents</b></div></div></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">แผ่นโลหะขัดเงา (240 × 180 พิกเซล) มีรอยขีดยาวหนึ่งเส้น และลายรอยตอกแบบ Data Matrix (ลายคล้าย ไม่ใช่รหัสจริง) ไฟวงแหวนกว้าง ±6° รอบมุมเงย θ ในภาพสามมิติ เส้นเหลืองคือแสงที่ตก เส้นเขียวคือแสงสะท้อนที่เข้ากล้อง เส้นแดงประคือที่พลาดกล้อง: ซ้ายบนผิวเรียบ ขวาบนผนังรอยขีดที่เอียง 30° กล้องปรับแสงเอง (auto exposure) ให้จุดสว่างที่สุด 1 % ≈ 235</div>
+      <div class="simnote" data-l="en">A polished metal plate (240 × 180 pixels) with one long scratch and a Data Matrix-like pattern of dot-peen dents (a look-alike, not a real code). The ring light spans ±6° around elevation θ. In 3-D, yellow lines are light falling in, green lines reflected light that enters the camera, dashed red lines light that misses it: left on the flat plate, right on a scratch wall tilted 30°. The camera sets its own exposure (auto exposure): the brightest 1 % comes out at ≈ 235.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ต้องตรวจหารอยขีดบนชิ้นงานโลหะขัดเงา และอ่านลายรอยตอก (dot peen) บนผิวเดียวกัน กล้องมองลงตรง ๆ ใช้ไฟวงแหวนที่ปรับมุมเงยได้ <b>(ก)</b> ไฟแบบใดทำให้รอยขีดเป็น<b>เส้นสว่างบนพื้นมืด</b> <b>(ข)</b> อธิบายด้วยกฎการสะท้อนว่าทำไมผิวเรียบกับรอยขีดจึงสลับกันสว่างและมืดเมื่อมุมของไฟเปลี่ยน</div>
+        <div data-l="en">We must find scratches on a polished metal part and read a dot-peen pattern on the same surface. The camera looks straight down; the ring light's elevation can be set. <b>(a)</b> Which light makes the scratch a <b>bright line on a dark background</b>? <b>(b)</b> Explain with the law of reflection why the flat surface and the scratch swap between bright and dark as the light's angle changes.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">Backlight: นับรูให้ถูก</h2><h2 data-l="en">Backlight: count the holes right</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 8 · ใช้ Otsu (หน้า 5.2) และการติดป้ายวัตถุ (connected components)</div><div class="src" data-l="en">Introduction slides p. 8 · uses Otsu (page 5.2) and connected components</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv2s" class="grab"></canvas></div>
+      <div class="views"><div><canvas id="cv2w"></canvas><div class="vcap" data-l="th">ซ้าย: ภาพที่กล้องเห็น · ขวา: Otsu · กรอบชมพู = ส่วนสว่างที่ไม่แตะขอบภาพ (นับเป็นรู)</div><div class="vcap" data-l="en">Left: what the camera sees · right: Otsu · pink boxes = bright parts not touching the picture's border (counted as holes)</div></div></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ปะเก็นยาง (สีเทาเข้ม) มีรูยึดน็อตสี่รูและช่องกลางหนึ่งช่อง พิมพ์ตัวอักษรสีขาว วางบนสายพานลายสาน ไฟหน้าคือไฟวงแหวนมุม 60° ส่วน backlight คือแผงไฟใต้ชิ้นงาน (ชิ้นงานวางบนแผ่นกระจายแสง ไม่มีสายพาน) วิธีนับรู: Otsu แล้วนับส่วนสว่างที่ไม่แตะขอบภาพ</div>
+      <div class="simnote" data-l="en">A rubber gasket (dark gray) with four bolt holes and a central opening, printed in white, on a woven conveyor belt. The front light is a ring at 60°; the backlight is a panel under the part (the part lies on a diffuser, no belt). Counting: Otsu, then count the bright parts that do not touch the border of the picture.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ต้องตรวจว่าปะเก็นทุกชิ้นเจาะรูครบและขนาดรูถูก โปรแกรมใช้ Otsu แล้วนับส่วนสว่างที่ล้อมด้วยชิ้นงาน (ไม่แตะขอบภาพ) <b>(ก)</b> ภาพที่ใช้ backlight นับได้กี่รู <b>(ข)</b> ทำไมไฟหน้าจึงนับผิด และ backlight ต้องแลกกับอะไร</div>
+        <div data-l="en">We must check that every gasket has all its holes, of the right size. The program uses Otsu and counts the bright parts enclosed by the part (not touching the picture's border). <b>(a)</b> How many holes does the backlit picture give? <b>(b)</b> Why does the front light miscount, and what does the backlight give up?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ผิวมันวาวและผิวโค้ง: coaxial, dome และ bar</h2><h2 data-l="en">Shiny and curved surfaces: coaxial, dome and bar</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 11–14 · เลือกชิ้นงานและไฟ</div><div class="src" data-l="en">Introduction slides pp. 11–14 · choose the part and the light</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv3s" class="grab"></canvas></div>
+      <div class="views"><div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: ภาพที่กล้องเห็น · ขวา: แยกตัวอักษรด้วย Otsu ในกรอบข้อความ (เทาคือนอกกรอบ)</div><div class="vcap" data-l="en">Left: what the camera sees · right: the text split by Otsu inside the text box (gray: outside the box)</div></div></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div>
+      <div class="simnote" data-l="th">"แยกถูก" = ค่าเฉลี่ยของสัดส่วนพิกเซลตัวอักษรที่แยกได้และสัดส่วนพื้นหลังที่แยกได้ (50 % คือเดาสุ่ม 100 % คือสมบูรณ์) ลองทั้งสองขั้วเพราะตัวอักษรอาจสว่างหรือมืดกว่าพื้น สำหรับกล่องกระดาษ "รอยบุบ" คือความต่างของความสว่างระหว่างผนังสองด้านของรอยบุบ ไฟ bar มาจากด้านซ้ายที่มุมเงย 15°</div>
+      <div class="simnote" data-l="en">"Split right" = the average of the share of text pixels found and the share of background kept (50 % is guessing, 100 % perfect); both polarities are tried, since the text may be brighter or darker than its background. For the cardboard, "dent" is the difference in brightness between the dent's two slopes. The bar light comes from the left at 15° elevation.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">มีงานตรวจสามงาน: อ่านรหัสเลเซอร์ "LOT 2569" บนแผ่นโลหะเรียบขัดเงา อ่านวันหมดอายุที่พิมพ์บนก้นกระป๋องซึ่งโค้งและมันวาว และหารอยบุบบนกล่องกระดาษลูกฟูก แต่ละงานควรใช้ไฟแบบใด โดยเฉพาะ <b>ก้นกระป๋อง</b></div>
+        <div data-l="en">Three inspection jobs: read the laser code "LOT 2569" on a flat polished plate, read the date printed on the curved, shiny bottom of a can, and find a dent in a cardboard box. Which light suits each job, the <b>can bottom</b> in particular?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ไฟทำให้สิ่งที่ต้องตรวจต่างจากพื้นหลัง ขั้นต่อไปคือเลนส์และเซนเซอร์: ต้องมองได้กว้างพอ (FOV) ละเอียดพอที่ตำหนิจะกินหลายพิกเซล และชัดพอตลอดความลึกของชิ้นงาน ดู<a href="ch1_3_lens_sensor.html">หน้า 1.3 เลนส์และเซนเซอร์</a> ส่วน Otsu และการติดป้ายวัตถุที่ใช้ในข้อ 2 อยู่ในหน้า 5.2 และบทที่ 12</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>The light makes what must be inspected stand out. Next come the lens and the sensor: a wide enough view (FOV), fine enough that a defect covers several pixels, and sharp across the depth of the part: <a href="ch1_3_lens_sensor.html">page 1.3, lens and sensor</a>. Otsu and the connected components of problem 2 are page 5.2 and chapter 12.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), L = CH1.L, E = L.ex();
+const f1 = x => (+x).toFixed(1), pc = x => (100 * x).toFixed(1) + ' %', D2R = Math.PI / 180;
+/* a canvas narrower than the proportion it was framed for (a phone) moves the camera back so the scene still fits across */
+const narrow = (cam, W, H, base = 0.62) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+
+/* ---------------- the 3-D set-up shared by the three problems ---------------- */
+const PW = 2.4, PH = 1.8, CAMZ = 3.4, LENS = [0, 0, CAMZ - 0.22], LCOL = [1, 0.93, 0.62];
+const camMesh = G3.merge([G3.box([0, 0, CAMZ + 0.4], [0.5, 0.5, 0.56], [0.27, 0.3, 0.34]), G3.cyl([0, 0, CAMZ + 0.12], [0, 0, CAMZ - 0.2], 0.17, [0.13, 0.13, 0.15]), G3.disc([0, 0, CAMZ - 0.205], [0, 0, 1], 0.12, [0.35, 0.5, 0.75])]);
+const lightItems = lt => { if (lt.kind === 'ring') { const p = L.ringPos(lt.theta, 1.9); return [{ m: G3.torus([0, 0, Math.min(p.z, CAMZ - 0.45)], [0, 0, 1], p.R, 0.06, LCOL) }]; }
+  if (lt.kind === 'coax') return [{ m: G3.box([0, 0, 2.3], [0.56, 0.56, 0.5], [0.85, 0.88, 0.92]), a: 0.22 }, { m: G3.quad([-0.26, -0.26, 2.04], [0.26, -0.26, 2.56], [0.26, 0.26, 2.56], [-0.26, 0.26, 2.04], [0.55, 0.75, 0.95]), a: 0.6 }, { m: G3.box([0.33, 0, 2.3], [0.06, 0.5, 0.44], LCOL) }];
+  if (lt.kind === 'dome') return [{ m: G3.sphere([0, 0, 0], 1.9, [0.96, 0.95, 0.9], { upper: true, lat0: 7 }), a: 0.24 }];
+  if (lt.kind === 'bar') return [{ m: G3.box([-1.9, 0, 0.5], [0.14, 1.7, 0.2], LCOL) }];
+  if (lt.kind === 'back') return [{ m: G3.box([0, 0, -0.07], [2.7, 2.1, 0.06], [1, 1, 0.93]) }];
+  return []; };
+/* the part as a plate painted with the camera's own picture (and a little of its relief) */
+const objMesh = (img, sc, ex = 1) => { const S = (u, v) => [Math.min(sc.w - 1, Math.round(u * (sc.w - 1))), Math.min(sc.h - 1, Math.round(v * (sc.h - 1)))];
+  return G3.surf((u, v) => { const [c, r] = S(u, v); return [(u - 0.5) * PW, (0.5 - v) * PH, 0.015 + ex * 0.01 * sc.H[r * sc.w + c]]; }, 120, 90, (u, v) => { const [c, r] = S(u, v), g = 0.08 + 0.92 * img.d[r * sc.w + c] / 255; return [g, g, g]; }); };
+/* one set-up view: S.items() gives the meshes, S.rays(c, pj) draws the rays on top */
+const setupView = (cv, S) => { const st = IPW.stage(cv, { aspect: 0.62, maxH: 380, minH: 220, draw: (c, W, H, stg) => { const items = S.items(); if (!items) return;
+    const pj = IPW.gl(c, stg, items, narrow(S.cam, W, H)); if (S.rays) S.rays(c, pj); if (S.label) IPW.chip(c, 8, 8, S.label(), { col: C().accent2 }); } });
+  G3.orbit(cv, S.cam, () => st.redraw()); return st; };
+/* reflection of direction d about the unit normal n */
+const refl = (d, n) => { const k = 2 * (d[0] * n[0] + d[1] * n[1] + d[2] * n[2]); return [d[0] - k * n[0], d[1] - k * n[1], d[2] - k * n[2]]; };
+const add = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1], a[2] + k * b[2]];
+/* light coming from the left at elevation th (degrees) onto point P whose surface leans α towards the light: incoming (yellow), reflected
+   (green when it goes up into the lens, within 6° of the vertical, else dashed red), and the camera's line of sight (faint) */
+const ray = (c, pj, P, th, alpha, len = 1.7) => { const d = [Math.cos(th * D2R), 0, -Math.sin(th * D2R)], n = [-Math.sin(alpha * D2R), 0, Math.cos(alpha * D2R)], r = refl(d, n);
+  const into = Math.asin(Math.max(-1, Math.min(1, r[2]))) / D2R >= 84, cs = C();
+  IPW.seg(c, pj, P, [P[0], P[1], LENS[2]], cs.muted, 1, [2, 4]);
+  IPW.seg(c, pj, add(P, n, 0.3), P, cs.ink, 1.2);
+  IPW.seg(c, pj, add(P, d, -len), P, cs.warn, 2); IPW.seg(c, pj, P, add(P, r, len), into ? cs.good : cs.bad, 2.4, into ? null : [6, 4]); return into; };
+/* a plain picture on a canvas */
+const imgView = (cv, get) => IPW.stage(cv, { aspect: 0.75, maxH: 300, minH: 160, draw: (c, W, H) => { const g = get(); if (!g || !g.im) return; c.fillStyle = C().panel2; c.fillRect(0, 0, W, H);
+  const B = IPW.fit(g.im.w, g.im.h, 6, 6, W - 12, H - 12); c.imageSmoothingEnabled = B.k < 1.5; c.drawImage(IPW.canvasOf(g.im), B.x, B.y, B.w, B.h); if (g.lab) IPW.chip(c, B.x + 4, B.y + 4, g.lab); } });
+
+/* ================= 1: bright field and dark field ================= */
+const P = L.scene('plate'), S1 = { th: 60, step: 0, cam: { az: -112, el: 24, dist: 10.2, tgt: [0, 0, 1.7], fov: 30 } }; let D1 = {};
+const calc1 = () => { const lt = L.light('ring', { theta: S1.th }), R = L.render(P, lt); G3.free(D1.obj); D1 = { lt, R, c: L.contrast(R.img, P), obj: GL ? objMesh(R.img, P) : null };
+  [s1, i1, c1].forEach(s => s && s.redraw()); read1(); };
+const s1 = GL ? setupView(el('cv1s'), { cam: S1.cam, items: () => D1.lt ? [{ m: camMesh }, { m: D1.obj }, ...lightItems(D1.lt)] : null,
+  label: () => t(`ไฟวงแหวน มุมเงย θ = ${S1.th}°`, `ring light, elevation θ = ${S1.th}°`),
+  rays: (c, pj) => { const a = ray(c, pj, [-0.55, -0.5, 0.02], S1.th, 0), b = ray(c, pj, [0.55, -0.5, 0.02], S1.th, 30);
+    IPW.tag(c, pj, [-0.55, -0.5, 0.02], t(`ผิวเรียบ: ${a ? 'เข้ากล้อง' : 'พลาด'}`, `flat: ${a ? 'into the lens' : 'misses'}`), { dy: 8, col: a ? C().good : C().bad });
+    IPW.tag(c, pj, [0.55, -0.5, 0.02], t(`ผนังรอยขีด 30°: ${b ? 'เข้ากล้อง' : 'พลาด'}`, `scratch wall 30°: ${b ? 'into the lens' : 'misses'}`), { dy: -30, col: b ? C().good : C().bad }); } }) : null;
+if (!GL) el('cv1s').parentElement.innerHTML = `<div class="simnote">${t('เบราว์เซอร์นี้ไม่มี WebGL จึงไม่แสดงภาพสามมิติ', 'This browser has no WebGL, so the 3-D view is not shown.')}</div>`;
+const i1 = imgView(el('cv1i'), () => ({ im: D1.R && D1.R.img, lab: `θ = ${S1.th}°` }));
+/* the curve of mean brightness against θ, filled in a few angles at a time so the page opens at once */
+const CUR = { th: [], flat: [], feat: [] }; const THS = []; for (let th = 4; th <= 90; th += 2) THS.push(th);
+const fill = k => { const n = Math.min(THS.length, k + 4); for (let i = k; i < n; i++) { const c = L.contrast(L.render(P, L.light('ring', { theta: THS[i] })).img, P); CUR.th.push(THS[i]); CUR.flat.push(c.flat); CUR.feat.push(c.feat); }
+  c1.redraw(); if (n < THS.length) setTimeout(() => fill(n), 16); };
+const c1 = IPW.stage(el('cv1c'), { aspect: 0.75, maxH: 300, minH: 170, draw: (c, W, H) => { const cs = C(), x0 = 36, x1 = W - 10, y0 = 24, y1 = H - 30, X = th => x0 + th / 90 * (x1 - x0), Y = v => y1 - Math.max(0, Math.min(255, v)) / 255 * (y1 - y0);
+  c.fillStyle = cs.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.fillStyle = cs.accent; c.globalAlpha = 0.08; c.fillRect(X(45), y0, X(90) - X(45), y1 - y0); c.globalAlpha = 1;
+  c.font = IPW.font(11.5, 700); c.textBaseline = 'top'; c.textAlign = 'center'; c.fillStyle = cs.muted; c.fillText('dark field', (X(0) + X(45)) / 2, y0 + 3); c.fillText('bright field', (X(45) + X(90)) / 2, y0 + 3);
+  c.strokeStyle = cs.line; c.strokeRect(x0, y0, x1 - x0, y1 - y0); c.font = IPW.mono(10.5); c.fillStyle = cs.muted; c.textBaseline = 'top';
+  [0, 30, 45, 60, 90].forEach(v => { c.textAlign = 'center'; c.fillText(v + '°', X(v), y1 + 4); }); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 128, 255].forEach(v => c.fillText(String(v), x0 - 4, Y(v)));
+  const line = (vs, col, w) => { if (!vs.length) return; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); vs.forEach((v, i) => { const x = X(CUR.th[i]), y = Y(v); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.stroke(); };
+  line(CUR.flat, cs.muted, 2.2); line(CUR.feat, cs.warn, 2.4);
+  c.strokeStyle = cs.accent2; c.lineWidth = 2; c.beginPath(); c.moveTo(X(S1.th), y0); c.lineTo(X(S1.th), y1); c.stroke();
+  if (D1.c) { c.fillStyle = cs.muted; c.beginPath(); c.arc(X(S1.th), Y(D1.c.flat), 4, 0, 7); c.fill(); c.fillStyle = cs.warn; c.beginPath(); c.arc(X(S1.th), Y(D1.c.feat), 4, 0, 7); c.fill(); }
+  c.font = IPW.font(12, 600); c.fillStyle = cs.ink; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillText(t('มุมเงยของไฟ θ →', 'light elevation θ →'), x1, y0 - 7);
+  if (CUR.th.length < THS.length) { c.fillStyle = cs.muted; c.textAlign = 'left'; c.fillText(t('กำลังคำนวณ…', 'computing…'), x0 + 4, y1 - 6); } } });
+setTimeout(() => fill(0), 30);
+const sl1 = ui.slider(el('ctl1'), { id: 'sl1', label: t('มุมเงยของไฟ θ', 'light elevation θ'), min: 5, max: 90, step: 1, value: S1.th, fmt: v => v + '°', oninput: v => { S1.th = v; calc1(); } });
+const read1 = () => { const c = D1.c, kind = c.diff < 0 ? t('รอยมืดบนพื้นสว่าง (bright field)', 'dark marks on a bright plate (bright field)') : t('รอยสว่างบนพื้นมืด (dark field)', 'bright marks on a dark plate (dark field)');
+  el('ro1').innerHTML = `${t('ผิวเรียบ', 'flat plate')} <b>${f1(c.flat)}</b> · ${t('รอยขีดและรอยตอก', 'scratch and dents')} <b>${f1(c.feat)}</b> · ${t('ความต่าง', 'difference')} <b style="color:var(${Math.abs(c.diff) > 40 ? '--good' : '--bad'})">${c.diff > 0 ? '+' : ''}${f1(c.diff)}</b> · ${kind} · ${t('ขยายแสง', 'exposure')} ×${D1.R.exposure.toFixed(2)}`; };
+calc1();
+LS.choose(el('ask1'), { options: [t('ไฟมุมสูงใกล้แกนกล้อง (bright field)', 'a high light near the camera axis (bright field)'), t('ไฟมุมต่ำรอบชิ้นงาน (dark field)', 'a low light around the part (dark field)'), t('มุมใดก็ได้ เพราะกล้องปรับแสงเอง', 'any angle, since the camera sets its own exposure')], answer: 1 });
+const put1 = k => { G3.home(S1.cam); S1.th = k === 0 ? 60 : [0, 85, 75, 30, 30][k]; sl1.set(S1.th); calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); }, steps: () => [
+  { why: t(`<b>ไฟมุมสูง θ = 85° (bright field)</b>: แสงตกเกือบตั้งฉาก ผิวเรียบสะท้อนกลับขึ้นตรงเข้าเลนส์ จึงสว่าง (${f1(E.p1[85].flat)}) ผนังรอยขีดและรอยตอกที่เอียงส่งแสงออกไปด้านข้าง จึงมืด (${f1(E.p1[85].feat)}) ได้รอยมืดบนพื้นสว่าง`, `<b>A high light, θ = 85° (bright field)</b>: the light falls almost square on; the flat plate reflects it straight back up into the lens and is bright (${f1(E.p1[85].flat)}). The tilted walls of the scratch and dents send it off to the side and are dark (${f1(E.p1[85].feat)}): dark marks on a bright plate.`),
+    tex: '\\theta_{\\text{in}} = \\theta_{\\text{out}} \\qquad (\\text{law of reflection})' },
+  { why: t(`<b>ลดลงเหลือ 75°</b>: ภาพสะท้อนของวงแหวนในผิวเรียบเลื่อนออกนอกเลนส์แล้ว ผิวเรียบดับทันที (${f1(E.p1[75].flat)}) สำหรับผิวกระจก "bright field" ต้องอยู่ใกล้แกนกล้องมาก ส่วนเกณฑ์ 45–90° ในสไลด์ใช้กับผิวที่ไม่ใช่กระจก ผิวกระจกที่เอียง α เห็นไฟที่มุมเงย:`, `<b>Down to 75°</b>: the ring's reflection in the flat plate has moved outside the lens and the plate goes dark at once (${f1(E.p1[75].flat)}). For a mirror, "bright field" must sit very close to the camera axis; the slides' 45–90° rule is for surfaces that are not mirrors. A mirror tilted by α shows the light at elevation:`),
+    tex: '\\theta = 90^\\circ - 2\\alpha \\qquad (\\alpha = 0 \\Rightarrow \\theta = 90^\\circ)' },
+  { why: t(`<b>ไฟมุมต่ำ θ = 30° (dark field)</b>: แสงเฉียดผิว ผิวเรียบสะท้อนออกไปอีกฝั่ง ไม่เข้าเลนส์ (${f1(E.p1[30].flat)}) แต่ผนังรอยขีดที่เอียง α = (90° − 30°)/2 = 30° พอดี ส่งแสงขึ้นเข้าเลนส์ (${f1(E.p1[30].feat)}) รอยจึงเป็นเส้นสว่างบนพื้นมืด ความต่าง +${f1(E.p1[30].diff)} ระดับ`, `<b>A low light, θ = 30° (dark field)</b>: the light grazes the plate; the flat surface reflects it away to the far side, not into the lens (${f1(E.p1[30].flat)}). But scratch walls tilted α = (90° − 30°)/2 = 30° send it straight up into the lens (${f1(E.p1[30].feat)}): bright marks on a dark plate, a difference of +${f1(E.p1[30].diff)} levels.`),
+    tex: '\\alpha = \\frac{90^\\circ - 30^\\circ}{2} = 30^\\circ' },
+  { why: t('<b>เลือกใช้</b>: dark field หาสิ่งที่ทำให้ผิวเรียบ "เอียง" ได้ดีที่สุด คือรอยขีด รอยบุบ รอยตอก dot peen ขอบชิ้นงาน และฝุ่นบนผิวมันวาว ส่วน bright field ดูผิวเรียบ การพิมพ์ และการมี/ไม่มีชิ้นงาน กล้องปรับแสงเองไม่ได้ช่วย เพราะปรับทั้งภาพเท่ากัน ไม่ได้เปลี่ยนว่าแสงจากจุดไหนเข้าเลนส์', '<b>When to use which</b>: dark field is best for anything that tilts a flat surface: scratches, dents, dot-peen marks, edges, dust on shiny parts. Bright field shows flat surfaces, print, and whether a part is there. Auto exposure does not help: it scales the whole picture alike and does not change which points send light into the lens.') } ],
+  answer: () => t(`(ก) <b>ไฟมุมต่ำ (dark field)</b>: ที่ 30° รอยสว่างกว่าพื้น ${f1(E.p1[30].diff)} ระดับ · (ข) มุมตกกระทบเท่ากับมุมสะท้อน ผิวที่เอียงต่างกันส่งแสงเข้าเลนส์ที่มุมไฟต่างกัน: \\(\\theta = 90^\\circ - 2\\alpha\\)`, `(a) <b>A low light (dark field)</b>: at 30° the marks are ${f1(E.p1[30].diff)} levels brighter than the plate · (b) angle in = angle out; surfaces of different tilt send light into the lens at different light angles: \\(\\theta = 90^\\circ - 2\\alpha\\)`) });
+
+/* ================= 2: backlight and the holes ================= */
+const G = L.scene('gasket'), S2 = { kind: 'ring', step: 0, cam: { az: -112, el: 24, dist: 10.2, tgt: [0, 0, 1.7], fov: 30 } }; let D2 = {};
+const calc2 = () => { const lt = S2.kind === 'back' ? L.light('back') : L.light('ring', { theta: 60 }), R = L.render(G, lt), h = L.holes(R.img); G3.free(D2.obj);
+  D2 = { lt, R, h, obj: GL ? objMesh(R.img, G, 1.5) : null }; [s2, w2].forEach(s => s && s.redraw()); read2(); code2(); rb2.set('l-' + S2.kind); };
+const toW = (cc, r) => [(cc / (G.w - 1) - 0.5) * PW, (0.5 - r / (G.h - 1)) * PH];
+const s2 = GL ? setupView(el('cv2s'), { cam: S2.cam, items: () => D2.lt ? [{ m: camMesh }, { m: D2.obj }, ...lightItems(D2.lt)] : null,
+  label: () => S2.kind === 'back' ? t('backlight: แผงไฟใต้ชิ้นงาน', 'backlight: a panel under the part') : t('ไฟวงแหวนด้านหน้า 60°', 'front ring light, 60°'),
+  rays: (c, pj) => { const cs = C(), [hx, hy] = toW(G.holes[0][0], G.holes[0][1]), [gx, gy] = toW(45, 90);
+    if (S2.kind === 'back') { IPW.seg(c, pj, [hx, hy, -0.04], [hx, hy, LENS[2]], cs.good, 2.4); IPW.seg(c, pj, [gx, gy, -0.04], [gx, gy, 0.05], cs.bad, 2.4);
+      IPW.tag(c, pj, [hx, hy, 1.2], t('ผ่านรู: เข้ากล้อง', 'through a hole: into the lens'), { col: cs.good }); IPW.tag(c, pj, [gx, gy, 0.1], t('ถูกยางบัง', 'blocked by rubber'), { col: cs.bad, dy: -24 }); }
+    else { const p = L.ringPos(60, 1.9); [[-p.R, 0], [p.R * 0.5, -p.R * 0.87]].forEach(([x, y]) => IPW.seg(c, pj, [x, y, p.z], [x * 0.25, y * 0.25, 0.04], cs.warn, 1.8)); } } }) : null;
+if (!GL) el('cv2s').parentElement.style.display = 'none';
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.75, maxH: 330, get: () => ({ a: D2.R && D2.R.img, b: D2.h && D2.h.bw, la: t('กล้อง', 'camera'), lb: 'Otsu', mark: (v, vb) => vb ? C().warn : '' }),
+  loupeTitle: () => t('ค่า f รอบจุด', 'f around the point'),
+  overlay: (c, B) => { if (!D2.h) return; c.strokeStyle = C().accent2; c.lineWidth = 2; c.font = IPW.font(11, 700); c.fillStyle = C().accent2; c.textBaseline = 'bottom'; c.textAlign = 'left';
+    D2.h.holes.forEach((s, i) => { const x = B.x + s.x * B.k, y = B.y + s.y * B.k; c.strokeRect(x - 1, y - 1, s.w * B.k + 2, s.h * B.k + 2); c.fillText(String(i + 1), x, y - 1); }); } });
+const rb2 = ui.radio(el('ctl2'), [{ id: 'l-ring', label: t('ไฟหน้า (วงแหวน 60°)', 'front light (ring, 60°)'), on: true }, { id: 'l-back', label: 'backlight' }], id => { S2.kind = id.slice(2); calc2(); });
+el('ctl2').querySelector('.toggles').style.gridColumn = '1 / -1';
+const read2 = () => { const h = D2.h, A = h.holes.map(s => s.area).sort((a, b) => b - a);
+  el('ro2').innerHTML = `Otsu T = <b>${h.T}</b> · ${t('ส่วนสว่างที่ไม่แตะขอบ (นับเป็นรู)', 'bright parts off the border (counted as holes)')} <b style="color:var(${h.n === 5 ? '--good' : '--bad'})">${h.n}</b> ${t('(ที่ถูกคือ 5)', '(the right count is 5)')}` +
+    `<div style="color:var(--muted)">${t('พื้นที่ (พิกเซล)', 'areas (pixels)')}: ${A.slice(0, 12).join(', ')}${A.length > 12 ? ' …' : ''}</div>`; };
+const code2 = IPW.code(el('code2'), () => !D2.h ? [''] : [`ret, bw = cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)   # ret = ⟦${D2.h.T}.0⟧`,
+  `n, labels, stats, cent = cv.connectedComponentsWithStats(bw, connectivity=8)`, `h, w = bw.shape`,
+  `holes = [s for s in stats[1:] if s[0] > 0 and s[1] > 0 and s[0] + s[2] < w and s[1] + s[3] < h]`, `print(len(holes))   # ⟦${D2.h.n}⟧`]);
+calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('(ก) จำนวนรู (backlight) =', '(a) holes (backlight) ='), ok: x => x === E.p2.back.n, w: 4 }],
+  check: v => v[0] === 4 ? t('อย่าลืมช่องกลาง: ส่วนสว่างที่ล้อมด้วยยางมีห้าส่วน', 'Do not forget the central opening: five bright parts are enclosed by the rubber') : v[0] === E.p2.ring.n ? t('นั่นคือจำนวนที่ไฟหน้านับได้ (ผิด) ลองเปลี่ยนเป็น backlight', 'That is what the front light counts (wrong); switch to the backlight') : '' });
+const A5 = E.p2.areas, dmm = a => 2 * Math.sqrt(a / Math.PI);
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) { G3.home(S2.cam); S2.kind = k === 0 || k === 1 ? 'ring' : 'back'; calc2(); } }, steps: () => [
+  { why: t(`<b>ไฟหน้า</b>: ยางสีเทาเข้มกับสายพานลายสานสว่างพอ ๆ กัน รูจึงเห็นเป็นลายสายพาน ไม่ใช่ "ช่องว่าง" ส่วนตัวอักษรสีขาวกลายเป็นก้อนสว่างที่ไม่แตะขอบ Otsu (T = ${E.p2.ring.T}) แยกตัวอักษรกับลายสายพานแทนที่จะแยกรู นับได้ ${E.p2.ring.n} ส่วน ผิด`, `<b>Front light</b>: the dark gray rubber and the woven belt are about as bright as each other, so a hole shows the belt's pattern, not "a gap"; the white print becomes bright blobs off the border. Otsu (T = ${E.p2.ring.T}) splits print and weave instead of holes: ${E.p2.ring.n} parts, wrong.`) },
+  { why: t(`<b>Backlight</b>: แผงไฟอยู่ใต้ชิ้นงาน แสงผ่านได้เฉพาะรูและรอบชิ้นงาน (232) ยางบังแสงทั้งหมดจึงดำ ภาพมีแค่สองระดับ Otsu ได้ T = ${E.p2.back.T} และนับได้ <b>${E.p2.back.n}</b> รูพอดี: รูน็อตสี่รูกับช่องกลาง`, `<b>Backlight</b>: the panel is under the part; light passes only through the holes and around the part (232), and the rubber blocks it all, so it is black. The picture has just two levels; Otsu gives T = ${E.p2.back.T} and counts exactly <b>${E.p2.back.n}</b> holes: four bolt holes and the opening.`) },
+  { why: t('<b>วัดขนาด</b>: จากพื้นที่ (จำนวนพิกเซล) ของแต่ละรู หาเส้นผ่านศูนย์กลางเทียบเท่า ถ้า 1 พิกเซล = 0.1 มม. ก็แปลงเป็นมิลลิเมตรได้ทันที (หน้า 1.3 คำนวณขนาดพิกเซลจากเลนส์และเซนเซอร์)', '<b>Measure</b>: from each hole\'s area (its pixel count), the equivalent diameter; at 0.1 mm per pixel it turns into millimetres at once (page 1.3 works out the pixel size from the lens and sensor).'),
+    tex: `d = 2\\sqrt{A/\\pi}: \\quad 2\\sqrt{${A5[0]}/\\pi} = ${dmm(A5[0]).toFixed(1)}\\ \\text{px}, \\quad 2\\sqrt{${A5[4]}/\\pi} = ${dmm(A5[4]).toFixed(1)}\\ \\text{px}` },
+  { why: t('<b>สิ่งที่ต้องแลก</b>: ตัวอักษร "KMUTNB" และ "NBR-70" บนยางหายไปหมด เพราะกล้องเห็นแค่เงา backlight จึงใช้วัดรูปร่าง รู ช่องว่าง และหารอยร้าวหรือฟองอากาศในชิ้นงานใส ส่วนการตรวจผิวต้องใช้ไฟหน้า หลายสายการผลิตจึงสลับไฟสองชุด หรือใช้กล้องสองตัว', '<b>The price</b>: the print "KMUTNB" and "NBR-70" on the rubber is gone, since the camera sees only a shadow. So a backlight is for outlines, holes and gaps (and cracks or bubbles in clear parts); surface checks need a front light. Many lines switch between two lights, or use two cameras.') } ],
+  answer: () => t(`(ก) <b>${E.p2.back.n}</b> รู · (ข) ไฟหน้าเห็นลายสายพานผ่านรูและตัวอักษรสีขาว นับได้ ${E.p2.ring.n} ส่วน · backlight แลกกับรายละเอียดบนผิวที่หายไป`, `(a) <b>${E.p2.back.n}</b> holes · (b) the front light sees the belt through the holes and the white print, ${E.p2.ring.n} parts · the backlight gives up all surface detail`) });
+
+/* ================= 3: shiny and curved surfaces ================= */
+const OBJ = { marking: { th: 'แผ่นโลหะ (เลเซอร์)', en: 'plate (laser mark)', ex: 0 }, can: { th: 'ก้นกระป๋อง', en: 'can bottom', ex: 1 }, cardboard: { th: 'กล่องกระดาษ (รอยบุบ)', en: 'cardboard (dent)', ex: 4 } };
+const LNAME = { ring: t('วงแหวน 60°', 'ring 60°'), coax: 'coaxial', dome: 'dome', bar: t('bar มุมต่ำ 15°', 'low bar 15°') };
+const S3 = { obj: 'marking', light: 'ring', step: 0, cam: { az: -112, el: 24, dist: 10.2, tgt: [0, 0, 1.7], fov: 30 } }; let D3 = {};
+const calc3 = () => { const sc = L.scene(S3.obj), lt = L.LIGHTS3[S3.light](), R = L.render(sc, lt), ta = L.textAcc(R.img, sc); G3.free(D3.obj);
+  if (D3.sc !== sc && w3.S) w3.S.x = S3.obj === 'cardboard' ? 0.9 : 0.5;   // the dent is on the right: show the camera's picture there
+  D3 = { sc, lt, R, ta, dent: S3.obj === 'cardboard' ? L.dentDiff(R.img, sc) : null, obj: GL ? objMesh(R.img, sc, OBJ[S3.obj].ex) : null };
+  [s3, w3].forEach(s => s && s.redraw()); read3(); ro3.set('o-' + S3.obj); rl3.set('k-' + S3.light); };
+const s3 = GL ? setupView(el('cv3s'), { cam: S3.cam, items: () => D3.lt ? [{ m: camMesh }, { m: D3.obj }, ...lightItems(D3.lt)] : null, label: () => `${t(OBJ[S3.obj].th, OBJ[S3.obj].en)} · ${LNAME[S3.light]}`,
+  rays: (c, pj) => { const cs = C(), lt = D3.lt, P0 = [0, -0.3, 0.05];
+    if (lt.kind === 'coax') { IPW.seg(c, pj, [0, 0, 2.3], P0, cs.warn, 2); IPW.seg(c, pj, P0, [0, -0.3, LENS[2]], cs.good, 2.4); }
+    else if (lt.kind === 'ring') { const p = L.ringPos(60, 1.9); [[-p.R, 0], [p.R, 0], [0, p.R]].forEach(([x, y]) => IPW.seg(c, pj, [x, y, p.z], P0, cs.warn, 1.6)); }
+    else if (lt.kind === 'dome') { [20, 45, 70].forEach(e => [180, 0, 90].forEach(az => { const d = [Math.cos(e * D2R) * Math.cos(az * D2R), Math.cos(e * D2R) * Math.sin(az * D2R), Math.sin(e * D2R)]; IPW.seg(c, pj, add(P0, d, 1.85), P0, cs.warn, 1.2); })); }
+    else if (lt.kind === 'bar') IPW.seg(c, pj, [-1.8, 0, 0.5], P0, cs.warn, 2); } }) : null;
+if (!GL) el('cv3s').parentElement.style.display = 'none';
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.75, maxH: 330, get: () => ({ a: D3.R && D3.R.img, b: D3.ta && D3.ta.bw, la: t('กล้อง', 'camera'), lb: 'Otsu', mark: () => '' }), loupeTitle: () => t('ค่า f รอบจุด', 'f around the point') });
+const ro3 = ui.radio(el('ctl3'), Object.keys(OBJ).map(k => ({ id: 'o-' + k, label: t(OBJ[k].th, OBJ[k].en), on: k === S3.obj })), id => { S3.obj = id.slice(2); calc3(); });
+const rl3 = ui.radio(el('ctl3'), Object.keys(LNAME).map(k => ({ id: 'k-' + k, label: LNAME[k], on: k === S3.light })), id => { S3.light = id.slice(2); calc3(); });
+el('ctl3').querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const read3 = () => { const a = D3.ta.acc; let s = `${t('แยกตัวอักษรถูก', 'text split right')} <b style="color:var(${a > 0.95 ? '--good' : a > 0.8 ? '--warn' : '--bad'})">${pc(a)}</b>`;
+  if (D3.dent !== null) s += ` · ${t('รอยบุบ (ผนังรับแสง − ผนังหลบแสง)', 'dent (lit slope − shaded slope)')} <b style="color:var(${Math.abs(D3.dent) > 40 ? '--good' : '--bad'})">${f1(D3.dent)}</b> ${t('ระดับ', 'levels')}`;
+  s += ` · ${t('ขยายแสง', 'exposure')} ×${D3.R.exposure.toFixed(2)}`; el('ro3').innerHTML = s; };
+calc3();
+LS.choose(el('ask3'), { options: [LNAME.ring, 'coaxial', 'dome', LNAME.bar], labels: ['(a)', '(b)', '(c)', '(d)'], answer: 2 });
+const A3 = E.p3, SEQ = [null, ['marking', 'ring'], ['marking', 'coax'], ['can', 'ring'], ['can', 'dome'], ['cardboard', 'dome'], ['cardboard', 'bar']];
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) { G3.home(S3.cam); [S3.obj, S3.light] = k ? SEQ[k] : ['marking', 'ring']; calc3(); } }, steps: () => [
+  { why: t(`<b>เลเซอร์บนแผ่นโลหะ ใต้ไฟวงแหวน</b>: ผิวโลหะขัดเงาสะท้อนแสงจากวงแหวน (มุม 60°) ออกไปอีกฝั่ง ไม่เข้าเลนส์ ทั้งผิวและรอยเลเซอร์เหลือแค่แสงกระจายจาง ๆ ที่สีเท่ากัน แยกถูกแค่ ${pc(A3.marking.ring.acc)} (เกือบเท่าการเดา)`, `<b>Laser mark on the plate, under the ring</b>: the polished plate reflects the ring (60°) away to the far side, not into the lens; plate and mark are left with the same faint scattered light. Split right: only ${pc(A3.marking.ring.acc)} (about a guess).`) },
+  { why: t(`<b>Coaxial</b>: แสงลงตามแกนกล้องผ่านกระจกครึ่งเงา ผิวเรียบสะท้อนกลับขึ้นตรงเข้าเลนส์ จึงสว่างเรียบทั้งแผ่น รอยเลเซอร์ผิวหยาบกระจายแสงออก จึงมืดและคม แยกถูก ${pc(A3.marking.coax.acc)} ไฟชนิดนี้เหมาะกับผิวเรียบมันวาว เช่น ชิ้นงานกลึง แผ่นเวเฟอร์ ฟิล์มบรรจุภัณฑ์`, `<b>Coaxial</b>: light comes down the camera axis through a half mirror. The flat plate reflects it straight back into the lens and is evenly bright; the rougher laser mark scatters it away and is dark and crisp. Split right: ${pc(A3.marking.coax.acc)}. This light suits flat shiny surfaces: machined parts, wafers, packaging film.`) },
+  { why: t(`<b>ก้นกระป๋องใต้ไฟวงแหวน</b>: ผิวโค้งมีทุกความเอียง แต่เฉพาะแถบที่เอียง ≈ 15° (= (90° − 60°)/2) ที่ส่งแสงวงแหวนเข้าเลนส์ ได้วงสว่างจ้าหนึ่งวง ส่วนกลางและขอบมืด ตัวอักษรสีเข้มที่ตกในบริเวณมืดอ่านไม่ออก แยกถูก ${pc(A3.can.ring.acc)}`, `<b>The can bottom under the ring</b>: the curved surface has every tilt, but only the band tilted ≈ 15° (= (90° − 60°)/2) sends the ring into the lens: one bright glaring ring, dark middle and rim. Dark print in the dark parts cannot be read. Split right: ${pc(A3.can.ring.acc)}.`) },
+  { why: t(`<b>Dome</b>: แสงนุ่มมาจากทุกทิศ ทุกความเอียงตั้งแต่ราว 4° ถึง 40° มีส่วนของโดมอยู่ในทิศสะท้อน ผิวโลหะจึงสว่างสม่ำเสมอทั้งก้นกระป๋อง (เว้นจุดเล็ก ๆ ตรงกลางที่สะท้อนรูของกล้อง) ตัวอักษรมืดชัดทุกตัว แยกถูก ${pc(A3.can.dome.acc)} นี่คือคำตอบ`, `<b>Dome</b>: soft light from every side; for every tilt from about 4° to 40° some part of the dome lies in the mirror direction, so the metal is evenly bright across the can (except a small spot in the middle that mirrors the camera's hole), and every letter is dark and clear. Split right: ${pc(A3.can.dome.acc)}. That is the answer.`) },
+  { why: t(`<b>กล่องกระดาษใต้ dome</b>: ผิวด้านได้แสงจากทุกทิศเท่ากัน ตัวอักษรอ่านได้ (${pc(A3.cardboard.dome.acc)}) แต่ผนังรอยบุบทั้งสองด้านสว่างเท่ากัน (ต่าง ${f1(A3.cardboard.dome.dent)} ระดับ) รอยบุบจึงหายไป: dome ลบเงา ซึ่งบางงานคือสิ่งที่ต้องการเห็น`, `<b>Cardboard under the dome</b>: the matte surface gets light from every side alike; the print reads (${pc(A3.cardboard.dome.acc)}) but both slopes of the dent are equally bright (${f1(A3.cardboard.dome.dent)} levels apart), so the dent vanishes: a dome removes shading, which is sometimes exactly what must be seen.`) },
+  { why: t(`<b>Bar มุมต่ำ 15° จากด้านซ้าย</b>: ผนังรอยบุบที่หันเข้าหาไฟได้แสงมาก ผนังที่หันหนีได้น้อย (ความสว่างบนผิวด้านแปรตามโคไซน์ของมุมตกกระทบ) ต่างกัน ${f1(A3.cardboard.bar.dent)} ระดับ รอยบุบโผล่ชัด ไฟมุมต่ำจากด้านเดียวจึงใช้หารอยนูน รอยบุบ รอยย่น บนผิวด้าน`, `<b>A low bar at 15° from the left</b>: the slope of the dent facing the light gets much light, the slope facing away little (on matte surfaces brightness follows the cosine of the angle of incidence): ${f1(A3.cardboard.bar.dent)} levels apart, and the dent stands out. A low light from one side finds relief, dents and wrinkles on matte surfaces.`),
+    tex: 'I \\propto A \\cos(\\text{angle of incidence})' } ],
+  answer: () => t(`ก้นกระป๋อง: <b>(c) dome</b> (${pc(A3.can.dome.acc)}) · รหัสเลเซอร์บนผิวเรียบ: coaxial (${pc(A3.marking.coax.acc)}) · รอยบุบบนกระดาษ: bar มุมต่ำ (${f1(A3.cardboard.bar.dent)} ระดับ)`, `Can bottom: <b>(c) dome</b> (${pc(A3.can.dome.acc)}) · laser code on a flat plate: coaxial (${pc(A3.marking.coax.acc)}) · dent in cardboard: a low bar (${f1(A3.cardboard.bar.dent)} levels)`) });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="5.1 — Global thresholding">5.1 — Global thresholding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Global thresholding: ค่า T ค่าเดียวแยกวัตถุออกจากพื้นหลัง <span class="en">Global thresholding — one value T splits the object from the background</span></h1>
+<h1 data-l="en">Global thresholding <span class="en">One value T splits the object from the background</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 250" role="img" aria-label="transfer function of a binary threshold: output 0 up to T, then 255">
+      <rect x="56" y="18" width="330" height="190" fill="var(--panel2)" stroke="var(--line)"/>
+      <line x1="56" y1="208" x2="386" y2="18" stroke="var(--muted)" stroke-dasharray="3 4"/>
+      <line x1="203" y1="18" x2="203" y2="208" stroke="var(--accent2)" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <polyline points="56,208 203,208" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+      <polyline points="205,18 386,18" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="204" y1="208" x2="204" y2="18" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <circle cx="203" cy="208" r="5" fill="var(--accent)"/><circle cx="205" cy="18" r="5" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+      <defs><linearGradient id="g01" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <linearGradient id="g01v" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+      <rect x="56" y="212" width="330" height="8" fill="url(#g01)" stroke="var(--line)"/><rect x="44" y="18" width="8" height="190" fill="url(#g01v)" stroke="var(--line)"/>
+      <g font-family="IBM Plex Mono, monospace" font-size="12" fill="var(--muted)"><text x="56" y="236" text-anchor="middle">0</text><text x="386" y="236" text-anchor="middle">255</text>
+        <text x="38" y="212" text-anchor="end">0</text><text x="38" y="22" text-anchor="end">255</text></g>
+      <text x="203" y="236" text-anchor="middle" font-size="14" font-weight="700" fill="var(--accent2)" font-family="IBM Plex Sans Thai, sans-serif">T</text>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="13" fill="var(--ink)">
+        <text x="300" y="248" text-anchor="middle" data-l="th">ค่าเข้า f (ความสว่างเดิม)</text><text x="300" y="248" text-anchor="middle" data-l="en">input f (original brightness)</text>
+        <text x="122" y="196" text-anchor="middle" fill="var(--accent)" font-weight="600">g = 0</text><text x="296" y="38" text-anchor="middle" fill="var(--accent)" font-weight="600">g = 255</text>
+        <text x="300" y="120" text-anchor="middle" fill="var(--muted)" font-size="12">f &gt; T</text><text x="122" y="120" text-anchor="middle" fill="var(--muted)" font-size="12">f ≤ T</text></g>
+      <text x="16" y="113" font-size="13" fill="var(--ink)" font-family="IBM Plex Sans Thai, sans-serif" transform="rotate(-90 16 113)" text-anchor="middle" data-l="th">ค่าออก g</text><text x="16" y="113" font-size="13" fill="var(--ink)" font-family="IBM Plex Sans Thai, sans-serif" transform="rotate(-90 16 113)" text-anchor="middle" data-l="en">output g</text>
+    </svg>
+    <figcaption data-l="th">ฟังก์ชันแปลงค่าของ <code>cv.THRESH_BINARY</code>: ค่าเข้าไม่เกิน T ออกเป็น 0 (ดำ) มากกว่า T ออกเป็น 255 (ขาว) ที่ f = T พอดีได้ 0 (จุดทึบ)</figcaption>
+    <figcaption data-l="en">The transfer function of <code>cv.THRESH_BINARY</code>: an input up to T gives 0 (black), above T gives 255 (white); exactly f = T gives 0 (the filled dot)</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">งาน machine vision เกือบทุกงาน เช่น นับชิ้นงาน วัดขนาด หรือหาตำหนิ เริ่มจากการแยก<b>วัตถุ</b> (foreground) ออกจาก<b>พื้นหลัง</b> (background) วิธีที่ง่ายและเร็วที่สุดคือ <b>thresholding</b>: เทียบความสว่างของทุกพิกเซลกับค่า <b>T</b> ค่าเดียว พิกเซลที่สว่างกว่า T เป็นสีขาว ที่เหลือเป็นสีดำ ผลคือ<b>ภาพไบนารี</b> (binary image) ที่มีแค่สองค่า</p>
+    <p class="sub" data-l="th">หน้านี้ให้มองภาพเป็น<b>ภูมิประเทศ</b>: ความสว่างของพิกเซลคือความสูง แล้ว T คือ<b>ระดับน้ำ</b> ส่วนที่โผล่พ้นน้ำคือวัตถุ คำถามเดียวของการทำ threshold คือ "ตั้งระดับน้ำไว้ที่ไหน" และ histogram คือเครื่องมือที่ตอบคำถามนั้น</p>
+    <p class="sub" data-l="en">Almost every machine vision job (counting parts, measuring them, finding defects) starts by separating the <b>object</b> (foreground) from the <b>background</b>. The simplest and fastest way is <b>thresholding</b>: compare the brightness of every pixel with one value <b>T</b>. Pixels brighter than T become white, the rest black, and the result is a <b>binary image</b> with only two values.</p>
+    <p class="sub" data-l="en">This page shows the image as a <b>terrain</b>: a pixel's brightness is its height, and T is the <b>water level</b>. Whatever stands above the water is the object. The one question of thresholding is where to set the water level, and the histogram is the tool that answers it.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>นิยามแบบ OpenCV</b> (<code>cv.THRESH_BINARY</code>): \(g(x, y) = 255\) เมื่อ \(f(x, y) > T\) และ \(g(x, y) = 0\) เมื่อ \(f(x, y) \le T\) พิกเซลที่<b>เท่ากับ</b> T ได้ 0 (สไลด์และ notebook เดิมเขียนเงื่อนไข \(\ge\) ซึ่งต่างกันเฉพาะพิกเซลที่เท่ากับ T พอดี)</li>
+  <li><b>เลือก T จาก histogram</b>: ภาพที่วัตถุกับพื้นหลังสว่างต่างกันชัดมี histogram <b>สองเนิน</b> (bimodal) T ที่ดีอยู่ใน<b>หุบ</b>ระหว่างเนิน T ต่ำไป พื้นหลังกลายเป็นจุดขาว T สูงไป วัตถุแหว่ง</li>
+  <li><b>ห้าแบบของ <code>cv.threshold</code></b> เทียบ \(f > T\) เหมือนกันทุกแบบ ต่างกันที่ค่าที่ส่งออก: BINARY, BINARY_INV, TRUNC, TOZERO, TOZERO_INV</li>
+  <li>T ค่าเดียวใช้ไม่ได้เมื่อแสงในภาพไม่สม่ำเสมอ (ลองภาพ "กระดาษ แสงไม่สม่ำเสมอ" ในข้อ 1) ทางแก้คือ adaptive threshold ใน<a href="ch5_3_adaptive.html">หน้า 5.3</a> ส่วนการหา T อัตโนมัติด้วยวิธีของ Otsu อยู่ใน<a href="ch5_2_otsu.html">หน้า 5.2</a></li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>OpenCV's definition</b> (<code>cv.THRESH_BINARY</code>): \(g(x, y) = 255\) when \(f(x, y) > T\) and \(g(x, y) = 0\) when \(f(x, y) \le T\). A pixel <b>equal</b> to T gives 0. (The old slides and notebook write \(\ge\); the two differ only for pixels exactly equal to T.)</li>
+  <li><b>Choose T from the histogram</b>: when object and background differ clearly in brightness the histogram has <b>two humps</b> (bimodal), and a good T sits in the <b>valley</b> between them. Too low a T turns background into white specks; too high a T eats into the object.</li>
+  <li><b>The five types of <code>cv.threshold</code></b> all compare \(f > T\); they differ in what they output: BINARY, BINARY_INV, TRUNC, TOZERO, TOZERO_INV.</li>
+  <li>One T fails when the light across the picture is uneven (try the "paper, uneven light" picture in problem 1). The cure is adaptive thresholding on <a href="ch5_3_adaptive.html">page 5.3</a>; finding T automatically with Otsu's method is <a href="ch5_2_otsu.html">page 5.2</a>.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ภาพคือภูมิประเทศ T คือระดับน้ำ</a><a href="#ex2"><b>2</b>ทีละพิกเซลบนเมทริกซ์ 4 × 4</a><a href="#ex3"><b>3</b>ห้าแบบของ cv.threshold</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The image is a terrain, T is the water level</a><a href="#ex2"><b>2</b>Pixel by pixel on a 4 × 4 matrix</a><a href="#ex3"><b>3</b>The five types of cv.threshold</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ภาพคือภูมิประเทศ T คือระดับน้ำ</h2><h2 data-l="en">The image is a terrain, T is the water level</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 12–13 · notebook §4.1 · Gonzalez 4e หัวข้อ 10.3 · ลากภาพสามมิติเพื่อหมุน · ลากเส้น T บน histogram ได้</div>
+    <div class="src" data-l="en">Pre-processing slides pp. 12–13 · notebook §4.1 · Gonzalez 4e section 10.3 · drag the 3-D view to turn it · drag the T line on the histogram</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv1t" class="grab"></canvas></div>
+      <div class="views"><div><canvas id="cv1w"></canvas><div class="vcap" data-l="th">ซ้ายของเส้น: ต้นฉบับ f · ขวา: ผลลัพธ์ g · ลาก ◀▶ · ชี้หรือแตะภาพเพื่อดูค่า</div><div class="vcap" data-l="en">Left of the line: original f · right: result g · drag ◀▶ · point at or tap the picture to read values</div></div>
+        <div><canvas id="cv1h"></canvas><div class="vcap" data-l="th">histogram: แท่งสีส้มคือค่าที่มากกว่า T (จะเป็นสีขาว)</div><div class="vcap" data-l="en">Histogram: orange bars are values above T (they turn white)</div></div></div>
+      <div class="ctl" id="ctl1"></div><div class="srcbar" id="src1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">ภาพสามมิติ: ความสูงของพื้นผิวคือความสว่าง 0–255 (ย่อเหลือราว 128 จุดตามด้านยาว) แผ่นสีฟ้าโปร่งแสงคือระดับ T ส่วนที่ระบาย<b style="color:var(--warn)">สีส้ม</b>โผล่พ้นแผ่น จึงกลายเป็นสีขาวในผลลัพธ์ ภาพชิ้นงานสร้างด้วยโค้ด จึงรู้คำตอบที่ถูกของทุกพิกเซล และบอกได้ว่า T ที่เลือกจัดพิกเซลผิดกลุ่มกี่เปอร์เซ็นต์ ใช้ภาพของตัวเองได้ด้วย (ประมวลผลในเบราว์เซอร์นี้เท่านั้น ไม่ส่งไปที่ใด)</div>
+      <div class="simnote" data-l="en">3-D view: the height of the surface is the brightness 0–255 (shrunk to about 128 points along the long side). The see-through blue sheet is the level T; the parts painted <b style="color:var(--warn)">orange</b> stand above it and become white in the result. The parts picture is drawn by code, so the right answer for every pixel is known and the page can say what percentage of pixels a T puts on the wrong side. You can use your own picture too (it is processed in this browser only and sent nowhere).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพชิ้นงานโลหะบนสายพาน (ภาพเทา 8 บิต 320 × 200 พิกเซล) มีแหวนรอง แผ่นเหล็ก และหมุด ต้องการภาพไบนารีที่ชิ้นงานเป็นสีขาว สายพานเป็นสีดำ เพื่อนับและวัดชิ้นงานในขั้นต่อไป <b>(ก)</b> อ่าน histogram แล้วเลือก T <b>(ข)</b> ถ้าตั้ง T ต่ำหรือสูงเกินไป ผลลัพธ์เสียอย่างไร</div>
+        <div data-l="en">A picture of metal parts on a conveyor belt (8-bit gray, 320 × 200 pixels): washers, a plate and pins. We want a binary image with the parts white and the belt black, to count and measure the parts in the next step. <b>(a)</b> Read the histogram and choose T. <b>(b)</b> How does the result go wrong when T is too low or too high?</div></div>
+      <div id="code1"></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทีละพิกเซลบนเมทริกซ์ 4 × 4</h2><h2 data-l="en">Pixel by pixel on a 4 × 4 matrix</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 13 (ตัวเลขชุดใหม่) · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides p. 13 (new numbers) · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv2b" class="grab"></canvas></div>
+      <div class="mats" id="mat2"></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
+      <div class="simnote" data-l="th">แท่งแต่ละแท่งคือพิกเซลหนึ่งพิกเซล สูงตามค่า f แผ่นโปร่งแสงคือระดับ T แท่งที่<b>สูงกว่า</b>แผ่นเป็นสีขาว (g = 255) แท่งที่ต่ำกว่าหรือเสมอแผ่นเป็นสีเข้ม (g = 0) ตารางซ้ายคือภาพต้นฉบับ ตารางขวาคือผลลัพธ์ (แถวและคอลัมน์นับจาก 0 แบบ Python: <code>img[แถว, คอลัมน์]</code>)</div>
+      <div class="simnote" data-l="en">Each bar is one pixel, as tall as its value f. The see-through sheet is the level T. Bars standing <b>above</b> the sheet are white (g = 255); bars below it or level with it are dark (g = 0). The left table is the original, the right table the result (rows and columns counted from 0 as in Python: <code>img[row, col]</code>).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพเทาขนาด 4 × 4 พิกเซล $$f = \begin{bmatrix} 52 & 61 & 150 & 203 \\ 47 & 150 & 221 & 238 \\ 58 & 149 & 230 & 245 \\ 40 & 55 & 151 & 199 \end{bmatrix}$$ ผ่าน <code>ret, g = cv.threshold(f, 150, 255, cv.THRESH_BINARY)</code> ภาพผลลัพธ์ g มีพิกเซลสีขาว (255) กี่พิกเซล</div>
+        <div data-l="en">A 4 × 4 gray image $$f = \begin{bmatrix} 52 & 61 & 150 & 203 \\ 47 & 150 & 221 & 238 \\ 58 & 149 & 230 & 245 \\ 40 & 55 & 151 & 199 \end{bmatrix}$$ goes through <code>ret, g = cv.threshold(f, 150, 255, cv.THRESH_BINARY)</code>. How many white (255) pixels does g have?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ห้าแบบของ cv.threshold</h2><h2 data-l="en">The five types of cv.threshold</h2>
+    <div class="src" data-l="th">notebook §4.1 (cell 32–38) · เอกสาร OpenCV ของ <code>cv.threshold</code> · ชี้หรือแตะภาพแล้วดูจุดบนกราฟ</div><div class="src" data-l="en">notebook §4.1 (cells 32–38) · OpenCV documentation of <code>cv.threshold</code> · point at or tap the picture and follow the dot on the graph</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv3f"></canvas><div class="vcap" data-l="th">ฟังก์ชันแปลงค่า: ค่าเข้า r → ค่าออก s (เทาจาง: histogram ของภาพ)</div><div class="vcap" data-l="en">Transfer function: input r → output s (faint gray: the picture's histogram)</div></div>
+        <div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์ · กรอบส้มในแว่นขยาย = f &gt; T</div><div class="vcap" data-l="en">Left: original · right: result · orange cells in the magnifier = f &gt; T</div></div></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">เส้นประเฉียงคือ s = r (ไม่เปลี่ยนค่า) ทุกแบบแบ่งค่าเข้าที่ T เหมือนกัน ดูว่าแต่ละแบบส่งค่าอะไรออกทางซ้ายและทางขวาของ T</div>
+      <div class="simnote" data-l="en">The dashed diagonal is s = r (no change). Every type splits the inputs at the same T; watch what each type sends out on the left and on the right of T.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ทุกแบบของ <code>cv.threshold(img, T, maxval, type)</code> เทียบ \(f > T\) เหมือนกัน แต่ส่งค่าออกต่างกัน <b>(ก)</b> ต้องการภาพที่ส่วนที่<b>มืด</b>กว่า T (เช่น รูม่านตา หรือรอยหมึก) เป็นสีขาว ส่วนอื่นเป็นสีดำ ใช้แบบใด <b>(ข)</b> ให้ T = 100, maxval = 255 พิกเซลค่า 180 ผ่านแบบ TRUNC ได้เท่าไร และผ่านแบบ TOZERO_INV ได้เท่าไร</div>
+        <div data-l="en">Every type of <code>cv.threshold(img, T, maxval, type)</code> compares \(f > T\); they differ in what they output. <b>(a)</b> We want the parts <b>darker</b> than T (the pupil of an eye, or ink) white and the rest black. Which type? <b>(b)</b> With T = 100 and maxval = 255, what does a pixel of value 180 become under TRUNC, and under TOZERO_INV?</div></div>
+      <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ในข้อ 1 ลองเลือกภาพ "กระดาษ แสงไม่สม่ำเสมอ" แล้วเลื่อน T ไปทุกค่า จะไม่มี T ค่าใดที่ได้ตัวหนังสือครบโดยมุมมืดไม่ดำไปทั้งแถบ เพราะพื้นกระดาษตรงมุมมืดยังมืดกว่าหมึกตรงมุมสว่าง ปัญหานี้แก้ด้วย <b>adaptive threshold</b> (<a href="ch5_3_adaptive.html">หน้า 5.3</a>) ซึ่งใช้ T ต่างกันในแต่ละบริเวณ ส่วน<a href="ch5_2_otsu.html">หน้า 5.2</a>ให้คอมพิวเตอร์เลือก T จาก histogram เองด้วยวิธีของ <b>Otsu</b> (<code>cv.THRESH_OTSU</code>)</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>In problem 1, pick the "paper, uneven light" picture and sweep T through every value: no single T keeps all the writing without blacking out the dark corner, because the paper in the dark corner is darker than the ink in the bright one. The cure is <b>adaptive thresholding</b> (<a href="ch5_3_adaptive.html">page 5.3</a>), with a different T in each neighbourhood. <a href="ch5_2_otsu.html">Page 5.2</a> lets the computer choose T from the histogram by <b>Otsu's</b> method (<code>cv.THRESH_OTSU</code>).</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), pc = x => (100 * x).toFixed(1) + ' %';
+const GL = G3.ok();
+/* a canvas narrower than the 0.56 it was framed for (a phone) moves the camera back so the scene still fits across */
+const narrow = (cam, W, H) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / 0.56) });
+const amber = [0.97, 0.63, 0.2], mix = (a, b, k) => [a[0] * (1 - k) + b[0] * k, a[1] * (1 - k) + b[1] * k, a[2] * (1 - k) + b[2] * k];
+
+/* ---------------- pictures: the synthetic ones are always there; the notebook's photos only on the local copy (img_local/, kept out of git) ---------------- */
+const PARTS = IP.synth.parts(), UNEVEN = IP.synth.uneven();
+const SRC = {
+  parts: { th: 'ชิ้นงานบนสายพาน', en: 'parts on a belt', file: 'parts.png', im: PARTS.img, truth: PARTS.truth },
+  paper: { th: 'กระดาษ แสงไม่สม่ำเสมอ', en: 'paper, uneven light', file: 'paper.png', im: UNEVEN.img, truth: null },
+  eye: { th: 'ตา (notebook เดิม)', en: 'eye (old notebook)', file: 'eye.jpg', im: null, truth: null, url: 'img_local/eye.jpg' },
+  own: { th: 'ภาพของฉัน', en: 'my picture', file: 'my_photo.jpg', im: null, truth: null } };
+const loaded = Promise.allSettled([IP.load('img_local/page1.jpeg', 600).then(im => { SRC.paper = { ...SRC.paper, im, file: 'page1.jpeg', th: 'กระดาษ แสงไม่สม่ำเสมอ (notebook เดิม)', en: 'paper, uneven light (old notebook)' }; }),
+  IP.load(SRC.eye.url, 640).then(im => { SRC.eye.im = im; })]);
+
+/* ================= 1: terrain, wipe, histogram ================= */
+const S1 = { T: 40, src: 'parts', step: 0, hov: null, cam: { az: -112, el: 40, dist: 4.3, tgt: [0, 0.05, 0.1], fov: 30 } };
+let D1 = {};
+const tcol = v => { const g = 0.16 + 0.8 * v / 255; return v > S1.T ? [...mix([g, g, g], amber, 0.62), 1] : [g * 0.93, g * 0.96, g, 1]; };
+const setSrc1 = k => { const s = SRC[k]; if (!s.im) return; S1.src = k; const small = IP.shrink(s.im, 128);
+  if (D1.mesh) { G3.free(D1.mesh.plane); G3.free(D1.mesh); }
+  D1 = { im: s.im, truth: s.truth, H: IP.hist(s.im), mesh: GL ? G3.terrain(small, { size: 2.4, hz: 0.5, col: tcol }) : null, s }; srcBtns1(); calc1(); };
+const calc1 = () => { D1.bw = IP.threshold(D1.im, S1.T); if (D1.mesh) G3.paint(D1.mesh, tcol); read1(); [st1t, st1w, st1h].forEach(s => s && s.redraw()); code1(); };
+const setT1 = v => { S1.T = Math.round(v); sl1.set(S1.T); calc1(); };
+/* the two humps and the valley of the parts histogram (for the solution steps): 1st–99th percentile of each class, the middle of the lowest stretch of the smoothed histogram */
+const HUMPS = (() => { const P = PARTS, cls = k => { const a = []; for (let i = 0; i < P.truth.length; i++) if (P.truth[i] === k) a.push(P.img.d[i]); a.sort((x, y) => x - y); return [a[Math.floor(0.01 * (a.length - 1))], a[Math.floor(0.99 * (a.length - 1))]]; };
+  const H = IP.hist(P.img), sm = Array.from({ length: 256 }, (_, v) => { let s = 0, n = 0; for (let k = -6; k <= 6; k++) if (v + k >= 0 && v + k < 256) { s += H[v + k]; n++; } return s / n; });
+  const b = cls(0), p = cls(1); let lo = b[1], mn = Infinity; for (let v = b[1]; v <= p[0]; v++) mn = Math.min(mn, sm[v]);
+  const low = []; for (let v = b[1]; v <= p[0]; v++) if (sm[v] <= mn + 0.5) low.push(v); lo = Math.round((low[0] + low[low.length - 1]) / 2);
+  let ok0 = 255, ok1 = 0; for (let v = 0; v < 256; v++) if (IP.wrong(IP.threshold(P.img, v), P.truth) < 0.01) { ok0 = Math.min(ok0, v); ok1 = Math.max(ok1, v); }
+  return { belt: b, parts: p, valley: lo, ok: [ok0, ok1] }; })();
+const LOW = 72, HIGH = 165;
+
+const st1t = GL ? IPW.stage(el('cv1t'), { aspect: 0.56, maxH: 380, minH: 220, draw: (c, W, H, st) => { if (!D1.mesh) return; const C = IPW.css(), m = D1.mesh, [x0, x1, y0, y1] = m.span, z = m.Z(S1.T);
+  if (!m.plane) m.plane = G3.plane(x0 - 0.08, x1 + 0.08, y0 - 0.08, y1 + 0.08, z, [0.3, 0.62, 0.98]); const plane = m.plane; G3.setZ(plane, z);
+  const pj = IPW.gl(c, st, [{ m }, { m: plane, a: 0.36 }], narrow(S1.cam, W, H));
+  const seg = (a, b, col, w = 1.2) => { const p = pj(a), q = pj(b); if (!p || !q) return; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); };
+  /* the brightness scale at the back-left corner, and the edge of the water sheet */
+  const ax = [x0 - 0.12, y1 + 0.05]; seg([...ax, 0], [...ax, m.hz], C.muted, 1.4);
+  [0, 128, 255].forEach(v => { const p = pj([...ax, m.Z(v)]); if (!p) return; seg([...ax, m.Z(v)], [ax[0] + 0.05, ax[1], m.Z(v)], C.muted); c.fillStyle = C.muted; c.font = IPW.mono(11); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(v), p[0] - 5, p[1]); });
+  const top = pj([...ax, m.hz]); if (top) { c.fillStyle = C.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.textAlign = 'left'; c.fillText(t('ความสว่าง', 'brightness'), Math.max(4, top[0] - 24), top[1] - 6); }
+  const e = [[x0 - 0.08, y0 - 0.08], [x1 + 0.08, y0 - 0.08], [x1 + 0.08, y1 + 0.08], [x0 - 0.08, y1 + 0.08]]; e.forEach((p, i) => seg([...p, z], [...e[(i + 1) % 4], z], C.accent2, 1.6));
+  IPW.chip(c, 8, 8, t(`ระดับน้ำ (ขอบสีชมพู) T = ${S1.T}`, `water level (pink edge) T = ${S1.T}`), { col: C.accent2 });
+  IPW.chip(c, 8, H - 30, `${D1.im.w} × ${D1.im.h} → ${m.im.w} × ${m.im.h} ${t('จุด', 'points')}`, { px: 11.5, col: C.muted }); } }) : null;
+if (GL) G3.orbit(el('cv1t'), S1.cam, () => st1t.redraw()); else { el('cv1t').parentElement.innerHTML = `<div class="simnote">${t('เบราว์เซอร์นี้ไม่มี WebGL จึงไม่แสดงภาพสามมิติ', 'This browser has no WebGL, so the 3-D view is not shown.')}</div>`; }
+
+const st1w = IPW.wipe(el('cv1w'), { aspect: 0.66, maxH: 300, get: () => ({ a: D1.im, b: D1.bw, la: 'f', lb: 'g', mark: (v, vb) => vb ? IPW.css().warn : '' }),
+  loupeTitle: () => t('f · ส้ม = เกิน T', 'f · orange: > T'), hover: h => { S1.hov = h; read1(); } });
+const st1h = IPW.hist(el('cv1h'), { aspect: 0.66, maxH: 300, setT: v => { setT1(v); }, get: () => { const C = IPW.css(), k = S1.src === 'parts' ? S1.step : 0;
+  return { H: D1.H, T: S1.T, labs: ['→ 0', '→ 255'],
+    bands: k === 1 ? [{ a: HUMPS.belt[0], b: HUMPS.belt[1], text: t('สายพาน', 'belt'), col: C.accent }, { a: HUMPS.parts[0], b: HUMPS.parts[1], text: t('ชิ้นงาน', 'parts'), col: C.warn }]
+      : k >= 2 ? [{ a: HUMPS.ok[0], b: HUMPS.ok[1], text: t('หุบ', 'valley'), col: C.good }] : [],
+    marks: k === 2 ? [{ v: HUMPS.valley, text: t('กลางหุบ', 'mid-valley'), col: C.good }] : [] }; } });
+
+const ctl1 = el('ctl1'); const sl1 = ui.slider(ctl1, { id: 'sl1', label: t('ระดับ T', 'level T'), min: 0, max: 255, step: 1, value: S1.T, fmt: v => String(v), oninput: v => { S1.T = v; calc1(); } });
+const srcBox = el('src1'); srcBox.innerHTML = `<span class="lab">${t('ภาพ:', 'Picture:')}</span>` + ['parts', 'paper', 'eye'].map(k => `<button type="button" class="btn" data-k="${k}"></button>`).join('') +
+  `<label class="btn" data-k="own"><input type="file" accept="image/*">${t('ภาพของฉัน…', 'my picture…')}</label><button type="button" class="btn" data-a="save" title="PNG">${t('⤓ บันทึกภาพนี้', '⤓ save this picture')}</button>`;
+const srcBtns1 = () => srcBox.querySelectorAll('[data-k]').forEach(b => { const s = SRC[b.dataset.k]; if (b.tagName === 'BUTTON') { b.textContent = t(s.th, s.en); b.hidden = !s.im; } b.classList.toggle('on', b.dataset.k === S1.src); });
+srcBox.addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) setSrc1(b.dataset.k); if (e.target.closest('[data-a="save"]')) IPW.save(D1.im, D1.s.file.replace(/\.\w+$/, '.png')); });
+srcBox.querySelector('input[type=file]').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { SRC.own.im = await IP.fromFile(f, 640); SRC.own.file = f.name; setSrc1('own'); } catch (er) { el('ro1').textContent = t('เปิดไฟล์นี้ไม่ได้', 'Could not open this file'); } });
+const read1 = () => { if (!D1.bw) return; const n = D1.im.w * D1.im.h, up = IP.countAbove(D1.H, S1.T);
+  let s = `<div>${t('พิกเซลขาว', 'white pixels')} <b>${pc(up / n)}</b> (${up.toLocaleString()} / ${n.toLocaleString()})`;
+  if (D1.truth) { const w = IP.wrong(D1.bw, D1.truth); s += ` · ${t('จัดผิดกลุ่ม', 'on the wrong side')} <b style="color:var(${w < 0.01 ? '--good' : '--bad'})">${pc(w)}</b>`; }
+  s += '</div>'; const h = S1.hov; if (h) { const v = IP.at(D1.im, h.r, h.c), up1 = v > S1.T;
+    s += `<div><code>img[${h.r}, ${h.c}]</code> = ${v} ${up1 ? '&gt;' : '≤'} T = ${S1.T} → <b>${up1 ? 255 : 0}</b> ${up1 ? t('(ขาว)', '(white)') : t('(ดำ)', '(black)')}</div>`; }
+  el('ro1').innerHTML = s; };
+const code1 = IPW.code(el('code1'), () => !D1.s ? [''] : [`import cv2 as cv`, `img = cv.imread('⟦${D1.s.file}⟧', cv.IMREAD_GRAYSCALE)   # ${t('ภาพเทา 8 บิต', '8-bit gray')}`,
+  `ret, bw = cv.threshold(img, ⟦${S1.T}⟧, 255, cv.THRESH_BINARY)`, `print(ret, (bw == 255).mean())   # ⟦${S1.T}.0⟧ ${t('และสัดส่วนพิกเซลขาว', 'and the white fraction')} ⟦${(IP.countAbove(D1.H, S1.T) / D1.im.d.length).toFixed(3)}⟧`]);
+setSrc1('parts'); loaded.then(() => srcBtns1());
+
+LS.ask(el('ask1'), { fields: [{ label: 'T =', ok: x => x >= HUMPS.ok[0] && x <= HUMPS.ok[1], w: 4.5 }],
+  check: v => v[0] < HUMPS.ok[0] ? t(`ต่ำไป: ค่าที่สว่างที่สุดของสายพาน (ปลายขวาของเนินซ้าย ราว ${HUMPS.belt[1]}) สูงกว่า T จึงกลายเป็นจุดขาว`, `Too low: the brightest belt pixels (the right end of the left hump, about ${HUMPS.belt[1]}) are above T and turn into white specks.`)
+    : t(`สูงไป: ส่วนที่มืดที่สุดของชิ้นงาน (ปลายซ้ายของเนินขวา ราว ${HUMPS.parts[0]}) ต่ำกว่า T ชิ้นงานจึงแหว่ง`, `Too high: the darkest part pixels (the left end of the right hump, about ${HUMPS.parts[0]}) fall below T and the parts break up.`) });
+const put1 = k => { if (S1.src !== 'parts') setSrc1('parts'); G3.home(S1.cam); setT1(k === 2 ? HUMPS.valley : k === 3 ? LOW : k === 4 ? HIGH : k === 0 ? S1.T : 40); };
+const wr = T => pc(IP.wrong(IP.threshold(PARTS.img, T), PARTS.truth));
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); st1h.redraw(); }, steps: () => [
+  { why: t(`<b>อ่าน histogram</b>: ภาพมีพิกเซลสองกลุ่ม สายพานมืด (เนินซ้าย ค่าส่วนใหญ่ ${HUMPS.belt[0]}–${HUMPS.belt[1]}) กับชิ้นงานโลหะสว่าง (เนินขวา ${HUMPS.parts[0]}–${HUMPS.parts[1]}) histogram จึงมี<b>สองเนิน</b> (bimodal) ในภาพสามมิติคือที่ราบต่ำกับเนินเขา`,
+      `<b>Read the histogram</b>: the picture has two groups of pixels, the dark belt (left hump, mostly ${HUMPS.belt[0]}–${HUMPS.belt[1]}) and the bright metal parts (right hump, ${HUMPS.parts[0]}–${HUMPS.parts[1]}). The histogram has <b>two humps</b> (bimodal); in 3-D they are the low plain and the hills.`) },
+  { why: t(`<b>วาง T ในหุบ</b>ระหว่างสองเนิน ในภาพนี้หุบกว้างมาก: ทุก T ตั้งแต่ ${HUMPS.ok[0]} ถึง ${HUMPS.ok[1]} จัดผิดไม่ถึง 1 % กลางหุบอยู่ที่ราว T = ${HUMPS.valley} ระดับน้ำนี้ท่วมที่ราบทั้งหมด แต่ยอดเขาทุกลูกยังโผล่`,
+      `<b>Put T in the valley</b> between the humps. Here the valley is wide: every T from ${HUMPS.ok[0]} to ${HUMPS.ok[1]} gets under 1 % wrong, with the middle at about T = ${HUMPS.valley}. Water at this level covers the whole plain, and every hill still stands out.`),
+    tex: `g(x, y) = \\begin{cases} 255 & f(x, y) > T \\\\ 0 & f(x, y) \\le T \\end{cases} \\qquad T = ${HUMPS.valley}` },
+  { why: t(`<b>T ต่ำเกินไป</b> (T = ${LOW}): ปลายขวาของเนินสายพานโผล่พ้นน้ำ พื้นหลังกลายเป็นจุดขาวกระจายทั่วภาพ จัดผิด ${wr(LOW)} ขั้นนับชิ้นงานต่อไปจะนับจุดเหล่านี้เป็นชิ้นงานด้วย`,
+      `<b>T too low</b> (T = ${LOW}): the right end of the belt hump comes out of the water and the background breaks out in white specks, ${wr(LOW)} wrong. A part counter would count each speck as a part.`) },
+  { why: t(`<b>T สูงเกินไป</b> (T = ${HIGH}): ขอบแหวนรองที่มืดลง และชิ้นงานด้านขวาของภาพซึ่งได้แสงน้อยกว่า จมใต้น้ำ ชิ้นงานแหว่งเป็นรู จัดผิด ${wr(HIGH)} ขนาดที่วัดได้จะเล็กกว่าจริง`,
+      `<b>T too high</b> (T = ${HIGH}): the darker rims of the washers, and the parts on the right where the light is weaker, sink under the water. The parts break into pieces, ${wr(HIGH)} wrong, and every measured size comes out too small.`) } ],
+  answer: () => t(`(ก) T ในหุบ ${HUMPS.ok[0]}–${HUMPS.ok[1]} (จัดผิด &lt; 1 %) กลางหุบ ≈ ${HUMPS.valley} · (ข) T ต่ำไป: พื้นหลังเป็นจุดขาว · T สูงไป: ชิ้นงานแหว่งและเล็กลง`,
+    `(a) T in the valley ${HUMPS.ok[0]}–${HUMPS.ok[1]} (&lt; 1 % wrong), middle ≈ ${HUMPS.valley} · (b) too low: white specks in the background · too high: the parts break up and shrink`) });
+
+/* ================= 2: a 4 × 4 matrix as bars ================= */
+const F2 = [[52, 61, 150, 203], [47, 150, 221, 238], [58, 149, 230, 245], [40, 55, 151, 199]], T2 = 150, HZ2 = 0.9, G2 = 0.42;
+const S2 = { T: 100, step: 0, cam: { az: -116, el: 30, dist: 5.4, tgt: [0, 0.12, 0.3], fov: 30 } };
+const cell = (i, j) => [(j - 1.5) * G2, (1.5 - i) * G2], M2 = { key: '', water: G3.plane(-0.98, 0.98, -0.98, 0.98, 0, [0.3, 0.62, 0.98]) };
+const st2 = GL ? IPW.stage(el('cv2b'), { aspect: 0.56, maxH: 340, minH: 220, draw: (c, W, H, st) => { const C = IPW.css(), k = S2.step, purple = IPW.rgb(C.purple), dark = IPW.dark();
+  const key = `${S2.T}|${k}|${dark}`; if (M2.key !== key) { M2.key = key; const list = []; F2.forEach((r, i) => r.forEach((v, j) => { const [x, y] = cell(i, j), up = v > S2.T;
+    const col = k >= 3 && v === T2 ? purple : up ? [0.95, 0.94, 0.9] : dark ? [0.3, 0.33, 0.38] : [0.22, 0.24, 0.28]; list.push({ x, y, z0: 0, z1: v / 255 * HZ2, sx: 0.32, sy: 0.32, col }); }));
+    G3.free(M2.bars); M2.bars = G3.boxes(list); G3.free(M2.floor); M2.floor = G3.plane(-0.95, 0.95, -0.95, 0.95, -0.002, dark ? [0.2, 0.25, 0.32] : [0.86, 0.89, 0.93]); }
+  const z = S2.T / 255 * HZ2; G3.setZ(M2.water, z);
+  const pj = IPW.gl(c, st, [{ m: M2.floor }, { m: M2.bars }, { m: M2.water, a: 0.34 }], narrow(S2.cam, W, H));
+  if (W >= 440) F2.forEach((r, i) => r.forEach((v, j) => { const [x, y] = cell(i, j), p = pj([x, y, v / 255 * HZ2 + 0.04]); if (!p) return;   // narrow: the tables below carry the values c.font = IPW.mono(11.5); c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.fillStyle = k >= 3 && v === T2 ? C.purple : C.ink; c.fillText(String(v), p[0], p[1]); }));
+  for (let j = 0; j < 4; j++) { const [x] = cell(3, j), p = pj([x, -1.02, 0]); if (p) { c.fillStyle = C.muted; c.font = IPW.font(11); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(t(`คอลัมน์ ${j}`, `col ${j}`), p[0], p[1] + 2); } }
+  for (let i = 0; i < 4; i++) { const [, y] = cell(i, 0), p = pj([-1.02, y, 0]); if (p) { c.fillStyle = C.muted; c.font = IPW.font(11); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(t(`แถว ${i}`, `row ${i}`), p[0] - 4, p[1]); } }
+  const e = [[-0.98, -0.98], [0.98, -0.98], [0.98, 0.98], [-0.98, 0.98]]; c.strokeStyle = C.accent2; c.lineWidth = 1.6; c.beginPath(); e.forEach((q, i) => { const p = pj([...q, z]); if (p) c[i ? 'lineTo' : 'moveTo'](p[0], p[1]); }); c.closePath(); c.stroke();
+  IPW.chip(c, 8, 8, t(`ระดับ T = ${S2.T} (ขอบสีชมพู)`, `level T = ${S2.T} (pink edge)`), { col: C.accent2 }); } }) : null;
+if (GL) G3.orbit(el('cv2b'), S2.cam, () => st2.redraw()); else el('cv2b').parentElement.style.display = 'none';
+const mat2 = () => { const k = S2.step, show = k === 0 || k >= 4, bg = v => `background:rgb(${v},${v},${v});color:${v < 128 ? '#fff' : '#111'}`;
+  const fT = F2.map((r, i) => `<tr><td class="idx">${i}</td>${r.map(v => { const cl = k >= 2 && v > T2 ? 'up' : k >= 3 && v === T2 ? 'eq' : k === 0 && v > S2.T ? 'up' : ''; return `<td class="${cl}" style="${bg(v)}">${v}</td>`; }).join('')}</tr>`).join('');
+  const Tq = k ? T2 : S2.T, gT = F2.map(r => `<tr>${r.map(v => { const g = v > Tq ? 255 : 0, vis = show || (k >= 2 && v > T2) || (k >= 3 && Math.abs(v - T2) <= 1);
+    return vis ? `<td style="${bg(g)}">${g}</td>` : `<td style="background:var(--panel2);color:var(--muted)">?</td>`; }).join('')}</tr>`).join('');
+  el('mat2').innerHTML = `<div><div class="pm-cap">${t('ต้นฉบับ', 'original')} <b>f</b></div><table class="pm">${fT}<tr><td class="idx"></td>${[0, 1, 2, 3].map(j => `<td class="idx">${j}</td>`).join('')}</tr></table></div>` +
+    `<div><div class="pm-cap">${t('ผลลัพธ์', 'result')} <b>g</b> (T = ${Tq})</div><table class="pm">${gT}</table></div>`;
+  const n = F2.flat().filter(v => v > S2.T).length; el('ro2').innerHTML = `T = ${S2.T}: ${t('พิกเซลที่ f > T', 'pixels with f > T')} <b>${n}</b> ${t('จาก 16', 'of 16')}`; if (st2) st2.redraw(); };
+const sl2 = ui.slider(el('ctl2'), { id: 'sl2', label: t('ระดับ T', 'level T'), min: 0, max: 255, step: 1, value: S2.T, fmt: v => String(v), oninput: v => { S2.T = v; mat2(); } });
+mat2();
+LS.ask(el('ask2'), { fields: [{ label: t('จำนวนพิกเซลขาว =', 'white pixels ='), ok: x => x === 7, w: 4 }],
+  check: v => v[0] === 9 ? t('นับพิกเซลที่เท่ากับ 150 ด้วย: OpenCV ใช้ f > T พิกเซลที่เท่ากับ T ได้ 0', 'You counted the pixels equal to 150: OpenCV uses f > T, so a pixel equal to T gives 0.')
+    : v[0] === 8 ? t('เกือบแล้ว: ตรวจค่า 149 และ 151 อีกครั้ง', 'Close: look again at 149 and 151.') : '' });
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) { G3.home(S2.cam); S2.T = k ? T2 : 100; sl2.set(S2.T); } mat2(); }, steps: [
+  { why: t('<b>กฎของ <code>cv.THRESH_BINARY</code></b>: เทียบแบบ<b>มากกว่า</b> (&gt;) ไม่ใช่มากกว่าหรือเท่ากับ ในภาพสามมิติ แผ่นน้ำอยู่ที่ 150 พอดี', '<b>The rule of <code>cv.THRESH_BINARY</code></b>: the test is <b>greater than</b> (&gt;), not greater than or equal. In the 3-D view the water sheet is exactly at 150.'),
+    tex: 'g(x, y) = \\begin{cases} 255 & f(x, y) > 150 \\\\ 0 & f(x, y) \\le 150 \\end{cases}' },
+  { why: t('<b>ไล่ทีละพิกเซล</b> หาค่าที่มากกว่า 150 (กรอบเขียว): 203, 221, 238, 230, 245, 151, 199 รวม <b>7</b> พิกเซล ทั้งหมดได้ 255', '<b>Go pixel by pixel</b> for values above 150 (green frames): 203, 221, 238, 230, 245, 151, 199, which is <b>7</b> pixels; each gives 255.') },
+  { why: t('<b>ระวังค่าที่เท่ากับ T</b> (สีม่วง): <code>f[0, 2]</code> = 150 และ <code>f[1, 1]</code> = 150 ไม่มากกว่า 150 จึงได้ <b>0</b> ส่วน 151 ได้ 255 และ 149 ได้ 0 ในภาพสามมิติ แท่ง 150 สองแท่งแตะแผ่นน้ำพอดีแต่ไม่โผล่', '<b>Watch the values equal to T</b> (purple): <code>f[0, 2]</code> = 150 and <code>f[1, 1]</code> = 150 are not above 150, so they give <b>0</b>; 151 gives 255 and 149 gives 0. In 3-D the two 150 bars touch the water sheet but do not stand out of it.') },
+  { why: t('<b>ผลลัพธ์</b>: พิกเซลขาว 7 พิกเซล ถ้าใช้เงื่อนไข \\(\\ge\\) แบบในสไลด์เดิมจะได้ 9 พิกเซล ความต่างเกิดเฉพาะพิกเซลที่เท่ากับ T พอดี ซึ่งในภาพจริงขนาดใหญ่ก็มีหลายร้อยพิกเซล', '<b>The result</b>: 7 white pixels. With the \\(\\ge\\) of the old slides it would be 9. The difference comes only from pixels exactly equal to T, and a real picture has hundreds of them.'),
+    tex: 'g = \\begin{bmatrix} 0 & 0 & 0 & 255 \\\\ 0 & 0 & 255 & 255 \\\\ 0 & 0 & 255 & 255 \\\\ 0 & 0 & 255 & 255 \\end{bmatrix}' } ],
+  answer: t('<b>7</b> พิกเซล (ถ้าใช้ f ≥ T จะได้ 9)', '<b>7</b> pixels (with f ≥ T it would be 9)') });
+
+/* ================= 3: the five types ================= */
+const S3 = { type: 'binary', T: 110, src: 'parts', hov: null, step: 0 };
+const NAME = { binary: 'THRESH_BINARY', binary_inv: 'THRESH_BINARY_INV', trunc: 'THRESH_TRUNC', tozero: 'THRESH_TOZERO', tozero_inv: 'THRESH_TOZERO_INV' };
+let D3 = {};
+const ex3T = ty => S3.src === 'eye' ? { binary: 30, binary_inv: 30, trunc: 120, tozero: 100, tozero_inv: 100 }[ty] : 110;
+const calc3 = () => { if (!D3.im) return; D3.out = IP.threshold(D3.im, S3.T, 255, S3.type); st3f.redraw(); st3w.redraw(); read3(); code3(); typeBtns.set(S3.type); };
+const src3 = () => { const s = SRC.eye.im ? SRC.eye : SRC.parts; S3.src = SRC.eye.im ? 'eye' : 'parts'; D3 = { im: s.im, H: IP.hist(s.im), s }; calc3(); };
+const st3f = IPW.transfer(el('cv3f'), { aspect: 0.86, maxH: 300, xLabel: () => t('r (ค่าเข้า f)', 'r (input f)'), yLabel: () => t('s (ค่าออก)', 's (output)'),
+  get: () => D3.H ? { fn: r => IP.thr1(r, S3.T, 255, S3.type), T: S3.T, H: D3.H, name: NAME[S3.type], r: S3.hov ? IP.at(D3.im, S3.hov.r, S3.hov.c) : null } : null });
+const st3w = IPW.wipe(el('cv3w'), { aspect: 0.86, maxH: 300, get: () => ({ a: D3.im, b: D3.out, la: 'f', lb: NAME[S3.type].replace('THRESH_', ''), mark: v => v > S3.T ? IPW.css().warn : '' }),
+  loupeTitle: () => t('ค่า f รอบจุด', 'f around the point'), hover: h => { S3.hov = h; st3f.redraw(); read3(); } });
+const typeBtns = ui.radio(el('ctl3'), IP.TYPES.map(k => ({ id: 'ty-' + k, label: NAME[k].replace('THRESH_', ''), on: k === S3.type })), id => { S3.type = id.slice(3); calc3(); });
+el('ctl3').querySelector('.toggles').style.gridColumn = '1 / -1'; typeBtns.set = k => { Object.values(typeBtns.btns).forEach(b => b.classList.toggle('on', b.id === 'ty-' + k)); };
+const sl3 = ui.slider(el('ctl3'), { id: 'sl3', label: t('ระดับ T', 'level T'), min: 0, max: 255, step: 1, value: S3.T, fmt: v => String(v), oninput: v => { S3.T = v; calc3(); } });
+const read3 = () => { const h = S3.hov; if (!h || !D3.im) { el('ro3').innerHTML = `<span style="color:var(--muted)">${t('ชี้หรือแตะภาพด้านขวาเพื่อตามค่าพิกเซลบนกราฟ', 'Point at or tap the picture on the right to follow a pixel on the graph')}</span>`; return; }
+  const v = IP.at(D3.im, h.r, h.c), s = IP.thr1(v, S3.T, 255, S3.type); el('ro3').innerHTML = `<code>img[${h.r}, ${h.c}]</code> = ${v} ${v > S3.T ? '&gt;' : '≤'} T = ${S3.T} → ${NAME[S3.type]} → <b>${s}</b>`; };
+const code3 = IPW.code(el('code3'), () => [`ret, out = cv.threshold(img, ⟦${S3.T}⟧, 255, ⟦cv.${NAME[S3.type]}⟧)`]);
+loaded.then(src3);
+LS.choose(el('ask3a'), { options: IP.TYPES.map(k => NAME[k].replace('THRESH_', '')), answer: 1, labels: ['', '', '', '', ''] });
+LS.ask(el('ask3b'), { fields: [{ label: 'TRUNC: 180 →', ok: x => x === 100, w: 3.6 }, { label: 'TOZERO_INV: 180 →', ok: x => x === 0, w: 3.6 }],
+  check: v => v[0] === 180 ? t('TRUNC ตัดค่าที่มากกว่า T ให้เหลือ T: 180 &gt; 100 จึงได้ 100', 'TRUNC cuts values above T down to T: 180 &gt; 100 gives 100.') : v[1] === 180 ? t('TOZERO_INV ทำให้ค่าที่มากกว่า T เป็น 0', 'TOZERO_INV sets values above T to 0.') : '' });
+const TX = { binary: '255 & f > T \\\\ 0 & f \\le T', binary_inv: '0 & f > T \\\\ 255 & f \\le T', trunc: 'T & f > T \\\\ f & f \\le T', tozero: 'f & f > T \\\\ 0 & f \\le T', tozero_inv: '0 & f > T \\\\ f & f \\le T' };
+const WHY3 = { binary: ['<b>BINARY</b>: สว่างกว่า T เป็นขาว ที่เหลือดำ ใช้แยกวัตถุสว่างบนพื้นมืด (ข้อ 1)', '<b>BINARY</b>: brighter than T becomes white, the rest black. For bright objects on a dark background (problem 1).'],
+  binary_inv: ['<b>BINARY_INV</b>: กลับด้านของ BINARY ส่วนที่มืดกว่าหรือเท่ากับ T เป็นขาว ใช้กับวัตถุมืดบนพื้นสว่าง เช่น รูม่านตา หมึกบนกระดาษ หรือรูบนแผ่นโลหะที่ส่องไฟจากหลัง นี่คือคำตอบของ (ก)', '<b>BINARY_INV</b>: BINARY reversed; what is darker than or equal to T becomes white. For dark objects on a light background: a pupil, ink on paper, holes in a backlit plate. This answers (a).'],
+  trunc: ['<b>TRUNC</b>: ค่าที่มากกว่า T ถูกตัดให้เหลือ T ค่าที่เหลือไม่เปลี่ยน ผลไม่ใช่ภาพไบนารี ใช้กดส่วนที่สว่างจ้าลง (180 → 100 เมื่อ T = 100)', '<b>TRUNC</b>: values above T are cut down to T, the rest are unchanged. Not a binary image; it flattens glare (180 → 100 when T = 100).'],
+  tozero: ['<b>TOZERO</b>: ค่าที่ไม่เกิน T เป็น 0 ค่าที่มากกว่า T คงเดิม ลบพื้นหลังมืดทิ้งแต่เก็บรายละเอียดความสว่างของวัตถุไว้', '<b>TOZERO</b>: values up to T become 0, values above T stay. It removes a dark background but keeps the shading of the object.'],
+  tozero_inv: ['<b>TOZERO_INV</b>: ค่าที่มากกว่า T เป็น 0 ค่าที่ไม่เกิน T คงเดิม ลบส่วนสว่างทิ้ง (180 → 0 เมื่อ T = 100) นี่คือคำตอบที่สองของ (ข)', '<b>TOZERO_INV</b>: values above T become 0, the rest stay. It removes the bright parts (180 → 0 when T = 100); the second answer of (b).'] };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (!k && !was) return; if (k) { S3.type = IP.TYPES[k - 1]; S3.T = ex3T(S3.type); sl3.set(S3.T); } calc3(); },
+  steps: IP.TYPES.map(k => ({ why: t(WHY3[k][0], WHY3[k][1]), tex: `g = \\begin{cases} ${TX[k]} \\end{cases}` })),
+  answer: t('(ก) <b>BINARY_INV</b> · (ข) TRUNC: 180 → <b>100</b>, TOZERO_INV: 180 → <b>0</b>', '(a) <b>BINARY_INV</b> · (b) TRUNC: 180 → <b>100</b>, TOZERO_INV: 180 → <b>0</b>') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

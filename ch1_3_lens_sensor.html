@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="1.3 — Lens and sensor: FOV, resolution and depth of field">1.3 — เลนส์และเซนเซอร์: FOV ความละเอียด และระยะชัดลึก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch1_3.js?v=8"></script>
+<style>
+/* page 1.3: the readout table of the three dots, and the f-number buttons kept on one line where there is room */
+.dotrow{display:flex;flex-wrap:wrap;gap:4px 14px}
+.dotrow span{white-space:nowrap}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">เลนส์และเซนเซอร์: FOV ความละเอียด และระยะชัดลึก <span class="en">Lens and sensor — field of view, resolution and depth of field</span></h1>
+<h1 data-l="en">Lens and sensor <span class="en">Field of view, resolution and depth of field</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 236" role="img" aria-label="a thin lens: the sensor of size s at distance v behind the lens, the object at distance u in front; rays through the centre of the lens make two similar triangles, so the field of view is s times u over v">
+      <line x1="16" y1="110" x2="410" y2="110" stroke="var(--muted)" stroke-dasharray="4 4"/>
+      <line x1="40" y1="90" x2="400" y2="192.9" stroke="var(--accent)" stroke-width="1.4"/><line x1="40" y1="130" x2="400" y2="27.1" stroke="var(--accent)" stroke-width="1.4"/>
+      <polygon points="110,110 400,27.1 400,192.9" fill="var(--accent)" opacity=".08"/><polygon points="110,110 40,90 40,130" fill="var(--accent)" opacity=".16"/>
+      <line x1="40" y1="90" x2="40" y2="130" stroke="var(--ink)" stroke-width="5"/>
+      <ellipse cx="110" cy="110" rx="7" ry="58" fill="var(--accent2)" opacity=".18" stroke="var(--accent2)" stroke-width="1.6"/>
+      <line x1="400" y1="27.1" x2="400" y2="192.9" stroke="var(--warn)" stroke-width="4"/>
+      <g stroke="var(--ink)" stroke-width="1"><line x1="40" y1="212" x2="110" y2="212"/><line x1="110" y1="212" x2="400" y2="212"/><line x1="40" y1="206" x2="40" y2="218"/><line x1="110" y1="206" x2="110" y2="218"/><line x1="400" y1="206" x2="400" y2="218"/></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="13" font-weight="600">
+        <text x="75" y="230" text-anchor="middle" fill="var(--ink)">v ≈ f</text><text x="255" y="230" text-anchor="middle" fill="var(--ink)">u</text>
+        <text x="30" y="114" text-anchor="end" fill="var(--ink)">s</text>
+        <text x="392" y="114" text-anchor="end" fill="var(--warn)">FOV</text>
+        <text x="40" y="80" text-anchor="middle" fill="var(--ink)" font-weight="400" data-l="th">เซนเซอร์</text><text x="40" y="80" text-anchor="middle" fill="var(--ink)" font-weight="400" data-l="en">sensor</text>
+        <text x="110" y="44" text-anchor="middle" fill="var(--accent2)" data-l="th">เลนส์ f</text><text x="110" y="44" text-anchor="middle" fill="var(--accent2)" data-l="en">lens f</text>
+        <text x="400" y="18" text-anchor="middle" fill="var(--warn)" font-weight="400" data-l="th">ชิ้นงาน</text><text x="400" y="18" text-anchor="middle" fill="var(--warn)" font-weight="400" data-l="en">object</text></g>
+    </svg>
+    <figcaption data-l="th">เลนส์บาง: แสงที่ผ่านกลางเลนส์ไม่หักเห จึงเกิดสามเหลี่ยมคล้ายสองรูป \(s / v = \text{FOV} / u\) รวมกับสูตรเลนส์ \(1/f = 1/u + 1/v\) ได้ \(\text{FOV} = s\,(u - f)/f\)</figcaption>
+    <figcaption data-l="en">A thin lens: rays through its centre go straight, making two similar triangles, \(s / v = \text{FOV} / u\). With the lens formula \(1/f = 1/u + 1/v\) this gives \(\text{FOV} = s\,(u - f)/f\).</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">แสงที่จัดไว้ในหน้า 1.2 ต้องผ่าน<b>เลนส์</b>ไปตกบน<b>เซนเซอร์</b>ก่อนจะเป็นภาพ คำถามแรกของการเลือกกล้องจึงเป็นเรื่องเรขาคณิต: กล้องมองเห็นพื้นที่กว้างเท่าไร (<b>FOV</b>, Field of View) หนึ่งพิกเซลกว้างกี่มิลลิเมตรบนชิ้นงาน ตำหนิเล็กแค่ไหนที่ยังเห็น และชิ้นงานที่สูงต่ำไม่เท่ากันยังชัดอยู่ไหม (<b>DOF</b>, Depth of Field หรือระยะชัดลึก)</p>
+    <p class="sub" data-l="th">หน้านี้ใช้แบบจำลองเลนส์บาง (thin lens) ตลอด: \(u\) คือระยะจากเลนส์ถึงชิ้นงาน \(f\) คือความยาวโฟกัส ทุกภาพที่กล้องเห็นในหน้านี้สร้างด้วยโค้ดเป็นฟังก์ชันของตำแหน่งบนชิ้นงานหน่วยมิลลิเมตร แล้วสุ่มตัวอย่างบนตารางพิกเซลของกล้องจริง จึงเห็นได้ว่าพิกเซลหนึ่งรวมแสงจากพื้นที่บนชิ้นงานเท่าไร</p>
+    <p class="sub" data-l="en">The light arranged on page 1.2 has to pass through a <b>lens</b> onto a <b>sensor</b> before it becomes a picture. The first questions in choosing a camera are geometry: how wide an area does it see (the <b>FOV</b>, Field of View), how many millimetres of the part does one pixel cover, how small a defect still shows, and do parts of different heights all stay sharp (the <b>DOF</b>, Depth of Field)?</p>
+    <p class="sub" data-l="en">This page uses the thin-lens model throughout: \(u\) is the distance from the lens to the part and \(f\) the focal length. Every camera picture here is drawn by code as a function of position on the part in millimetres and then sampled on the camera's real pixel grid, so you can see how much of the part each pixel gathers.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>กำลังขยาย</b> \(m = f/(u - f)\) และ \(\text{FOV} = s/m = s\,(u - f)/f\) โดย \(s\) คือขนาดเซนเซอร์ (กว้างหรือสูง) เลนส์ความยาวโฟกัสสั้นเห็นกว้าง เลนส์ยาวเห็นแคบแต่ละเอียดกว่า เครื่องคำนวณออนไลน์หลายตัวใช้สูตรลัด \(s \cdot \text{WD}/f\) (WD, working distance) ซึ่งให้ค่ามากกว่าเล็กน้อยเมื่อระยะไม่ได้มากกว่า f มาก</li>
+  <li><b>เซนเซอร์</b> แปลงแสง (photon) เป็นประจุ (electron) ทั้งแบบ CCD (Charge-Coupled Device) และ CMOS (Complementary Metal-Oxide Semiconductor) CCD เคยให้ภาพสะอาดและไวแสงกว่า ส่วน CMOS ถูกกว่า เร็วกว่า กินไฟน้อยกว่า และปัจจุบันคุณภาพใกล้เคียงกัน กล้อง machine vision รุ่นใหม่ส่วนใหญ่จึงเป็น CMOS</li>
+  <li><b>ขนาดพิกเซลบนชิ้นงาน</b> = FOV / จำนวนพิกเซล ตามกฎหัวแม่มือ ตำหนิควรกว้างอย่างน้อย<b>ราว 3 พิกเซล</b> จึงหาเจอและวัดได้อย่างเชื่อถือได้ ตำหนิเล็กที่สุด ≈ 3 × FOV / จำนวนพิกเซล</li>
+  <li><b>ระยะชัดลึก</b> (ใช้ circle of confusion \(c\) = ขนาดพิกเซลหนึ่งพิกเซล) \(\text{DOF} \approx 2Nc\,(m + 1)/m^2\) โดย \(N\) คือ f-number: รูรับแสงเล็ก (N ใหญ่) ชัดลึกขึ้น แต่แสงเข้าลดลงตาม \(1/N^2\)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Magnification</b> \(m = f/(u - f)\) and \(\text{FOV} = s/m = s\,(u - f)/f\), with \(s\) the sensor width or height. A short focal length sees wide; a long one sees narrow but in more detail. Many online calculators use the shortcut \(s \cdot \text{WD}/f\) (WD, working distance), which comes out a little larger when the distance is not much bigger than f.</li>
+  <li><b>The sensor</b> turns light (photons) into charge (electrons), as a CCD (Charge-Coupled Device) or a CMOS (Complementary Metal-Oxide Semiconductor) chip. CCDs used to give cleaner, more sensitive pictures; CMOS chips are cheaper, faster and use less power, and today the quality is close, so most new machine vision cameras are CMOS.</li>
+  <li><b>Pixel size on the part</b> = FOV / number of pixels. As a rule of thumb a defect should be <b>about 3 pixels</b> across to be found and measured reliably, so the smallest defect ≈ 3 × FOV / pixels.</li>
+  <li><b>Depth of field</b> (with the circle of confusion \(c\) = one pixel) \(\text{DOF} \approx 2Nc\,(m + 1)/m^2\), with \(N\) the f-number: a small aperture (large N) gives more depth, but the light falls as \(1/N^2\).</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>FOV จากเลนส์และระยะ</a><a href="#ex2"><b>2</b>ความละเอียดกับตำหนิเล็กที่สุด</a><a href="#ex3"><b>3</b>ระยะชัดลึกกับรูรับแสง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>FOV from lens and distance</a><a href="#ex2"><b>2</b>Resolution and the smallest defect</a><a href="#ex3"><b>3</b>Depth of field and aperture</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">FOV: กล้องเห็นพื้นที่กว้างเท่าไร</h2><h2 data-l="en">FOV: how wide an area does the camera see?</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 15–19 · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Introduction slides pp. 15–19 · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv1t" class="grab"></canvas></div>
+      <canvas id="cv1v"></canvas><div class="vcap" data-l="th">ภาพที่กล้องเห็น: แผ่นรองตัดมีเส้นตาราง 10 mm (เส้นเข้มทุก 50 mm) และไม้บรรทัดยาว 600 mm</div><div class="vcap" data-l="en">What the camera sees: a cutting mat with a 10 mm grid (darker every 50 mm) and a 600 mm ruler</div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">กรวยสีฟ้าคือแนวที่กล้องมองเห็น กรอบสีชมพูบนโต๊ะคือ FOV เลือกขนาดเซนเซอร์ ความยาวโฟกัส และเลื่อนระยะ u จากเลนส์ถึงโต๊ะ ภาพด้านล่างคือสิ่งที่อยู่ในกรอบนั้น</div>
+      <div class="simnote" data-l="en">The blue cone is where the camera can see; the pink frame on the table is the FOV. Choose the sensor size and focal length and slide the distance u from the lens to the table; the picture below is what lies inside the frame.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องใช้เซนเซอร์ขนาด 2/3 นิ้ว (กว้าง 8.8 mm สูง 6.6 mm) กับเลนส์ \(f = 25\) mm ติดตั้งให้เลนส์อยู่สูงจากชิ้นงาน \(u = 300\) mm <b>(ก)</b> หากำลังขยาย \(m\) <b>(ข)</b> หา FOV กว้าง × สูง <b>(ค)</b> ถ้าเปลี่ยนเป็นเลนส์ 12 mm ที่ระยะเดิม FOV เป็นเท่าไร</div>
+        <div data-l="en">A camera with a 2/3-inch sensor (8.8 mm wide, 6.6 mm high) and a lens of \(f = 25\) mm is mounted with the lens \(u = 300\) mm above the part. <b>(a)</b> Find the magnification \(m\). <b>(b)</b> Find the FOV, width × height. <b>(c)</b> With a 12 mm lens at the same distance, what is the FOV?</div></div>
+      <div id="code1"></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ความละเอียด: ตำหนิเล็กที่สุดที่ยังหาเจอ</h2><h2 data-l="en">Resolution: the smallest defect you can still find</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 22–24 · ภาพขยายคือพิกเซลจริงของกล้อง</div><div class="src" data-l="en">Introduction slides pp. 22–24 · the magnified view shows the camera's real pixels</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv2f"></canvas><div class="vcap" data-l="th">ภาพทั้ง FOV (96.8 × 72.6 mm) · กรอบชมพูคือส่วนที่ขยาย</div><div class="vcap" data-l="en">The whole FOV (96.8 × 72.6 mm) · the pink frame is the magnified part</div></div>
+        <div><canvas id="cv2c"></canvas><div class="vcap" data-l="th">ขยายส่วน 6 × 4.5 mm: หนึ่งช่องคือหนึ่งพิกเซลของกล้อง</div><div class="vcap" data-l="en">The magnified 6 × 4.5 mm: each square is one pixel of the camera</div></div></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
+      <div class="simnote" data-l="th">แผ่นโลหะขัดลายมีรอยขีดข่วนกว้าง 0.2 mm และจุดเสียขนาด 0.1, 0.2, 0.3 และ 0.5 mm ตั้งกล้องแบบข้อ 1 (2/3 นิ้ว, 25 mm, 300 mm) แล้วเปลี่ยนแค่จำนวนพิกเซลของเซนเซอร์ พิกเซลหนึ่งเฉลี่ยแสงจากทั้งพื้นที่ของมัน ตำหนิที่เล็กกว่าพิกเซลจึงจางลงเหลือสีเทา</div>
+      <div class="simnote" data-l="en">A brushed metal plate with a 0.2 mm scratch and spots of 0.1, 0.2, 0.3 and 0.5 mm. The camera is set as in problem 1 (2/3 inch, 25 mm, 300 mm); only the sensor's pixel count changes. Each pixel averages the light over its whole area, so a defect smaller than a pixel fades to gray.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ใช้ FOV 96.8 × 72.6 mm จากข้อ 1 มีกล้องให้เลือกสามรุ่น: 0.3 MP (megapixel, 640 × 480), 2 MP (1600 × 1200) และ 5 MP (2448 × 2048) <b>(ก)</b> กล้อง 2 MP หนึ่งพิกเซลกว้างกี่มิลลิเมตรบนชิ้นงาน <b>(ข)</b> ต้องการหารอยขีดข่วนกว้าง 0.2 mm ให้เชื่อถือได้ (อย่างน้อย 3 พิกเซล) กล้องที่ถูกที่สุดที่ใช้ได้คือรุ่นใด</div>
+        <div data-l="en">Use the 96.8 × 72.6 mm FOV of problem 1. Three cameras are available: 0.3 MP (megapixel, 640 × 480), 2 MP (1600 × 1200) and 5 MP (2448 × 2048). <b>(a)</b> With the 2 MP camera, how many millimetres of the part does one pixel cover? <b>(b)</b> To find a 0.2 mm scratch reliably (at least 3 pixels across), which is the cheapest camera that works?</div></div>
+      <div id="ask2a"></div><div id="ask2b"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ระยะชัดลึก: กล่องสูงต่ำต่างกันยังอ่านบาร์โค้ดได้ไหม</h2><h2 data-l="en">Depth of field: can it read barcodes on boxes of different heights?</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 20–21 (งานอ่านบาร์โค้ดในคลังสินค้า) · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Introduction slides pp. 20–21 (barcode reading in logistics) · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv3t" class="grab"></canvas></div>
+      <canvas id="cv3s"></canvas><div class="vcap" data-l="th">ฉลากบนกล่องทั้งสามตามที่กล้องเห็น (พิกเซลจริง เบลอตามระยะ สว่างตามรูรับแสง) · กรอบเขียว = ชัด กรอบแดง = เบลอเกิน 1 พิกเซล</div><div class="vcap" data-l="en">The three box labels as the camera sees them (real pixels, blurred by distance, as bright as the aperture lets them be) · green frame = sharp, red = blur over 1 pixel</div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div>
+      <div class="simnote" data-l="th">กล้อง 2/3 นิ้ว 2 MP เลนส์ 16 mm อยู่สูงจากสายพาน 900 mm ปรับโฟกัสไว้ที่ระยะ 700 mm กล่องสามใบสูง 110, 200 และ 290 mm ฝาบนจึงห่างจากเลนส์ 790, 700 และ 610 mm แผ่นสีเขียวโปร่งแสงคือช่วงที่ชัด (DOF) เส้นชมพูคือระนาบโฟกัส ใช้ circle of confusion = 1 พิกเซล (0.0055 mm) ภาพตั้งแสงไว้ให้พอดีที่ f/4</div>
+      <div class="simnote" data-l="en">A 2/3-inch 2 MP camera with a 16 mm lens hangs 900 mm above the belt, focused at 700 mm. The three boxes are 110, 200 and 290 mm tall, so their tops are 790, 700 and 610 mm from the lens. The see-through green slab is the sharp range (DOF), the pink line the plane of focus. The circle of confusion is 1 pixel (0.0055 mm); the pictures are exposed for f/4.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องตามรูป โฟกัสที่ \(u = 700\) mm, \(f = 16\) mm, \(c = 0.0055\) mm <b>(ก)</b> ที่ f/8 ระยะชัดลึกโดยประมาณ \(\text{DOF} \approx 2Nc\,u(u - f)/f^2\) เป็นเท่าไร <b>(ข)</b> f-number มาตรฐานที่น้อยที่สุดซึ่งทำให้ฝากล่องทั้งสามใบ (610, 700, 790 mm) อยู่ในระยะชัดคือเท่าไร</div>
+        <div data-l="en">The camera as pictured, focused at \(u = 700\) mm, \(f = 16\) mm, \(c = 0.0055\) mm. <b>(a)</b> At f/8, what is the approximate depth of field \(\text{DOF} \approx 2Nc\,u(u - f)/f^2\)? <b>(b)</b> What is the smallest standard f-number that keeps all three box tops (610, 700, 790 mm) within the depth of field?</div></div>
+      <div id="code3"></div>
+      <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>หน้านี้เห็นแล้วว่าภาพคือการ<b>สุ่มตัวอย่าง</b>ชิ้นงานบนตารางพิกเซล และแต่ละพิกเซลเก็บค่าความสว่างเป็นตัวเลข บทที่ 2 ต่อจากตรงนี้: sampling (พิกเซลถี่แค่ไหน) และ quantization (เก็บความสว่างกี่ระดับ) ส่วน<a href="ch1_4_spectrum_tools.html">หน้า 1.4</a> ดูว่าถ้าใช้แสงที่ตามองไม่เห็น เช่น รังสีเอกซ์หรืออินฟราเรด ภาพจะบอกอะไรเพิ่มได้</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>This page showed a picture as a <b>sampling</b> of the part on a grid of pixels, each keeping a brightness as a number. Chapter 2 goes on from here: sampling (how dense the pixels are) and quantization (how many brightness levels are kept). <a href="ch1_4_spectrum_tools.html">Page 1.4</a> looks at what light the eye cannot see, such as X-rays or infrared, can add.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), L = CH1.lens;
+const near = (a, b, e) => Math.abs(a - b) <= e, fx = (x, n = 1) => (+x).toFixed(n), fs = x => (+x).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+/* a 3-D view framed for a canvas of height/width 0.56: on a narrower one (a phone) the camera moves back so the scene still fits across */
+const narrow = (cam, W, H, base = 0.56) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const col = (hex, a) => { const c = IPW.rgb(hex); return a == null ? c : [...c, a]; };
+const DARKCAM = [0.2, 0.22, 0.26], LENS = [0.08, 0.08, 0.1], CARD = [0.74, 0.58, 0.38], BLUE = [0.3, 0.62, 0.98];
+/* a camera: lens cylinder pointing down from z (mm) and a body box above it; k = world units per mm */
+const camMesh = (z, k, x = 0) => G3.merge([G3.cyl([x * k, 0, z * k], [x * k, 0, (z + 35) * k], 15 * k, LENS), G3.box([x * k, 0, (z + 63) * k], [52 * k, 52 * k, 56 * k], DARKCAM)]);
+/* text drawn on a picture: a halo in the panel colour keeps it readable over any gray */
+const htext = (c, s, x, y, colr) => { c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = C().panel; c.strokeText(s, x, y); c.fillStyle = colr; c.fillText(s, x, y); };
+const noWebGL = id => { el(id).parentElement.innerHTML = `<div class="simnote">${t('เบราว์เซอร์นี้ไม่มี WebGL จึงไม่แสดงภาพสามมิติ', 'This browser has no WebGL, so the 3-D view is not shown.')}</div>`; };
+
+/* ================= 1: field of view ================= */
+const S1 = { s: '1/2"', f: 8, u: 500, step: 0, cam: { az: -58, el: 22, dist: 4.4, tgt: [0, 0, 0.55], fov: 30 } }, M1 = { key: '' }, V1 = { key: '' };
+const g1 = () => { const [sw, sh] = L.SENSORS[S1.s]; return { sw, sh, m: L.m(S1.f, S1.u), fw: L.fov(sw, S1.f, S1.u), fh: L.fov(sh, S1.f, S1.u), aov: L.aov(sw, S1.f, S1.u), short: L.fovShort(sw, S1.f, S1.u), v: L.v(S1.f, S1.u) }; };
+const st1t = GL ? IPW.stage(el('cv1t'), { aspect: 0.56, maxH: 380, minH: 220, draw: (c, W, H, st) => { const g = g1(), dark = IPW.dark(), k = 2 / Math.max(1200, S1.u + 120, g.fw * 1.05, g.fh * 1.6), key = `${S1.s}|${S1.f}|${S1.u}|${dark}`;
+  if (M1.key !== key) { M1.key = key; ['solid', 'cone'].forEach(n => G3.free(M1[n]));
+    const mat = dark ? [0.2, 0.3, 0.27] : [0.36, 0.5, 0.44], parts = [G3.plane(-600 * k, 600 * k, -400 * k, 400 * k, 0, mat), G3.box([0, -150 * k, 1 * k], [600 * k, 30 * k, 2 * k], [0.92, 0.92, 0.88]), G3.box([0, 30 * k, 1.5 * k], [90 * k, 60 * k, 3 * k], [0.2, 0.45, 0.3])];
+    L.WASHERS.forEach(([x, y, R]) => parts.push(G3.cyl([x * k, y * k, 0], [x * k, y * k, 4 * k], R * k, [0.75, 0.76, 0.8])));
+    M1.solid = G3.merge([...parts, camMesh(S1.u, k)]);
+    const A = [0, 0, S1.u * k], P = [[-g.fw / 2, -g.fh / 2], [g.fw / 2, -g.fh / 2], [g.fw / 2, g.fh / 2], [-g.fw / 2, g.fh / 2]].map(([x, y]) => [x * k, y * k, 0.6 * k]);
+    M1.cone = G3.merge(P.map((p, i) => G3.quad(p, P[(i + 1) % 4], A, A, BLUE))); M1.k = k; M1.P = P; M1.A = A; }
+  const cam = { ...S1.cam, tgt: [0, 0, S1.u * M1.k * 0.42] }, pj = IPW.gl(c, st, [{ m: M1.solid }, { m: M1.cone, a: 0.16 }], narrow(cam, W, H));
+  const A = M1.A, P = M1.P, kk = M1.k; P.forEach((p, i) => { IPW.seg(c, pj, A, p, C().accent, 1.2, [4, 3]); IPW.seg(c, pj, p, P[(i + 1) % 4], C().accent2, 2.2); });
+  IPW.seg(c, pj, [0, 0, 0], A, C().muted, 1, [2, 3]);
+  IPW.tag(c, pj, P[1], `FOV ${fx(g.fw)} × ${fx(g.fh)} mm`, { col: C().accent2 }); IPW.tag(c, pj, [0, 0, S1.u * kk / 2], `u = ${S1.u} mm`, { col: C().muted, dx: 8 });
+  IPW.tag(c, pj, [0, 0, (S1.u + 95) * kk], `${S1.s} · f = ${S1.f} mm`, { col: C().ink, dy: -24 }); } }) : null;
+if (GL) G3.orbit(el('cv1t'), S1.cam, () => st1t.redraw()); else noWebGL('cv1t');
+const st1v = IPW.stage(el('cv1v'), { aspect: 0.62, maxH: 320, minH: 170, draw: (c, W, H) => { const g = g1(), B = IPW.fit(g.sw, g.sh, 6, 6, W - 12, H - 12), w = Math.max(40, Math.round(Math.min(B.w, 420))), h = Math.round(w * g.sh / g.sw), key = `${S1.s}|${S1.f}|${S1.u}|${w}`;
+  if (V1.key !== key) { V1.key = key; V1.im = L.sample(L.mat, -g.fw / 2, -g.fh / 2, g.fw / 2, g.fh / 2, w, h, 2); }
+  c.fillStyle = C().panel2; c.fillRect(0, 0, W, H); c.imageSmoothingEnabled = true; c.drawImage(IPW.canvasOf(V1.im), B.x, B.y, B.w, B.h); c.strokeStyle = C().accent2; c.lineWidth = 2; c.strokeRect(B.x, B.y, B.w, B.h);
+  IPW.chip(c, B.x + 4, B.y + 4, t(`กว้าง ${fx(g.fw)} mm`, `${fx(g.fw)} mm wide`), { col: C().accent2 }); } });
+const ctl1 = el('ctl1');
+const rs1 = ui.radio(ctl1, Object.keys(L.SENSORS).map(k => ({ id: 's' + k, label: k, on: k === S1.s })), id => { S1.s = id.slice(1); calc1(); });
+const rf1 = ui.radio(ctl1, L.FOCALS.map(f => ({ id: 'f' + f, label: `${f} mm`, on: f === S1.f })), id => { S1.f = +id.slice(1); calc1(); });
+ctl1.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const su1 = ui.slider(ctl1, { id: 'su1', label: t('ระยะจากเลนส์ถึงโต๊ะ u', 'distance lens to table u'), min: 100, max: 1000, step: 10, value: S1.u, fmt: v => `${v} mm`, oninput: v => { S1.u = v; calc1(); } });
+const calc1 = () => { const g = g1(); el('ro1').innerHTML = `<div>m = ${S1.f}/(${S1.u} − ${S1.f}) = <b>${fs(g.m)}</b> · ${t('เซนเซอร์อยู่หลังเลนส์', 'sensor behind the lens')} v = ${fx(g.v, 2)} mm</div>` +
+  `<div>FOV = <b>${fx(g.fw)} × ${fx(g.fh)} mm</b> · ${t('มุมมอง', 'angle of view')} ${fx(g.aov)}° · ${t('สูตรลัด', 'shortcut')} s·u/f = ${fx(g.short)} mm (+${fx(100 * (g.short / g.fw - 1))} %)</div>`;
+  if (st1t) st1t.redraw(); st1v.redraw(); code1(); };
+const code1 = IPW.code(el('code1'), () => { const g = g1(); return [`f, u = ⟦${S1.f}⟧, ⟦${S1.u}⟧            # mm`, `sw, sh = ⟦${g.sw}⟧, ⟦${g.sh}⟧         # ${t('เซนเซอร์', 'sensor')} ${S1.s}, mm`, `m = f / (u - f)             # ⟦${fs(g.m)}⟧`, `fov_w, fov_h = sw / m, sh / m   # ⟦${fx(g.fw)}⟧ × ⟦${fx(g.fh)}⟧ mm`]; });
+const set1 = (s, f, u) => { S1.s = s; S1.f = f; S1.u = u; rs1.set('s' + s); rf1.set('f' + f); su1.set(u); calc1(); };
+calc1();
+const E1 = L.EX.fov, m25 = L.m(E1.f, E1.u), m12 = L.m(E1.wide, E1.u);
+LS.ask(el('ask1'), { fields: [{ label: t('(ข) FOV กว้าง =', '(b) FOV width ='), ok: x => near(x, L.fov(8.8, 25, 300), 0.2), w: 5 }],
+  check: v => near(v[0], L.fovShort(8.8, 25, 300), 0.3) ? t('105.6 คือสูตรลัด s·u/f แบบเลนส์บางต้องใช้ (u − f)', '105.6 is the shortcut s·u/f; the thin lens uses (u − f)') : near(v[0], L.fov(8.8, 12, 300), 0.3) ? t('นั่นคือ FOV ของเลนส์ 12 mm', 'That is the FOV of the 12 mm lens') : near(v[0], L.fov(6.6, 25, 300), 0.3) ? t('นั่นคือด้านสูง (6.6 mm) ด้านกว้างใช้ 8.8 mm', 'That is the height (6.6 mm); the width uses 8.8 mm') : '' });
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (S1.cam) G3.home(S1.cam); if (k) set1('2/3"', k === 3 ? E1.wide : E1.f, E1.u); else if (was) set1('1/2"', 8, 500); }, steps: [
+  { why: t('<b>กำลังขยาย</b>: ภาพบนเซนเซอร์เล็กกว่าชิ้นงานกี่เท่า (เลนส์บาง วัด u จากเลนส์)', '<b>The magnification</b>: how much smaller the image on the sensor is than the part (thin lens, u measured from the lens)'),
+    tex: `m = \\frac{f}{u - f} = \\frac{25}{300 - 25} = \\frac{25}{275} = ${fs(m25)}` },
+  { why: t('<b>FOV จากสามเหลี่ยมคล้าย</b>: ขนาดบนชิ้นงาน = ขนาดเซนเซอร์ / m ภาพบนเซนเซอร์เล็กกว่าชิ้นงาน 11 เท่า', '<b>The FOV from similar triangles</b>: size on the part = sensor size / m; the image is 11 times smaller than the part'),
+    tex: `\\begin{aligned} \\text{FOV}_w &= \\frac{8.8}{${fs(m25)}} = \\frac{8.8(275)}{25} = ${fx(L.fov(8.8, 25, 300))}\\ \\text{mm} \\\\ \\text{FOV}_h &= \\frac{6.6(275)}{25} = ${fx(L.fov(6.6, 25, 300))}\\ \\text{mm} \\end{aligned}` },
+  { why: t(`<b>เปลี่ยนเป็นเลนส์ 12 mm</b> (ตัวอย่างในสไลด์หน้า 17): ความยาวโฟกัสสั้นลง กำลังขยายลดลง จึงเห็นกว้างขึ้นเป็นสองเท่ากว่า มุมมองจาก ${fx(L.aov(8.8, 25, 300))}° เป็น ${fx(L.aov(8.8, 12, 300))}° แต่หนึ่งพิกเซลก็ครอบพื้นที่บนชิ้นงานกว้างขึ้นตามไปด้วย รายละเอียดจึงน้อยลง`, `<b>Change to a 12 mm lens</b> (the example of slide 17): a shorter focal length gives less magnification, so the view more than doubles, from ${fx(L.aov(8.8, 25, 300))}° to ${fx(L.aov(8.8, 12, 300))}°; but each pixel now covers a wider patch of the part, so there is less detail`),
+    tex: `m = \\frac{12}{288} = ${fs(m12)}, \\qquad \\text{FOV} = ${fx(L.fov(8.8, 12, 300))} \\times ${fx(L.fov(6.6, 12, 300))}\\ \\text{mm}` },
+  { why: t(`<b>สูตรลัด</b> \\(s \\cdot u / f\\) ที่เครื่องคำนวณออนไลน์หลายตัวใช้ ให้ ${fx(L.fovShort(8.8, 25, 300))} mm มากกว่าค่าเลนส์บาง ${fx(100 * (L.fovShort(8.8, 25, 300) / L.fov(8.8, 25, 300) - 1))} % ความต่างเท่ากับ \\(f/(u - f)\\) จึงเล็กลงเมื่อระยะไกล (ที่ 1000 mm เหลือ ${fx(100 * 25 / 975)} %) ในงานจริงให้ตรวจกับข้อมูลของผู้ผลิตเลนส์ เพราะระยะทำงาน (WD) มักวัดจากหน้าเลนส์ ไม่ใช่จากจุดกึ่งกลางของเลนส์`, `<b>The shortcut</b> \\(s \\cdot u / f\\) used by many online calculators gives ${fx(L.fovShort(8.8, 25, 300))} mm, ${fx(100 * (L.fovShort(8.8, 25, 300) / L.fov(8.8, 25, 300) - 1))} % more than the thin lens. The gap is \\(f/(u - f)\\), so it shrinks with distance (${fx(100 * 25 / 975)} % at 1000 mm). In practice check against the lens maker's data: the working distance (WD) is usually measured from the front of the lens, not from its centre.`),
+    tex: `\\text{FOV}_{\\text{shortcut}} = \\frac{s \\cdot u}{f} = \\frac{8.8(300)}{25} = ${fx(L.fovShort(8.8, 25, 300))}\\ \\text{mm}` } ],
+  answer: t(`(ก) m = ${fs(m25)} · (ข) FOV = <b>${fx(L.fov(8.8, 25, 300))} × ${fx(L.fov(6.6, 25, 300))} mm</b> · (ค) เลนส์ 12 mm: ${fx(L.fov(8.8, 12, 300))} × ${fx(L.fov(6.6, 12, 300))} mm`, `(a) m = ${fs(m25)} · (b) FOV = <b>${fx(L.fov(8.8, 25, 300))} × ${fx(L.fov(6.6, 25, 300))} mm</b> · (c) 12 mm lens: ${fx(L.fov(8.8, 12, 300))} × ${fx(L.fov(6.6, 12, 300))} mm`) });
+
+/* ================= 2: resolution ================= */
+const E2 = L.EX.res, FW = L.fov(8.8, E2.f, E2.u), FH = L.fov(6.6, E2.f, E2.u), S2 = { res: '0.3', step: 0 }, V2 = {};
+const RESN = { '0.3': '0.3 MP 640 × 480', '2': '2 MP 1600 × 1200', '5': '5 MP 2448 × 2048' };
+const st2f = IPW.stage(el('cv2f'), { aspect: 0.75, maxH: 300, minH: 160, draw: (c, W, H) => { const B = IPW.fit(FW, FH, 4, 4, W - 8, H - 8), w = Math.max(40, Math.round(Math.min(B.w, 420)));
+  if (V2.fw !== w) { V2.fw = w; V2.full = L.sample(L.plate, -FW / 2, -FH / 2, FW / 2, FH / 2, w, Math.round(w * FH / FW), 2); }
+  c.fillStyle = C().panel2; c.fillRect(0, 0, W, H); c.drawImage(IPW.canvasOf(V2.full), B.x, B.y, B.w, B.h); const k = B.w / FW, [x0, y0, x1, y1] = L.CROP;
+  c.strokeStyle = C().accent2; c.lineWidth = 2; const rx = B.x + (x0 + FW / 2) * k, ry = B.y + (FH / 2 - y1) * k; c.strokeRect(rx - 3, ry - 3, (x1 - x0) * k + 6, (y1 - y0) * k + 6);
+  IPW.chip(c, Math.min(rx + (x1 - x0) * k + 8, W - 60), ry - 10, t('ขยาย', 'zoom'), { col: C().accent2 }); IPW.chip(c, B.x + 4, B.y + B.h - 26, `${fx(FW)} × ${fx(FH)} mm`, { col: C().muted, px: 11.5 }); } });
+const st2c = IPW.stage(el('cv2c'), { aspect: 0.75, maxH: 300, minH: 160, draw: (c, W, H) => { if (!V2.crop || V2.res !== S2.res) { V2.res = S2.res; V2.crop = L.crop(S2.res, FW, FH); }
+  const q = V2.crop, [X0, Y0, X1, Y1] = q.box, B = IPW.fit(X1 - X0, Y1 - Y0, 4, 4, W - 8, H - 8), k = B.w / (X1 - X0), px = q.mmpx * k;
+  c.fillStyle = C().panel2; c.fillRect(0, 0, W, H); c.imageSmoothingEnabled = false; c.drawImage(IPW.canvasOf(q.im), B.x, B.y, B.w, B.h); c.imageSmoothingEnabled = true;
+  if (px >= 6) { c.strokeStyle = 'rgba(0,0,0,0.18)'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i <= q.im.w; i++) { const x = Math.round(B.x + i * px) + 0.5; c.moveTo(x, B.y); c.lineTo(x, B.y + B.h); } for (let j = 0; j <= q.im.h; j++) { const y = Math.round(B.y + j * px) + 0.5; c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); } c.stroke(); }
+  c.font = IPW.mono(11); c.textAlign = 'center'; c.textBaseline = 'bottom'; L.DOTS.forEach(([x, y, d]) => { const sx = B.x + (x - X0) * k, sy = B.y + (Y1 - y) * k - d / 2 * k - 6, ok = d / q.mmpx >= L.DEFECT_PX;
+    htext(c, `${d}`, sx, sy, ok ? C().good : C().bad); });
+  const sy2 = B.y + (Y1 - (1 + 0.1 * (X0 + 0.6))) * k + 16; c.textAlign = 'left'; htext(c, t('รอยขีด 0.2 mm', 'scratch 0.2 mm'), B.x + 0.6 * k, sy2 + 12, 0.2 / q.mmpx >= L.DEFECT_PX ? C().good : C().bad);
+  /* a bar 1 mm long and a bar 3 pixels long */
+  const by = B.y + B.h - 12; c.fillStyle = C().ink; c.fillRect(B.x + 8, by, k, 3); c.textAlign = 'left'; c.textBaseline = 'bottom'; c.font = IPW.font(11.5, 600); htext(c, '1 mm', B.x + 8, by - 2, C().ink);
+  c.fillStyle = C().accent2; c.fillRect(B.x + 8 + k + 24, by, 3 * px, 3); htext(c, t(`3 พิกเซล = ${fx(3 * q.mmpx, 2)} mm`, `3 px = ${fx(3 * q.mmpx, 2)} mm`), B.x + 8 + k + 24, by - 2, C().accent2);
+  IPW.chip(c, B.x + B.w - 4, B.y + B.h - 26, `${q.im.w} × ${q.im.h} ${t('พิกเซล', 'px')}`, { col: C().ink, px: 11.5, right: true }); } });
+const rr2 = ui.radio(el('ctl2'), ['0.3', '2', '5'].map(k => ({ id: 'r' + k, label: RESN[k], on: k === S2.res })), id => { S2.res = id.slice(1); calc2(); });
+el('ctl2').querySelector('.toggles').style.gridColumn = '1 / -1';
+const calc2 = () => { const [pw] = L.RES[S2.res], mp = L.mmpx(FW, pw), ok = d => d / mp >= L.DEFECT_PX;
+  el('ro2').innerHTML = `<div>${t('ขนาดพิกเซลบนเซนเซอร์', 'pixel pitch on the sensor')} 8.8/${pw} = ${fx(1000 * L.pitch(8.8, pw), 2)} µm · ${t('บนชิ้นงาน', 'on the part')} ${fx(FW)}/${pw} = <b>${fs(mp)} mm/px</b> · ${t('ตำหนิเล็กที่สุด (3 พิกเซล)', 'smallest defect (3 px)')} ${fx(L.minDefect(FW, pw), 2)} mm</div>` +
+    `<div class="dotrow"><span>${t('รอยขีด', 'scratch')} 0.2 mm = ${fx(0.2 / mp, 2)} px <span class="${ok(0.2) ? 'ok' : 'no'}">${ok(0.2) ? '✓' : '✗'}</span></span>${L.DOTS.map(([, , d]) => `<span>${t('จุด', 'spot')} ${d} mm = ${fx(d / mp, 2)} px <span class="${ok(d) ? 'ok' : 'no'}">${ok(d) ? '✓' : '✗'}</span></span>`).join('')}</div>`;
+  st2c.redraw(); };
+calc2();
+LS.ask(el('ask2a'), { fields: [{ label: t('(ก) 2 MP: mm ต่อพิกเซล =', '(a) 2 MP: mm per pixel ='), ok: x => near(x, L.mmpx(FW, 1600), 0.0006), w: 5.5 }],
+  check: v => near(v[0], L.pitch(8.8, 1600), 0.0002) ? t('นั่นคือขนาดพิกเซลบนเซนเซอร์ (5.5 µm) ต้องหารด้วย m หรือใช้ FOV / 1600', 'That is the pixel pitch on the sensor (5.5 µm); divide by m, or use FOV / 1600') : near(v[0], 1600 / FW, 0.5) ? t('กลับเศษกับส่วน: mm/px = FOV / จำนวนพิกเซล', 'Upside down: mm/px = FOV / pixels') : '' });
+LS.choose(el('ask2b'), { options: ['0.3 MP', '2 MP', '5 MP'], answer: 1, labels: [t('(ข)', '(b)'), '', ''] });
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) { S2.res = k === 2 ? '0.3' : k === 4 ? '5' : k ? '2' : '0.3'; rr2.set('r' + S2.res); calc2(); } }, steps: [
+  { why: t('<b>ขนาดพิกเซล</b>: เซนเซอร์กว้าง 8.8 mm แบ่งเป็น 1600 พิกเซล บนชิ้นงาน FOV กว้าง 96.8 mm ก็แบ่งเป็น 1600 พิกเซลเท่ากัน (เท่ากับขนาดพิกเซลบนเซนเซอร์หารด้วย m)', '<b>Pixel size</b>: the 8.8 mm sensor width holds 1600 pixels; on the part the 96.8 mm FOV is split into the same 1600 (the pitch on the sensor divided by m)'),
+    tex: `\\text{pitch} = \\frac{8.8}{1600} = 0.0055\\ \\text{mm}, \\qquad \\frac{\\text{FOV}}{1600} = \\frac{96.8}{1600} = ${fs(L.mmpx(FW, 1600))}\\ \\text{mm/px}` },
+  { why: t(`<b>กล้อง 0.3 MP</b>: หนึ่งพิกเซลกว้าง ${fx(L.mmpx(FW, 640), 3)} mm รอยขีดกว้าง 0.2 mm จึงกว้างแค่ ${fx(0.2 / L.mmpx(FW, 640), 1)} พิกเซล จุด 0.1 และ 0.2 mm เล็กกว่าพิกเซล แสงของมันถูกเฉลี่ยกับพื้นโลหะรอบ ๆ จนเหลือเป็นจุดเทาจาง ๆ รอยที่จางกว่านี้หรือมีสัญญาณรบกวนมากกว่านี้จะหายไป และวัดความกว้างไม่ได้`, `<b>The 0.3 MP camera</b>: one pixel is ${fx(L.mmpx(FW, 640), 3)} mm wide, so the 0.2 mm scratch is only ${fx(0.2 / L.mmpx(FW, 640), 1)} pixels wide. The 0.1 and 0.2 mm spots are smaller than a pixel; their light is averaged with the metal round them into faint gray dots. A fainter scratch or more noise and they are gone, and no width can be measured.`),
+    tex: `\\frac{96.8}{640} = ${fx(L.mmpx(FW, 640), 4)}\\ \\text{mm/px}, \\qquad \\frac{0.2}{${fx(L.mmpx(FW, 640), 4)}} = ${fx(0.2 / L.mmpx(FW, 640), 2)}\\ \\text{px} < 3` },
+  { why: t(`<b>กล้อง 2 MP</b>: รอยขีดกว้าง ${fx(0.2 / L.mmpx(FW, 1600), 1)} พิกเซล ผ่านกฎ 3 พิกเซล ตำหนิเล็กที่สุดที่กล้องนี้หาได้อย่างเชื่อถือได้คือ ${fx(L.minDefect(FW, 1600), 2)} mm`, `<b>The 2 MP camera</b>: the scratch is ${fx(0.2 / L.mmpx(FW, 1600), 1)} pixels wide, passing the 3-pixel rule. The smallest defect this camera finds reliably is ${fx(L.minDefect(FW, 1600), 2)} mm.`),
+    tex: `\\frac{0.2}{${fs(L.mmpx(FW, 1600))}} = ${fx(0.2 / L.mmpx(FW, 1600), 2)}\\ \\text{px} \\ge 3, \\qquad 3 \\times ${fs(L.mmpx(FW, 1600))} = ${fx(L.minDefect(FW, 1600), 3)}\\ \\text{mm}` },
+  { why: t(`<b>กล้อง 5 MP</b>: ${fx(L.mmpx(FW, 2448), 4)} mm/px รอยขีดกว้าง ${fx(0.2 / L.mmpx(FW, 2448), 1)} พิกเซล เผื่อได้มากกว่า แต่ข้อมูลต่อภาพมากกว่า 2 MP ราว ${fx(2448 * 2048 / (1600 * 1200), 1)} เท่า ประมวลผลช้าลงและกล้องแพงกว่า จึงเลือก<b>รุ่นเล็กที่สุดที่ผ่านกฎ</b> คือ 2 MP อีกทางหนึ่งคือใช้เลนส์ยาวขึ้นให้ FOV แคบลง ถ้าชิ้นงานเล็กพอ`, `<b>The 5 MP camera</b>: ${fx(L.mmpx(FW, 2448), 4)} mm/px, the scratch is ${fx(0.2 / L.mmpx(FW, 2448), 1)} pixels: more margin, but about ${fx(2448 * 2048 / (1600 * 1200), 1)} times the data of 2 MP per picture, slower to process and a dearer camera. So take <b>the smallest one that passes</b>: 2 MP. Another way is a longer lens and a narrower FOV, if the part is small enough.`) } ],
+  answer: t(`(ก) <b>${fs(L.mmpx(FW, 1600))} mm/px</b> · (ข) <b>2 MP</b> (รอยขีด ${fx(0.2 / L.mmpx(FW, 1600), 1)} พิกเซล)`, `(a) <b>${fs(L.mmpx(FW, 1600))} mm/px</b> · (b) <b>2 MP</b> (the scratch is ${fx(0.2 / L.mmpx(FW, 1600), 1)} px)`) });
+
+/* ================= 3: depth of field ================= */
+const E3 = L.EX.dof, S3 = { N: 2.8, uf: E3.uf, gain: false, step: 0, cam: { az: -32, el: 14, dist: 5.4, tgt: [0, 0, 1.05], fov: 30 } }, M3 = { key: '' }, V3 = { key: '' }, K3 = 1 / 450;
+const BOXES = E3.tops.map((u, i) => ({ u, x: E3.xs[i], h: E3.cam - u })).sort((a, b) => a.x - b.x);
+const lim3 = () => L.limits(S3.N, E3.c, E3.f, S3.uf);
+const st3t = GL ? IPW.stage(el('cv3t'), { aspect: 0.56, maxH: 380, minH: 220, draw: (c, W, H, st) => { const k = K3, dark = IPW.dark(), q = lim3(), key = `${S3.N}|${S3.uf}|${dark}`;
+  if (!M3.solid) { const belt = dark ? [0.16, 0.17, 0.2] : [0.3, 0.31, 0.34], parts = [G3.box([0, 0, -10 * k], [900 * k, 420 * k, 20 * k], belt), G3.box([0, -215 * k, 10 * k], [900 * k, 10 * k, 40 * k], [0.55, 0.56, 0.6]), G3.box([0, 215 * k, 10 * k], [900 * k, 10 * k, 40 * k], [0.55, 0.56, 0.6])];
+    BOXES.forEach(b => { parts.push(G3.box([b.x * k, 0, b.h / 2 * k], [120 * k, 140 * k, b.h * k], CARD)); parts.push(G3.box([b.x * k, 0, (b.h + 0.6) * k], [40 * k, 20 * k, 1.2 * k], [0.96, 0.96, 0.94])); });
+    M3.solid = G3.merge([...parts, camMesh(E3.cam, k)]); }
+  if (M3.key !== key) { M3.key = key; G3.free(M3.slab); const zt = Math.min(E3.cam - 40, E3.cam - q.near), zb = Math.max(0, isFinite(q.far) ? E3.cam - q.far : 0);
+    M3.slab = zt > zb ? G3.box([0, 0, (zt + zb) / 2 * k], [520 * k, 380 * k, (zt - zb) * k], [0.3, 0.85, 0.5]) : null; }
+  const items = [{ m: M3.solid }]; if (M3.slab) items.push({ m: M3.slab, a: 0.2 }); const pj = IPW.gl(c, st, items, narrow(S3.cam, W, H));
+  const zf = (E3.cam - S3.uf) * k, F = [[-260, -190], [260, -190], [260, 190], [-260, 190]].map(([x, y]) => [x * k, y * k, zf]); F.forEach((p, i) => IPW.seg(c, pj, p, F[(i + 1) % 4], C().accent2, 2));
+  const A = [0, 0, E3.cam * k], bw = L.fov(8.8, E3.f, E3.cam) / 2, bh = L.fov(6.6, E3.f, E3.cam) / 2; [[-bw, -bh], [bw, -bh], [bw, bh], [-bw, bh]].forEach(([x, y]) => IPW.seg(c, pj, A, [x * k, y * k, 0], C().muted, 1, [3, 4]));
+  IPW.tag(c, pj, F[2], t(`ระนาบโฟกัส ${S3.uf} mm`, `focus ${S3.uf} mm`), { col: C().accent2, dy: -24 });
+  BOXES.forEach(b => { const bp = L.blur(S3.N, E3.f, S3.uf, b.u) / E3.c, ok = bp <= 1 + 1e-9; IPW.tag(c, pj, [b.x * k, -70 * k, 0], `${b.u} mm ${ok ? '✓' : '✗'}`, { col: ok ? C().good : C().bad, dx: b.x < 0 ? -78 : b.x > 0 ? 8 : -30, dy: 4 }); });
+  IPW.chip(c, 8, 8, t(`f/${S3.N} · DOF ${isFinite(q.far) ? fx(q.dof, 0) : '∞'} mm (แผ่นเขียว)`, `f/${S3.N} · DOF ${isFinite(q.far) ? fx(q.dof, 0) : '∞'} mm (green slab)`), { col: C().good }); } }) : null;
+if (GL) G3.orbit(el('cv3t'), S3.cam, () => st3t.redraw()); else noWebGL('cv3t');
+const st3s = IPW.stage(el('cv3s'), { aspect: 0.4, maxH: 240, minH: 130, draw: (c, W, H) => { const key = `${S3.N}|${S3.uf}|${S3.gain}`;
+  if (V3.key !== key) { V3.key = key; V3.shots = BOXES.map(b => L.labelShot(S3.N, b.u, { uf: S3.uf, gain: S3.gain })); }
+  c.fillStyle = C().panel2; c.fillRect(0, 0, W, H); const cw = (W - 16) / 3;
+  V3.shots.forEach((s, i) => { const B = IPW.fit(s.im.w, s.im.h, 8 + i * cw + 3, 6, cw - 6, H - 34); c.imageSmoothingEnabled = B.k < 1; c.drawImage(IPW.canvasOf(s.im), B.x, B.y, B.w, B.h);
+    c.strokeStyle = s.sharp ? C().good : C().bad; c.lineWidth = 2.5; c.strokeRect(B.x - 1.5, B.y - 1.5, B.w + 3, B.h + 3);
+    c.fillStyle = s.sharp ? C().good : C().bad; c.font = IPW.font(12, 700); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(`${BOXES[i].u} mm · ${fx(s.bpx, 2)} px ${s.sharp ? '✓' : '✗'}`, 8 + i * cw + cw / 2, H - 24); }); } });
+const ctl3 = el('ctl3');
+const rn3 = ui.radio(ctl3, L.STOPS.map(N => ({ id: 'n' + N, label: `f/${N}`, on: N === S3.N })), id => { S3.N = +id.slice(1); calc3(); });
+ctl3.querySelector('.toggles').style.gridColumn = '1 / -1';
+const su3 = ui.slider(ctl3, { id: 'su3', label: t('ระยะโฟกัส', 'focus distance'), min: 600, max: 850, step: 5, value: S3.uf, fmt: v => `${v} mm`, oninput: v => { S3.uf = v; calc3(); } });
+const gb3 = ui.buttons(ctl3, [{ id: 'g3', label: '', onclick: () => { S3.gain = !S3.gain; calc3(); } }]).g3;
+const calc3 = () => { const q = lim3(), ap = L.dofApprox(S3.N, E3.c, E3.f, S3.uf), lt = L.light(S3.N);
+  gb3.textContent = S3.gain ? t('✓ ชดเชยความมืดด้วย gain', '✓ make up with gain') : t('ชดเชยความมืดด้วย gain', 'make up with gain'); gb3.classList.toggle('on', S3.gain);
+  el('ro3').innerHTML = `<div>${t('ชัดตั้งแต่', 'sharp from')} <b>${fx(q.near)}</b> ${t('ถึง', 'to')} <b>${isFinite(q.far) ? fx(q.far) : '∞'}</b> mm · DOF = <b>${isFinite(q.far) ? fx(q.dof) : '∞'}</b> mm (${t('สูตรประมาณ', 'approximate')} ${fx(ap)} mm) · H = ${fx(q.H, 0)} mm</div>` +
+    `<div>${t('แสงเข้า', 'light in')} <b>${fx(100 * lt, 0)} %</b> ${t('ของ f/4', 'of f/4')}${S3.gain ? t(` · gain × ${fx(Math.min(16, 1 / Math.min(1, lt)))} สัญญาณรบกวนเพิ่มตาม`, ` · gain × ${fx(Math.min(16, 1 / Math.min(1, lt)))}, the noise grows with it`) : ''}</div>`;
+  if (st3t) st3t.redraw(); st3s.redraw(); code3(); };
+const code3 = IPW.code(el('code3'), () => { const q = lim3(); return [`f, N, c, u = 16, ⟦${S3.N}⟧, 0.0055, ⟦${S3.uf}⟧     # mm; c = ${t('หนึ่งพิกเซล', 'one pixel')}`, `H = f**2 / (N * c) + f                  # ⟦${fx(q.H, 1)}⟧`,
+  `near = u * (H - f) / (H + u - 2 * f)     # ⟦${fx(q.near)}⟧`, `far = u * (H - f) / (H - u)              # ⟦${isFinite(q.far) ? fx(q.far) : 'inf'}⟧`]; });
+const set3 = (N, uf, gain) => { S3.N = N; S3.uf = uf; S3.gain = gain; rn3.set('n' + N); su3.set(uf); calc3(); };
+calc3();
+const q8 = L.limits(8, E3.c, E3.f, E3.uf), q11 = L.limits(11, E3.c, E3.f, E3.uf), ap8 = L.dofApprox(8, E3.c, E3.f, E3.uf), NMIN = L.smallestN();
+LS.ask(el('ask3a'), { fields: [{ label: t('(ก) DOF ที่ f/8 ≈', '(a) DOF at f/8 ≈'), ok: x => near(x, ap8, 1) || near(x, q8.dof, 1), w: 5 }],
+  check: v => near(v[0], ap8 / 1000, 0.01) ? t('หน่วย: ทุกค่าเป็นมิลลิเมตร คำตอบควรเป็นร้อยกว่ามิลลิเมตร', 'Units: everything is in millimetres; the answer is over a hundred millimetres') : near(v[0], 2 * 8 * E3.c * 700 * 700 / 256, 3) ? t('ใกล้แล้ว: สูตรใช้ u(u − f) ไม่ใช่ u²', 'Close: the formula has u(u − f), not u²') : '' });
+LS.choose(el('ask3b'), { options: ['f/5.6', 'f/8', 'f/11', 'f/16'], answer: ['f/5.6', 'f/8', 'f/11', 'f/16'].indexOf('f/' + NMIN), labels: [t('(ข)', '(b)'), '', '', ''] });
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; G3.home(S3.cam); if (k) set3(k >= 3 ? 11 : 8, E3.uf, k === 4); else if (was) set3(2.8, E3.uf, false); }, steps: [
+  { why: t('<b>สูตรประมาณ</b> (ใช้ได้เมื่อระยะชัดสั้นกว่าระยะถึงชิ้นงานมาก): ใส่ N = 8, c = 0.0055, u = 700, f = 16', '<b>The approximate formula</b> (good while the depth is much shorter than the distance): N = 8, c = 0.0055, u = 700, f = 16'),
+    tex: `\\text{DOF} \\approx \\frac{2Nc\\,u(u - f)}{f^2} = \\frac{2(8)(0.0055)(700)(684)}{16^2} = ${fx(ap8)}\\ \\text{mm}` },
+  { why: t(`<b>ขอบเขตจริง</b> จากระยะไฮเปอร์โฟกัส H: ชัดตั้งแต่ ${fx(q8.near)} ถึง ${fx(q8.far)} mm (DOF ${fx(q8.dof)} mm) ฝากล่องที่สูงที่สุดห่าง 610 mm อยู่นอกช่วง เบลอ ${fx(L.blur(8, E3.f, E3.uf, 610) / E3.c, 2)} พิกเซล เกิน 1 พิกเซล`, `<b>The real limits</b> from the hyperfocal distance H: sharp from ${fx(q8.near)} to ${fx(q8.far)} mm (DOF ${fx(q8.dof)} mm). The tallest box top, 610 mm away, lies outside: its blur is ${fx(L.blur(8, E3.f, E3.uf, 610) / E3.c, 2)} pixels, over 1 pixel.`),
+    tex: `\\begin{aligned} H &= \\frac{f^2}{Nc} + f = ${fx(q8.H, 1)} \\\\ \\text{near} &= \\frac{u(H - f)}{H + u - 2f} = ${fx(q8.near)}, \\quad \\text{far} = \\frac{u(H - f)}{H - u} = ${fx(q8.far)} \\end{aligned}` },
+  { why: t(`<b>หรี่รูรับแสงเป็น f/${NMIN}</b>: ชัดตั้งแต่ ${fx(q11.near)} ถึง ${fx(q11.far)} mm ฝากล่องทั้งสามอยู่ในช่วง (เบลอไม่เกิน ${fx(Math.max(...E3.tops.map(u => L.blur(NMIN, E3.f, E3.uf, u) / E3.c)), 2)} พิกเซล) f-number มาตรฐานที่น้อยที่สุดที่ใช้ได้คือ f/${NMIN} ลองเลื่อนระยะโฟกัสดู: ที่ f/8 ไม่ว่าโฟกัสที่ไหนก็ครอบทั้ง 610 และ 790 mm ไม่ได้`, `<b>Stop down to f/${NMIN}</b>: sharp from ${fx(q11.near)} to ${fx(q11.far)} mm, so all three tops fit (blur at most ${fx(Math.max(...E3.tops.map(u => L.blur(NMIN, E3.f, E3.uf, u) / E3.c)), 2)} pixels). The smallest standard f-number that works is f/${NMIN}. Try the focus slider: at f/8 no focus setting covers both 610 and 790 mm.`),
+    tex: `\\text{near} = ${fx(q11.near)} \\le 610, \\qquad \\text{far} = ${fx(q11.far)} \\ge 790` },
+  { why: t(`<b>ราคาของความชัดลึก</b>: แสงที่ผ่านรูรับแสงแปรตาม \\(1/N^2\\) ที่ f/${NMIN} แสงเหลือ ${fx(100 * L.light(NMIN), 0)} % ของ f/4 ทางเลือกคือเพิ่มไฟ เปิดชัตเตอร์นานขึ้น (แต่สายพานเคลื่อนที่ ภาพจะเบลอจากการเคลื่อนที่) หรือขยายสัญญาณด้วย gain ซึ่งขยายสัญญาณรบกวนไปด้วย (ภาพตอนนี้)`, `<b>The price of depth</b>: the light through the aperture goes as \\(1/N^2\\); at f/${NMIN} only ${fx(100 * L.light(NMIN), 0)} % of the f/4 light gets in. The choices: more light, a longer exposure (but the belt moves, so the picture smears), or amplifying with gain, which amplifies the noise too (the picture now).`),
+    tex: `\\frac{\\text{light}(f/${NMIN})}{\\text{light}(f/4)} = \\left(\\frac{4}{${NMIN}}\\right)^2 = ${fx(L.light(NMIN), 3)}` } ],
+  answer: t(`(ก) DOF ≈ <b>${fx(ap8)} mm</b> (ขอบเขตจริง ${fx(q8.dof)} mm) · (ข) <b>f/${NMIN}</b>`, `(a) DOF ≈ <b>${fx(ap8)} mm</b> (real limits ${fx(q8.dof)} mm) · (b) <b>f/${NMIN}</b>`) });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

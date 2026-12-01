@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="3.1 — Colour models: RGB, HSV, CMY and YCrCb">3.1 — แบบจำลองสี: RGB, HSV, CMY และ YCrCb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch3_1.js?v=8"></script>
+<style>
+/* page 3.1: the colour swatch beside a readout, and pointer-picked pictures */
+.sw{display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid var(--line);vertical-align:-4px;margin-right:4px}
+#cv1p,#cv2p{cursor:crosshair}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">แบบจำลองสี: RGB, HSV, CMY และ YCrCb <span class="en">Colour models — RGB, HSV, CMY and YCrCb</span></h1>
+<h1 data-l="en">Colour models <span class="en">RGB, HSV, CMY and YCrCb</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 220" role="img" aria-label="the RGB cube with black, red, green, blue and white corners and the gray diagonal; beside it the HSV cylinder with hue around, saturation outwards and value upwards">
+      <defs><linearGradient id="gd" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+        <linearGradient id="hue" x1="0" x2="1"><stop offset="0" stop-color="#f00"/><stop offset=".17" stop-color="#ff0"/><stop offset=".33" stop-color="#0f0"/><stop offset=".5" stop-color="#0ff"/><stop offset=".67" stop-color="#00f"/><stop offset=".83" stop-color="#f0f"/><stop offset="1" stop-color="#f00"/></linearGradient>
+        <linearGradient id="val" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+      <g stroke="var(--muted)" fill="none" stroke-width="1.3"><path d="M40,180 L150,180 L150,70 L40,70 Z"/><path d="M40,70 L90,40 L200,40 L150,70"/><path d="M200,40 L200,150 L150,180"/><path d="M40,180 L90,150 L200,150" stroke-dasharray="4 3"/><path d="M90,150 L90,40" stroke-dasharray="4 3"/></g>
+      <line x1="40" y1="180" x2="200" y2="40" stroke="url(#gd)" stroke-width="4"/>
+      <g stroke="var(--line)" stroke-width="1"><circle cx="40" cy="180" r="7" fill="#000"/><circle cx="150" cy="180" r="7" fill="#f00"/><circle cx="40" cy="70" r="7" fill="#00f"/><circle cx="90" cy="150" r="7" fill="#0f0"/><circle cx="200" cy="40" r="7" fill="#fff"/>
+        <circle cx="150" cy="70" r="7" fill="#f0f"/><circle cx="200" cy="150" r="7" fill="#ff0"/><circle cx="90" cy="40" r="7" fill="#0ff"/></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" fill="var(--ink)"><text x="28" y="198" data-l="th">ดำ (0,0,0)</text><text x="28" y="198" data-l="en">black (0,0,0)</text><text x="150" y="198">R</text><text x="98" y="166">G</text><text x="22" y="66">B</text>
+        <text x="186" y="30" data-l="th">ขาว</text><text x="186" y="30" data-l="en">white</text><text x="96" y="122" fill="var(--muted)" transform="rotate(-41 96 122)" data-l="th">เส้นสีเทา R = G = B</text><text x="96" y="122" fill="var(--muted)" transform="rotate(-41 96 122)" data-l="en">grays: R = G = B</text></g>
+      <ellipse cx="330" cy="58" rx="70" ry="20" fill="url(#hue)"/><rect x="260" y="58" width="140" height="120" fill="url(#hue)" opacity=".8"/><rect x="260" y="58" width="140" height="120" fill="url(#val)"/>
+      <ellipse cx="330" cy="178" rx="70" ry="20" fill="#000" opacity=".85"/><ellipse cx="330" cy="58" rx="70" ry="20" fill="none" stroke="var(--line)"/>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" fill="var(--ink)"><text x="330" y="26" text-anchor="middle" data-l="th">H: มุมรอบแกน (สี)</text><text x="330" y="26" text-anchor="middle" data-l="en">H: angle round the axis (hue)</text>
+        <text x="408" y="120" data-l="th">V ↑</text><text x="408" y="120" data-l="en">V ↑</text><text x="330" y="212" text-anchor="middle" data-l="th">S: ห่างจากแกน (ความสด)</text><text x="330" y="212" text-anchor="middle" data-l="en">S: distance from the axis (saturation)</text></g>
+    </svg>
+    <figcaption data-l="th">ซ้าย: ลูกบาศก์ RGB ทุกสีเป็นจุดหนึ่งจุด สีเทาทั้งหมดอยู่บนเส้นทแยงจากดำไปขาว ขวา: HSV วางสีเดียวกันใหม่ในทรงกระบอก ชนิดของสี (H) เป็นมุม ความสด (S) เป็นระยะจากแกน ความสว่าง (V) เป็นความสูง</figcaption>
+    <figcaption data-l="en">Left: in the RGB cube every colour is a point, and all the grays lie on the diagonal from black to white. Right: HSV puts the same colours in a cylinder: the kind of colour (H) is an angle, its vividness (S) the distance from the axis, its brightness (V) the height.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 2.3 แสดงว่าภาพสีเก็บสามตัวเลขต่อพิกเซล (R, G, B) หน้านี้ถามว่า<b>สามตัวเลขนั้นจัดวางแบบไหนจึงเหมาะกับงาน</b> RGB เหมาะกับกล้องและจอ (แสงสามสีบวกกัน) แต่ความสว่างกับชนิดของสีปนกันอยู่ในทั้งสามช่อง เงาที่ตกบนชิ้นงานจึงเปลี่ยนทั้ง R, G และ B ส่วน <b>HSV</b> แยกชนิดของสี (H) ออกจากความสว่าง (V) ซึ่งเป็นวิธีที่คนพูดถึงสี <b>CMY</b> ใช้กับหมึกพิมพ์ และ <b>YCrCb</b> แยกความสว่างออกจากสีเพื่อให้บีบอัดข้อมูลได้มาก</p>
+    <p class="sub" data-l="th">ภาพในหน้านี้คือชิ้นงานหกสีบนถาด สร้างด้วยโค้ด ส่วนขวาหนึ่งในสามของถาดอยู่ในเงา (แสงเหลือ 45 %) ชี้ภาพเพื่อดูว่าพิกเซลนั้นอยู่ที่ไหนในลูกบาศก์และในทรงกระบอก</p>
+    <p class="sub" data-l="en">Page 2.3 showed that a colour picture stores three numbers per pixel (R, G, B). This page asks <b>how to arrange those three numbers to suit a job</b>. RGB suits cameras and screens (three lights adding up), but brightness and the kind of colour are mixed through all three channels, so a shadow on a part changes R, G and B together. <b>HSV</b> separates the kind of colour (H) from brightness (V), the way people talk about colour; <b>CMY</b> is for printing inks; <b>YCrCb</b> separates brightness from colour so that the data compresses well.</p>
+    <p class="sub" data-l="en">The picture on this page is parts of six colours on a tray, drawn by code, with the right third of the tray in shadow (45 % of the light). Point at the picture to see where that pixel sits in the cube and in the cylinder.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>RGB</b>: ทุกสีเป็นจุดในลูกบาศก์ 0–255 สามแกน สีเทาอยู่บนเส้น R = G = B เงาคูณทั้งสามค่าด้วยตัวเลขเดียวกัน จุดจึงเลื่อนเข้าหามุมดำตามเส้นตรง</li>
+  <li><b>HSV</b> (<code>cv.COLOR_BGR2HSV</code>): \(V = \max(R, G, B)\), \(S = 255\,(V - \min)/V\), H เป็นองศาของวงล้อสี แต่ OpenCV เก็บ <b>H ÷ 2</b> ให้พอดี 8 บิต จึงมีค่า 0–179 (เหลือง 30, เขียว 60, น้ำเงิน 120) สีแดงอยู่ทั้งใกล้ 0 และใกล้ 179 เงาเปลี่ยนแค่ V ส่วน H และ S แทบไม่เปลี่ยน</li>
+  <li><b>CMY</b> (หมึกพิมพ์, ระบบลบ): \(C = 255 - R,\ M = 255 - G,\ Y = 255 - B\) และ CMYK เอาส่วนที่ซ้ำกันของสามหมึกไปพิมพ์ด้วยหมึกดำ K</li>
+  <li><b>YCrCb</b> (<code>cv.COLOR_BGR2YCrCb</code>): Y คือความสว่าง (สูตรเดียวกับภาพเทา) Cr, Cb คือผลต่างของสีแดงและน้ำเงินจาก Y ตาคนไวต่อรายละเอียดของความสว่างมากกว่าสี JPEG และวิดีโอจึงเก็บ Cr, Cb หยาบกว่า Y</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>RGB</b>: every colour is a point in a 0–255 cube of three axes; the grays lie on the line R = G = B. A shadow multiplies all three by the same number, so the point slides towards the black corner along a straight line.</li>
+  <li><b>HSV</b> (<code>cv.COLOR_BGR2HSV</code>): \(V = \max(R, G, B)\), \(S = 255\,(V - \min)/V\), and H is the angle on the colour wheel, but OpenCV stores <b>H ÷ 2</b> to fit 8 bits, so it runs 0–179 (yellow 30, green 60, blue 120). Red sits both near 0 and near 179. A shadow changes only V; H and S hardly move.</li>
+  <li><b>CMY</b> (printing inks, subtractive): \(C = 255 - R,\ M = 255 - G,\ Y = 255 - B\); CMYK prints the part the three inks share with black ink K.</li>
+  <li><b>YCrCb</b> (<code>cv.COLOR_BGR2YCrCb</code>): Y is the brightness (the same formula as gray), Cr and Cb the red and blue differences from Y. The eye sees detail in brightness far better than in colour, so JPEG and video keep Cr and Cb coarser than Y.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ลูกบาศก์ RGB</a><a href="#ex2"><b>2</b>ทรงกระบอก HSV</a><a href="#ex3"><b>3</b>CMY, YCrCb: แบบจำลองตามงาน</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The RGB cube</a><a href="#ex2"><b>2</b>The HSV cylinder</a><a href="#ex3"><b>3</b>CMY, YCrCb: a model for each job</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ลูกบาศก์ RGB: พิกเซลทุกตัวเป็นจุด</h2><h2 data-l="en">The RGB cube: every pixel is a point</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 7–8 · Gonzalez 4e หัวข้อ 6.2 · ชี้ภาพเพื่อเลือกพิกเซล · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides pp. 7–8 · Gonzalez 4e section 6.2 · point at the picture to pick a pixel · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div class="c3"><canvas id="cv1c" class="grab"></canvas></div><div><canvas id="cv1p"></canvas></div></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">จุดเล็ก ๆ คือพิกเซล 600 ตัวที่สุ่มจากภาพ แต่ละจุดระบายด้วยสีของตัวเอง จุดใหญ่ขอบชมพูคือพิกเซลที่ชี้ เส้นประลากไปบอกค่า R, G, B บนแกน สีในเงาเป็นแถบยาวชี้เข้าหามุมดำ ใช้แถบเลื่อนผสมสีเองได้ (จุดสี่เหลี่ยม)</div>
+      <div class="simnote" data-l="en">The small dots are 600 pixels sampled from the picture, each painted in its own colour. The large dot with a pink rim is the pixel you point at; dashed lines read its R, G, B off the axes. Colours in the shadow form streaks pointing at the black corner. The sliders mix a colour of your own (the square marker).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th"><b>(ก)</b> มุมสีฟ้าอมเขียว (cyan) ของลูกบาศก์มีค่า (R, G, B) เท่าไร <b>(ข)</b> พิกเซลของถาดสีเทา ทั้งที่ได้แสงเต็มและที่อยู่ในเงา อยู่ส่วนใดของลูกบาศก์</div>
+        <div data-l="en"><b>(a)</b> What (R, G, B) is the cyan corner of the cube? <b>(b)</b> Where in the cube are the pixels of the gray tray, both in full light and in the shadow?</div></div>
+      <div id="code1"></div>
+      <div id="ask1a"></div><div id="ask1b"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทรงกระบอก HSV: ชนิดของสีแยกจากความสว่าง</h2><h2 data-l="en">The HSV cylinder: the kind of colour apart from brightness</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 6.2 (HSI) · เอกสาร OpenCV ของ <code>cvtColor</code> (8 บิต: H/2) · ชี้ภาพเพื่อเลือกพิกเซล</div><div class="src" data-l="en">Gonzalez 4e section 6.2 (HSI) · OpenCV <code>cvtColor</code> documentation (8-bit: H/2) · point at the picture to pick a pixel</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div class="c3"><canvas id="cv2c" class="grab"></canvas></div><div><canvas id="cv2p"></canvas></div></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
+      <div class="simnote" data-l="th">ผิวโปร่งแสงคือทรงกระบอก HSV: รอบวงคือ H (ตัวเลขที่ขอบบนเป็นค่าของ OpenCV) ห่างจากแกนคือ S สูงขึ้นคือ V พิกเซลชุดเดียวกับข้อ 1 ถูกวางใหม่ตามค่า H, S, V ของตัวเอง แถบเลื่อนใช้ค่า H แบบ OpenCV (0–179)</div>
+      <div class="simnote" data-l="en">The see-through surface is the HSV cylinder: around it is H (the numbers on the top rim are OpenCV's values), outwards is S, upwards is V. The same pixels as problem 1 are placed by their own H, S, V. The sliders use OpenCV's H (0–179).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">บนวงล้อสี สีเหลืองอยู่ที่ 60° และสีน้ำเงินอยู่ที่ 240° <code>hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)</code> ให้ค่า H ของพิกเซลสีเหลืองสด (255, 255, 0) และสีน้ำเงินสด (0, 0, 255) เท่าไร</div>
+        <div data-l="en">On the colour wheel yellow is at 60° and blue at 240°. What H does <code>hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)</code> give for a pure yellow pixel (255, 255, 0) and a pure blue one (0, 0, 255)?</div></div>
+      <div id="code2"></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">CMY และ YCrCb: แบบจำลองตามงาน</h2><h2 data-l="en">CMY and YCrCb: a model for each job</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 8 · Gonzalez 4e หัวข้อ 6.2, 8.9 (JPEG) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Pre-processing slides p. 8 · Gonzalez 4e sections 6.2, 8.9 (JPEG) · drag the divider to compare</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3k"></canvas>
+      <div><canvas id="cv3w"></canvas></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">แถวบน: ภาพแยกเป็นช่องของแบบจำลองที่เลือก แต่ละช่องแสดงเป็นภาพเทา (CMY คือปริมาณหมึก: มืด = หมึกมาก) ภาพล่าง: ซ้ายคือต้นฉบับที่มีตัวหนังสือเล็ก ขวาคือภาพที่เก็บช่องสี (Cr, Cb) หรือช่องความสว่าง (Y) แบบหยาบ หนึ่งค่าต่อบล็อก f × f แล้วแปลงกลับเป็น RGB</div>
+      <div class="simnote" data-l="en">Top row: the picture split into the channels of the chosen model, each shown as gray (for CMY, the amount of ink: dark = a lot). Bottom: left is the original with small print; right is the picture with the colour channels (Cr, Cb) or the brightness channel (Y) kept coarsely, one value per f × f block, then turned back into RGB.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th"><b>(ก)</b> เครื่องพิมพ์จะพิมพ์สีแดงสด (255, 0, 0) ด้วยหมึก C, M, Y อย่างละเท่าไร <b>(ข)</b> ทำไม JPEG เก็บช่อง Cr, Cb ที่ความละเอียดครึ่งหนึ่ง (4:2:0) โดยแทบไม่มีใครสังเกตเห็น</div>
+        <div data-l="en"><b>(a)</b> How much C, M and Y ink does a printer use for pure red (255, 0, 0)? <b>(b)</b> Why can JPEG keep Cr and Cb at half resolution (4:2:0) with hardly anyone noticing?</div></div>
+      <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ในข้อ 2 สีเดียวกันที่อยู่ในเงาเรียงเป็นเส้นตั้งในทรงกระบอก HSV เพราะเปลี่ยนแค่ V <a href="ch3_2_color_segmentation.html">หน้า 3.2</a> ใช้ข้อนี้คัดชิ้นงานตามสีด้วย <code>cv.inRange</code> ให้ได้ผลทั้งในแสงและในเงา ส่วน <a href="ch3_3_affine.html">หน้า 3.3</a> และ <a href="ch3_4_perspective.html">3.4</a> เปลี่ยนจากสีไปที่ตำแหน่งของพิกเซล: หมุน ย่อ และทำภาพเอียงให้ตรง</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>In problem 2 the same colour in the shadow lines up vertically in the HSV cylinder, because only V changes. <a href="ch3_2_color_segmentation.html">Page 3.2</a> uses this to sort parts by colour with <code>cv.inRange</code>, in the light and in the shadow alike. <a href="ch3_3_affine.html">Pages 3.3</a> and <a href="ch3_4_perspective.html">3.4</a> turn from colour to where pixels are: rotating, scaling and straightening a tilted view.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), CM = CH3.cm;
+const narrow = (cam, W, H, base = 0.85) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const PIC = CM.pic().img, SAMP = CM.sample(600), ORG = CM.pair('orange');
+const sw = rgb => `<span class="sw" style="background:rgb(${rgb.join(',')})"></span>`;
+const pxAt = (x, y) => { const i = y * PIC.w + x; return [PIC.d[3 * i], PIC.d[3 * i + 1], PIC.d[3 * i + 2]]; };
+/* a picture you point at: draws the colour picture and a ring at the chosen pixel; o.pick(x, y) */
+const picker = (cv, S, o) => { const box = {}; const st = IPW.stage(cv, { aspect: 0.62, maxH: 300, minH: 160, draw: (c, W, H) => { const CC = C(); c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); const B = box.B = IPW.fit(PIC.w, PIC.h, 4, 4, W - 8, H - 8);
+    c.drawImage(IPW.canvasOf(PIC), B.x, B.y, B.w, B.h); (o.marks ? o.marks() : []).forEach(m => { c.strokeStyle = m.col; c.lineWidth = 2; c.beginPath(); c.arc(B.x + (m.x + 0.5) * B.k, B.y + (m.y + 0.5) * B.k, 7, 0, 7); c.stroke(); });
+    if (S.sel) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(B.x + (S.sel[0] + 0.5) * B.k, B.y + (S.sel[1] + 0.5) * B.k, 9, 0, 7); c.stroke(); c.strokeStyle = CC.accent2; c.lineWidth = 2; c.stroke(); } } });
+  const go = e => { const B = box.B; if (!B) return; const r = cv.getBoundingClientRect(), q = e.touches ? e.touches[0] : e, x = Math.floor((q.clientX - r.left - B.x) / B.k), y = Math.floor((q.clientY - r.top - B.y) / B.k);
+    if (x >= 0 && y >= 0 && x < PIC.w && y < PIC.h) { S.sel = [x, y]; st.redraw(); o.pick(); } };
+  cv.addEventListener('mousemove', go); cv.addEventListener('touchstart', go, { passive: true }); cv.addEventListener('touchmove', e => { e.preventDefault(); go(e); }, { passive: false }); return st; };
+const dot = (p, s, col) => ({ x: p[0], y: p[1], z0: p[2] - s / 2, z1: p[2] + s / 2, sx: s, sy: s, col });
+
+/* ================= 1: the RGB cube ================= */
+const S1 = { sel: null, mix: [60, 200, 220], show: 'all', step: 0, cam: { az: -50, el: 22, dist: 3.4, tgt: [0, 0, 0], fov: 30 } };
+const P1 = rgb => [rgb[0] / 255 - 0.5, rgb[1] / 255 - 0.5, rgb[2] / 255 - 0.5];
+const CORNERS = [[0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [0, 255, 255], [255, 0, 255], [255, 255, 255]];
+const CN = { '0,0,0': ['ดำ', 'black'], '255,0,0': ['แดง R', 'red R'], '0,255,0': ['เขียว G', 'green G'], '0,0,255': ['น้ำเงิน B', 'blue B'], '255,255,0': ['เหลือง', 'yellow'], '0,255,255': ['?', '?'], '255,0,255': ['ม่วงแดง', 'magenta'], '255,255,255': ['ขาว', 'white'] };
+let M1 = null;
+const build1 = () => { if (M1 && M1.show === S1.show) return; if (M1) [M1.frame, M1.pts].forEach(G3.free); const ed = [];
+  CORNERS.forEach(a => CORNERS.forEach(b => { const d = a.map((v, i) => Math.abs(v - b[i])); if (d.filter(x => x).length === 1 && a.join() < b.join()) ed.push([a, b]); }));
+  M1 = { show: S1.show, frame: G3.merge([...ed.map(([a, b]) => G3.cyl(P1(a), P1(b), 0.005, [0.55, 0.58, 0.62], { caps: false, n: 6 })), ...CORNERS.map(c => G3.sphere(P1(c), 0.035, c.map(v => Math.max(0.08, v / 255)), { n: 14, m: 8 })),
+      G3.cyl(P1([0, 0, 0]), P1([255, 255, 255]), 0.008, [0.6, 0.6, 0.6], { caps: false, n: 6 })]),
+    pts: G3.boxes(SAMP.filter(q => S1.show === 'all' || q.part).map(q => dot(P1(q.rgb), 0.022, q.rgb.map(v => v / 255)))) }; };
+const c1 = GL ? IPW.stage(el('cv1c'), { aspect: 0.85, maxH: 340, minH: 220, draw: (c, W, H, st) => { build1(); const CC = C(), items = [{ m: M1.frame }, { m: M1.pts }];
+  const sel = S1.sel ? pxAt(...S1.sel) : null, mk = [];
+  if (sel) mk.push(G3.sphere(P1(sel), 0.05, sel.map(v => v / 255), { n: 14, m: 8 })); mk.push(G3.box(P1(S1.mix), [0.07, 0.07, 0.07], S1.mix.map(v => v / 255)));
+  const mm = G3.merge(mk); items.push({ m: mm }); const pj = IPW.gl(c, st, items, narrow(S1.cam, W, H)); G3.free(mm);
+  CORNERS.forEach(k => IPW.tag(c, pj, P1(k), t(...CN[k.join()]), { px: 11, col: CC.muted, dx: 8, dy: -8 }));
+  const lines = (p, col) => { const q = P1(p); IPW.seg(c, pj, q, [q[0], -0.5, -0.5], CC.bad, 1, [3, 3]); IPW.seg(c, pj, q, [-0.5, q[1], -0.5], CC.good, 1, [3, 3]); IPW.seg(c, pj, q, [-0.5, -0.5, q[2]], CC.accent, 1, [3, 3]);
+    IPW.tag(c, pj, q, `(${p.join(', ')})`, { col, dx: 10, dy: -22 }); };
+  if (sel) lines(sel, CC.accent2);
+  if (S1.step === 3 && ORG) { [ORG.lit, ORG.dark].forEach(p => IPW.tag(c, pj, P1(p), `(${p.join(', ')})`, { col: CC.warn, px: 11 })); IPW.seg(c, pj, P1([0, 0, 0]), P1(ORG.lit), CC.warn, 2, [6, 4]); }
+  IPW.chip(c, 6, 6, t('ลูกบาศก์ RGB', 'the RGB cube'), { px: 11.5 }); } }) : null;
+if (GL) G3.orbit(el('cv1c'), S1.cam, () => c1.redraw()); else el('cv1c').parentElement.style.display = 'none';
+const p1 = picker(el('cv1p'), S1, { pick: () => { c1 && c1.redraw(); read1(); code1(); }, marks: () => S1.step === 3 && ORG ? [{ x: ORG.litAt[0], y: ORG.litAt[1], col: C().warn }, { x: ORG.darkAt[0], y: ORG.darkAt[1], col: C().warn }] : [] });
+const sl1 = ['R', 'G', 'B'].map((k, j) => ui.slider(el('ctl1'), { id: 'm1' + k, label: t(`ผสม ${k}`, `mix ${k}`), min: 0, max: 255, step: 1, value: S1.mix[j], fmt: v => String(v), oninput: v => { S1.mix[j] = v; c1 && c1.redraw(); read1(); } }));
+const sh1 = ui.radio(el('ctl1'), [{ id: 'all', label: t('จุด: ทั้งภาพ', 'dots: whole picture'), on: true }, { id: 'parts', label: t('จุด: เฉพาะชิ้นงาน', 'dots: parts only') }], id => { S1.show = id; c1 && c1.redraw(); });
+el('ctl1').querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const read1 = () => { let s = `<div>${sw(S1.mix)}${t('สีที่ผสม', 'mixed colour')} (${S1.mix.join(', ')})</div>`;
+  if (S1.sel) { const p = pxAt(...S1.sel); s += `<div>${sw(p)}<code>img[${S1.sel[1]}, ${S1.sel[0]}]</code> → (R, G, B) = <b>(${p.join(', ')})</b> · OpenCV ${t('เก็บเป็น', 'stores')} [B, G, R] = [${[p[2], p[1], p[0]].join(', ')}]</div>`; }
+  el('ro1').innerHTML = s; };
+const code1 = IPW.code(el('code1'), () => { const s = S1.sel, p = s ? pxAt(...s) : [0, 0, 0]; return [`img = cv.imread('sorting.png')   # BGR`, s ? `b, g, r = img[⟦${s[1]}⟧, ⟦${s[0]}⟧]   # ⟦${p[2]}⟧ ⟦${p[1]}⟧ ⟦${p[0]}⟧` : `b, g, r = img[y, x]`]; });
+read1();
+LS.ask(el('ask1a'), { fields: [{ label: t('(ก) cyan = (R', '(a) cyan = (R'), ok: x => x === 0, w: 3.2 }, { label: 'G', ok: x => x === 255, w: 3.2 }, { label: 'B)', ok: x => x === 255, w: 3.2 }],
+  check: v => v[0] === 255 && !v[1] && !v[2] ? t('นั่นคือสีแดง cyan คือสีตรงข้ามของแดง = เขียว + น้ำเงิน', 'That is red; cyan is red\'s opposite, green + blue') : '' });
+LS.choose(el('ask1b'), { options: [t('กระจายทั่วลูกบาศก์', 'spread through the cube'), t('บนเส้นทแยงจากดำไปขาว (R = G = B)', 'on the diagonal from black to white (R = G = B)'), t('ที่มุมขาวมุมเดียว', 'at the white corner only')], answer: 1, labels: [t('(ข)', '(b)'), '', ''] });
+const put1 = k => { G3.home(S1.cam); S1.show = 'all'; sh1.set('all'); S1.sel = k === 2 ? [180, 12] : k === 3 && ORG ? ORG.litAt.slice() : null; c1 && c1.redraw(); p1.redraw(); read1(); code1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); }, steps: () => [
+  { why: t('<b>สามแกน</b>: R, G, B แต่ละแกน 0–255 มุมทั้งแปดคือดำ แดง เขียว น้ำเงิน เหลือง (แดง + เขียว) ม่วงแดง (แดง + น้ำเงิน) ฟ้าอมเขียว (เขียว + น้ำเงิน) และขาว จอภาพผสมแสงสามสีแบบบวก', '<b>Three axes</b>: R, G and B, each 0–255. The eight corners are black, red, green, blue, yellow (red + green), magenta (red + blue), cyan (green + blue) and white. A screen adds three lights together.'),
+    tex: '\\text{cyan} = \\text{green} + \\text{blue} = (0,\\ 255,\\ 255)' },
+  { why: t('<b>สีเทาอยู่บนเส้นทแยง</b>: เทาคือ R = G = B ถาดที่ได้แสงเต็มอยู่สูงบนเส้น (ราว 175) ส่วนในเงาอยู่ต่ำลงมาบนเส้นเดียวกัน (ราว 80) จุดที่ชี้คือถาดมุมซ้ายบน', '<b>The grays lie on the diagonal</b>: gray means R = G = B. The fully lit tray sits high on the line (about 175), the shadowed tray lower on the same line (about 80). The pointed pixel is the tray at the top left.') },
+  { why: t(`<b>เงาลากจุดเข้าหามุมดำ</b>: ชิ้นสีส้มที่ได้แสงเต็มคือ (${ORG.lit.join(', ')}) ชิ้นสีส้มในเงาคือ (${ORG.dark.join(', ')}) ทั้งสามค่าลดลงด้วยอัตราเดียวกันราว 45 % จุดจึงอยู่บนเส้นเดียวกันที่ลากจากมุมดำ (เส้นประสีส้ม) กล่องช่วงสีใน RGB ที่ครอบสีส้มที่สว่างจะไม่ครอบสีส้มในเงา`, `<b>A shadow drags a point towards black</b>: the lit orange part is (${ORG.lit.join(', ')}), the shadowed one (${ORG.dark.join(', ')}). All three fall by the same ratio, about 45 %, so both points lie on one line from the black corner (the orange dashed line). A colour box in RGB that holds the bright orange does not hold the dark one.`) } ],
+  answer: t('(ก) cyan = <b>(0, 255, 255)</b> · (ข) <b>บนเส้นทแยงจากดำไปขาว</b>: ถาดในแสงอยู่สูง ถาดในเงาอยู่ต่ำลงบนเส้นเดียวกัน', '(a) cyan = <b>(0, 255, 255)</b> · (b) <b>on the black–white diagonal</b>: the lit tray high on it, the shadowed tray lower on the same line') });
+
+/* ================= 2: the HSV cylinder ================= */
+const S2 = { sel: null, hsv: [100, 200, 220], step: 0, cam: { az: -60, el: 28, dist: 3.4, tgt: [0, 0, 0], fov: 30 } };
+const P2 = ([h, s, v]) => { const a = h * 2 * Math.PI / 180, r = 0.5 * s / 255; return [r * Math.cos(a), r * Math.sin(a), v / 255 - 0.5]; };
+let M2 = null;
+const build2 = () => { if (M2) return; const c3 = (h, s, v) => IP.rgb1(h, s, v).map(x => x / 255);
+  M2 = { side: G3.surf((u, w) => [0.5 * Math.cos(2 * Math.PI * u), 0.5 * Math.sin(2 * Math.PI * u), w - 0.5], 60, 6, (u, w) => c3(u * 180, 255, w * 255)),
+    top: G3.surf((u, w) => [0.5 * w * Math.cos(2 * Math.PI * u), 0.5 * w * Math.sin(2 * Math.PI * u), 0.5], 60, 6, (u, w) => c3(u * 180, w * 255, 255)),
+    axis: G3.cyl([0, 0, -0.5], [0, 0, 0.5], 0.008, [0.6, 0.6, 0.6], { caps: false, n: 6 }),
+    pts: G3.boxes(SAMP.map(q => dot(P2(q.hsv), 0.022, q.rgb.map(v => v / 255)))) }; };
+const c2 = GL ? IPW.stage(el('cv2c'), { aspect: 0.85, maxH: 340, minH: 220, draw: (c, W, H, st) => { build2(); const CC = C(), sel = S2.sel ? IP.hsv1(...pxAt(...S2.sel)) : null, mk = [];
+  if (sel) mk.push(G3.sphere(P2(sel), 0.05, pxAt(...S2.sel).map(v => v / 255), { n: 14, m: 8 })); mk.push(G3.box(P2(S2.hsv), [0.07, 0.07, 0.07], IP.rgb1(...S2.hsv).map(v => v / 255)));
+  const mm = G3.merge(mk), pj = IPW.gl(c, st, [{ m: M2.axis }, { m: M2.pts }, { m: mm }, { m: M2.side, a: 0.2 }, { m: M2.top, a: 0.3 }], narrow(S2.cam, W, H)); G3.free(mm);
+  [0, 30, 60, 90, 120, 150].forEach(h => { const a = h * Math.PI / 90; IPW.tag(c, pj, [0.58 * Math.cos(a), 0.58 * Math.sin(a), 0.5], `${h}`, { px: 11, col: CC.ink, dx: -8, dy: -8 }); });
+  IPW.tag(c, pj, [0, 0, 0.5], 'V = 255', { px: 11, col: CC.muted, dx: 8, dy: 6 }); IPW.tag(c, pj, [0, 0, -0.5], 'V = 0', { px: 11, col: CC.muted, dx: 6, dy: 4 });
+  if (sel) { const q = P2(sel); IPW.seg(c, pj, q, [q[0], q[1], -0.5], CC.accent2, 1.2, [3, 3]); IPW.seg(c, pj, [0, 0, q[2]], q, CC.accent2, 1.2, [3, 3]); IPW.tag(c, pj, q, `H ${sel[0]} · S ${sel[1]} · V ${sel[2]}`, { col: CC.accent2, dx: 10, dy: -22 }); }
+  if (S2.step === 3 && ORG) { const a = P2(IP.hsv1(...ORG.lit)), b = P2(IP.hsv1(...ORG.dark)); IPW.seg(c, pj, a, b, CC.warn, 2.4, [6, 4]); IPW.tag(c, pj, b, t('ส้มในเงา', 'orange in shadow'), { col: CC.warn, px: 11 }); }
+  IPW.chip(c, 6, 6, t('ทรงกระบอก HSV (H แบบ OpenCV)', 'the HSV cylinder (OpenCV H)'), { px: 11.5 }); } }) : null;
+if (GL) G3.orbit(el('cv2c'), S2.cam, () => c2.redraw()); else el('cv2c').parentElement.style.display = 'none';
+const p2 = picker(el('cv2p'), S2, { pick: () => { c2 && c2.redraw(); read2(); code2(); } });
+const sl2 = ['H', 'S', 'V'].map((k, j) => ui.slider(el('ctl2'), { id: 'm2' + k, label: k + (j ? '' : ' (OpenCV)'), min: 0, max: j ? 255 : 179, step: 1, value: S2.hsv[j], fmt: v => j ? String(v) : `${v} (${v * 2}°)`, oninput: v => { S2.hsv[j] = v; c2 && c2.redraw(); read2(); } }));
+const read2 = () => { const rgb = IP.rgb1(...S2.hsv); let s = `<div>${sw(rgb)}H, S, V = (${S2.hsv.join(', ')}) → R, G, B ≈ (${rgb.join(', ')}) · H ${t('บนวงล้อสี', 'on the wheel')} = ${S2.hsv[0] * 2}°</div>`;
+  if (S2.sel) { const p = pxAt(...S2.sel), q = IP.hsv1(...p); s += `<div>${sw(p)}(R, G, B) = (${p.join(', ')}) → <b>H, S, V = (${q.join(', ')})</b> · ${q[0] * 2}°</div>`; } el('ro2').innerHTML = s; };
+const code2 = IPW.code(el('code2'), () => { const s = S2.sel, q = s ? IP.hsv1(...pxAt(...s)) : null; return [`hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)   # H 0–179, S and V 0–255`, s ? `h, s, v = hsv[⟦${s[1]}⟧, ⟦${s[0]}⟧]   # ⟦${q[0]}⟧ ⟦${q[1]}⟧ ⟦${q[2]}⟧` : `h, s, v = hsv[y, x]`]; });
+read2();
+LS.ask(el('ask2'), { fields: [{ label: t('H ของเหลือง =', 'yellow H ='), ok: x => x === 30, w: 3.5 }, { label: t('H ของน้ำเงิน =', 'blue H ='), ok: x => x === 120, w: 3.5 }],
+  check: v => v[0] === 60 || v[1] === 240 ? t('นั่นคือองศา OpenCV เก็บ H ÷ 2 ให้พอดีกับ uint8 (0–255 เก็บ 360 ไม่ได้)', 'Those are degrees; OpenCV stores H ÷ 2 so it fits a uint8 (0–255 cannot hold 360)') : '' });
+const put2 = k => { G3.home(S2.cam); S2.hsv = k === 1 ? [30, 255, 255] : k === 2 ? [120, 255, 255] : k === 4 ? [178, 230, 210] : [100, 200, 220]; sl2.forEach((s, j) => s.set(S2.hsv[j]));
+  S2.sel = k === 3 && ORG ? ORG.darkAt.slice() : null; c2 && c2.redraw(); p2.redraw(); read2(); code2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) put2(k); }, steps: () => [
+  { why: t('<b>H คือมุมบนวงล้อสี</b>: แดง 0° เหลือง 60° เขียว 120° ฟ้าอมเขียว 180° น้ำเงิน 240° ม่วงแดง 300° ภาพ 8 บิตเก็บได้แค่ 0–255 OpenCV จึงเก็บครึ่งหนึ่งของมุม เหลืองจึงเป็น 30', '<b>H is the angle on the colour wheel</b>: red 0°, yellow 60°, green 120°, cyan 180°, blue 240°, magenta 300°. An 8-bit picture holds only 0–255, so OpenCV stores half the angle: yellow is 30.'),
+    tex: 'H_{\\text{OpenCV}} = \\frac{H^\\circ}{2}: \\quad \\text{yellow } \\frac{60}{2} = 30' },
+  { why: t('<b>น้ำเงิน</b>: 240° ÷ 2 = 120 ส่วน S บอกว่าสีสดแค่ไหน (0 = เทา, 255 = สดที่สุด) และ V คือค่าที่มากที่สุดของ R, G, B', '<b>Blue</b>: 240° ÷ 2 = 120. S says how vivid the colour is (0 = gray, 255 = fully vivid), and V is the largest of R, G, B.'),
+    tex: 'V = \\max(R, G, B), \\qquad S = 255\\,\\frac{V - \\min(R, G, B)}{V}' },
+  { why: t(`<b>เงาเปลี่ยนแค่ V</b>: ส้มในแสง H, S, V = (${IP.hsv1(...ORG.lit).join(', ')}) ส้มในเงา (${IP.hsv1(...ORG.dark).join(', ')}) H และ S แทบเท่าเดิม V เหลือราว 45 % ในทรงกระบอก สองจุดอยู่บนเส้นตั้งเดียวกัน (เส้นประสีส้ม) ช่วงสีใน HSV ที่กว้างทาง V จึงครอบได้ทั้งคู่`, `<b>A shadow changes only V</b>: orange in light is H, S, V = (${IP.hsv1(...ORG.lit).join(', ')}), in shadow (${IP.hsv1(...ORG.dark).join(', ')}). H and S barely move; V falls to about 45 %. In the cylinder the two points share one upright line (the orange dashed line), so an HSV range that is wide in V holds both.`) },
+  { why: t('<b>แดงอยู่ทั้งสองข้างของรอยต่อ</b>: H = 178 (แถบเลื่อน) อยู่ติดกับ H = 0 บนวงล้อ แต่เป็นตัวเลขที่ห่างกันที่สุด การเลือกสีแดงจึงต้องใช้สองช่วง (หน้า 3.2)', '<b>Red sits on both sides of the seam</b>: H = 178 (the slider) is next to H = 0 on the wheel but is the farthest number from it, so picking red needs two ranges (page 3.2).') } ],
+  answer: t('เหลือง H = <b>30</b>, น้ำเงิน H = <b>120</b> (องศา ÷ 2)', 'yellow H = <b>30</b>, blue H = <b>120</b> (degrees ÷ 2)') });
+
+/* ================= 3: CMY and YCrCb ================= */
+const LAB = CM.labeled(), S3 = { model: 'cmy', sub: 'none', f: 2, step: 0 }; let D3 = {};
+const MODELS = { rgb: { n: ['R', 'G', 'B'] }, cmy: { n: ['C', 'M', 'Y'] }, cmyk: { n: ['C', 'M', 'Y', 'K'] }, ycc: { n: ['Y', 'Cr', 'Cb'] }, hsv: { n: ['H', 'S', 'V'] } };
+const calc3 = () => { D3.planes = CM.planes(PIC, S3.model); D3.out = S3.sub === 'none' ? LAB : CM.subsample(LAB, S3.f, S3.sub); k3.redraw(); w3.redraw(); read3(); code3(); };
+const k3 = IPW.stage(el('cv3k'), { aspect: 0.2, maxH: 150, minH: 70, draw: (c, W, H) => { if (!D3.planes) return; const CC = C(), n = D3.planes.length, gap = 6, bw = (W - gap * (n - 1)) / n;
+  D3.planes.forEach((im, j) => { const B = IPW.fit(im.w, im.h, j * (bw + gap), 0, bw, H - 2); c.drawImage(IPW.canvasOf(im), B.x, B.y, B.w, B.h); IPW.chip(c, B.x + 3, B.y + 3, MODELS[S3.model].n[j], { px: 11 }); }); } });
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.62, maxH: 320, get: () => ({ a: LAB, b: D3.out, la: t('ต้นฉบับ', 'original'), lb: S3.sub === 'none' ? t('ต้นฉบับ', 'original') : `${S3.sub === 'chroma' ? 'Cr, Cb' : 'Y'} ${S3.f}×${S3.f}` }) });
+const ctl3 = el('ctl3');
+const mr3 = ui.radio(ctl3, Object.keys(MODELS).map(k => ({ id: 'mo-' + k, label: k === 'ycc' ? 'YCrCb' : k.toUpperCase(), on: k === S3.model })), id => { S3.model = id.slice(3); calc3(); });
+const sr3 = ui.radio(ctl3, [{ id: 'su-none', label: t('ไม่ลดความละเอียด', 'full resolution'), on: true }, { id: 'su-chroma', label: t('ลด Cr, Cb (สี)', 'coarse Cr, Cb (colour)') }, { id: 'su-luma', label: t('ลด Y (ความสว่าง)', 'coarse Y (brightness)') }], id => { S3.sub = id.slice(3); calc3(); });
+ctl3.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const sf3 = ui.slider(ctl3, { id: 'sf3', label: t('ขนาดบล็อก f', 'block size f'), min: 1, max: 8, step: 1, value: S3.f, fmt: v => `${v} × ${v}`, oninput: v => { S3.f = v; calc3(); } });
+const read3 = () => { const yE = S3.sub === 'none' ? 0 : CM.yErr(LAB, D3.out), bpp = S3.sub === 'none' ? 3 : S3.sub === 'chroma' ? CM.bytesPerPixel(S3.f) : 2 + 1 / (S3.f * S3.f);
+  el('ro3').innerHTML = `<div>${t('ความสว่าง Y เปลี่ยนเฉลี่ย', 'mean change of the brightness Y')} <b>${yE.toFixed(2)}</b> ${t('ระดับ', 'levels')} · ${t('ข้อมูลที่เก็บ', 'data kept')} <b>${bpp.toFixed(2)}</b> ${t('ไบต์ต่อพิกเซล (เต็มคือ 3)', 'bytes per pixel (full is 3)')}</div>` +
+    `<div>${sw([255, 0, 0])}${t('แดง', 'red')} (255, 0, 0) → CMY (${CM.cmy([255, 0, 0]).join(', ')}) · YCrCb (${IP.ycc1(255, 0, 0).join(', ')}) · HSV (${IP.hsv1(255, 0, 0).join(', ')})</div>`; };
+const code3 = IPW.code(el('code3'), () => S3.model === 'cmy' || S3.model === 'cmyk' ? [`cmy = 255 - img   # ${t('หมึก C, M, Y (ช่อง B,G,R กลับเป็น Y,M,C)', 'inks: the B, G, R channels become Y, M, C')}`] :
+  S3.model === 'ycc' ? [`ycc = cv.cvtColor(img, cv.COLOR_BGR2YCrCb)`, `Y, Cr, Cb = cv.split(ycc)`] : S3.model === 'hsv' ? [`hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)`] : [`b, g, r = cv.split(img)`]);
+calc3();
+LS.ask(el('ask3a'), { fields: [{ label: '(a) C =', ok: x => x === 0, w: 3.2 }, { label: 'M =', ok: x => x === 255, w: 3.2 }, { label: 'Y =', ok: x => x === 255, w: 3.2 }],
+  check: v => v[0] === 255 && !v[1] && !v[2] ? t('หมึกลบสีออกจากกระดาษขาว: แดงต้องลบเขียวและน้ำเงินออก จึงใช้ M และ Y เต็ม', 'Inks take colour away from white paper: red needs green and blue removed, so full M and Y') : '' });
+LS.choose(el('ask3b'), { options: [t('Cr, Cb มีข้อมูลน้อยกว่า Y', 'Cr and Cb hold less data than Y'), t('ตาคนเห็นรายละเอียดของความสว่างได้ดีกว่ารายละเอียดของสีมาก', 'the eye sees detail in brightness far better than detail in colour'), t('JPEG ไม่ได้ลดอะไรเลย', 'JPEG reduces nothing')], answer: 1, labels: [t('(ข)', '(b)'), '', ''] });
+const put3 = k => { S3.model = ['cmy', 'cmy', 'cmyk', 'ycc', 'ycc', 'hsv'][k] || 'cmy'; mr3.set('mo-' + S3.model); S3.sub = k === 4 ? 'chroma' : k === 5 ? 'luma' : 'none'; if (k >= 4) { S3.sub = k === 4 ? 'chroma' : 'luma'; S3.f = 4; sf3.set(4); } else { S3.f = 2; sf3.set(2); }
+  if (k === 5) { S3.model = 'ycc'; mr3.set('mo-ycc'); } sr3.set('su-' + S3.sub); calc3(); };
+const e4 = { c: CM.yErr(LAB, CM.subsample(LAB, 4, 'chroma')), l: CM.yErr(LAB, CM.subsample(LAB, 4, 'luma')) };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: [
+  { why: t('<b>CMY คือหมึก</b>: จอเริ่มจากดำแล้วบวกแสง กระดาษเริ่มจากขาวแล้วหมึก<b>ลบ</b>แสงออก หมึก cyan ดูดแดง magenta ดูดเขียว yellow ดูดน้ำเงิน สีแดงจึงพิมพ์ด้วย M กับ Y เต็มที่และไม่มี C (ช่อง C ดำ = หมึกมากในแถวบน)', '<b>CMY is ink</b>: a screen starts black and adds light; paper starts white and ink <b>takes light away</b>. Cyan ink absorbs red, magenta green, yellow blue, so red is printed with full M and Y and no C (in the top row, dark = a lot of ink).'),
+    tex: '(C, M, Y) = (255 - R,\\ 255 - G,\\ 255 - B) = (0,\\ 255,\\ 255)' },
+  { why: t('<b>CMYK</b>: ส่วนที่สามหมึกมีเท่ากันคือสีเทาหรือดำ พิมพ์ด้วยหมึกดำ K แทนจะประหยัดหมึกสีและได้ดำที่เข้มกว่า ถาดสีเทาจึงไปอยู่ในช่อง K เกือบทั้งหมด', '<b>CMYK</b>: the part the three inks share is gray or black; printing it with black ink K saves colour ink and gives a deeper black. The gray tray goes almost entirely into K.'),
+    tex: 'K = \\min(C, M, Y), \\qquad (C, M, Y) \\leftarrow (C - K,\\ M - K,\\ Y - K)' },
+  { why: t('<b>YCrCb</b>: Y คือความสว่างสูตรเดียวกับภาพเทา Cr และ Cb คือแดงและน้ำเงินลบความสว่างออก (บวก 128 ให้เป็นบวก) ในแถวบน ช่อง Y เห็นรายละเอียดทั้งหมด ช่อง Cr, Cb เป็นแค่ก้อนสีเรียบ ๆ', '<b>YCrCb</b>: Y is the brightness, the same formula as gray; Cr and Cb are red and blue with the brightness taken out (plus 128 to keep them positive). In the top row the Y plane holds all the detail; Cr and Cb are smooth patches.'),
+    tex: '\\begin{aligned} Y &= 0.299R + 0.587G + 0.114B \\\\ C_r &= 0.713(R - Y) + 128, \\quad C_b = 0.564(B - Y) + 128 \\end{aligned}' },
+  { why: t(`<b>เก็บสีหยาบ</b>: ให้ Cr, Cb หนึ่งค่าต่อบล็อก 4 × 4 ความสว่างแทบไม่เปลี่ยน (เฉลี่ย ${e4.c.toFixed(2)} ระดับ) ตัวหนังสือเล็กยังคม เหลือข้อมูล 1.13 ไบต์ต่อพิกเซลจาก 3 นี่คือคำตอบของ (ข): JPEG แบบ 4:2:0 ทำแบบนี้ที่บล็อก 2 × 2`, `<b>Keep colour coarse</b>: one Cr, Cb value per 4 × 4 block hardly changes the brightness (${e4.c.toFixed(2)} levels on average); the small print stays sharp, and the data drops to 1.13 bytes per pixel from 3. That answers (b): JPEG's 4:2:0 does this with 2 × 2 blocks.`) },
+  { why: t(`<b>เทียบ: เก็บ Y หยาบแทน</b> ที่บล็อก 4 × 4 เท่ากัน ความสว่างเปลี่ยนเฉลี่ย ${e4.l.toFixed(2)} ระดับ ตัวหนังสือเล็กเบลอจนอ่านไม่ออก ตาเห็นรายละเอียดในความสว่าง ไม่ใช่ในสี`, `<b>Compare: keep Y coarse instead</b>, with the same 4 × 4 blocks: the brightness changes by ${e4.l.toFixed(2)} levels on average and the small print blurs beyond reading. The eye sees detail in brightness, not in colour.`) } ],
+  answer: t('(ก) C = <b>0</b>, M = <b>255</b>, Y = <b>255</b> · (ข) <b>ตาเห็นรายละเอียดของความสว่างได้ดีกว่าของสีมาก</b> จึงเก็บ Cr, Cb หยาบได้โดยไม่เห็นความต่าง', '(a) C = <b>0</b>, M = <b>255</b>, Y = <b>255</b> · (b) <b>the eye sees brightness detail far better than colour detail</b>, so Cr and Cb can be kept coarse unnoticed') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

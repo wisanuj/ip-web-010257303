@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Image Processing — Roadmap">การประมวลผลภาพ — แผนที่การเรียน</title>
+<meta name="description" content="แผนที่การเรียนวิชาการประมวลผลภาพ หน้าโต้ตอบที่ประมวลผลภาพจริงในเบราว์เซอร์ ตามด้วยโค้ด Python และ OpenCV">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script>
+<script src="assets/shell.js?v=8"></script>
+<style>.proto{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em;background:color-mix(in srgb,var(--warn) 18%,var(--panel));color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));text-transform:none}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar" id="mc-top"></header>
+  <div class="kicker"><span data-l="th">010257303 การประมวลผลภาพขั้นสูง · Advanced Image Processing</span><span data-l="en">010257303 Advanced Image Processing</span><span class="proto" data-l="th">ต้นแบบ</span><span class="proto" data-l="en">prototype</span></div>
+  <h1 data-l="th">แผนที่การเรียนการประมวลผลภาพ <span class="en">Image Processing Roadmap — every picture on screen is processed live in your browser</span></h1>
+  <h1 data-l="en">Image Processing Roadmap <span class="en">Every picture on screen is processed live in your browser</span></h1>
+  <p class="lede sub" data-l="th">สื่อการเรียนแบบโต้ตอบ: ทุกภาพในหน้าเว็บผ่านการประมวลผลจริงในเบราว์เซอร์ตามกฎเดียวกับ OpenCV เลื่อนค่าแล้วเห็นผลทันที พร้อมบรรทัดโค้ด Python ที่ตรงกับค่าที่เลือก นำไปรันใน Jupyter หรือ Colab ได้เลย ใช้ภาพของตัวเองได้ทุกหน้า (ไม่มีการส่งภาพออกจากเครื่อง) ตอนนี้พร้อมบทที่ 1 (machine vision), 2 (พื้นฐานภาพดิจิทัล), 3 (สีและเรขาคณิต) และ 5 (threshold) รวม 15 หน้า ส่วนบทอื่นเป็นแผนตาม outline</p>
+  <p class="lede sub" data-l="en">Interactive lessons: every picture on these pages is really processed in your browser, by the same rules as OpenCV. Move a value and see the result at once, next to the line of Python that does the same, ready for Jupyter or Colab. Every page takes your own pictures too (nothing leaves your computer). Chapters 1 (machine vision), 2 (digital image fundamentals), 3 (colour and geometry) and 5 (thresholding) are ready, 15 pages; the other chapters are the planned outline.</p>
+
+  <div class="progress">
+    <div class="prow"><span><span data-l="th">ความคืบหน้า:</span><span data-l="en">Progress:</span> <b id="pCount">0 / 15</b> &nbsp;·&nbsp; <a id="pNext" href="#"></a></span><button id="pReset" type="button"><span data-l="th">ล้างความคืบหน้า</span><span data-l="en">Reset progress</span></button></div>
+    <div class="bar"><div class="fill" id="pFill"></div></div>
+  </div>
+
+  <div class="howto" data-l="th"><b>ทุกหน้าใช้รูปแบบเดียวกัน:</b> ภาพจำลองหนึ่งชุดต่อหนึ่งโจทย์ (ลากภาพสามมิติเพื่อหมุน ชี้ภาพเพื่อดูค่าพิกเซลในแว่นขยาย ลากเส้นแบ่งเพื่อเทียบก่อน/หลัง) กล่อง "ลองตอบก่อน" แล้วเปิดเฉลยทีละขั้นด้วยปุ่ม ภาพจำลองเปลี่ยนตามขั้นที่เปิด กลับมาหน้านี้ หน้าที่เปิดแล้วจะมีเครื่องหมาย (เก็บในเบราว์เซอร์นี้)</div>
+  <div class="howto" data-l="en"><b>Every page works the same way:</b> one simulation per problem (drag the 3-D view to turn it, point at a picture to read its pixels in a magnifier, drag the divider to compare before and after), a "try first" box, then the solution opened step by step, with the simulation following the open step. Back on this page, visited pages are ticked (saved in this browser).</div>
+
+  <div class="road" id="road"></div>
+
+  <footer data-l="th">วิชาการประมวลผลภาพ (สไลด์เดิม: 010257303 Advanced Image Processing) · ตำราหลัก: Gonzalez &amp; Woods, <i>Digital Image Processing</i>, 4th ed. · โค้ดตัวอย่าง: Python + OpenCV · <a href="tests.html">ชุดทดสอบตัวเลข</a></footer>
+  <footer data-l="en">Image Processing course (old slides: 010257303 Advanced Image Processing) · Main textbook: Gonzalez &amp; Woods, <i>Digital Image Processing</i>, 4th ed. · Code: Python + OpenCV · <a href="tests.html">numeric tests</a></footer>
+</div>
+<script>
+(function(){
+  const road=document.getElementById('road'), stops=window.STOPS, stages=window.STAGES, L=MC.lang, pick=(th,en)=>MC.t(th,en);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const typeName={read:pick('หน้าอ่าน','Reading'),sim:pick('หน้าโต้ตอบ','Interactive'),soon:pick('ตามแผน','Planned')};
+  let html='', last=null;
+  for(const s of stops){
+    if(s.stage!==last){ last=s.stage; const st=stages[s.stage], live=stops.some(x=>x.stage===s.stage&&!x.soon), pin=st.pin||'·';
+      html+=`<div class="milestone s${s.stage}${live?'':' soon'}"><div class="pin"${pin.length>2?' style="font-size:13px"':''}>${pin}</div><h2>${esc(pick(st.title,st.title_en))}</h2><p>${esc(pick(st.blurb,st.blurb_en))}</p></div>`; }
+    const main=L==='en'?s.en:s.title, sub=L==='en'?'':s.en;
+    if(s.soon){ html+=`<div class="node soon"><div class="dot"><span>${s.ch}</span></div><div class="stop"><div class="head"><span class="step">${pick('บทที่','Chapter')} ${s.ch}</span><span class="type soon">${typeName.soon}</span></div>
+        <h3>${esc(main)}<span class="en">${esc(sub)}</span></h3><p>${esc(pick(s.blurb,s.blurb_en))}</p></div></div>`; continue; }
+    const tags=pick(s.tags,s.tags_en)||s.tags;
+    html+=`<div class="node s${s.stage} ${s.type}" data-page="${s.file}"><div class="dot"><span>${s.step}</span></div>
+      <a class="stop" href="${s.file}"><span class="arrow">→</span><div class="head"><span class="step">${pick('หน้า','Page')} ${s.step}</span><span class="type ${s.type}">${typeName[s.type]}</span></div>
+      <h3>${esc(main)}<span class="en">${esc(sub)}</span></h3><p>${esc(pick(s.blurb,s.blurb_en))}</p>
+      <div class="goal"><b>${pick('จะทำได้:','You will be able to:')}</b> ${esc(pick(s.outcome,s.outcome_en))}</div>
+      <div class="topics">${esc(pick(s.book,s.book_en))}</div><div class="tags">${tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></a></div>`; }
+  road.innerHTML=html;
+  const nodes=[...road.querySelectorAll('.node[data-page]')];
+  function paint(){ const v=MC.visited(); let n=0; nodes.forEach(el=>{ const d=!!v[el.dataset.page]; el.classList.toggle('visited',d); if(d) n++; });
+    document.getElementById('pCount').textContent=`${n} / ${nodes.length}`; document.getElementById('pFill').style.width=Math.round(100*n/nodes.length)+'%';
+    const next=nodes.find(el=>!v[el.dataset.page]), nx=document.getElementById('pNext');
+    if(next){ nx.innerHTML=pick('หน้าต่อไป: ','Next up: ')+'<b>'+esc(next.querySelector('h3').childNodes[0].textContent)+'</b>'; nx.href=next.querySelector('a.stop').getAttribute('href'); } else { nx.innerHTML='<b>'+pick('เปิดครบทุกหน้าที่พร้อมแล้ว','All ready pages visited')+'</b>'; nx.removeAttribute('href'); } }
+  nodes.forEach(el=>el.querySelector('a.stop').addEventListener('click',()=>MC.markVisited(el.dataset.page)));
+  document.getElementById('pReset').addEventListener('click',()=>{ MC.resetVisited(); paint(); }); paint();
+})();
+</script>
+</body>
+</html>

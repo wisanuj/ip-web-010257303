@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="3.4 — Perspective transform: straightening a tilted view">3.4 — Perspective transform: ทำให้ภาพเอียงกลับมาตรง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch3_4.js?v=8"></script>
+<style>
+/* page 3.4: the live 3 × 3 matrix, and the canvases whose handles are dragged */
+table.hm{border-collapse:collapse;font:500 13.5px "IBM Plex Mono",monospace;margin:2px 0}
+table.hm td{padding:1px 8px;text-align:right;border-left:2px solid var(--line);border-right:2px solid var(--line)}
+table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
+.hrow{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.sim canvas.drag{cursor:crosshair;touch-action:none}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Perspective transform: ทำให้ภาพเอียงกลับมาตรง <span class="en">Perspective transform — straightening a tilted view</span></h1>
+<h1 data-l="en">Perspective transform <span class="en">Straightening a tilted view</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 430 220" role="img" aria-label="a label seen at an angle is a quadrilateral; its four corners, matched to the four corners of a rectangle, give the 3 by 3 matrix H that straightens it">
+      <defs><marker id="a34" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent2)"/></marker></defs>
+      <rect x="6" y="20" width="190" height="170" rx="8" fill="var(--panel2)" stroke="var(--line)"/>
+      <polygon points="62,52 158,66 176,160 30,150" fill="#f6f6f0" stroke="#28282e" stroke-width="2"/>
+      <polygon points="66,57 155,70 158,84 62,73" fill="#c62630"/>
+      <g stroke="#28282e" stroke-width="2"><line x1="60" y1="95" x2="120" y2="100"/><line x1="58" y1="110" x2="128" y2="115"/></g>
+      <g stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 4" fill="none"><line x1="30" y1="150" x2="74" y2="0"/><line x1="176" y1="160" x2="139" y2="0"/></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" font-weight="700" fill="var(--accent2)">
+        <circle cx="62" cy="52" r="5"/><circle cx="158" cy="66" r="5"/><circle cx="176" cy="160" r="5"/><circle cx="30" cy="150" r="5"/>
+        <text x="52" y="46">1</text><text x="162" y="62">2</text><text x="180" y="174">3</text><text x="16" y="164">4</text></g>
+      <line x1="206" y1="104" x2="246" y2="104" stroke="var(--accent2)" stroke-width="2.4" marker-end="url(#a34)"/>
+      <text x="226" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="600" fill="var(--accent2)">H</text>
+      <text x="226" y="124" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)">3 × 3</text>
+      <rect x="254" y="48" width="168" height="105" fill="#f6f6f0" stroke="#28282e" stroke-width="2"/><rect x="259" y="53" width="158" height="18" fill="#c62630"/>
+      <g stroke="#28282e" stroke-width="2"><line x1="268" y1="90" x2="330" y2="90"/><line x1="268" y1="106" x2="340" y2="106"/></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" font-weight="700" fill="var(--accent2)"><circle cx="254" cy="48" r="5"/><circle cx="422" cy="48" r="5"/><circle cx="422" cy="153" r="5"/><circle cx="254" cy="153" r="5"/></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" fill="var(--ink)">
+        <text x="101" y="208" text-anchor="middle" data-l="th">ภาพถ่าย: ฉลากเอียง ขอบที่ขนานกันกลับลู่เข้าหากัน</text><text x="101" y="208" text-anchor="middle" data-l="en">photo: the label tilts, parallel edges converge</text>
+        <text x="338" y="176" text-anchor="middle" data-l="th">ผลลัพธ์: สี่เหลี่ยมผืนผ้าตรง</text><text x="338" y="176" text-anchor="middle" data-l="en">result: a straight rectangle</text>
+        <text x="338" y="194" text-anchor="middle" font-size="11" fill="var(--muted)" data-l="th">4 คู่จุด → 8 สมการ → 8 ตัวไม่รู้</text><text x="338" y="194" text-anchor="middle" font-size="11" fill="var(--muted)" data-l="en">4 point pairs → 8 equations → 8 unknowns</text></g>
+    </svg>
+    <figcaption data-l="th">ฉลากสี่เหลี่ยมผืนผ้าที่ถ่ายจากมุมเอียงกลายเป็นสี่เหลี่ยมใด ๆ จับคู่มุมทั้งสี่ (1–4) กับมุมของสี่เหลี่ยมผืนผ้าที่ต้องการ ได้เมทริกซ์ 3 × 3 ชื่อ H ที่ดึงภาพกลับมาตรง</figcaption>
+    <figcaption data-l="en">A rectangular label photographed at an angle becomes a general quadrilateral. Matching its four corners (1–4) with the corners of the wanted rectangle gives a 3 × 3 matrix H that pulls the picture straight.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">กล้องในงานจริงมักติดตั้งได้ไม่ตั้งฉากกับชิ้นงาน: ติดเอียงข้างสายพาน ถ่ายฉลากบนกล่องจากมุมหนึ่ง หรือถ่ายเอกสารบนโต๊ะด้วยมือถือ ของที่เป็นสี่เหลี่ยมผืนผ้าจึงปรากฏเป็นสี่เหลี่ยมคางหมูเบี้ยว ๆ ขอบที่ไกลกล้องดูสั้นกว่า และเส้นที่ขนานกันจริงกลับ<b>ลู่เข้าหาจุดเดียวกัน</b> (vanishing point)</p>
+    <p class="sub" data-l="th">หน้านี้ใช้ <b>perspective transform</b> (homography) ซึ่งเป็นเมทริกซ์ 3 × 3 ที่ดึงภาพกลับมาตรง หาได้จากจุดเพียงสี่คู่ แล้วดูว่าทำไม affine ในหน้า 3.3 ทำแบบเดียวกันไม่ได้ และใช้ภาพมุมบนที่ได้ไปวัดขนาดจริงเป็นมิลลิเมตร ภาพทุกภาพสร้างจากแบบจำลองกล้องรูเข็ม จึงรู้คำตอบที่ถูกเสมอ</p>
+    <p class="sub" data-l="en">Cameras in real jobs are seldom square to the work: mounted at an angle beside a belt, aimed at a label on a box from one side, or a phone held over a document on a desk. Rectangles then look like skewed quadrilaterals: the far edge is shorter, and lines that are parallel in reality <b>converge towards one point</b> (a vanishing point).</p>
+    <p class="sub" data-l="en">This page uses the <b>perspective transform</b> (homography), a 3 × 3 matrix that pulls the picture straight and needs only four point pairs; shows why the affine transform of page 3.3 cannot do the same; and uses the resulting top-down view to measure real sizes in millimetres. Every picture is made by a pinhole-camera model, so the right answer is always known.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>Homography</b>: \(\;x' = \dfrac{h_{11}x + h_{12}y + h_{13}}{h_{31}x + h_{32}y + 1},\;\; y' = \dfrac{h_{21}x + h_{22}y + h_{23}}{h_{31}x + h_{32}y + 1}\;\) เมทริกซ์ 3 × 3 ที่กำหนด \(h_{33} = 1\) มีตัวไม่รู้ 8 ตัว จุดหนึ่งคู่ให้ 2 สมการ จึงต้องใช้ <b>4 คู่</b> (และห้ามมีสามจุดอยู่บนเส้นตรงเดียวกัน)</li>
+  <li>OpenCV: <code>H = cv.getPerspectiveTransform(src, dst)</code> (จุดเป็น <code>np.float32</code> ขนาด 4 × 2 ลำดับมุมของ src กับ dst ต้องตรงกัน) แล้ว <code>out = cv.warpPerspective(img, H, (กว้าง, สูง))</code> ซึ่งทุกพิกเซลของผลลัพธ์มองย้อนกลับผ่าน \(H^{-1}\) แบบเดียวกับหน้า 3.3</li>
+  <li><b>Affine ไม่พอ</b>: affine (3 คู่จุด) รักษาเส้นขนานให้ขนานเสมอ แต่ในภาพที่กล้องเอียง ขอบที่ขนานกันลู่เข้าหากัน affine จึงเหลือความเบ้ ตัวหารด้วย \(h_{31}x + h_{32}y + 1\) ของ perspective คือส่วนที่ย่อของที่อยู่ไกลกล้อง เมื่อกล้องมองตรงลงมา affine ก็พอ</li>
+  <li><b>วัดจากภาพมุมบน</b>: แผ่นอ้างอิงขนาดรู้ค่า เช่น 200 × 100 mm ให้มุมสี่มุม ภาพที่ได้มีมาตราส่วนเดียวกันทั้งระนาบ (mm ต่อพิกเซล) แต่แก้ได้เฉพาะสิ่งที่อยู่บน<b>ระนาบเดียวกัน</b> ของที่สูงจากระนาบยังเพี้ยน ถ้ามีจุดมากกว่าสี่จุดใช้ <code>cv.findHomography</code></li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Homography</b>: \(\;x' = \dfrac{h_{11}x + h_{12}y + h_{13}}{h_{31}x + h_{32}y + 1},\;\; y' = \dfrac{h_{21}x + h_{22}y + h_{23}}{h_{31}x + h_{32}y + 1}\;\). With \(h_{33} = 1\) the 3 × 3 matrix has 8 unknowns; one point pair gives 2 equations, so <b>4 pairs</b> are needed (no three of the points on one line).</li>
+  <li>OpenCV: <code>H = cv.getPerspectiveTransform(src, dst)</code> (points as <code>np.float32</code>, 4 × 2, the corners of src and dst in the same order), then <code>out = cv.warpPerspective(img, H, (width, height))</code>, where every output pixel looks back through \(H^{-1}\), as on page 3.3.</li>
+  <li><b>Affine is not enough</b>: an affine map (3 point pairs) keeps parallel lines parallel, but a tilted camera makes parallel edges converge, so affine leaves a taper. The division by \(h_{31}x + h_{32}y + 1\) is what shrinks the far side. When the camera looks straight down, affine is enough.</li>
+  <li><b>Measuring from a top-down view</b>: a reference of known size, e.g. a 200 × 100 mm sheet, gives four corners; the result has one scale (mm per pixel) over the whole plane, but only things <b>on that plane</b> are corrected; anything standing above it stays distorted. With more than four points use <code>cv.findHomography</code>.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ดึงฉลากเอียงให้ตรง</a><a href="#ex2"><b>2</b>ทำไม affine ไม่พอ</a><a href="#ex3"><b>3</b>ภาพมุมบนสำหรับวัดขนาด</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Straighten a tilted label</a><a href="#ex2"><b>2</b>Why affine is not enough</a><a href="#ex3"><b>3</b>A top-down view for measuring</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ดึงฉลากที่ถ่ายเอียงให้ตรง</h2><h2 data-l="en">Straighten a label photographed at an angle</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 (image registration, control points) · ลากจุด 1–4 ไปวางบนมุมของฉลาก · ชี้หรือแตะภาพขวาเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 2.6 (image registration, control points) · drag points 1–4 onto the label's corners · point at or tap the right picture to read values</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv1p" class="drag"></canvas><div class="vcap" data-l="th">ภาพถ่าย 360 × 240 · ลากจุด 1 บนซ้าย, 2 บนขวา, 3 ล่างขวา, 4 ล่างซ้าย</div><div class="vcap" data-l="en">The photo, 360 × 240 · drag 1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left</div></div>
+        <div><canvas id="cv1w"></canvas><div class="vcap" data-l="th">ซ้ายของเส้น: ผลที่ได้ 240 × 150 · ขวา: ฉลากจริง (ไว้เทียบ)</div><div class="vcap" data-l="en">Left of the line: the result, 240 × 150 · right: the real label (for comparison)</div></div></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">ฉลากจริงขนาด 120 × 75 mm (ภาพ 240 × 150 พิกเซล) วางบนโต๊ะไม้ กล้องเอียง 45° จากแนวดิ่งและหมุน 15° ภาพถ่ายคำนวณจากแบบจำลองกล้องรูเข็ม เมื่อจุดทั้งสี่ตรงมุมของฉลาก ผลที่ได้จะเรียงตัวกับฉลากจริง (ความคมลดลงเพราะด้านไกลของฉลากในภาพถ่ายมีพิกเซลน้อยกว่า)</div>
+      <div class="simnote" data-l="en">The real label is 120 × 75 mm (a 240 × 150 pixel picture) on a wooden desk; the camera is tilted 45° from vertical and turned 15°. The photo comes from a pinhole-camera model. With the four points on the label's corners the result lines up with the real label (it is softer, because the far side of the label has fewer pixels in the photo).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ต้องการอ่านฉลากที่ถ่ายเอียงให้เหมือนถ่ายตรง ด้วย <code>cv.getPerspectiveTransform</code> และ <code>cv.warpPerspective</code> <b>(ก)</b> ต้องใช้จุดในภาพกับจุดปลายทางกี่คู่ <b>(ข)</b> เมทริกซ์ที่ได้มีตัวไม่รู้กี่ตัว</div>
+        <div data-l="en">We want to read a label photographed at an angle as if shot straight on, with <code>cv.getPerspectiveTransform</code> and <code>cv.warpPerspective</code>. <b>(a)</b> How many pairs of photo point and destination point are needed? <b>(b)</b> How many unknowns does the matrix have?</div></div>
+      <div id="code1"></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทำไม affine (3 จุด) ไม่พอ</h2><h2 data-l="en">Why affine (3 points) is not enough</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 · หน้า 3.3 (affine) · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Gonzalez 4e section 2.6 · page 3.3 (affine) · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv2s" class="grab"></canvas></div>
+      <div class="views"><div><canvas id="cv2p"></canvas><div class="vcap" data-l="th">ภาพถ่าย: เส้นประฟ้าต่อขอบซ้ายและขวาของฉลากจนพบกัน</div><div class="vcap" data-l="en">Photo: blue dashes extend the label's left and right edges until they meet</div></div>
+        <div><canvas id="cv2o"></canvas><div class="vcap" data-l="th">ผลลัพธ์: กรอบประชมพู = ตำแหน่งที่ควรเป็น · จุดแดง = มุมที่ 3 ไปตกจริง</div><div class="vcap" data-l="en">Result: pink dashed frame = where it should be · red dot = where corner 3 really went</div></div></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
+      <div class="simnote" data-l="th">ภาพสามมิติ: กล้อง (สีน้ำเงิน) มองฉลากบนโต๊ะ เส้นประชมพูคือแนวสายตาไปยังมุมทั้งสี่ เส้นฟ้าคือขอบซ้ายและขวาของฉลากต่อยาวออกไป ซึ่ง<b>ขนานกัน</b>บนโต๊ะจริง เลื่อนมุมเอียงของกล้องแล้วดูว่าในภาพถ่ายเส้นทั้งสองเริ่มลู่เข้าหากันเมื่อใด</div>
+      <div class="simnote" data-l="en">3-D view: the camera (blue) looks at the label on the desk; pink dashes are the lines of sight to the four corners; blue lines are the label's left and right edges extended, <b>parallel</b> on the real desk. Move the camera tilt and watch when they start to converge in the photo.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ใช้ภาพถ่ายฉลากเดิม แต่คราวนี้ใช้แค่สามมุม (1, 2, 4) กับ <code>cv.getAffineTransform</code> และ <code>cv.warpAffine</code> ผลออกมาเบี้ยว ทำไม affine จึงดึงฉลากให้ตรงไม่ได้ และเมื่อใด affine จึงพอ</div>
+        <div data-l="en">The same label photo, but now only three corners (1, 2, 4) with <code>cv.getAffineTransform</code> and <code>cv.warpAffine</code>: the result is skewed. Why can affine not straighten the label, and when is affine enough?</div></div>
+      <div id="code2"></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ภาพมุมบนสำหรับวัดขนาดจริง</h2><h2 data-l="en">A top-down view for measuring real sizes</h2>
+    <div class="src" data-l="th">หน้า 1.3 (mm ต่อพิกเซล) · บทที่ 12 (การวัด) · ลากจุด 1–4 บนภาพซ้าย และจุด A, B บนภาพขวา</div><div class="src" data-l="en">Page 1.3 (mm per pixel) · chapter 12 (measuring) · drag points 1–4 on the left picture and A, B on the right one</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv3p" class="drag"></canvas><div class="vcap" data-l="th">ภาพถ่ายเอียง 400 × 260: แผ่นอ้างอิง 200 × 100 mm แท่งเหล็ก และแหวนรอง</div><div class="vcap" data-l="en">The tilted photo, 400 × 260: a 200 × 100 mm reference sheet, a steel rod and a washer</div></div>
+        <div><canvas id="cv3t" class="drag"></canvas><div class="vcap" data-l="th">ภาพมุมบน: ลากจุด A และ B ไปที่ปลายแท่งเหล็ก</div><div class="vcap" data-l="en">Top-down view: drag A and B to the ends of the rod</div></div></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div>
+      <div class="simnote" data-l="th">กล้องเอียง 42° จากแนวดิ่ง ระยะ 520 mm แท่งเหล็กวางเลยแผ่นอ้างอิงออกไปด้านไกล แหวนรองกลมวางบนแผ่น ภาพมุมบนครอบคลุมโต๊ะ 260 × 220 mm</div>
+      <div class="simnote" data-l="en">The camera is tilted 42° from vertical, 520 mm away. The rod lies beyond the reference sheet, on the far side; the round washer lies on the sheet. The top-down view covers 260 × 220 mm of table.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องเอียงถ่ายโต๊ะที่มีแผ่นอ้างอิงขนาด 200 × 100 mm ต้องการวัดความยาวของแท่งเหล็กที่วางบนโต๊ะ: แปลงภาพเป็นมุมบนที่ 0.5 mm ต่อพิกเซลจากมุมทั้งสี่ของแผ่น แล้ววัดระยะระหว่างปลายแท่ง แท่งเหล็กยาวกี่มิลลิเมตร</div>
+        <div data-l="en">A tilted camera photographs a table with a 200 × 100 mm reference sheet; we want the length of a steel rod lying on the table. Map the picture to a top-down view at 0.5 mm per pixel from the sheet's four corners, then measure between the rod's ends. How long is the rod in millimetres?</div></div>
+      <div id="code3"></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>บทที่ 3 จบที่นี่ <a href="ch3_3_affine.html">หน้า 3.3</a> มีการแปลงแบบ affine และ interpolation ที่ <code>cv.warpPerspective</code> ใช้อยู่เบื้องหลัง การวัดขนาดจากภาพไบนารี (พื้นที่ ความยาว เส้นรอบรูป) อยู่ในบทที่ 12 และการหาคู่จุดอัตโนมัติจากลักษณะเด่นของภาพ (SIFT/ORB กับ <code>cv.findHomography</code>) อยู่ในบทที่ 13 บทถัดไปคือบทที่ 4 การแปลงความเข้มและ histogram</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Chapter 3 ends here. <a href="ch3_3_affine.html">Page 3.3</a> has the affine transform and the interpolation that <code>cv.warpPerspective</code> uses underneath. Measuring sizes from binary pictures (area, length, perimeter) is chapter 12, and finding point pairs automatically from image features (SIFT/ORB with <code>cv.findHomography</code>) is chapter 13. The next chapter is 4, intensity transforms and histograms.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), P = CH3.persp;
+const narrow = (cam, W, H, base = 0.56) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const f1 = (x, n = 1) => (+x).toFixed(n), pt = p => `(${f1(p[0])}, ${f1(p[1])})`, NAMES = ['1', '2', '3', '4'];
+const z0 = v => Math.abs(v) < 1e-9 ? 0 : v;   /* round-off such as 1e−17 shown as 0 */
+const hTable = H => `<table class="hm">${H.map(r => `<tr>${r.map(v0 => { const v = z0(v0); return `<td>${Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(2) : v.toFixed(Math.abs(v) >= 100 ? 1 : 4)}</td>`; }).join('')}</tr>`).join('')}</table>`;
+const hTex = H => `H = \\begin{bmatrix} ${H.map(r => r.map(z0).map(v => Math.abs(v) < 1e-3 && v !== 0 ? v.toExponential(2).replace('e', '\\times 10^{') + '}' : v.toFixed(Math.abs(v) >= 100 ? 1 : 3)).join(' & ')).join(' \\\\ ')} \\end{bmatrix}`;
+/* a canvas showing a picture with draggable points (in picture coordinates); draw(c, B) adds overlays; onMove(i) after a point moves */
+const dragView = (cv, o) => { let B = null, drag = -1;
+  const st = IPW.stage(cv, { aspect: o.aspect, maxH: o.maxH || 320, minH: 180, draw: (c, W, H) => { const im = o.img(); if (!im) return; c.fillStyle = C().panel2; c.fillRect(0, 0, W, H);
+    B = IPW.fit(im.w, im.h, 6, 6, W - 12, H - 12); c.imageSmoothingEnabled = B.k < 1.5; c.drawImage(IPW.canvasOf(im), B.x, B.y, B.w, B.h); if (o.draw) o.draw(c, B, W, H); } });
+  const P2 = e => { const r = cv.getBoundingClientRect(), q = e.touches ? e.touches[0] : e; return [q.clientX - r.left, q.clientY - r.top]; };
+  const toImg = p => [(p[0] - B.x) / B.k - 0.5, (p[1] - B.y) / B.k - 0.5];
+  const down = e => { if (!B) return; const p = P2(e), pts = o.pts(); let best = -1, bd = 22; pts.forEach((q, i) => { const d = Math.hypot(B.x + (q[0] + 0.5) * B.k - p[0], B.y + (q[1] + 0.5) * B.k - p[1]); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) { drag = best; e.preventDefault(); } };
+  const move = e => { if (drag < 0) return; e.preventDefault(); const im = o.img(), q = toImg(P2(e)); o.pts()[drag] = [Math.max(0, Math.min(im.w - 1, q[0])), Math.max(0, Math.min(im.h - 1, q[1]))]; o.onMove(drag); };
+  const up = () => { drag = -1; };
+  cv.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  cv.addEventListener('touchstart', down, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', up, { passive: true });
+  return st; };
+/* overlay helpers in picture coordinates */
+const X = (B, p) => [B.x + (p[0] + 0.5) * B.k, B.y + (p[1] + 0.5) * B.k];
+const poly = (c, B, pts, col, w = 2, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); pts.forEach((p, i) => { const q = X(B, p); c[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); c.closePath(); c.stroke(); c.setLineDash([]); };
+const dots = (c, B, pts, col, names) => pts.forEach((p, i) => { const q = X(B, p); c.fillStyle = col; c.beginPath(); c.arc(q[0], q[1], 8, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.stroke();
+  if (names) { c.fillStyle = '#fff'; c.font = IPW.font(11, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(names[i], q[0], q[1] + 0.5); } });
+const cross = (c, B, p, col) => { const q = X(B, p); c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(q[0] - 7, q[1]); c.lineTo(q[0] + 7, q[1]); c.moveTo(q[0], q[1] - 7); c.lineTo(q[0], q[1] + 7); c.stroke(); };
+const line = (c, B, a, b, col, w = 1.5, dash) => { const p = X(B, a), q = X(B, b); c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]); };
+
+/* ================= 1: straighten the label ================= */
+const PH1 = P.photo1(), TRUE1 = P.corners1(), START1 = [[95, 70], [265, 70], [265, 175], [95, 175]];
+const S1 = { pts: START1.map(p => [...p]), step: 0 }; let D1 = {};
+const calc1 = () => { const R = P.rectify(PH1, S1.pts); D1 = { H: R.H, out: R.out || IP.rgb(P.LW, P.LH), err: P.cornerErr(S1.pts, TRUE1) }; p1.redraw(); w1.redraw(); read1(); code1(); };
+const p1 = dragView(el('cv1p'), { aspect: 0.68, img: () => PH1, pts: () => S1.pts, onMove: () => calc1(), draw: (c, B) => { const CC = C();
+  if (S1.step >= 1) TRUE1.forEach(p => cross(c, B, p, CC.good)); poly(c, B, S1.pts, CC.accent2, 2); dots(c, B, S1.pts, CC.accent2, NAMES); } });
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.68, maxH: 320, get: () => ({ a: D1.out, b: P.label(), la: t('ผลที่ได้', 'result'), lb: t('ฉลากจริง', 'real label') }), loupeTitle: () => t('ผลที่ได้ (R, G, B → ค่าเทา)', 'result (R, G, B → gray)') });
+ui.buttons(el('ctl1'), [{ id: 'r1', label: t('↺ จุดกลับที่เริ่มต้น', '↺ points back to the start'), onclick: () => { S1.pts = START1.map(p => [...p]); calc1(); } }]);
+const read1 = () => { const e = D1.err; el('ro1').innerHTML = `<div class="hrow"><span>${t('จุดที่วาง', 'points')}: ${S1.pts.map((p, i) => `${NAMES[i]} ${pt(p)}`).join(' · ')}</span></div>` +
+  `<div>${t('ห่างจากมุมจริงของฉลากเฉลี่ย', 'mean distance from the true corners')} <b class="${e < 1.5 ? 'ok' : 'no'}">${f1(e)} px</b>${e < 1.5 ? t(' · ตรงมุมแล้ว', ' · on the corners') : ''}</div>` +
+  (D1.H ? `<div class="hrow"><span>H =</span>${hTable(D1.H)}</div>` : `<div class="no">${t('จุดสามจุดอยู่บนเส้นตรงเดียวกัน หา H ไม่ได้', 'three points on one line: no H')}</div>`); };
+const code1 = IPW.code(el('code1'), () => [`src = np.float32([${S1.pts.map(p => `[⟦${f1(p[0])}⟧, ⟦${f1(p[1])}⟧]`).join(', ')}])   # 1 TL, 2 TR, 3 BR, 4 BL`,
+  `dst = np.float32([[0, 0], [239, 0], [239, 149], [0, 149]])`, `H = cv.getPerspectiveTransform(src, dst)   # 3 × 3`, `out = cv.warpPerspective(img, H, (240, 150))   # (${t('กว้าง, สูง', 'width, height')})`]);
+calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('(ก) จำนวนคู่จุด =', '(a) point pairs ='), ok: x => x === 4, w: 3 }, { label: t('(ข) ตัวไม่รู้ =', '(b) unknowns ='), ok: x => x === 8, w: 3 }],
+  check: v => v[0] === 3 ? t('3 คู่คือ affine (6 ตัวไม่รู้) ข้อ 2 แสดงว่าทำไมไม่พอ', '3 pairs is affine (6 unknowns); problem 2 shows why that is not enough') : v[1] === 9 ? t('เมทริกซ์มี 9 ช่อง แต่คูณทั้งเมทริกซ์ด้วยค่าใดก็ได้ผลเท่าเดิม จึงกำหนด h₃₃ = 1 เหลือ 8', 'The matrix has 9 entries, but scaling it changes nothing, so h₃₃ = 1 and 8 remain') : '' });
+const put1 = k => { S1.pts = (k >= 2 ? TRUE1 : START1).map(p => [...p]); calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); }, steps: () => [
+  { why: t('<b>ฉลากในภาพถ่าย</b>: สี่เหลี่ยมผืนผ้า 120 × 75 mm กลายเป็นสี่เหลี่ยมใด ๆ ขอบบน (ไกลกล้อง) สั้นกว่าขอบล่าง กากบาทเขียวคือมุมจริงทั้งสี่ (คำนวณจากแบบจำลองกล้อง)', '<b>The label in the photo</b>: the 120 × 75 mm rectangle becomes a general quadrilateral, its top edge (far from the camera) shorter than the bottom one. The green crosses are the four true corners (from the camera model).') },
+  { why: t(`<b>วางจุดทั้งสี่บนมุม ตามลำดับเดียวกับปลายทาง</b>: 1 บนซ้าย → (0, 0), 2 บนขวา → (239, 0), 3 ล่างขวา → (239, 149), 4 ล่างซ้าย → (0, 149) ถ้าสลับลำดับ ภาพจะกลับด้านหรือบิด`, `<b>Put the four points on the corners, in the same order as the destination</b>: 1 top-left → (0, 0), 2 top-right → (239, 0), 3 bottom-right → (239, 149), 4 bottom-left → (0, 149). Swap the order and the picture flips or twists.`) },
+  { why: t('<b>สมการ</b>: จุด (x, y) ในภาพถ่ายไปที่ (x′, y′) ด้วยการหาร ตัวไม่รู้ 8 ตัว (h₃₃ = 1) จุดหนึ่งคู่ให้ 2 สมการ จึงต้อง 4 คู่ OpenCV แก้ระบบ 8 × 8 นี้ให้ใน <code>cv.getPerspectiveTransform</code>', '<b>The equations</b>: a photo point (x, y) goes to (x′, y′) through a division. 8 unknowns (h₃₃ = 1), 2 equations per pair, so 4 pairs; OpenCV solves this 8 × 8 system in <code>cv.getPerspectiveTransform</code>.'),
+    tex: '\\begin{aligned} x\' &= \\frac{h_{11}x + h_{12}y + h_{13}}{h_{31}x + h_{32}y + 1} \\\\ y\' &= \\frac{h_{21}x + h_{22}y + h_{23}}{h_{31}x + h_{32}y + 1} \\end{aligned}' },
+  { why: t(`<b>ผลลัพธ์</b>: <code>cv.warpPerspective</code> ให้ทุกพิกเซลของภาพ 240 × 150 มองย้อนกลับผ่าน \\(H^{-1}\\) ไปหยิบสีจากภาพถ่าย ได้ฉลากตรง H ที่ได้คือ`, `<b>The result</b>: <code>cv.warpPerspective</code> lets every pixel of the 240 × 150 output look back through \\(H^{-1}\\) and fetch its colour from the photo, giving a straight label. The H found is`),
+    tex: hTex(IP.persp4(TRUE1, P.DST1)) } ],
+  answer: t('(ก) <b>4</b> คู่ · (ข) <b>8</b> ตัว (h₃₃ = 1)', '(a) <b>4</b> pairs · (b) <b>8</b> unknowns (h₃₃ = 1)') });
+
+/* ================= 2: why affine is not enough ================= */
+const S2 = { tilt: 30, mode: 'persp', step: 0, cam: { az: -58, el: 24, dist: 6.2, tgt: [0, -0.7, 0.8], fov: 30 } }; let D2 = {};
+const calc2 = () => { const ph = P.photo1(S2.tilt), c = P.corners1(S2.tilt), af = P.affineFix(S2.tilt), H = IP.persp4(c, P.DST1);
+  const out = S2.mode === 'persp' ? IP.warp(ph, H, P.LW, P.LH, 'linear', 0) : IP.warp(ph, af.A, P.LW, P.LH, 'linear', 0);
+  D2 = { ph, c, af, H, out, vp: P.meet(c[0], c[3], c[1], c[2]) }; s2 && s2.redraw(); p2.redraw(); o2.redraw(); read2(); code2(); };
+/* the 3-D set-up (1 unit = 100 mm) */
+let M2 = { key: '' };
+const s2 = GL ? IPW.stage(el('cv2s'), { aspect: 0.5, maxH: 300, minH: 200, draw: (c, W, H, st) => { if (!D2.c) return; const CC = C(), dark = IPW.dark(), cam = P.cam1(S2.tilt), u = 0.01, key = `${S2.tilt}|${dark}`;
+  if (M2.key !== key) { M2.key = key; Object.values(M2).forEach(m => { if (m && m.pos) G3.free(m); }); M2 = { key };
+    M2.desk = G3.plane(-1.8, 1.8, -2.3, 1.6, 0, dark ? [0.42, 0.37, 0.3] : [0.78, 0.7, 0.58]);
+    M2.label = G3.merge([G3.plane(-0.6, 0.6, -0.375, 0.375, 0.004, [0.97, 0.97, 0.94]), G3.plane(-0.54, 0.54, 0.17, 0.315, 0.008, [0.78, 0.15, 0.17])]);
+    const Cm = cam.C.map(v => v * u), fw = cam.fw, at = k => [Cm[0] + fw[0] * k, Cm[1] + fw[1] * k, Cm[2] + fw[2] * k];
+    M2.cam = G3.merge([G3.cyl(at(-0.45), at(-0.08), 0.16, [0.18, 0.3, 0.55]), G3.cyl(at(-0.08), at(0.08), 0.08, [0.1, 0.1, 0.12])]); }
+  const pj = IPW.gl(c, st, [{ m: M2.desk }, { m: M2.label }, { m: M2.cam }], narrow(S2.cam, W, H, 0.5));
+  const Cm = cam.C.map(v => v * u), corners = [[0, 0], [P.LW - 1, 0], [P.LW - 1, P.LH - 1], [0, P.LH - 1]].map(([a, b]) => [...P.labelXY(a, b).map(v => v * u), 0.01]);
+  corners.forEach(p => IPW.seg(c, pj, Cm, p, CC.accent2, 1.2, [4, 4]));
+  IPW.seg(c, pj, [-0.6, -2.2, 0.01], [-0.6, 1.5, 0.01], CC.accent, 2); IPW.seg(c, pj, [0.6, -2.2, 0.01], [0.6, 1.5, 0.01], CC.accent, 2);
+  IPW.tag(c, pj, [0.6, -2.2, 0.01], t('ขอบซ้าย-ขวาบนโต๊ะ: ขนาน', 'left and right edges on the desk: parallel'), { px: 11, col: CC.accent, dx: 6, dy: 4 });
+  IPW.tag(c, pj, Cm, t(`กล้องเอียง ${S2.tilt}°`, `camera tilted ${S2.tilt}°`), { px: 11.5, col: CC.ink, dx: 10, dy: -12 }); } }) : null;
+if (GL) G3.orbit(el('cv2s'), S2.cam, () => s2.redraw()); else el('cv2s').parentElement.style.display = 'none';
+const p2 = IPW.stage(el('cv2p'), { aspect: 0.68, maxH: 300, minH: 170, draw: (c, W, H) => { if (!D2.ph) return; const CC = C(), B = IPW.fit(D2.ph.w, D2.ph.h, 6, 6, W - 12, H - 12);
+  c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); c.drawImage(IPW.canvasOf(D2.ph), B.x, B.y, B.w, B.h);
+  c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); const cc = D2.c, far = (a, b) => [a[0] + (b[0] - a[0]) * 40, a[1] + (b[1] - a[1]) * 40];
+  [[3, 0], [2, 1]].forEach(([a, b]) => line(c, B, cc[a], D2.vp && Math.hypot(...D2.vp) < 1e5 ? D2.vp : far(cc[a], cc[b]), CC.accent, 1.6, [6, 4])); c.restore();
+  const used = S2.mode === 'persp' ? [0, 1, 2, 3] : [0, 1, 3]; dots(c, B, used.map(i => cc[i]), CC.accent2, used.map(i => NAMES[i]));
+  if (S2.mode !== 'persp') { const q = X(B, cc[2]); c.strokeStyle = CC.bad; c.lineWidth = 2; c.beginPath(); c.arc(q[0], q[1], 8, 0, 7); c.stroke(); c.fillStyle = CC.bad; c.font = IPW.font(11, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('3', q[0], q[1]); }
+  if (D2.vp && D2.vp[1] < 0 && D2.vp[1] > -1e5) IPW.chip(c, 6, 6, t(`จุดรวมของเส้นประ (${f1(D2.vp[0], 0)}, ${f1(D2.vp[1], 0)}) เหนือภาพ`, `the dashes meet at (${f1(D2.vp[0], 0)}, ${f1(D2.vp[1], 0)}), above the picture`), { px: 11, col: CC.accent }); } });
+const o2 = IPW.stage(el('cv2o'), { aspect: 0.68, maxH: 300, minH: 170, draw: (c, W, H) => { if (!D2.out) return; const CC = C(), pad = 34, B = IPW.fit(P.LW + 2 * pad, P.LH + 2 * pad, 6, 6, W - 12, H - 12);
+  c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); const Bi = { x: B.x + pad * B.k, y: B.y + pad * B.k, k: B.k, w: P.LW * B.k, h: P.LH * B.k };
+  c.drawImage(IPW.canvasOf(D2.out), Bi.x, Bi.y, Bi.w, Bi.h); poly(c, Bi, P.DST1, CC.accent2, 2, [6, 4]);
+  if (S2.mode !== 'persp') { const br = D2.af.br, q = X(Bi, br), e = X(Bi, P.DST1[2]); line(c, Bi, P.DST1[3], br, CC.bad, 2); line(c, Bi, P.DST1[1], br, CC.bad, 2);
+    c.strokeStyle = CC.bad; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(q[0], q[1]); c.stroke(); c.setLineDash([]);
+    c.fillStyle = CC.bad; c.beginPath(); c.arc(q[0], q[1], 5, 0, 7); c.fill(); IPW.chip(c, 6, H - 28, t(`มุม 3 เคลื่อน ${f1(D2.af.left)} px`, `corner 3 off by ${f1(D2.af.left)} px`), { px: 11.5, col: CC.bad }); }
+  IPW.chip(c, 6, 6, S2.mode === 'persp' ? t('perspective: 4 จุด', 'perspective: 4 points') : t('affine: 3 จุด (1, 2, 4)', 'affine: 3 points (1, 2, 4)'), { px: 11.5, col: CC.accent2 }); } });
+const sT2 = ui.slider(el('ctl2'), { id: 'sT2', label: t('มุมเอียงของกล้อง', 'camera tilt'), min: 0, max: 60, step: 1, value: S2.tilt, fmt: v => `${v}°`, oninput: v => { S2.tilt = v; calc2(); } });
+const rb2 = ui.radio(el('ctl2'), [{ id: 'm-persp', label: t('perspective (4 จุด)', 'perspective (4 points)'), on: true }, { id: 'm-affine', label: t('affine (3 จุด)', 'affine (3 points)') }], id => { S2.mode = id.slice(2); calc2(); });
+const read2 = () => { const a = D2.af, vp = D2.vp;
+  el('ro2').innerHTML = `<div>${t('affine จากมุม 1, 2, 4: มุม 3 ไปตกที่', 'affine from corners 1, 2, 4: corner 3 lands at')} ${pt(a.br)} ${t('แทนที่จะเป็น', 'instead of')} (239, 149) · ${t('เคลื่อน', 'off by')} <b class="${a.left < 1 ? 'ok' : 'no'}">${f1(a.left)} px</b></div>` +
+    `<div>${t('ขอบบนยาว', 'top edge')} ${a.top} px · ${t('ขอบล่างยาว', 'bottom edge')} ${f1(a.bottom)} px · ${vp && Math.hypot(...vp) < 1e6 ? t(`ขอบซ้าย-ขวาในภาพถ่ายพบกันที่ ${pt(vp)}`, `left and right edges in the photo meet at ${pt(vp)}`) : t('ขอบซ้าย-ขวาในภาพถ่ายขนานกัน', 'left and right edges in the photo are parallel')}</div>`; };
+const code2 = IPW.code(el('code2'), () => S2.mode === 'persp' ? [`H = cv.getPerspectiveTransform(src, dst)   # ${t('4 คู่', '4 pairs')}`, `out = cv.warpPerspective(img, H, (240, 150))`]
+  : [`A = cv.getAffineTransform(src[[0, 1, 3]], dst[[0, 1, 3]])   # ${t('3 คู่: มุม 1, 2, 4', '3 pairs: corners 1, 2, 4')}`, `out = cv.warpAffine(img, A, (240, 150))   # ${t('มุม 3 เคลื่อน', 'corner 3 off by')} ⟦${f1(D2.af ? D2.af.left : 0)}⟧ px`]);
+calc2();
+LS.choose(el('ask2'), { options: [t('affine รักษาเส้นขนานให้ขนานเสมอ แต่ในภาพถ่ายเอียง ขอบที่ขนานกันลู่เข้าหากัน', 'affine always keeps parallel lines parallel, but in a tilted photo parallel edges converge'),
+  t('สามจุดไม่พอบอกขนาดของฉลาก', 'three points cannot fix the size of the label'), t('เลนส์ทำให้เส้นตรงโค้ง', 'the lens bends straight lines')], answer: 0 });
+const put2 = k => { S2.tilt = k === 4 ? 0 : 45; sT2.set(S2.tilt); S2.mode = k >= 2 && k <= 3 ? 'affine' : 'persp'; rb2.set('m-' + S2.mode); if (k === 4) { S2.mode = 'affine'; rb2.set('m-affine'); } if (!k) { S2.tilt = 30; sT2.set(30); S2.mode = 'persp'; rb2.set('m-persp'); } G3.home(S2.cam); calc2(); };
+const A45 = P.affineFix(45), C45 = P.corners1(45), VP45 = P.meet(C45[0], C45[3], C45[1], C45[2]);
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) put2(k); }, steps: [
+  { why: t(`<b>เส้นขนานลู่เข้าหากัน</b> (กล้องเอียง 45°): บนโต๊ะจริงขอบซ้ายและขวาของฉลากขนานกัน (เส้นฟ้าในภาพสามมิติ) แต่ในภาพถ่ายทั้งสองไปพบกันที่ ${pt(VP45)} เหนือภาพ ยิ่งไกลกล้องของยิ่งเล็ก`, `<b>Parallel lines converge</b> (camera tilted 45°): on the real desk the label's left and right edges are parallel (the blue lines in 3-D), but in the photo they meet at ${pt(VP45)}, above the picture: the further away, the smaller.`) },
+  { why: t(`<b>affine จากสามมุม</b> (1, 2, 4): สามมุมนั้นไปตรงตำแหน่งพอดี แต่มุม 3 ไปตกที่ ${pt(A45.br)} เคลื่อนจาก (239, 149) ไป ${f1(A45.left)} px ขอบล่างยาว ${f1(A45.bottom)} px ขณะที่ขอบบนยาว 239 px ผลยังเป็นสี่เหลี่ยมคางหมู`, `<b>Affine from three corners</b> (1, 2, 4): those three land exactly, but corner 3 lands at ${pt(A45.br)}, ${f1(A45.left)} px from (239, 149); the bottom edge is ${f1(A45.bottom)} px long while the top is 239 px: still a trapezoid.`) },
+  { why: t('<b>ทำไม</b>: affine คือ \\(x\' = ax + by + c\\) ไม่มีการหาร เส้นที่ขนานก่อนแปลงจึงขนานหลังแปลง และเส้นที่ไม่ขนาน (ขอบที่ลู่ในภาพถ่าย) ก็ยังไม่ขนาน perspective หารด้วย \\(w = h_{31}x + h_{32}y + 1\\) ซึ่งเปลี่ยนไปตามตำแหน่ง ส่วนที่ไกลกล้องจึงถูกขยายมากกว่า คำตอบของโจทย์', '<b>Why</b>: affine is \\(x\' = ax + by + c\\), with no division, so lines parallel before stay parallel after, and lines that are not parallel (the converging edges of the photo) stay not parallel. Perspective divides by \\(w = h_{31}x + h_{32}y + 1\\), which changes with position, so the far side is enlarged more. That answers the problem.'),
+    tex: '\\text{affine: } \\begin{bmatrix} x\' \\\\ y\' \\end{bmatrix} = \\begin{bmatrix} a & b & c \\\\ d & e & f \\end{bmatrix} \\begin{bmatrix} x \\\\ y \\\\ 1 \\end{bmatrix} \\qquad \\text{perspective: } \\begin{bmatrix} u \\\\ v \\\\ w \\end{bmatrix} = H \\begin{bmatrix} x \\\\ y \\\\ 1 \\end{bmatrix},\\; x\' = \\tfrac{u}{w}' },
+  { why: t('<b>เมื่อใด affine พอ</b>: เลื่อนมุมเอียงเป็น 0° (กล้องมองตรงลงมา) ขอบซ้ายและขวาในภาพถ่ายขนานกันอีกครั้ง affine จากสามมุมก็ทำให้มุม 3 ตรงที่ (ความคลาดเป็น 0) เพราะ \\(h_{31} = h_{32} = 0\\)', '<b>When affine is enough</b>: set the tilt to 0° (the camera looking straight down): the left and right edges are parallel again in the photo, and affine from three corners puts corner 3 in place too (zero error), because \\(h_{31} = h_{32} = 0\\).') } ],
+  answer: t('affine รักษาเส้นขนานให้ขนาน จึงแก้การลู่เข้าของขอบไม่ได้ (เหลือความเบ้ ' + f1(A45.left) + ' px ที่มุมเอียง 45°) · affine พอเมื่อกล้องมองตรงลงมา', 'affine keeps parallel lines parallel, so it cannot undo the converging edges (' + f1(A45.left) + ' px left over at 45° tilt) · affine is enough when the camera looks straight down') });
+
+/* ================= 3: a top-down view for measuring ================= */
+const PH3 = P.photo3(), TRUE3 = P.corners3(), START3 = [[130, 100], [270, 100], [280, 190], [120, 190]], ROD3 = P.rodPhoto(), NV = P.naive();
+const abStart = s => [P.toTop(s, [-95, -40]), P.toTop(s, [20, -30])];
+const S3 = { pts: START3.map(p => [...p]), s: 0.5, ab: abStart(0.5), step: 0 }; let D3 = {};
+const calc3 = () => { const T = P.topView(S3.pts, S3.s); D3 = { ...T, out: T.out || IP.rgb(T.w, T.h) }; if (!S3.ab) S3.ab = abStart(S3.s); p3.redraw(); t3.redraw(); read3(); code3(); };
+const p3 = dragView(el('cv3p'), { aspect: 0.66, img: () => PH3, pts: () => S3.pts, onMove: () => calc3(), draw: (c, B) => { const CC = C();
+  if (S3.step >= 1) { line(c, B, ROD3[0], ROD3[1], CC.warn, 2.5); IPW.chip(c, 6, 6, t(`ในภาพถ่าย: ${f1(NV.px)} px × ${NV.scale.toFixed(3)} mm/px = ${f1(NV.mm)} mm (ผิด)`, `in the photo: ${f1(NV.px)} px × ${NV.scale.toFixed(3)} mm/px = ${f1(NV.mm)} mm (wrong)`), { px: 11, col: CC.warn }); }
+  if (S3.step >= 2) TRUE3.forEach(p => cross(c, B, p, CC.good)); poly(c, B, S3.pts, CC.accent2, 2); dots(c, B, S3.pts, CC.accent2, NAMES); } });
+const t3 = dragView(el('cv3t'), { aspect: 0.85, maxH: 340, img: () => D3.out, pts: () => S3.ab, onMove: () => { t3.redraw(); read3(); code3(); }, draw: (c, B) => { const CC = C(), [a, b] = S3.ab;
+  poly(c, B, P.dst3(S3.s), CC.accent2, 1.5, [5, 4]); line(c, B, a, b, CC.warn, 2.5); dots(c, B, [a, b], CC.warn, ['A', 'B']);
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) * S3.s, m = X(B, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); IPW.chip(c, Math.min(m[0] + 8, B.x + B.w - 90), m[1] - 26, `${f1(L)} mm`, { col: CC.warn });
+  IPW.chip(c, 6, 6, `${D3.w} × ${D3.h} px · ${S3.s} mm/px`, { px: 11, col: CC.muted }); } });
+const rb3 = ui.radio(el('ctl3'), [{ id: 's-0.5', label: '0.5 mm/px', on: true }, { id: 's-1', label: '1 mm/px' }], id => { const s = +id.slice(2), k = S3.s / s; S3.ab = S3.ab.map(p => [p[0] * k, p[1] * k]); S3.s = s; calc3(); });
+ui.buttons(el('ctl3'), [{ id: 'r3', label: t('↺ จุดกลับที่เริ่มต้น', '↺ points back to the start'), onclick: () => { S3.pts = START3.map(p => [...p]); S3.ab = abStart(S3.s); calc3(); } }]);
+el('ctl3').querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const len3 = () => { const [a, b] = S3.ab; return Math.hypot(b[0] - a[0], b[1] - a[1]) * S3.s; };
+const read3 = () => { const e = P.cornerErr(S3.pts, TRUE3), Hc = P.planeH(P.cam3()), round = D3.H ? P.roundness(p => IP.mapPt(D3.H, IP.mapPt(Hc, p)), P.WASHER.c, P.WASHER.R) : 0;
+  el('ro3').innerHTML = `<div>${t('จุด 1–4 ห่างจากมุมแผ่นอ้างอิงเฉลี่ย', 'points 1–4 from the sheet\'s corners, on average')} <b class="${e < 1.5 ? 'ok' : 'no'}">${f1(e)} px</b> · ${t('แหวนรองในภาพมุมบน: รัศมีสั้น/ยาว', 'washer in the top view: short/long radius')} ${round.toFixed(3)}</div>` +
+    `<div>A ${pt(S3.ab[0])}, B ${pt(S3.ab[1])} · ${t('ระยะ', 'distance')} ${f1(len3() / S3.s)} px × ${S3.s} = <b>${f1(len3())} mm</b></div>`; };
+const code3 = IPW.code(el('code3'), () => { const d = P.dst3(S3.s), [w, h] = P.topSize(S3.s); return [`src = np.float32([${S3.pts.map(p => `[⟦${f1(p[0])}⟧, ⟦${f1(p[1])}⟧]`).join(', ')}])   # ${t('มุมแผ่น 200 × 100 mm', 'the 200 × 100 mm sheet')}`,
+  `s = ⟦${S3.s}⟧   # mm ${t('ต่อพิกเซล', 'per pixel')}`, `dst = np.float32([${d.map(p => `[${f1(p[0], 0)}, ${f1(p[1], 0)}]`).join(', ')}])`, `H = cv.getPerspectiveTransform(src, dst)`, `top = cv.warpPerspective(img, H, (⟦${w}⟧, ⟦${h}⟧))`,
+  `L = np.hypot(*(B - A)) * s   # ⟦${f1(len3())}⟧ mm`]; });
+calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('ความยาวแท่งเหล็ก (mm) =', 'rod length (mm) ='), ok: x => Math.abs(x - P.ROD_LEN) <= 2, w: 5 }],
+  check: v => Math.abs(v[0] - NV.mm) <= 4 ? t('นั่นคือการวัดในภาพเอียงด้วยมาตราส่วนเดียวจากขอบใกล้ของแผ่น แท่งเหล็กอยู่ไกลกว่าจึงดูสั้นกว่าจริง', 'That is measuring in the tilted photo with one scale from the sheet\'s near edge; the rod is further away, so it looks shorter') : '' });
+const put3 = k => { S3.pts = (k >= 2 ? TRUE3 : START3).map(p => [...p]); S3.s = 0.5; rb3.set('s-0.5'); S3.ab = k >= 4 ? null : abStart(0.5); calc3();
+  if (k >= 4) { S3.ab = ROD3.map(p => IP.mapPt(D3.H, p)); t3.redraw(); read3(); code3(); } };
+const Ht3 = P.topView(TRUE3, 0.5).H, RODT = ROD3.map(p => IP.mapPt(Ht3, p)), RODPX = Math.hypot(RODT[1][0] - RODT[0][0], RODT[1][1] - RODT[0][1]), RND = P.roundness(p => IP.mapPt(P.planeH(P.cam3()), p), P.WASHER.c, P.WASHER.R);
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: [
+  { why: t(`<b>วัดในภาพเอียงตรง ๆ ไม่ได้</b>: ขอบใกล้ของแผ่นยาว 200 mm = ${f1(NV.edge)} px ให้มาตราส่วน ${NV.scale.toFixed(3)} mm/px แต่แท่งเหล็กยาว ${f1(NV.px)} px จึงได้ ${f1(NV.mm)} mm ซึ่งผิด เพราะแท่งอยู่ไกลกล้องกว่า มาตราส่วนจึงต่างกันในแต่ละที่ แหวนกลมก็ดูเป็นวงรี (รัศมีสั้น/ยาว ${RND.toFixed(2)})`, `<b>The tilted photo cannot be measured directly</b>: the sheet's near edge, 200 mm = ${f1(NV.edge)} px, gives ${NV.scale.toFixed(3)} mm/px, but the rod is ${f1(NV.px)} px long, giving ${f1(NV.mm)} mm, which is wrong: the rod is further from the camera, and the scale differs from place to place. The round washer even looks like an ellipse (short/long radius ${RND.toFixed(2)}).`) },
+  { why: t('<b>มุมทั้งสี่ของแผ่นอ้างอิง</b> → ตำแหน่งในภาพมุมบนที่ 0.5 mm/px: แผ่น 200 × 100 mm กลายเป็น 400 × 200 px วางที่ (60, 200)–(460, 400) โดยภาพมุมบนครอบคลุมโต๊ะ 260 × 220 mm = 520 × 440 px', '<b>The sheet\'s four corners</b> → their places in a top view at 0.5 mm/px: the 200 × 100 mm sheet becomes 400 × 200 px at (60, 200)–(460, 400), in a top view covering 260 × 220 mm of table, 520 × 440 px.'),
+    tex: '\\text{dst} = \\left(\\frac{X + 130}{0.5},\\ \\frac{150 - Y}{0.5}\\right) \\;\\Rightarrow\\; (60, 200),\\ (460, 200),\\ (460, 400),\\ (60, 400)' },
+  { why: t('<b>ภาพมุมบน</b>: ทุกอย่างที่อยู่บนโต๊ะมีมาตราส่วนเดียวกันทั้งภาพ แผ่นอ้างอิงเป็นสี่เหลี่ยมผืนผ้าตรง และแหวนรองกลับมากลม (รัศมีสั้น/ยาว 1.000)', '<b>The top view</b>: everything on the table has one scale over the whole picture; the sheet is a true rectangle and the washer is round again (short/long radius 1.000).') },
+  { why: t(`<b>วัด</b>: วาง A และ B ที่ปลายแท่งเหล็ก ระยะ ${f1(RODPX)} px คูณ 0.5 mm/px ตรงกับความยาวจริงบนโต๊ะ √(120² + 50²) = 130 mm`, `<b>Measure</b>: with A and B on the rod's ends the distance is ${f1(RODPX)} px; times 0.5 mm/px it matches the real length on the table, √(120² + 50²) = 130 mm.`),
+    tex: `L = ${f1(RODPX)}\\ \\text{px} \\times 0.5\\ \\tfrac{\\text{mm}}{\\text{px}} = ${f1(RODPX * 0.5)}\\ \\text{mm}` } ],
+  answer: t(`<b>${f1(P.ROD_LEN)} mm</b> (วัดในภาพเอียงด้วยมาตราส่วนเดียวได้ ${f1(NV.mm)} mm ซึ่งผิด)`, `<b>${f1(P.ROD_LEN)} mm</b> (one scale in the tilted photo gives ${f1(NV.mm)} mm, which is wrong)`) });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

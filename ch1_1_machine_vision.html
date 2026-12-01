@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="1.1 — Machine vision: from light to a decision">1.1 — Machine vision: จากแสงถึงการตัดสินใจ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch1_1.js?v=8"></script>
+<style>
+/* page 1.1: the stage buttons of the pipeline, the level chips and the parts table */
+.lvl{display:inline-block;padding:0 8px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);margin-left:6px}
+.lvl.low{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.lvl.mid{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,var(--line))}
+.lvl.high{color:var(--purple);border-color:color-mix(in srgb,var(--purple) 50%,var(--line))}
+table.tbl.parts{font-size:14px}
+table.tbl.parts td,table.tbl.parts th{padding:3px 8px}
+table.tbl.parts tr.ng td{color:var(--bad);font-weight:600}
+table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.counts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
+.counts b{font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Machine vision: จากแสงถึงการตัดสินใจ <span class="en">Machine vision — from light to a decision</span></h1>
+<h1 data-l="en">Machine vision <span class="en">From light to a decision</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 214" role="img" aria-label="a machine vision system next to the human eye: light, object, lens, sensor or retina, computer or brain, actuator or hand">
+      <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" text-anchor="middle">
+        <text x="220" y="16" font-size="12.5" font-weight="700" fill="var(--accent)" data-l="th">ระบบ machine vision</text><text x="220" y="16" font-size="12.5" font-weight="700" fill="var(--accent)" data-l="en">machine vision system</text>
+        <text x="220" y="124" font-size="12.5" font-weight="700" fill="var(--accent2)" data-l="th">ดวงตาและสมองของคน</text><text x="220" y="124" font-size="12.5" font-weight="700" fill="var(--accent2)" data-l="en">the human eye and brain</text>
+        <g id="row1">
+          <rect x="6" y="26" width="62" height="52" rx="8" fill="var(--panel2)" stroke="var(--line)"/><rect x="80" y="26" width="62" height="52" rx="8" fill="var(--panel2)" stroke="var(--line)"/>
+          <rect x="154" y="26" width="62" height="52" rx="8" fill="var(--panel2)" stroke="var(--line)"/><rect x="228" y="26" width="62" height="52" rx="8" fill="var(--panel2)" stroke="var(--line)"/>
+          <rect x="302" y="26" width="62" height="52" rx="8" fill="var(--panel2)" stroke="var(--line)"/><rect x="376" y="26" width="58" height="52" rx="8" fill="var(--panel2)" stroke="var(--line)"/></g>
+        <g fill="var(--ink)" data-l="th"><text x="37" y="49">แสง</text><text x="37" y="64" fill="var(--muted)">①</text><text x="111" y="49">ชิ้นงาน</text><text x="185" y="49">เลนส์</text><text x="185" y="64" fill="var(--muted)">②</text>
+          <text x="259" y="49">เซนเซอร์</text><text x="259" y="64" fill="var(--muted)">③ CCD/CMOS</text><text x="333" y="49">ประมวลผล</text><text x="333" y="64" fill="var(--muted)">④ PC</text><text x="405" y="49">ตัดสิน</text><text x="405" y="64" fill="var(--muted)">⑤ I/O→PLC</text></g>
+        <g fill="var(--ink)" data-l="en"><text x="37" y="49">light</text><text x="37" y="64" fill="var(--muted)">①</text><text x="111" y="49">part</text><text x="185" y="49">lens</text><text x="185" y="64" fill="var(--muted)">②</text>
+          <text x="259" y="49">sensor</text><text x="259" y="64" fill="var(--muted)">③ CCD/CMOS</text><text x="333" y="49">processing</text><text x="333" y="64" fill="var(--muted)">④ PC</text><text x="405" y="49">decide</text><text x="405" y="64" fill="var(--muted)">⑤ I/O→PLC</text></g>
+        <g stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a1)"><line x1="68" y1="52" x2="78" y2="52"/><line x1="142" y1="52" x2="152" y2="52"/><line x1="216" y1="52" x2="226" y2="52"/><line x1="290" y1="52" x2="300" y2="52"/><line x1="364" y1="52" x2="374" y2="52"/></g>
+        <g><rect x="6" y="134" width="62" height="44" rx="8" fill="var(--panel2)" stroke="var(--line)"/><rect x="80" y="134" width="62" height="44" rx="8" fill="var(--panel2)" stroke="var(--line)"/>
+          <rect x="154" y="134" width="62" height="44" rx="8" fill="var(--panel2)" stroke="var(--line)"/><rect x="228" y="134" width="62" height="44" rx="8" fill="var(--panel2)" stroke="var(--line)"/>
+          <rect x="302" y="134" width="62" height="44" rx="8" fill="var(--panel2)" stroke="var(--line)"/><rect x="376" y="134" width="58" height="44" rx="8" fill="var(--panel2)" stroke="var(--line)"/></g>
+        <g fill="var(--ink)" data-l="th"><text x="37" y="160">แสง</text><text x="111" y="160">วัตถุ</text><text x="185" y="160">เลนส์ตา</text><text x="259" y="160">จอประสาทตา</text><text x="333" y="160">สมอง</text><text x="405" y="160">มือ</text></g>
+        <g fill="var(--ink)" data-l="en"><text x="37" y="160">light</text><text x="111" y="160">object</text><text x="185" y="160">eye lens</text><text x="259" y="160">retina</text><text x="333" y="160">brain</text><text x="405" y="160">hand</text></g>
+        <g stroke="var(--muted)" stroke-width="1.6" marker-end="url(#a1)"><line x1="68" y1="156" x2="78" y2="156"/><line x1="142" y1="156" x2="152" y2="156"/><line x1="216" y1="156" x2="226" y2="156"/><line x1="290" y1="156" x2="300" y2="156"/><line x1="364" y1="156" x2="374" y2="156"/></g>
+        <text x="296" y="200" fill="var(--muted)" font-size="11" data-l="th">สายเคเบิล ↔ เส้นประสาทตา</text><text x="296" y="200" fill="var(--muted)" font-size="11" data-l="en">cable ↔ optic nerve</text>
+      </g>
+    </svg>
+    <figcaption data-l="th">ระบบ machine vision ทำงานคล้ายตากับสมอง: แสงสะท้อนจากชิ้นงาน ผ่านเลนส์ไปตกบนเซนเซอร์ คอมพิวเตอร์ประมวลผลภาพ แล้วส่งผลการตัดสินไปให้เครื่องจักรลงมือ ตัวเลข ① – ⑤ คือส่วนประกอบหลักห้าส่วน</figcaption>
+    <figcaption data-l="en">A machine vision system works much like an eye and a brain: light reflected from the part passes through a lens onto a sensor, a computer processes the picture, and the decision goes to a machine that acts. ① – ⑤ are its five main components.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">สมาคม Automated Imaging Association (AIA) อธิบาย <b>machine vision</b> ว่าเป็นการรวมฮาร์ดแวร์และซอฟต์แวร์ที่<b>ถ่ายภาพและประมวลผลภาพ</b> แล้วนำผลไป<b>สั่งหรือชี้นำอุปกรณ์</b>ให้ทำงาน ทั้งในโรงงานและนอกโรงงาน ส่วน <b>การประมวลผลภาพดิจิทัล</b> (Digital Image Processing, DIP) คือการใช้อัลกอริทึมของคอมพิวเตอร์ปรับปรุง วิเคราะห์ และทำความเข้าใจภาพ ซึ่งเป็น "สมอง" ของระบบนี้ และเป็นเนื้อหาหลักของวิชา</p>
+    <p class="sub" data-l="th">เหตุผลที่โรงงานใช้ machine vision แทนการตรวจด้วยตาคนมีสามข้อ: <b>ไม่เหนื่อย</b> ทำงานได้ตลอดกะ <b>เร็วกว่า</b> ตรวจภาพหนึ่งภาพในไม่กี่มิลลิวินาที และ<b>สม่ำเสมอ</b> ใช้เกณฑ์เดียวกันทุกชิ้นทุกครั้ง หน้านี้มีสายพานจำลองที่มีระบบครบทั้งห้าส่วน ภาพหนึ่งภาพที่ผ่านขั้นตอนประมวลผลทีละขั้นจนได้คำตัดสิน และแผนที่ของงานหลักห้าอย่างที่จะเรียนทั้งวิชา</p>
+    <p class="sub" data-l="en">The Automated Imaging Association (AIA) describes <b>machine vision</b> as hardware and software together that <b>capture and process images</b> and use the result to <b>guide devices</b>, in factories and elsewhere. <b>Digital Image Processing</b> (DIP), the use of computer algorithms to improve, analyse and understand images, is the "brain" of such a system and the subject of this course.</p>
+    <p class="sub" data-l="en">Factories use machine vision instead of human inspectors for three reasons: it <b>never tires</b>, it is <b>faster</b> (a picture is inspected in a few milliseconds), and it is <b>consistent</b>, applying the same criteria to every part every time. This page has a simulated conveyor with all five components, one picture taken through the processing steps to a decision, and a map of the five key tasks studied in the rest of the course.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>ส่วนประกอบห้าส่วน</b>: ① แสงสว่าง ทำให้สิ่งที่ต้องตรวจมีความต่างชัด ② เลนส์ กำหนดขอบเขตภาพ (FOV) ความคมชัด และระยะชัดลึก ③ เซนเซอร์ภาพ (CCD หรือ CMOS) แปลงแสงเป็นสัญญาณไฟฟ้า ④ การประมวลผล (ซอฟต์แวร์บน PC หรือในกล้องอัจฉริยะ) ⑤ การสื่อสาร: สัญญาณ I/O ไปยัง PLC (Programmable Logic Controller) หรือข้อมูลผ่าน RS-232/Ethernet</li>
+  <li><b>ขั้นตอนประมวลผล</b>: รับภาพ → เตรียมภาพ (pre-processing) → หาตำแหน่งและวัด → เทียบกับข้อกำหนด → ตัดสินและส่งผล</li>
+  <li><b>ระดับของการประมวลผล</b>: low-level รับภาพ ให้ภาพ (ลดสัญญาณรบกวน ทำให้คม) · mid-level รับภาพ ให้คุณลักษณะ (แบ่งส่วน วัดพื้นที่) · high-level รับคุณลักษณะ ให้ความเข้าใจหรือการตัดสินใจ</li>
+  <li><b>งานหลักห้าอย่าง</b>: ปรับภาพให้ดีขึ้น (บทที่ 4) · ฟื้นฟูภาพ (บทที่ 9) · แบ่งส่วนภาพ (บทที่ 5, 11) · morphology (บทที่ 10) · วิเคราะห์และเข้าใจภาพ (บทที่ 12–13)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Five components</b>: ① lighting, which makes what must be inspected stand out; ② the lens, which sets the field of view (FOV), sharpness and depth of field; ③ the image sensor (CCD or CMOS), which turns light into an electrical signal; ④ processing (software on a PC or inside a smart camera); ⑤ communication: discrete I/O signals to a PLC (Programmable Logic Controller), or data over RS-232/Ethernet.</li>
+  <li><b>Processing steps</b>: acquire → pre-process → locate features and measure → compare with the specification → decide and send the result.</li>
+  <li><b>Levels of processing</b>: low-level, image in, image out (noise removal, sharpening) · mid-level, image in, attributes out (segmentation, measuring areas) · high-level, attributes in, understanding or a decision out.</li>
+  <li><b>Five key tasks</b>: enhancement (chapter 4) · restoration (chapter 9) · segmentation (chapters 5, 11) · morphology (chapter 10) · analysis and understanding (chapters 12–13).</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ห้าส่วนบนสายพาน</a><a href="#ex2"><b>2</b>ภาพหนึ่งภาพจนได้คำตัดสิน</a><a href="#ex3"><b>3</b>งานหลักห้าอย่าง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Five components on a conveyor</a><a href="#ex2"><b>2</b>One picture to a decision</a><a href="#ex3"><b>3</b>The five key tasks</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ห้าส่วนบนสายพาน: ใครทำอะไร</h2><h2 data-l="en">Five components on a conveyor: who does what</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 3–6 และ 25–26 · ลากภาพสามมิติเพื่อหมุน · กดปุ่มส่วนประกอบเพื่อเน้น</div><div class="src" data-l="en">Introduction slides pp. 3–6 and 25–26 · drag the 3-D view to turn it · press a component button to highlight it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv1" class="grab"></canvas></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">แหวนรองวิ่งบนสายพานไปทางขวา เมื่อชิ้นงานอยู่ใต้กล้อง ไฟวงแหวนกะพริบและกล้องถ่ายภาพ จุดสีที่วิ่งตามเส้นประคือสัญญาณ: กล้อง → คอมพิวเตอร์ → PLC → ไฟสถานะและตัวผลัก ชิ้นที่ไม่มีรูหรือเล็กเกินจะถูกผลักลงถัง ทุก 8 ชิ้นมีชิ้นเสีย 2 ชิ้น</div>
+      <div class="simnote" data-l="en">Washers ride the belt to the right. When a part is under the camera the ring light flashes and the camera takes a picture. The coloured dots running along the dashed lines are the signals: camera → computer → PLC → stack light and pusher. A part without a hole, or too small, is pushed into the bin; 2 of every 8 parts are bad.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">สายการผลิตแหวนรองมีระบบ machine vision ตรวจทุกชิ้น ชิ้นที่ไม่มีรูหรือเล็กกว่าข้อกำหนดต้องถูกผลักลงถังก่อนถึงปลายสายพาน <b>(ก)</b> ระบุส่วนประกอบทั้งห้าและหน้าที่ <b>(ข)</b> เมื่อคอมพิวเตอร์ตัดสินว่าชิ้นงานเสีย อุปกรณ์ใดสั่งให้ตัวผลักทำงาน</div>
+        <div data-l="en">A washer line has a machine vision system checking every part. A part without a hole, or smaller than the specification, must be pushed into the bin before the end of the belt. <b>(a)</b> Name the five components and what each does. <b>(b)</b> When the computer judges a part bad, what makes the pusher move?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ภาพหนึ่งภาพจนได้คำตัดสิน: ขั้นตอนประมวลผล</h2><h2 data-l="en">One picture to a decision: the processing steps</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 25 และ 29 · ชี้หรือแตะชิ้นงานในภาพเพื่อดูค่าที่วัดได้</div><div class="src" data-l="en">Introduction slides pp. 25 and 29 · point at or tap a part in the picture to see what was measured</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
+      <div class="simnote" data-l="th">ภาพแหวนรอง 8 ชิ้นบนสายพาน (320 × 200 พิกเซล สร้างด้วยโค้ด มีสัญญาณรบกวนและฝุ่นจุดเล็ก ๆ) ปุ่มบนเลือกขั้นที่จะดู ปุ่มล่างปิดขั้นเตรียมภาพหรือการกรองชิ้นเล็ก เพื่อดูว่าขาดขั้นนั้นแล้วผลเสียอย่างไร ระดับ low / mid / high บอกว่าขั้นนั้นรับและให้อะไร</div>
+      <div class="simnote" data-l="en">Eight washers on a belt (320 × 200 pixels, drawn by code, with noise and small specks of dust). The top buttons choose the step to look at; the lower ones switch off the pre-processing or the size filter, to see what goes wrong without them. The low / mid / high tag says what the step takes in and gives out.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ข้อกำหนดของแหวนรอง: พื้นที่ในภาพ 1150–1450 พิกเซล และต้องมีรู (รูเล็กกว่า 60 พิกเซลถือว่าไม่มี) วัตถุเล็กกว่า 50 พิกเซลคือฝุ่น ไม่นับ <b>(ก)</b> ภาพนี้มีชิ้นงานเสีย (NG) กี่ชิ้น <b>(ข)</b> ขั้น "หาตำแหน่งและวัดพื้นที่ของแต่ละชิ้นจากภาพไบนารี" เป็นการประมวลผลระดับใด</div>
+        <div data-l="en">The washer specification: an area of 1150–1450 pixels in the picture, and a hole (a hole under 60 pixels counts as none). Objects under 50 pixels are dust and are not counted. <b>(a)</b> How many bad (NG) parts does this picture have? <b>(b)</b> Which level of processing is the step "locate each part and measure its area from the binary picture"?</div></div>
+      <div id="code2"></div>
+      <div id="ask2a"></div><div id="ask2b"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">งานหลักห้าอย่างของการประมวลผลภาพ</h2><h2 data-l="en">The five key tasks of image processing</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 39–44 · Gonzalez 4e หัวข้อ 1.4 · ลากเส้นแบ่งเพื่อเทียบก่อนและหลัง</div><div class="src" data-l="en">Introduction slides pp. 39–44 · Gonzalez 4e section 1.4 · drag the divider to compare before and after</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ทุกภาพเป็นแหวนรองชุดเดียวกันที่ถูกทำให้เสียต่างกัน: ภาพทึม (ความต่างน้อย) ภาพที่มีจุดขาวดำแบบ salt-and-pepper ภาพไบนารีที่มีจุดรบกวนและรูเข็ม ผลลัพธ์ทุกภาพคำนวณในเบราว์เซอร์นี้ด้วยฟังก์ชันแบบเดียวกับ OpenCV</div>
+      <div class="simnote" data-l="en">Every picture is the same washers, damaged in different ways: a dull, low-contrast picture, salt-and-pepper noise, a binary picture with specks and pin-holes. Every result is computed in this browser by functions that follow OpenCV.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">จับคู่งานกับปัญหา: ภาพไบนารีของลายนิ้วมือหลัง threshold มีจุดขาวเล็ก ๆ กระจายและเส้นขาดเป็นช่วง ๆ ควรใช้งานใดของการประมวลผลภาพแก้</div>
+        <div data-l="en">Match a task to a problem: after thresholding, the binary picture of a fingerprint has small white specks scattered over it and ridges broken into pieces. Which task of image processing repairs it?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>สามหน้าถัดไปลงรายละเอียดของส่วนประกอบแต่ละส่วน: <a href="ch1_2_lighting.html">หน้า 1.2 แสงสว่าง</a> ไฟแบบต่าง ๆ ทำให้สิ่งเดียวกันดูต่างกันอย่างไร <a href="ch1_3_lens_sensor.html">หน้า 1.3 เลนส์และเซนเซอร์</a> FOV ความละเอียด และระยะชัดลึก และ <a href="ch1_4_spectrum_tools.html">หน้า 1.4</a> ภาพจากช่วงคลื่นอื่นนอกจากแสงที่ตามองเห็น กับเครื่องมือที่ใช้ในห้องปฏิบัติการ ขั้น threshold ที่ใช้ในข้อ 2 อยู่ใน<a href="ch5_1_global_threshold.html">บทที่ 5</a></p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>The next three pages go into each component: <a href="ch1_2_lighting.html">page 1.2, lighting</a> (how different lights make the same thing look different), <a href="ch1_3_lens_sensor.html">page 1.3, lens and sensor</a> (FOV, resolution, depth of field), and <a href="ch1_4_spectrum_tools.html">page 1.4</a> (imaging beyond visible light, and the lab tools). The thresholding step of problem 2 is <a href="ch5_1_global_threshold.html">chapter 5</a>.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok();
+const narrow = (cam, W, H, base = 0.56) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+
+/* ================= 1: the conveyor in 3-D ================= */
+const T0 = 7.2, S1 = { play: true, t: T0, last: null, ppm: 30, hl: 0, step: 0, cam: { az: -58, el: 24, dist: 3.5, tgt: [0.12, 0.08, 0.48], fov: 30 } };   // T0: the belt already full when the page opens
+const L = CH1.line, BELT = 0.32, PUSH = { x: L.rejX, y0: -0.2, len: 0.46 };
+/* the component each number means, where its label goes, and its words */
+const COMP = [null,
+  { th: 'แสงสว่าง (ไฟวงแหวน)', en: 'lighting (ring light)', at: [0, 0, 0.74], off: [-30, 8], what: ['ส่องชิ้นงานให้ผิวโลหะสว่างกว่าสายพานมืด ภาพจึงแยกชิ้นงานได้ง่าย กะพริบตอนถ่าย (strobe) เพื่อให้ภาพไม่เบลอขณะสายพานวิ่ง', 'Lights the part so the metal is brighter than the dark belt and easy to separate; it flashes (strobe) as the picture is taken, so the moving part does not blur'] },
+  { th: 'เลนส์', en: 'lens', at: [0, 0, 0.83], off: [26, 2], what: ['รวมแสงจากชิ้นงานให้เป็นภาพคมบนเซนเซอร์ เลือกความยาวโฟกัสให้ขอบเขตภาพ (FOV) ครอบสิ่งที่ต้องตรวจพอดี', 'Gathers light from the part into a sharp picture on the sensor; its focal length is chosen so the field of view (FOV) just covers what must be inspected'] },
+  { th: 'เซนเซอร์ภาพ (กล้อง)', en: 'image sensor (camera)', at: [0, 0, 0.92], off: [-30, -12], what: ['ชิป CCD หรือ CMOS ในกล้องแปลงแสง (โฟตอน) เป็นประจุ (อิเล็กตรอน) แล้วเป็นตัวเลขของแต่ละพิกเซล', 'The CCD or CMOS chip in the camera turns light (photons) into charge (electrons) and then into a number for each pixel'] },
+  { th: 'การประมวลผล (คอมพิวเตอร์)', en: 'processing (computer)', at: [-0.78, -0.5, 0.62], off: [0, -16], what: ['ซอฟต์แวร์รับภาพ เตรียมภาพ หาชิ้นงาน วัดพื้นที่และรู เทียบกับข้อกำหนด แล้วตัดสินว่าผ่าน (OK) หรือเสีย (NG) ข้อ 2 แสดงขั้นตอนนี้ทีละขั้น', 'Software acquires the picture, pre-processes it, finds the part, measures its area and hole, compares them with the specification and decides OK or NG; problem 2 shows the steps one by one'] },
+  { th: 'การสื่อสาร (I/O → PLC)', en: 'communication (I/O → PLC)', at: [0.45, 0.5, 0.62], off: [0, -16], what: ['ส่งผลเป็นสัญญาณ I/O ไปยัง PLC ซึ่งสั่งไฟสถานะและโซลินอยด์ของตัวผลัก หรือส่งข้อมูลผ่าน RS-232/Ethernet ไปบันทึก', 'Sends the result as a discrete I/O signal to the PLC, which drives the stack light and the pusher\'s solenoid, or as data over RS-232/Ethernet to a logger'] } ];
+/* the still parts of the scene, built once per theme */
+let M1 = { key: '' };
+const g = v => [v, v, v];
+const build1 = () => { const dark = IPW.dark(), key = String(dark); if (M1.key === key) return; Object.values(M1).forEach(m => { if (m && m.pos) G3.free(m); }); M1 = { key };
+  const metal = [0.62, 0.65, 0.7], belt = [0.16, 0.17, 0.19], frame = dark ? [0.42, 0.46, 0.52] : [0.55, 0.58, 0.63];
+  M1.floor = G3.plane(-1.7, 1.7, -0.95, 0.95, 0, dark ? [0.17, 0.21, 0.27] : [0.88, 0.9, 0.93]);
+  M1.line = G3.merge([G3.box([0, 0, BELT - 0.02], [2.6, 0.26, 0.04], belt), G3.box([0, 0.14, BELT - 0.01], [2.6, 0.02, 0.06], frame), G3.box([0, -0.14, BELT - 0.01], [2.6, 0.02, 0.06], frame),
+    ...[[-1.1, 0.12], [-1.1, -0.12], [1.1, 0.12], [1.1, -0.12]].map(([x, y]) => G3.box([x, y, 0.14], [0.04, 0.04, 0.28], frame)),
+    G3.cyl([-1.3, -0.13, BELT - 0.02], [-1.3, 0.13, BELT - 0.02], 0.026, metal), G3.cyl([1.3, -0.13, BELT - 0.02], [1.3, 0.13, BELT - 0.02], 0.026, metal)]);
+  M1.stand = G3.merge([G3.box([0, -0.34, 0.5], [0.04, 0.04, 1.0], frame), G3.box([0, -0.17, 0.99], [0.04, 0.38, 0.04], frame), G3.box([0, -0.34, 0.01], [0.2, 0.2, 0.02], frame)]);
+  M1.cam = G3.box([0, 0, 0.92], [0.09, 0.09, 0.12], [0.18, 0.3, 0.52]);
+  M1.lens = G3.cyl([0, 0, 0.86], [0, 0, 0.79], 0.026, g(0.08));
+  M1.ring = G3.merge([G3.torus([0, 0, 0.745], [0, 0, 1], 0.06, 0.013, [0.85, 0.86, 0.8]), G3.cyl([0, -0.06, 0.75], [0, -0.06, 0.86], 0.006, g(0.3), { caps: false })]);
+  M1.pc = G3.merge([G3.box([-0.78, -0.5, 0.18], [0.22, 0.32, 0.36], [0.32, 0.34, 0.38]), G3.box([-0.78, -0.5, 0.5], [0.34, 0.04, 0.22], g(0.12)), G3.box([-0.78, -0.5, 0.37], [0.05, 0.05, 0.05], g(0.3))]);
+  M1.screen = G3.quad([-0.94, -0.523, 0.405], [-0.62, -0.523, 0.405], [-0.62, -0.523, 0.595], [-0.94, -0.523, 0.595], [0.25, 0.55, 0.85]);
+  M1.cab = G3.box([0.45, 0.62, 0.32], [0.34, 0.2, 0.64], dark ? [0.55, 0.58, 0.62] : [0.78, 0.8, 0.83]);
+  M1.plc = G3.box([0.45, 0.51, 0.5], [0.22, 0.02, 0.12], [0.2, 0.55, 0.3]);
+  M1.pushB = G3.cyl([PUSH.x, -0.46, BELT + 0.03], [PUSH.x, -0.24, BELT + 0.03], 0.03, [0.55, 0.6, 0.66]);
+  M1.plate = G3.merge([G3.box([PUSH.x, PUSH.y0, BELT + 0.03], [0.11, 0.015, 0.045], [0.85, 0.35, 0.2]), G3.box([PUSH.x, PUSH.y0 - 0.03, BELT + 0.03], [0.012, 0.06, 0.012], metal)]);
+  const bx = PUSH.x, by = 0.34, bw = 0.17, bd = 0.13, bh = 0.22, bc = [0.3, 0.42, 0.62];
+  M1.bin = G3.merge([G3.quad([bx - bw, by - bd, 0], [bx + bw, by - bd, 0], [bx + bw, by - bd, bh], [bx - bw, by - bd, bh], bc), G3.quad([bx - bw, by + bd, 0], [bx + bw, by + bd, 0], [bx + bw, by + bd, bh], [bx - bw, by + bd, bh], bc),
+    G3.quad([bx - bw, by - bd, 0], [bx - bw, by + bd, 0], [bx - bw, by + bd, bh], [bx - bw, by - bd, bh], bc), G3.quad([bx + bw, by - bd, 0], [bx + bw, by + bd, 0], [bx + bw, by + bd, bh], [bx + bw, by - bd, bh], bc),
+    G3.plane(bx - bw, bx + bw, by - bd, by + bd, 0.004, bc)]);
+  M1.pole = G3.cyl([1.05, -0.32, 0], [1.05, -0.32, 0.74], 0.012, frame);
+  M1.lampG = G3.cyl([1.05, -0.32, 0.74], [1.05, -0.32, 0.8], 0.028, [0.15, 0.55, 0.25]); M1.lampA = G3.cyl([1.05, -0.32, 0.8], [1.05, -0.32, 0.86], 0.028, [0.65, 0.5, 0.12]); M1.lampR = G3.cyl([1.05, -0.32, 0.86], [1.05, -0.32, 0.92], 0.028, [0.6, 0.15, 0.12]);
+  const washer = (R, r) => G3.merge([G3.cyl([0, 0, BELT], [0, 0, BELT + 0.008], R, metal, { caps: false }), G3.disc([0, 0, BELT + 0.008], [0, 0, 1], R, [0.75, 0.77, 0.8], r), r ? G3.cyl([0, 0, BELT], [0, 0, BELT + 0.008], r, metal, { caps: false }) : null]);
+  M1.w = { ok: washer(0.036, 0.013), nohole: washer(0.036, 0), small: washer(0.027, 0.011) };
+  M1.beam = G3.cone([0, 0, BELT + 0.002], [0, 0, 0.745], 0.13, [1, 0.97, 0.75]); };
+/* where every part is at time t: on the belt, or (bad ones) pushed off into the bin */
+const v1 = () => L.gap * S1.ppm / 60;
+const parts1 = () => { const v = v1(); return L.at(S1.t, v).map(p => { const tc = (p.x - L.camX) / v, tr = (p.x - PUSH.x) / v; let x = p.x, y = 0, z = 0, gone = false;
+  if (p.kind !== 'ok' && tr >= 0) { x = PUSH.x; const k = Math.min(1, tr / 0.25); y = k * 0.34; if (tr > 0.25) { z = -Math.min(1, (tr - 0.25) / 0.25) * (BELT - 0.03); } if (tr > 0.9) gone = true; }
+  return { ...p, x, y, z, tc, tr, gone }; }).filter(p => !p.gone && p.x < L.x1 + 0.05); };
+const st1 = GL ? IPW.stage(el('cv1'), { aspect: 0.6, maxH: 420, minH: 240, draw: (c, W, H, st) => { build1(); const CC = C(), P = parts1(), hl = S1.hl;
+  const flash = P.some(p => p.tc >= 0 && p.tc < 0.15), last = P.filter(p => p.tc >= 0.15 && p.tc < 1.0).pop(), ngNow = last && last.kind !== 'ok';
+  const push = P.reduce((m, p) => p.kind !== 'ok' && p.tr >= 0 && p.tr < 0.5 ? Math.max(m, p.tr < 0.25 ? p.tr / 0.25 : 1 - (p.tr - 0.25) / 0.25) : m, 0);
+  const lit = [1, 1, 1], glow = [2.1, 2.1, 1.8], hk = n => hl === n ? [1.55, 1.5, 1.2] : lit;
+  const items = [{ m: M1.floor }, { m: M1.line }, { m: M1.stand }, { m: M1.cam, k: hk(3) }, { m: M1.lens, k: hl === 2 ? [3, 3, 2.4] : lit }, { m: M1.ring, k: flash ? glow : hk(1) },
+    { m: M1.pc, k: hk(4) }, { m: M1.screen, k: hk(4) }, { m: M1.cab }, { m: M1.plc, k: hk(5) }, { m: M1.pushB }, { m: M1.plate, t: [0, push * PUSH.len * 0.5, 0] }, { m: M1.bin }, { m: M1.pole },
+    { m: M1.lampG, k: !ngNow ? glow : lit }, { m: M1.lampA }, { m: M1.lampR, k: ngNow ? [2.6, 2.2, 2.2] : lit },
+    ...P.map(p => ({ m: M1.w[p.kind], t: [p.x, p.y, p.z] }))];
+  if (flash) items.push({ m: M1.beam, a: 0.16 });
+  const pj = IPW.gl(c, st, items, narrow(S1.cam, W, H, 0.6));
+  /* the signal paths: camera → computer → PLC → stack light, PLC → pusher; a dot runs along the active one */
+  const NODE = { cam: [0, 0, 0.98], pc: [-0.78, -0.5, 0.61], plc: [0.45, 0.5, 0.56], stack: [1.05, -0.32, 0.92], push: [PUSH.x, -0.46, BELT + 0.06] };
+  const paths = [['cam', 'pc', 0.15], ['pc', 'plc', 0.3], ['plc', 'stack', 0.45]];
+  paths.forEach(([a, b]) => IPW.seg(c, pj, NODE[a], NODE[b], CC.muted, 1.2, [4, 4])); IPW.seg(c, pj, NODE.plc, NODE.push, CC.muted, 1.2, [4, 4]);
+  const dot = (a, b, f, col) => { const p = pj([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]); if (!p) return; c.fillStyle = col; c.beginPath(); c.arc(p[0], p[1], 5, 0, 7); c.fill(); };
+  P.forEach(p => { const col = p.kind === 'ok' ? CC.good : CC.bad; paths.forEach(([a, b, t0]) => { if (p.tc >= t0 && p.tc < t0 + 0.15) { IPW.seg(c, pj, NODE[a], NODE[b], col, 2.4); dot(NODE[a], NODE[b], (p.tc - t0) / 0.15, col); } });
+    if (p.kind !== 'ok' && p.tr >= -0.2 && p.tr < 0) { IPW.seg(c, pj, NODE.plc, NODE.push, CC.bad, 2.4); dot(NODE.plc, NODE.push, (p.tr + 0.2) / 0.2, CC.bad); } });
+  /* number badges, and the name of the highlighted component */
+  for (let n = 1; n <= 5; n++) { const q = pj(COMP[n].at); if (!q) continue; const bx = q[0] + COMP[n].off[0], by = q[1] + COMP[n].off[1]; c.strokeStyle = CC.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(bx, by); c.stroke();
+    c.fillStyle = hl === n ? CC.accent2 : CC.accent; c.beginPath(); c.arc(bx, by, 9, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = IPW.font(11.5, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), bx, by + 0.5); }
+  if (hl) IPW.tag(c, pj, COMP[hl].at, t(COMP[hl].th, COMP[hl].en), { col: CC.accent2, dx: -10, dy: -32 });
+  IPW.tag(c, pj, [PUSH.x, -0.5, BELT + 0.05], t('ตัวผลัก', 'pusher'), { px: 11, col: CC.muted, dy: 8 }); IPW.tag(c, pj, [PUSH.x, 0.34, 0.22], t('ถังชิ้นเสีย', 'reject bin'), { px: 11, col: CC.muted });
+  IPW.tag(c, pj, [1.05, -0.32, 0.95], t('ไฟสถานะ', 'stack light'), { px: 11, col: CC.muted }); } }) : null;
+if (GL) { G3.orbit(el('cv1'), S1.cam, () => st1.redraw());
+  LS.anim(el('cv1'), () => { const now = performance.now(); if (S1.play && S1.last !== null) { S1.t += Math.min(0.1, (now - S1.last) / 1000); st1.redraw(); read1(); } S1.last = now; }); }
+else el('cv1').parentElement.innerHTML = `<div class="simnote">${t('เบราว์เซอร์นี้ไม่มี WebGL จึงไม่แสดงภาพสามมิติ', 'This browser has no WebGL, so the 3-D view is not shown.')}</div>`;
+const ctl1 = el('ctl1');
+const pb1 = ui.buttons(ctl1, [{ id: 'p1', label: '', on: true, onclick: () => { S1.play = !S1.play; S1.last = null; lab1(); } }, { id: 'r1', label: t('↺ เริ่มใหม่', '↺ restart'), onclick: () => { S1.t = T0; st1 && st1.redraw(); read1(); } }]);
+const lab1 = () => { pb1.p1.textContent = S1.play ? t('⏸ หยุดสายพาน', '⏸ stop the belt') : t('▶ เดินสายพาน', '▶ run the belt'); }; lab1();
+ui.slider(ctl1, { id: 'sp1', label: t('ความเร็ว (ชิ้น/นาที)', 'speed (parts/min)'), min: 10, max: 60, step: 5, value: S1.ppm, fmt: v => String(v), oninput: v => { const x = S1.t * v1(); S1.ppm = v; S1.t = x / v1(); } });
+const hl1 = ui.radio(ctl1, [{ id: 'h0', label: t('ไม่เน้น', 'none'), on: true }, ...[1, 2, 3, 4, 5].map(n => ({ id: 'h' + n, label: `${n} ${t(COMP[n].th.split(' (')[0], COMP[n].en.split(' (')[0])}` }))], id => { S1.hl = +id.slice(1); st1 && st1.redraw(); read1(); });
+ctl1.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const read1 = () => { const c = L.counts(S1.t, v1()), hl = S1.hl;
+  el('ro1').innerHTML = `<div class="counts"><span>${t('ตรวจแล้ว', 'inspected')} <b>${c.n}</b></span><span style="color:var(--good)">OK <b>${c.n - c.ng}</b></span><span style="color:var(--bad)">NG ${t('(ผลักลงถัง)', '(to the bin)')} <b>${c.ng}</b></span><span>${t('สายพาน', 'belt')} ${(v1() * 100).toFixed(1)} cm/s</span></div>` +
+    (hl ? `<div><b>${hl}. ${t(COMP[hl].th, COMP[hl].en)}</b>: ${t(COMP[hl].what[0], COMP[hl].what[1])}</div>` : ''); };
+read1();
+LS.choose(el('ask1'), { options: [t('ไฟวงแหวน', 'the ring light'), t('กล้อง', 'the camera'), t('คอมพิวเตอร์ส่งภาพให้ตัวผลักโดยตรง', 'the computer, sending the picture straight to the pusher'), t('PLC ที่รับสัญญาณ I/O จากระบบภาพแล้วสั่งโซลินอยด์', 'the PLC, which gets an I/O signal from the vision system and drives the solenoid')], answer: 3 });
+const put1 = k => { S1.hl = k > 5 ? 5 : k; hl1.set('h' + S1.hl); G3.home(S1.cam); st1 && st1.redraw(); read1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) put1(0); }, steps: [1, 2, 3, 4, 5].map(n => ({
+  why: t(`<b>${n}. ${COMP[n].th}</b>: ${COMP[n].what[0]}`, `<b>${n}. ${COMP[n].en}</b>: ${COMP[n].what[1]}`) })),
+  answer: t('(ก) แสง · เลนส์ · เซนเซอร์ · ประมวลผล · สื่อสาร · (ข) <b>PLC</b>: ระบบภาพส่งสัญญาณ I/O บอกว่า NG แล้ว PLC สั่งโซลินอยด์ของตัวผลักตอนชิ้นงานมาถึง', '(a) lighting · lens · sensor · processing · communication · (b) <b>the PLC</b>: the vision system sends an NG I/O signal, and the PLC drives the pusher\'s solenoid when the part arrives') });
+
+/* ================= 2: one picture through the pipeline ================= */
+const IM2 = CH1.washers(), S2 = { stage: 0, blur: true, filter: true, step: 0, hov: null }; let P2 = null, ms2 = 0;
+const calc2 = () => { const t0 = performance.now(); P2 = CH1.pipe(IM2, { blur: S2.blur, filter: S2.filter }); ms2 = performance.now() - t0; st2.redraw(); read2(); code2(); sb2.set('s' + S2.stage); };
+const st2 = IPW.stage(el('cv2'), { aspect: 0.66, maxH: 440, minH: 200, draw: (c, W, H) => { if (!P2) return; const CC = C(), s = CH1.STAGES[S2.stage].key;
+  c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); const B = IPW.fit(IM2.w, IM2.h, 6, 30, W - 12, H - 36);
+  const pic = s === 'acq' ? IM2 : s === 'pre' ? P2.pre : s === 'seg' || s === 'mea' ? P2.bw : IM2; c.imageSmoothingEnabled = B.k < 1.5; c.drawImage(IPW.canvasOf(pic), B.x, B.y, B.w, B.h);
+  if (s === 'mea') { c.fillStyle = CC.panel2; c.globalAlpha = 0.35; c.fillRect(B.x, B.y, B.w, B.h); c.globalAlpha = 1; }
+  const box = (p, col, dash, w = 2) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.strokeRect(B.x + p.x * B.k - 2, B.y + p.y * B.k - 2, p.w * B.k + 4, p.h * B.k + 4); c.setLineDash([]); };
+  if (['mea', 'cmp', 'out'].includes(s)) {
+    for (let k = 1; k < P2.L.n; k++) { const q = P2.L.stats[k]; if (q.area < P2.minArea) box(q, CC.muted, [3, 3], 1); }
+    P2.parts.forEach(p => { const col = s === 'mea' ? CC.accent : p.ok ? CC.good : CC.bad, hl = S2.hov === p.id; box(p, col, null, hl ? 3.5 : 2);
+      c.fillStyle = col; c.beginPath(); c.arc(B.x + (p.cx + 0.5) * B.k, B.y + (p.cy + 0.5) * B.k, 3, 0, 7); c.fill();
+      const txt = s === 'mea' ? `#${p.id} ${p.area}` : s === 'cmp' ? `${p.area}${p.okH ? '' : t(' ไม่มีรู', ' no hole')}` : p.ok ? 'OK' : 'NG';
+      c.font = IPW.font(s === 'out' ? 15 : 11.5, 700); c.textAlign = 'center'; c.textBaseline = 'bottom'; const tx = B.x + (p.x + p.w / 2) * B.k, ty = B.y + p.y * B.k - 4;
+      c.fillStyle = CC.panel; c.globalAlpha = 0.85; const tw = c.measureText(txt).width + 8; c.fillRect(tx - tw / 2, ty - (s === 'out' ? 18 : 15), tw, s === 'out' ? 18 : 15); c.globalAlpha = 1; c.fillStyle = col; c.fillText(txt, tx, ty); }); }
+  const st = CH1.STAGES[S2.stage]; IPW.chip(c, 6, 4, `${S2.stage + 1}. ${t(st.th, st.en)}${st.lvl ? ` · ${st.lvl}-level` : ''}`, { col: st.lvl === 'low' ? CC.accent : st.lvl === 'mid' ? CC.warn : st.lvl === 'high' ? CC.purple : CC.ink });
+  if (s === 'out') IPW.chip(c, W - 6, 4, P2.ng.length ? `NG → PLC: #${P2.ng.map(p => p.id).join(', #')}` : 'OK → PLC', { right: true, col: P2.ng.length ? CC.bad : CC.good });
+  st2.B = B; } });
+el('cv2').addEventListener('mousemove', e => { const B = st2.B; if (!B || !P2) return; const r = el('cv2').getBoundingClientRect(), x = (e.clientX - r.left - B.x) / B.k, y = (e.clientY - r.top - B.y) / B.k;
+  const p = P2.parts.find(q => x >= q.x - 2 && x <= q.x + q.w + 2 && y >= q.y - 2 && y <= q.y + q.h + 2), id = p ? p.id : null; if (id !== S2.hov) { S2.hov = id; st2.redraw(); read2(); } });
+el('cv2').addEventListener('click', e => el('cv2').dispatchEvent(new MouseEvent('mousemove', e)));
+const ctl2 = el('ctl2');
+const sb2 = ui.radio(ctl2, CH1.STAGES.map((s, i) => ({ id: 's' + i, label: `${i + 1} ${t(s.th, s.en)}`, on: i === 0 })), id => { S2.stage = +id.slice(1); st2.redraw(); read2(); code2(); });
+const tg2 = ui.buttons(ctl2, [{ id: 'tb', label: '', on: true, onclick: () => { S2.blur = !S2.blur; lab2(); calc2(); } }, { id: 'tf', label: '', on: true, onclick: () => { S2.filter = !S2.filter; lab2(); calc2(); } }]);
+ctl2.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const lab2 = () => { tg2.tb.textContent = (S2.blur ? '✓ ' : '✗ ') + 'GaussianBlur 5×5'; tg2.tb.classList.toggle('on', S2.blur); tg2.tf.textContent = (S2.filter ? '✓ ' : '✗ ') + t('กรองวัตถุ < 50 px (ฝุ่น)', 'drop objects < 50 px (dust)'); tg2.tf.classList.toggle('on', S2.filter); }; lab2();
+const read2 = () => { if (!P2) return; const s = CH1.STAGES[S2.stage]; let h = `<div>${t('ขั้น', 'Step')} ${S2.stage + 1}: <b>${t(s.th, s.en)}</b>${s.lvl ? `<span class="lvl ${s.lvl}">${s.lvl}-level</span>` : ''} · Otsu T = ${P2.T} · ${t('วัตถุทั้งหมด', 'objects found')} ${P2.nObj} · ${t('ชิ้นงาน', 'parts')} ${P2.parts.length} · NG <b style="color:var(--bad)">${P2.ng.length}</b> · ${t('เวลาในเบราว์เซอร์นี้', 'time in this browser')} ${ms2.toFixed(1)} ms</div>`;
+  if (S2.stage >= 3) h += `<div style="overflow-x:auto"><table class="tbl parts"><tr><th>#</th><th>${t('พื้นที่ (px)', 'area (px)')}</th><th>${t('รู (px)', 'hole (px)')}</th><th>${t('ตำแหน่ง (x, y)', 'centre (x, y)')}</th>${S2.stage >= 4 ? `<th>${t('ผล', 'result')}</th>` : ''}</tr>` +
+    P2.parts.map(p => `<tr class="${S2.stage >= 4 && !p.ok ? 'ng' : ''} ${S2.hov === p.id ? 'hl' : ''}"><td>${p.id}</td><td>${p.area}</td><td>${p.hole}</td><td>(${p.cx.toFixed(0)}, ${p.cy.toFixed(0)})</td>${S2.stage >= 4 ? `<td>${p.ok ? 'OK' : 'NG'} · ${t(...CH1.why(p))}</td>` : ''}</tr>`).join('') + '</table></div>';
+  el('ro2').innerHTML = h; };
+const code2 = IPW.code(el('code2'), () => { const k = S2.stage, L2 = [`img = cv.imread('washers.png', cv.IMREAD_GRAYSCALE)`];
+  if (k >= 1 && S2.blur) L2.push(`img = cv.GaussianBlur(img, (5, 5), 0)`); if (k >= 2) L2.push(`T, bw = cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)   # T = ⟦${P2 ? P2.T : ''}⟧`);
+  if (k >= 3) L2.push(`n, lab, stats, cent = cv.connectedComponentsWithStats(bw)`, `areas = stats[1:, cv.CC_STAT_AREA]${S2.filter ? '' : '   # ' + t('ไม่กรองฝุ่น', 'dust not dropped')}`, ...(S2.filter ? [`parts = [k for k in range(1, n) if stats[k, cv.CC_STAT_AREA] >= 50]   # ⟦${P2 ? P2.parts.length : ''}⟧ ${t('ชิ้น', 'parts')}`] : []));
+  if (k >= 4) L2.push(`ok = [1150 <= stats[k, cv.CC_STAT_AREA] <= 1450 and has_hole(k) for k in parts]   # ${t('รู: ดู hierarchy ของ cv.findContours (บทที่ 12)', 'holes: from cv.findContours hierarchy (chapter 12)')}`);
+  if (k >= 5) L2.push(`send_to_plc(ng=[k for k, good in zip(parts, ok) if not good])   # NG ⟦${P2 ? P2.ng.length : ''}⟧`); return L2; });
+calc2();
+LS.ask(el('ask2a'), { fields: [{ label: t('(ก) ชิ้นงาน NG =', '(a) NG parts ='), ok: x => x === 2, w: 3.5 }], check: v => v[0] === 1 ? t('ดูทั้งเงื่อนไขพื้นที่และรู: มีชิ้นที่ไม่มีรู และชิ้นที่เล็กกว่าข้อกำหนด', 'Check both the area and the hole: one has no hole, another is smaller than the specification') : v[0] > 2 ? t('อย่านับฝุ่น: วัตถุเล็กกว่า 50 px ไม่ใช่ชิ้นงาน', 'Do not count dust: objects under 50 px are not parts') : '' });
+LS.choose(el('ask2b'), { options: ['low-level', 'mid-level', 'high-level'], answer: 1, labels: [t('(ข)', '(b)'), '', ''] });
+const put2 = k => { S2.blur = true; S2.filter = true; lab2(); S2.stage = Math.min(5, k - 1); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.stage = 0; calc2(); } }, steps: () => [
+  { why: t('<b>1. รับภาพ</b>: กล้องส่งภาพเทา 8 บิตมาให้ คือเมทริกซ์ 320 × 200 ของความสว่าง 0–255 ยังมีสัญญาณรบกวนและฝุ่นจุดเล็ก ๆ', '<b>1. Acquire</b>: the camera delivers an 8-bit gray picture, a 320 × 200 matrix of brightness 0–255, still with noise and small specks of dust.') },
+  { why: t('<b>2. เตรียมภาพ</b> (low-level: รับภาพ ให้ภาพ): GaussianBlur 5 × 5 ลดสัญญาณรบกวน และทำให้ฝุ่นขนาด 1 พิกเซลจางจนต่ำกว่า T', '<b>2. Pre-process</b> (low-level: image in, image out): a 5 × 5 GaussianBlur reduces the noise and fades 1-pixel dust below T.') },
+  { why: t(`<b>3. แบ่งส่วน</b> (mid-level): Otsu เลือก T = ${P2.T} จาก histogram (บทที่ 5) ได้ภาพไบนารี ชิ้นงานขาว สายพานดำ`, `<b>3. Segment</b> (mid-level): Otsu picks T = ${P2.T} from the histogram (chapter 5), giving a binary picture, parts white, belt black.`) },
+  { why: t(`<b>4. หาตำแหน่งและวัด</b> (mid-level: รับภาพ ให้คุณลักษณะ): connected components ติดป้ายวัตถุที่ต่อกัน ได้ ${P2.nObj} วัตถุ ตัดที่เล็กกว่า 50 px ทิ้ง (ฝุ่นขนาด 2 × 2 ที่ยังรอดจากการเบลอ) เหลือ ${P2.parts.length} ชิ้น ได้พื้นที่ จุดศูนย์กลาง และพื้นที่รูของแต่ละชิ้น คำตอบของ (ข)`, `<b>4. Locate and measure</b> (mid-level: image in, attributes out): connected components label the joined objects, ${P2.nObj} of them; those under 50 px are dropped (2 × 2 dust that survived the blur), leaving ${P2.parts.length} parts with their area, centre and hole area. This answers (b).`) },
+  { why: t(`<b>5. เทียบข้อกำหนด</b> (high-level: รับคุณลักษณะ ให้การตัดสิน): พื้นที่ต้องอยู่ใน 1150–1450 และต้องมีรู แหวนปกติวัดได้ราว 1320 px (ทฤษฎี π(22² − 8²) = 1319) ชิ้นไม่มีรูวัดได้ ${P2.ng.find(p => !p.hole).area} px ชิ้นเล็กวัดได้ ${P2.ng.find(p => p.hole).area} px`, `<b>5. Compare with the specification</b> (high-level: attributes in, decision out): the area must be 1150–1450 and there must be a hole. A good washer measures about 1320 px (theory π(22² − 8²) = 1319); the one without a hole ${P2.ng.find(p => !p.hole).area} px, the small one ${P2.ng.find(p => p.hole).area} px.`),
+    tex: '1150 \\le A \\le 1450 \\quad\\text{and}\\quad A_{\\text{hole}} \\ge 60' },
+  { why: t(`<b>6. ตัดสินและส่งผล</b>: NG ${P2.ng.length} ชิ้น ส่งสัญญาณ I/O ไปให้ PLC ผลักออก ทั้งหกขั้นใช้เวลาไม่กี่มิลลิวินาทีในเบราว์เซอร์นี้ ลองปิดปุ่ม GaussianBlur หรือการกรองฝุ่นแล้วดูว่าฝุ่นถูกนับเป็นชิ้นงานเสียอย่างไร`, `<b>6. Decide and send</b>: ${P2.ng.length} NG parts; an I/O signal goes to the PLC to push them off. All six steps take a few milliseconds in this browser. Switch off the GaussianBlur or the dust filter and watch dust being counted as bad parts.`) } ],
+  answer: () => t(`(ก) NG <b>${P2.ng.length}</b> ชิ้น (ไม่มีรู 1, เล็กเกิน 1) · (ข) <b>mid-level</b>: รับภาพไบนารี ให้ตัวเลขของแต่ละชิ้น`, `(a) <b>${P2.ng.length}</b> NG parts (one without a hole, one too small) · (b) <b>mid-level</b>: a binary picture in, numbers for each part out`) });
+
+/* ================= 3: the five key tasks ================= */
+const K3 = CH1.tasks(), S3 = { task: 'enh', step: 0 };
+const w3 = IPW.wipe(el('cv3'), { aspect: 0.62, maxH: 420, get: () => { const k = K3[S3.task]; return { a: k.src, b: k.out, la: t('ก่อน', 'before'), lb: t('หลัง', 'after') }; },
+  overlay: (c, B) => { if (S3.task !== 'ana') return; const CC = C(), L3 = K3.ana.L; c.font = IPW.font(12, 700);
+    for (let k = 1; k < L3.n; k++) { const q = L3.stats[k]; c.strokeStyle = CC.accent2; c.lineWidth = 2; c.strokeRect(B.x + q.x * B.k - 2, B.y + q.y * B.k - 2, q.w * B.k + 4, q.h * B.k + 4); c.fillStyle = CC.accent2; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(`#${k}`, B.x + q.x * B.k, B.y + q.y * B.k - 3); }
+    IPW.chip(c, B.x + B.w - 4, B.y + B.h - 26, t(`นับได้ ${L3.n - 1} ชิ้น`, `${L3.n - 1} parts counted`), { right: true, col: CC.accent2 }); } });
+const tb3 = ui.radio(el('ctl3'), CH1.TASKS.map((k, i) => ({ id: 'k-' + k.key, label: `${i + 1} ${t(k.th.split(' (')[0], k.en)}`, on: k.key === S3.task })), id => { S3.task = id.slice(2); w3.redraw(); read3(); code3(); });
+el('ctl3').querySelector('.toggles').style.gridColumn = '1 / -1';
+const read3 = () => { const k = CH1.TASKS.find(x => x.key === S3.task), ch = K3[S3.task].ch; el('ro3').innerHTML = `<b>${t(k.th, k.en)}</b>: ${t(k.what[0], k.what[1])} · ${t('เรียนในบทที่', 'taught in chapter')} ${ch}`; };
+const code3 = IPW.code(el('code3'), () => [CH1.TASKS.find(x => x.key === S3.task).op]);
+read3();
+LS.choose(el('ask3'), { options: CH1.TASKS.map(k => t(k.th.split(' (')[0], k.en)), answer: 3 });
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) { S3.task = CH1.TASKS[k - 1].key; tb3.set('k-' + S3.task); w3.redraw(); read3(); code3(); } else if (was) { S3.task = 'enh'; tb3.set('k-enh'); w3.redraw(); read3(); code3(); } },
+  steps: CH1.TASKS.map((k, i) => ({ why: t(`<b>${i + 1}. ${k.th}</b>: ${k.what[0]} ตัวอย่างนี้ใช้ <code>${k.op}</code> เรียนในบทที่ ${K3[k.key].ch}`, `<b>${i + 1}. ${k.en}</b>: ${k.what[1]}. Here: <code>${k.op}</code>; taught in chapter ${K3[k.key].ch}.`) })),
+  answer: t('<b>morphology</b>: opening ลบจุดขาวเล็ก ๆ และ closing เชื่อมเส้นที่ขาด (บทที่ 10)', '<b>morphology</b>: opening removes the small white specks and closing joins the broken ridges (chapter 10)') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

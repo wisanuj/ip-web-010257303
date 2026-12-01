@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="1.4 — Imaging across the spectrum, and the lab tools">1.4 — ภาพจากช่วงคลื่นต่าง ๆ และเครื่องมือในห้องปฏิบัติการ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=8">
+<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
+<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch1_4.js?v=8"></script>
+<style>
+/* page 1.4: the band card under the spectrum bar, the Python console readout, the tools table */
+.bandcard{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px 12px;margin:6px 8px;font-size:15px;line-height:1.6}
+.bandcard h3{margin:0 0 2px;font-size:17px}
+.bandcard .rng{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.bandcard ul{margin:4px 0 2px;padding-left:20px}
+.bandcard li{margin:2px 0}
+.pycon{margin:4px 8px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--code);font:500 13.5px/1.55 "IBM Plex Mono",ui-monospace,monospace;overflow-x:auto;white-space:pre}
+.pycon .pr{color:var(--muted)}
+.pycon .hot{color:var(--accent2);font-weight:600}
+.tools td:first-child{white-space:nowrap;font-weight:600}
+.tools{font-size:15px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">ภาพจากช่วงคลื่นต่าง ๆ และเครื่องมือในห้องปฏิบัติการ <span class="en">Imaging across the spectrum, and the tools of the lab</span></h1>
+<h1 data-l="en">Imaging across the spectrum <span class="en">and the tools of the lab</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 150" role="img" aria-label="the electromagnetic spectrum from gamma rays to radio waves on a logarithmic wavelength scale, the visible band widened; a wave whose wavelength grows from left to right">
+      <defs><linearGradient id="rb04" x1="0" x2="1"><stop offset="0" stop-color="#7a00c8"/><stop offset=".18" stop-color="#2040ff"/><stop offset=".38" stop-color="#00c0d0"/><stop offset=".52" stop-color="#20d040"/><stop offset=".68" stop-color="#f0e020"/><stop offset=".84" stop-color="#ff8000"/><stop offset="1" stop-color="#e00000"/></linearGradient>
+        <marker id="ar04" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <polyline id="wave04" fill="none" stroke="var(--accent)" stroke-width="1.6" points=""/>
+      <g stroke="var(--line)">
+        <rect x="20" y="56" width="50" height="34" fill="#7b3fa0"/><rect x="70" y="56" width="56" height="34" fill="#3f5fbf"/><rect x="126" y="56" width="44" height="34" fill="#8a5cf0"/>
+        <rect x="170" y="56" width="70" height="34" fill="url(#rb04)"/><rect x="240" y="56" width="62" height="34" fill="#c0392b"/><rect x="302" y="56" width="50" height="34" fill="#d68910"/><rect x="352" y="56" width="50" height="34" fill="#b7950b"/></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">
+        <text x="45" y="77">γ</text><text x="98" y="77">X</text><text x="148" y="77">UV</text><text x="271" y="77">IR</text><text x="327" y="77" data-l="th">ไมโคร</text><text x="327" y="77" data-l="en">micro</text><text x="377" y="77" data-l="th">วิทยุ</text><text x="377" y="77" data-l="en">radio</text></g>
+      <text x="205" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)" font-family="IBM Plex Sans Thai, sans-serif" data-l="th">ตามองเห็น</text><text x="205" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)" font-family="IBM Plex Sans Thai, sans-serif" data-l="en">visible</text>
+      <g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--muted)" text-anchor="middle"><text x="70" y="102">10 pm</text><text x="126" y="102">10 nm</text><text x="170" y="112">400 nm</text><text x="240" y="112">700 nm</text><text x="302" y="102">1 mm</text><text x="352" y="102">1 m</text></g>
+      <line x1="200" y1="128" x2="30" y2="128" stroke="var(--muted)" marker-end="url(#ar04)"/><line x1="220" y1="128" x2="392" y2="128" stroke="var(--muted)" marker-end="url(#ar04)"/>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" fill="var(--ink)"><text x="30" y="145" data-l="th">พลังงานโฟตอนสูง</text><text x="30" y="145" data-l="en">high photon energy</text><text x="392" y="145" text-anchor="end" data-l="th">ความยาวคลื่นยาว</text><text x="392" y="145" text-anchor="end" data-l="en">long wavelength</text></g>
+    </svg>
+    <figcaption data-l="th">สเปกตรัมคลื่นแม่เหล็กไฟฟ้าบนสเกลลอการิทึมของความยาวคลื่น (ช่วงที่ตามองเห็นขยายให้เห็นชัด) คลื่นด้านบนยาวขึ้นจากซ้ายไปขวา ยิ่งยาว พลังงานของโฟตอนยิ่งต่ำ</figcaption>
+    <figcaption data-l="en">The electromagnetic spectrum on a logarithmic wavelength scale (the visible band widened so it shows). The wave above grows longer from left to right; the longer it is, the lower the photon energy.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">กล้องในหน้าก่อน ๆ ถ่ายด้วย<b>แสงที่ตามองเห็น</b> ซึ่งเป็นเพียงช่วงแคบ ๆ ของคลื่นแม่เหล็กไฟฟ้า งานประมวลผลภาพใช้ได้กับทุกช่วงคลื่น ตั้งแต่รังสีแกมมาจนถึงคลื่นวิทยุ และกับคลื่นที่ไม่ใช่แม่เหล็กไฟฟ้า เช่น อัลตราซาวด์ ช่วงคลื่นต่างกันเห็นของต่างกัน: แสงเห็นผิว รังสีเอกซ์เห็นข้างใน อินฟราเรดเห็นความร้อน แต่ไม่ว่าจะได้มาจากช่วงไหน ภาพก็คืออาร์เรย์ของตัวเลขเหมือนกัน จึงใช้วิธีประมวลผลชุดเดียวกันได้</p>
+    <p class="sub" data-l="th">ครึ่งหลังของหน้าเตรียมเครื่องสำหรับห้องปฏิบัติการ: ติดตั้ง OpenCV อ่านภาพ ดู <code>shape</code> และ <code>dtype</code> และกับดักแรกที่ทุกคนเจอ คือ OpenCV เก็บสีเป็น B, G, R</p>
+    <p class="sub" data-l="en">The cameras so far photograph <b>visible light</b>, a narrow slice of the electromagnetic spectrum. Image processing works with every band, from gamma rays to radio waves, and with waves that are not electromagnetic at all, such as ultrasound. Different bands show different things: light shows the surface, X-rays the inside, infrared the heat. Whatever the band, the picture is an array of numbers, so the same processing applies.</p>
+    <p class="sub" data-l="en">The second half of the page gets the lab computer ready: install OpenCV, read a picture, look at its <code>shape</code> and <code>dtype</code>, and meet the first trap everyone falls into: OpenCV keeps colours as B, G, R.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>พลังงานของโฟตอน</b> \(E = hc/\lambda\): ความยาวคลื่นสั้นลง พลังงานสูงขึ้น (550 nm ≈ 2.25 eV, 0.1 nm ≈ 12.4 keV) รังสีเอกซ์และแกมมาจึงทะลุเข้าไปในวัตถุได้ ส่วนแสงและ UV ถูกดูดกลืนหรือสะท้อนที่ผิว</li>
+  <li><b>เลือกช่วงคลื่นตามสิ่งที่ต้องเห็น</b>: ผิวและสี ใช้แสงที่ตามองเห็น ของที่ซ่อนอยู่ข้างใน (ลูกบัดกรีใต้ชิป โพรงอากาศ รอยร้าว) ใช้รังสีเอกซ์ อุณหภูมิใช้อินฟราเรดความร้อน</li>
+  <li>ภาพจากทุกช่วงคลื่นเป็นอาร์เรย์ของตัวเลข ภาพที่ค่าแต่ละพิกเซลไม่ใช่สี (อุณหภูมิ ความหนาแน่น) มักแสดงด้วย <b>false colour</b> เช่น <code>cv.applyColorMap</code></li>
+  <li>OpenCV: <code>img = cv.imread(file)</code> ได้อาร์เรย์ NumPy <code>img.shape</code> = (แถว, คอลัมน์, 3) คือ<b>ความสูงก่อนความกว้าง</b> <code>img.dtype</code> = uint8 (0–255) และเก็บสีเป็น <b>B, G, R</b> จึงต้อง <code>cv.cvtColor(img, cv.COLOR_BGR2RGB)</code> ก่อนแสดงด้วย matplotlib</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Photon energy</b> \(E = hc/\lambda\): the shorter the wavelength, the higher the energy (550 nm ≈ 2.25 eV, 0.1 nm ≈ 12.4 keV). X-rays and gamma rays get inside objects; light and UV are absorbed or reflected at the surface.</li>
+  <li><b>Choose the band by what must be seen</b>: surfaces and colours in visible light; hidden things inside (solder balls under a chip, voids, cracks) with X-rays; temperature with thermal infrared.</li>
+  <li>A picture from any band is an array of numbers. When a pixel is not a colour (a temperature, a density) it is often shown in <b>false colour</b>, e.g. with <code>cv.applyColorMap</code>.</li>
+  <li>OpenCV: <code>img = cv.imread(file)</code> gives a NumPy array; <code>img.shape</code> = (rows, columns, 3), <b>height before width</b>; <code>img.dtype</code> = uint8 (0–255); colours are kept as <b>B, G, R</b>, so <code>cv.cvtColor(img, cv.COLOR_BGR2RGB)</code> comes before showing it with matplotlib.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>แผนที่ช่วงคลื่น</a><a href="#ex2"><b>2</b>แผงวงจรเดียว สามช่วงคลื่น</a><a href="#ex3"><b>3</b>โปรแกรมแรกกับ OpenCV</a><a href="#tools"><b>+</b>เครื่องมือ</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A map of the spectrum</a><a href="#ex2"><b>2</b>One board, three bands</a><a href="#ex3"><b>3</b>The first OpenCV program</a><a href="#tools"><b>+</b>Tools</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">แผนที่ช่วงคลื่น: แต่ละช่วงถ่ายภาพอะไรได้</h2><h2 data-l="en">A map of the spectrum: what each band can image</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 30–38 · Gonzalez 4e หัวข้อ 1.3 · แตะแถบสีเพื่อเลือกช่วงคลื่น</div><div class="src" data-l="en">Introduction slides pp. 30–38 · Gonzalez 4e section 1.3 · tap the bar to choose a band</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div><canvas id="cv1"></canvas></div>
+      <div class="bandcard" id="band1"></div>
+      <div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">แถบสีใช้สเกลลอการิทึมภายในแต่ละช่วง (ช่วงที่ตามองเห็นกว้างจริงไม่ถึงสองเท่า แต่ขยายให้แตะได้) เส้นสีชมพูคือความยาวคลื่นตัวอย่างของช่วงที่เลือก และพลังงานของโฟตอนที่ความยาวคลื่นนั้น</div>
+      <div class="simnote" data-l="en">The bar uses a logarithmic scale inside each band (the visible band, less than a factor of two wide, is widened so it can be tapped). The pink line is a sample wavelength of the chosen band, with the photon energy at that wavelength.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">โรงงานประกอบแผงวงจรต้องการตรวจว่า<b>ลูกบัดกรีที่อยู่ใต้ชิปแบบ BGA</b> (ball grid array) มีโพรงอากาศ (void) หรือไม่ ลูกบัดกรีทั้งหมดถูกตัวถังของชิปปิดไว้ ควรถ่ายภาพด้วยช่วงคลื่นใด เพราะอะไร</div>
+        <div data-l="en">A circuit-board factory wants to check whether the <b>solder balls under a BGA chip</b> (ball grid array) contain air voids. The chip's package covers every ball. Which band should it image with, and why?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">แผงวงจรเดียว สามช่วงคลื่น</h2><h2 data-l="en">One circuit board, three bands</h2>
+    <div class="src" data-l="th">สไลด์ Introduction หน้า 35 (เอกซเรย์ตรวจแผงวงจร) · แผงวงจรสร้างด้วยโค้ด · ลาก ◀▶ เพื่อเทียบ · ชี้หรือแตะภาพเพื่อดูค่า</div><div class="src" data-l="en">Introduction slides p. 35 (X-ray inspection of circuit boards) · the board is drawn by code · drag ◀▶ to compare · point at or tap the picture to read values</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div><canvas id="cv2"></canvas></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">แผงขนาด 40 × 26 mm (0.1 mm ต่อพิกเซล) ชิป U1 ปิดลูกบัดกรี 5 × 5 ลูกไว้ U2 คือตัวควบคุมแรงดัน R1–R3 ตัวต้านทาน ภาพเอกซเรย์: ยิ่งดูดกลืนมาก ยิ่งมืด ภาพความร้อน: สีแบบ inferno จาก 25 ถึง 100 °C (แถบสีด้านขวา) แว่นขยายแสดงค่าของช่วงคลื่นฝั่งที่ชี้: ความสว่าง ค่าที่ทะลุผ่าน หรือ °C</div>
+      <div class="simnote" data-l="en">A 40 × 26 mm board (0.1 mm per pixel). Chip U1 covers 5 × 5 solder balls; U2 is a voltage regulator, R1–R3 resistors. X-ray: the more it absorbs, the darker. Thermal: inferno colours from 25 to 100 °C (the scale on the right). The magnifier shows the values of the band on the side you point at: brightness, transmitted level, or °C.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ใช้ภาพทั้งสามช่วงคลื่นของแผงวงจรนี้ <b>(ก)</b> ลูกบัดกรีใต้ชิป U1 มีโพรงอากาศกี่ลูก <b>(ข)</b> ตัวต้านทานตัวใดร้อนผิดปกติ (ทำงานเกินกำลัง)</div>
+        <div data-l="en">Using all three bands of this board: <b>(a)</b> how many solder balls under chip U1 have a void? <b>(b)</b> Which resistor is abnormally hot (overloaded)?</div></div>
+      <div id="ask2a"></div><div id="ask2b"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">โปรแกรมแรกกับ OpenCV: shape, dtype และ B, G, R</h2><h2 data-l="en">The first OpenCV program: shape, dtype and B, G, R</h2>
+    <div class="src" data-l="th">notebook §0–1 · สไลด์ Introduction หน้า 45 · ชี้หรือแตะภาพเพื่อดูค่า <code>img[แถว, คอลัมน์]</code></div><div class="src" data-l="en">notebook §0–1 · Introduction slides p. 45 · point at or tap the picture to read <code>img[row, col]</code></div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div><canvas id="cv3"></canvas></div>
+      <div class="ctl" id="ctl3"></div><div class="srcbar" id="src3"></div>
+      <div class="pycon" id="ro3"></div>
+      <div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ภาพฝาขวดสี่สีบนถาดสีเทาสร้างด้วยโค้ด (320 × 200 พิกเซล) หรือเลือกภาพถ่ายของตัวเอง (ประมวลผลในเบราว์เซอร์นี้เท่านั้น) แถวล่างคือสามช่องที่ <code>cv.split(img)</code> คืนมาตามลำดับ b, g, r แต่ละช่องเป็นภาพเทา: ยิ่งสว่าง สีนั้นยิ่งมาก</div>
+      <div class="simnote" data-l="en">Four bottle caps on a gray tray, drawn by code (320 × 200 pixels), or your own photo (processed in this browser only). The bottom row is the three channels <code>cv.split(img)</code> returns, in the order b, g, r; each is a gray picture: the brighter, the more of that colour.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th"><b>(ก)</b> ภาพถ่ายสีขนาด 640 × 480 พิกเซล (กว้าง × สูง) อ่านด้วย <code>img = cv.imread('photo.jpg')</code> แล้ว <code>print(img.shape)</code> จะพิมพ์อะไร <b>(ข)</b> <code>print(img[72, 72])</code> ของภาพฝาขวดพิมพ์ <code>[ 40  40 220]</code> พิกเซลนี้เป็นฝาขวดสีอะไร</div>
+        <div data-l="en"><b>(a)</b> A 640 × 480 colour photo (width × height) is read with <code>img = cv.imread('photo.jpg')</code>. What does <code>print(img.shape)</code> print? <b>(b)</b> For the caps picture, <code>print(img[72, 72])</code> prints <code>[ 40  40 220]</code>. Which cap is this pixel on?</div></div>
+      <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" id="tools" data-l="th"><h2>เครื่องมือสำหรับงานประมวลผลภาพ</h2>
+  <div style="overflow-x:auto"><table class="tbl tools">
+    <tr><th>เครื่องมือ</th><th>เหมาะกับ</th></tr>
+    <tr><td>Python + OpenCV</td><td>ไลบรารีหลักของวิชานี้: กรองภาพ morphology แบ่งส่วนภาพ หาคุณลักษณะ ใช้ร่วมกับ <b>NumPy</b> (คำนวณระดับพิกเซล) <b>Matplotlib</b> (แสดงภาพและกราฟ) <b>scikit-image</b> (อัลกอริทึมงานวิทยาศาสตร์) <b>Pillow</b> (เปิด ย่อ แปลงสีพื้นฐาน) และ <b>PyTorch / TensorFlow</b> เมื่อใช้ deep learning</td></tr>
+    <tr><td>MATLAB</td><td>Image Processing Toolbox มีตัวกรอง morphology การหาขอบ (Sobel, Canny) และการแบ่งส่วนภาพครบ เขียนสั้น นิยมในงานวิจัยและการเรียน</td></tr>
+    <tr><td>ImageJ / Fiji</td><td>ฟรี ไม่ต้องเขียนโปรแกรม เหมาะกับภาพการแพทย์ ชีววิทยา และกล้องจุลทรรศน์ มีปลั๊กอินมาก ประมวลผลทีละหลายภาพได้</td></tr>
+    <tr><td>GIMP, Photoshop</td><td>แก้ภาพด้วยมือ ปรับ histogram ทำงานกับเลเยอร์ เหมาะกับงานกราฟิกมากกว่างานวัด</td></tr>
+    <tr><td>Halcon, NI Vision, Cognex VisionPro</td><td>ซอฟต์แวร์ machine vision เชิงอุตสาหกรรม: pattern matching, OCR, งาน 3 มิติ หลายตัวลากบล็อกต่อกันได้โดยไม่เขียนโค้ด ใช้ในโรงงานและงานหุ่นยนต์</td></tr>
+    <tr><td>Google Vision AI, AWS Rekognition, Azure Computer Vision</td><td>บริการบนคลาวด์ที่มีโมเดลสำเร็จรูป: อ่านตัวอักษร ตรวจจับวัตถุ แบ่งส่วนภาพ ส่งภาพขึ้นไปแล้วรับผลกลับ</td></tr></table></div>
+  <p>ในห้องปฏิบัติการใช้ Python + OpenCV ผ่าน Jupyter หรือ Google Colab (มี OpenCV ติดตั้งไว้แล้ว) บน Colab <code>cv.imshow</code> เปิดหน้าต่างไม่ได้ ให้แสดงภาพด้วย <code>plt.imshow</code> แทน</p></section>
+<section class="nextbox" id="tools-en" data-l="en"><h2>Tools for image processing</h2>
+  <div style="overflow-x:auto"><table class="tbl tools">
+    <tr><th>Tool</th><th>Good for</th></tr>
+    <tr><td>Python + OpenCV</td><td>The main library of this course: filtering, morphology, segmentation, features. Used with <b>NumPy</b> (pixel-level arithmetic), <b>Matplotlib</b> (showing pictures and plots), <b>scikit-image</b> (scientific algorithms), <b>Pillow</b> (opening, resizing, basic colour conversion) and <b>PyTorch / TensorFlow</b> for deep learning.</td></tr>
+    <tr><td>MATLAB</td><td>The Image Processing Toolbox has filters, morphology, edge detection (Sobel, Canny) and segmentation; short code, popular in research and teaching.</td></tr>
+    <tr><td>ImageJ / Fiji</td><td>Free, no programming; made for medical, biological and microscope images; many plug-ins; batch processing.</td></tr>
+    <tr><td>GIMP, Photoshop</td><td>Editing by hand, histogram adjustment, layers; better for graphics than for measurement.</td></tr>
+    <tr><td>Halcon, NI Vision, Cognex VisionPro</td><td>Industrial machine vision software: pattern matching, OCR, 3-D; several build an inspection from blocks without code. Used in factories and robotics.</td></tr>
+    <tr><td>Google Vision AI, AWS Rekognition, Azure Computer Vision</td><td>Cloud services with ready-made models: text reading, object detection, segmentation; send a picture, get the result back.</td></tr></table></div>
+  <p>The lab uses Python + OpenCV in Jupyter or Google Colab (OpenCV comes installed). On Colab <code>cv.imshow</code> cannot open a window; show pictures with <code>plt.imshow</code> instead.</p></section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>บทที่ 1 จบที่โปรแกรมแรก: <code>img</code> คืออาร์เรย์ตัวเลขขนาด (แถว, คอลัมน์, ช่อง) บทที่ 2 เริ่มจากตรงนี้: ภาพคือเมทริกซ์ แต่ละพิกเซลมีค่าเท่าไร ได้มาจากการสุ่ม (sampling) และการแบ่งระดับ (quantization) อย่างไร และพิกเซลข้างเคียงสัมพันธ์กันแบบใด</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Chapter 1 ends with the first program: <code>img</code> is an array of numbers of size (rows, columns, channels). Chapter 2 starts there: the image as a matrix, what each pixel holds, how sampling and quantization make it, and how neighbouring pixels relate.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), S = CH1.spec, C = () => IPW.css(), esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+/* the wave of the intro figure: its wavelength grows from 6 to 84 units, left to right */
+{ const pts = []; let ph = 0; for (let x = 20; x <= 400; x += 0.8) { const lam = 6 * Math.exp((x - 20) / 380 * Math.log(14)); pts.push(`${x.toFixed(1)},${(34 + 9 * Math.sin(ph)).toFixed(1)}`); ph += 2 * Math.PI * 0.8 / lam; } el('wave04').setAttribute('points', pts.join(' ')); }
+
+/* ================= 1: the spectrum bar ================= */
+const SAMPLE = { gamma: 1e-12, xray: 1e-10, uv: 2.5e-7, vis: 5.5e-7, ir: 1e-5, micro: 0.03, radio: 1 };
+const SHORT = { gamma: ['γ', 'γ'], xray: ['X', 'X'], uv: ['UV', 'UV'], vis: ['ตา', 'vis'], ir: ['IR', 'IR'], micro: ['ไมโคร', 'micro'], radio: ['วิทยุ', 'radio'] };
+const S1 = { k: 'uv', lam: SAMPLE.uv, step: 0 };
+const st1 = IPW.stage(el('cv1'), { aspect: 0.36, maxH: 170, minH: 150, draw: (c, W, H) => { const Cc = C(), x0 = 10, x1 = W - 10, bw = x1 - x0, y0 = 44, y1 = 82;
+  c.fillStyle = Cc.panel2; c.fillRect(0, 0, W, H);
+  /* the wave, its wavelength growing to the right */
+  c.strokeStyle = Cc.accent; c.lineWidth = 1.4; c.beginPath(); let ph = 0; for (let x = x0; x <= x1; x += 0.6) { const lam = 3 * Math.exp((x - x0) / bw * Math.log(30)), y = 20 + 10 * Math.sin(ph); if (x === x0) c.moveTo(x, y); else c.lineTo(x, y); ph += 2 * Math.PI * 0.6 / lam; } c.stroke();
+  /* the bands */
+  let x = x0; S.BANDS.forEach(b => { const w = b.w / S.barW * bw, on = b.k === S1.k;
+    if (b.col === 'rainbow') { const g = c.createLinearGradient(x, 0, x + w, 0); for (let nm = 400; nm <= 700; nm += 25) { const q = S.rgbOf(nm); g.addColorStop((nm - 400) / 300, `rgb(${q[0]},${q[1]},${q[2]})`); } c.fillStyle = g; } else c.fillStyle = b.col;
+    c.globalAlpha = on ? 1 : 0.72; c.fillRect(x, on ? y0 - 5 : y0, w, (y1 - y0) + (on ? 10 : 0)); c.globalAlpha = 1;
+    if (on) { c.strokeStyle = Cc.ink; c.lineWidth = 2.5; c.strokeRect(x + 1, y0 - 4, w - 2, y1 - y0 + 8); }
+    c.fillStyle = b.k === 'vis' ? '#111' : '#fff'; c.font = IPW.font(w < 44 ? 11 : 12.5, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t(...SHORT[b.k]), x + w / 2, (y0 + y1) / 2); x += w; });
+  /* the limits */
+  c.fillStyle = Cc.muted; c.font = IPW.mono(10.5); c.textAlign = 'center'; c.textBaseline = 'top'; x = x0;
+  S.BANDS.slice(0, -1).forEach((b, i) => { x += b.w / S.barW * bw; const lowRow = b.k === 'uv' || b.k === 'vis'; c.fillText(S.fmtLen(b.hi), x, y1 + (lowRow ? 17 : 5)); });
+  /* the sample wavelength */
+  const sx = x0 + S.xOf(S1.lam) * bw; c.strokeStyle = Cc.accent2; c.lineWidth = 2.5; c.beginPath(); c.moveTo(sx, 6); c.lineTo(sx, y1 + 4); c.stroke();
+  const lab = `λ = ${S.fmtLen(S1.lam)} · E = ${S.fmtE(S.energy(S1.lam))}`; c.font = IPW.font(12.5, 700); const tw = c.measureText(lab).width + 12;
+  IPW.chip(c, Math.max(4, Math.min(W - tw - 4, sx - tw / 2)), Math.max(y1 + 32, H - 26), lab, { col: Cc.accent2 }); } });
+el('cv1').style.cursor = 'pointer';
+el('cv1').addEventListener('click', e => { const r = el('cv1').getBoundingClientRect(), f = (e.clientX - r.left - 10) / (r.width - 20); pick1(S.bandAtX(Math.max(0, Math.min(1, f))).k); });
+const pick1 = (k, lam) => { S1.k = k; S1.lam = lam ?? SAMPLE[k]; st1.redraw(); card1(); };
+const card1 = () => { const b = S.band(S1.k), eHi = S.energy(b.lo), eLo = S.energy(b.hi);
+  el('band1').innerHTML = `<h3 style="color:${b.col === 'rainbow' ? 'var(--good)' : b.col}">${t(b.th, b.en)}</h3><div class="rng">λ ${S.fmtLen(b.lo)} – ${S.fmtLen(b.hi)} · E ${S.fmtE(eLo)} – ${S.fmtE(eHi)}</div>` +
+    `<div><b>${t('ได้ภาพอย่างไร:', 'How the picture is made:')}</b> ${t(...b.how)}</div><div><b>${t('ทะลุวัตถุ:', 'Through matter:')}</b> ${t(...b.pass)}</div>` +
+    `<ul>${b.use.map(u => `<li>${t(...u)}</li>`).join('')}</ul>`;
+  el('ro1').innerHTML = `<span style="color:var(--muted)">${t('นอกสเปกตรัมแม่เหล็กไฟฟ้า:', 'Outside the electromagnetic spectrum:')}</span> ${S.OTHER.map(o => t(...o).split(':')[0]).join(' · ')}`; };
+card1();
+LS.choose(el('ask1'), { options: ['vis', 'uv', 'xray', 'ir', 'radio'].map(k => t(S.band(k).th, S.band(k).en)), answer: 2, labels: ['(a)', '(b)', '(c)', '(d)', '(e)'] });
+const ST1 = [['vis', 5.5e-7], ['xray', 1e-10], ['xray', 1e-10], ['ir', 1e-5], ['gamma', 1e-12], ['radio', 1]];
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) pick1(...ST1[k - 1]); else if (was) pick1('uv'); }, steps: () => [
+  { why: t('<b>พลังงานของโฟตอน</b> ยิ่งความยาวคลื่นสั้น พลังงานยิ่งสูง แสงสีเขียว 550 nm มีพลังงานราว 2.25 eV ถูกดูดกลืนหรือสะท้อนที่ผิว กล้องธรรมดาจึงเห็นแค่ตัวถังสีดำของชิป', '<b>Photon energy</b>: the shorter the wavelength, the higher the energy. Green light at 550 nm carries about 2.25 eV and is absorbed or reflected at the surface, so an ordinary camera sees only the chip\'s black package.'),
+    tex: `E = \\frac{hc}{\\lambda} = \\frac{1239.84\\ \\text{eV nm}}{550\\ \\text{nm}} = ${S.energy(5.5e-7).toFixed(2)}\\ \\text{eV}` },
+  { why: t('<b>รังสีเอกซ์ 0.1 nm</b> มีพลังงานมากกว่าแสงเขียว 5500 เท่า ทะลุพลาสติกของตัวถังชิปและแผ่นวงจรได้ แต่ถูกตะกั่วบัดกรีและทองแดงดูดกลืน ลูกบัดกรีจึงเป็นเงามืดบนตัวรับด้านหลัง', '<b>An X-ray of 0.1 nm</b> carries 5500 times the energy of green light: it goes through the plastic package and the board but is absorbed by solder and copper, so the balls cast dark shadows on the detector behind.'),
+    tex: `E = \\frac{1239.84}{0.1}\\ \\text{eV} = ${(S.energy(1e-10) / 1000).toFixed(1)}\\ \\text{keV}` },
+  { why: t('<b>โพรงอากาศในลูกบัดกรี</b> คือที่ที่ไม่มีตะกั่ว รังสีจึงผ่านไปได้มากกว่ารอบข้าง เห็นเป็นจุดสว่างกลางเงามืดของลูกบัดกรี (ข้อ 2) คำตอบคือรังสีเอกซ์', '<b>A void in a ball</b> is a place with no solder, so more rays get through there: a bright spot inside the ball\'s dark shadow (problem 2). The answer is X-rays.') },
+  { why: t('<b>อินฟราเรดความร้อน</b> (ราว 10 µm) ไม่ต้องมีไฟส่อง วัตถุอุ่นแผ่รังสีออกมาเอง จึงบอกอุณหภูมิของผิวได้ แต่ไม่ทะลุตัวถังชิป จึงหาโพรงในลูกบัดกรีไม่ได้', '<b>Thermal infrared</b> (around 10 µm) needs no lamp: warm objects give it off themselves, so it tells the surface temperature; but it does not go through the package, so it cannot find a void in a ball.'),
+    tex: `E(10\\ \\mu\\text{m}) = ${S.energy(1e-5).toFixed(3)}\\ \\text{eV}` },
+  { why: t('<b>แกมมา</b> พลังงานสูงที่สุด ในงานแพทย์ตัวคนไข้เป็นแหล่งรังสี (PET, สแกนกระดูก) ไม่ได้ยิงผ่านวัตถุแบบเอกซเรย์', '<b>Gamma rays</b> carry the most energy; in medicine the patient is the source (PET, bone scans) instead of rays shone through as in radiography.'),
+    tex: `E(1\\ \\text{pm}) = ${(S.energy(1e-12) / 1e6).toFixed(2)}\\ \\text{MeV}` },
+  { why: t('<b>คลื่นวิทยุ</b> ยาวเกินกว่าเลนส์จะโฟกัสให้เห็นรายละเอียด MRI จึงสร้างภาพจากสนามแม่เหล็กที่เปลี่ยนตามตำแหน่ง ไม่ใช่จากเลนส์', '<b>Radio waves</b> are too long for a lens to focus into detail, so MRI builds its picture from a magnetic field that varies with position, not with a lens.') } ],
+  answer: t('<b>รังสีเอกซ์</b>: ทะลุตัวถังพลาสติก แต่ถูกตะกั่วบัดกรีดูดกลืน โพรงอากาศจึงเห็นเป็นจุดสว่างในเงามืดของลูกบัดกรี', '<b>X-rays</b>: they pass through the plastic package but are absorbed by solder, so a void shows as a bright spot in the ball\'s dark shadow') });
+
+/* ================= 2: one board, three bands ================= */
+const P = S.pcb(), BAND = { vis: { th: 'แสงที่ตามองเห็น', en: 'visible', im: P.vis }, xray: { th: 'เอกซเรย์', en: 'X-ray', im: P.xray }, ir: { th: 'อินฟราเรดความร้อน', en: 'thermal IR', im: P.ir } };
+const S2 = { L: 'vis', R: 'vis', x: 0.5, hov: null, drag: false, step: 0 };
+let B2 = null;
+/* a wipe for colour pictures, with a magnifier that shows each band's own quantity (the shared IPW.wipe reads gray pictures only) */
+const cellVal = (k, r, c) => { const i = r * P.w + c; return k === 'vis' ? IP.Y(P.vis.d[3 * i], P.vis.d[3 * i + 1], P.vis.d[3 * i + 2]) : k === 'xray' ? P.xray.d[i] : Math.round(P.temp[i]); };
+const st2 = IPW.stage(el('cv2'), { aspect: 0.68, maxH: 460, minH: 220, draw: (c, W, H) => { const Cc = C(); c.fillStyle = Cc.panel2; c.fillRect(0, 0, W, H);
+  const B = B2 = IPW.fit(P.w, P.h, 6, 6, W - (S2.L === 'ir' || S2.R === 'ir' ? 56 : 12), H - 12), sx = B.x + B.w * S2.x; c.imageSmoothingEnabled = B.k < 1.5;
+  c.save(); c.beginPath(); c.rect(B.x, B.y, sx - B.x, B.h); c.clip(); c.drawImage(IPW.canvasOf(BAND[S2.L].im), B.x, B.y, B.w, B.h); c.restore();
+  c.save(); c.beginPath(); c.rect(sx, B.y, B.x + B.w - sx, B.h); c.clip(); c.drawImage(IPW.canvasOf(BAND[S2.R].im), B.x, B.y, B.w, B.h); c.restore();
+  /* step 3: mark the voids and the gap */
+  if (S2.step === 3) { c.strokeStyle = Cc.accent2; c.lineWidth = 2; P.voids.forEach(v => { c.beginPath(); c.arc(B.x + (v.x + 0.5) * B.k, B.y + (v.y + 0.5) * B.k, (P.RB + 4) * B.k, 0, 7); c.stroke(); });
+    c.strokeRect(B.x + (P.gap.x0 - 3) * B.k, B.y + (P.gap.y - 5) * B.k, (P.gap.x1 - P.gap.x0 + 7) * B.k, 11 * B.k); }
+  if (S2.step === 4) { const q = P.hot; c.strokeStyle = Cc.accent2; c.lineWidth = 2; c.strokeRect(B.x + (q.x - 22) * B.k, B.y + (q.y - 12) * B.k, 44 * B.k, 24 * B.k); }
+  /* divider */
+  c.strokeStyle = Cc.accent2; c.lineWidth = 2; c.beginPath(); c.moveTo(sx, B.y); c.lineTo(sx, B.y + B.h); c.stroke();
+  c.fillStyle = Cc.accent2; c.beginPath(); c.arc(sx, B.y + B.h / 2, 11, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = IPW.font(11, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('◀▶', sx, B.y + B.h / 2 + 0.5);
+  if (S2.x > 0.15) IPW.chip(c, B.x + 4, B.y + 4, t(BAND[S2.L].th, BAND[S2.L].en)); if (S2.x < 0.85) IPW.chip(c, B.x + B.w - 4, B.y + 4, t(BAND[S2.R].th, BAND[S2.R].en), { right: true });
+  /* temperature scale */
+  if (S2.L === 'ir' || S2.R === 'ir') { const bx = W - 44, by = B.y + 14, bh = B.h - 28; for (let i = 0; i < bh; i++) { const q = S.inferno(1 - i / bh); c.fillStyle = `rgb(${q[0]},${q[1]},${q[2]})`; c.fillRect(bx, by + i, 12, 1.2); }
+    c.strokeStyle = Cc.line; c.strokeRect(bx, by, 12, bh); c.fillStyle = Cc.muted; c.font = IPW.mono(10); c.textAlign = 'left'; c.textBaseline = 'middle';
+    [25, 50, 75, 100].forEach(v => c.fillText(String(v), bx + 15, by + bh * (1 - (v - S.TLO) / (S.THI - S.TLO)))); c.fillText('°C', bx + 15, by - 9); }
+  /* magnifier of the band under the pointer */
+  const h = S2.hov; if (!h) return; const side = B.x + (h.c + 0.5) * B.k < sx ? S2.L : S2.R, px = B.x + (h.c + 0.5) * B.k, py = B.y + (h.r + 0.5) * B.k;
+  c.strokeStyle = Cc.accent; c.lineWidth = 2; c.strokeRect(px - B.k / 2 - 2, py - B.k / 2 - 2, B.k + 4, B.k + 4);
+  const n = 5, q = Math.min(28, Math.floor((Math.min(W, H) - 30) / (n + 0.8))), L = n * q, lx = px < W / 2 ? W - L - 60 : 10, ly = 30, im = BAND[side].im;
+  c.fillStyle = Cc.panel; c.globalAlpha = 0.95; c.beginPath(); c.roundRect(lx - 5, ly - 22, L + 10, L + 27, 8); c.fill(); c.globalAlpha = 1; c.strokeStyle = Cc.line; c.lineWidth = 1; c.stroke();
+  c.fillStyle = Cc.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(`${t(BAND[side].th, BAND[side].en)} · ${side === 'ir' ? '°C' : side === 'xray' ? t('ค่าที่ทะลุผ่าน', 'transmitted') : t('ความสว่าง', 'brightness')}`, lx, ly - 11);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const r = h.r + i - 2, cc = h.c + j - 2, x = lx + j * q, y = ly + i * q;
+    if (r < 0 || cc < 0 || r >= P.h || cc >= P.w) { c.fillStyle = Cc.panel2; c.fillRect(x, y, q - 1, q - 1); continue; }
+    const k3 = r * P.w + cc; if (im.c === 3) c.fillStyle = `rgb(${im.d[3 * k3]},${im.d[3 * k3 + 1]},${im.d[3 * k3 + 2]})`; else c.fillStyle = `rgb(${im.d[k3]},${im.d[k3]},${im.d[k3]})`; c.fillRect(x, y, q - 1, q - 1);
+    const v = cellVal(side, r, cc), lum = im.c === 3 ? IP.Y(im.d[3 * k3], im.d[3 * k3 + 1], im.d[3 * k3 + 2]) : im.d[k3]; c.fillStyle = lum < 128 ? '#fff' : '#111'; c.font = IPW.mono(q > 24 ? 10.5 : 9); c.textAlign = 'center'; c.fillText(String(v), x + (q - 1) / 2, y + (q - 1) / 2 + 0.5); }
+  c.strokeStyle = Cc.accent; c.lineWidth = 2.5; c.strokeRect(lx + 2 * q - 1.5, ly + 2 * q - 1.5, q + 2, q + 2); } });
+{ const cv = el('cv2'), Pt = e => { const r = cv.getBoundingClientRect(), tt = e.touches ? e.touches[0] : e; return { x: tt.clientX - r.left, y: tt.clientY - r.top }; };
+  const pix = p => { const B = B2; if (!B) return null; const c = Math.floor((p.x - B.x) / B.k), r = Math.floor((p.y - B.y) / B.k); return r >= 0 && c >= 0 && r < P.h && c < P.w ? { r, c } : null; };
+  const near = p => B2 && Math.abs(p.x - (B2.x + B2.w * S2.x)) < 16, bar = p => { S2.x = Math.max(0, Math.min(1, (p.x - B2.x) / B2.w)); st2.redraw(); }, hov = h => { S2.hov = h; st2.redraw(); read2(); };
+  cv.addEventListener('mousedown', e => { if (near(Pt(e))) { S2.drag = true; e.preventDefault(); } });
+  window.addEventListener('mousemove', e => { if (S2.drag) { bar(Pt(e)); return; } if (e.target === cv) hov(pix(Pt(e))); });
+  window.addEventListener('mouseup', () => { S2.drag = false; }); cv.addEventListener('mouseleave', () => { if (!S2.drag && S2.hov) hov(null); });
+  cv.addEventListener('mousemove', e => { cv.style.cursor = near(Pt(e)) ? 'ew-resize' : 'crosshair'; });
+  cv.addEventListener('touchstart', e => { const p = Pt(e); if (near(p)) S2.drag = true; else hov(pix(p)); }, { passive: true });
+  cv.addEventListener('touchmove', e => { if (S2.drag) { e.preventDefault(); bar(Pt(e)); } }, { passive: false }); cv.addEventListener('touchend', () => { S2.drag = false; }, { passive: true }); }
+const bandBtns = side => ['vis', 'xray', 'ir'].map(k => ({ id: side + '-' + k, label: t(BAND[k].th, BAND[k].en), on: S2[side] === k }));
+const lab2 = (box, txt) => { const d = document.createElement('div'); d.className = 'lab'; d.style.cssText = 'font-size:14px;color:var(--muted);grid-column:1/-1;margin-top:2px'; d.textContent = txt; box.appendChild(d); };
+lab2(el('ctl2'), t('ซ้ายของเส้นแบ่ง:', 'Left of the divider:'));
+const rL = ui.radio(el('ctl2'), bandBtns('L'), id => { S2.L = id.slice(2); upd2(); });
+lab2(el('ctl2'), t('ขวาของเส้นแบ่ง:', 'Right of the divider:'));
+const rR = ui.radio(el('ctl2'), bandBtns('R'), id => { S2.R = id.slice(2); upd2(); });
+el('ctl2').querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const read2 = () => { const h = S2.hov; if (!h) { el('ro2').innerHTML = `<span style="color:var(--muted)">${t('ชี้หรือแตะภาพเพื่ออ่านค่าทั้งสามช่วงคลื่นที่จุดเดียวกัน', 'Point at or tap the picture to read all three bands at one spot')}</span>`; return; }
+  const i = h.r * P.w + h.c; el('ro2').innerHTML = `(${t('แถว', 'row')} ${h.r}, ${t('คอลัมน์', 'col')} ${h.c}) = (${(h.c * 0.1).toFixed(1)}, ${(h.r * 0.1).toFixed(1)}) mm · ${t('สี', 'colour')} RGB (${P.vis.d[3 * i]}, ${P.vis.d[3 * i + 1]}, ${P.vis.d[3 * i + 2]}) · ${t('เอกซเรย์', 'X-ray')} <b>${P.xray.d[i]}</b> · ${t('อุณหภูมิ', 'temperature')} <b>${P.temp[i].toFixed(1)} °C</b>`; };
+const code2 = IPW.code(el('code2'), () => { const k = S2.R === 'vis' && S2.L !== 'vis' ? S2.L : S2.R;
+  if (k === 'xray') return [`xray = cv.imread('pcb_xray.png', cv.IMREAD_GRAYSCALE)   # ${t('มืด = ดูดกลืนมาก', 'dark = absorbs a lot')}`, `ret, balls = cv.threshold(xray, ⟦80⟧, 255, cv.THRESH_BINARY_INV)`, `n, labels, stats, centroids = cv.connectedComponentsWithStats(balls)`, `print(n - 1)   # ${t('ลูกบัดกรีในกรอบชิป', 'balls inside the chip outline')}: ⟦25⟧`];
+  if (k === 'ir') return [`temp = read_thermal()            # ${t('อาร์เรย์อุณหภูมิ °C จากกล้องความร้อน', 'temperatures in °C from the thermal camera')}`, `gray = np.clip((temp - ⟦${S.TLO}⟧) / ⟦${S.THI - S.TLO}⟧ * 255, 0, 255).astype(np.uint8)`, `color = cv.applyColorMap(gray, cv.COLORMAP_INFERNO)`, `print(temp.max())   # ⟦${P.hot.T.toFixed(1)}⟧`];
+  return [`img = cv.imread('pcb.png')   # ${t('ภาพสี B, G, R ขนาด', 'a B, G, R colour picture of shape')} ⟦(${P.h}, ${P.w}, 3)⟧`]; });
+const upd2 = () => { rL.set('L-' + S2.L); rR.set('R-' + S2.R); st2.redraw(); read2(); code2(); };
+upd2();
+LS.ask(el('ask2a'), { fields: [{ label: t('(ก) ลูกบัดกรีที่มีโพรง =', '(a) balls with a void ='), ok: x => x === P.voids.length, w: 4 }],
+  check: v => v[0] === 0 ? t('ในภาพที่ตามองเห็นไม่เห็นลูกบัดกรีเลย ลองให้ด้านหนึ่งเป็นเอกซเรย์ แล้วใช้แว่นขยายดูจุดสว่างกลางลูก', 'Visible light shows no balls at all; set one side to X-ray and look for bright spots inside the balls with the magnifier') : v[0] === 1 ? t('ยังมีอีกลูก: ดูแถวล่างของชิปให้ดี (โพรงที่สองเล็กกว่า)', 'There is one more: look closely at the lower rows (the second void is smaller)') : '' });
+LS.choose(el('ask2b'), { options: ['R1', 'R2', 'R3'], answer: P.hot.name === 'R1' ? 0 : P.hot.name === 'R2' ? 1 : 2, labels: [t('(ข)', '(b)'), '', ''] });
+const ST2 = [['vis', 'vis', 0.5], ['xray', 'vis', 0.55], ['xray', 'vis', 0.55], ['xray', 'ir', 0.5]];   // left band, right band, divider (the chip sits in the left half)
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) { [S2.L, S2.R, S2.x] = ST2[k - 1]; } else if (was) { S2.L = 'vis'; S2.R = 'vis'; S2.x = 0.5; } upd2(); }, steps: () => [
+  { why: t('<b>แสงที่ตามองเห็น</b> เห็นแต่ผิวด้านบน: ตัวถังสีดำของชิปที่พิมพ์ตัวอักษร ลายทองแดงใต้หมึกสีเขียว และตัวอักษรบนแผง ลูกบัดกรีทั้ง 25 ลูกถูกตัวถังปิดไว้หมด', '<b>Visible light</b> sees only the top: the chip\'s black, printed package, the copper traces under the green mask, and the board\'s printing. All 25 balls are hidden by the package.') },
+  { why: t('<b>เอกซเรย์</b>: ภาพมืดตามปริมาณที่ถูกดูดกลืน ตะกั่วบัดกรีหนาที่สุดจึงมืดที่สุด เห็นลูกบัดกรีครบ 25 ลูกผ่านตัวถัง ลายทองแดงและแถบโลหะของ U2 มืดรองลงมา ตัวถังพลาสติกและตัวอักษรแทบหายไป', '<b>X-ray</b>: the picture darkens with absorption, so the thick solder is darkest. All 25 balls show through the package; copper traces and U2\'s metal tab are next; the plastic package and the printing almost vanish.'),
+    tex: 'I = I_0\\, e^{-\\sum \\mu_i t_i}' },
+  { why: t(`<b>โพรงอากาศ</b> (วงกลมชมพู) คือจุดที่สว่างกว่าในเงามืดของลูกบัดกรี เพราะตรงนั้นไม่มีตะกั่ว มี ${P.voids.length} ลูก: แถว ${P.voids[0].r} คอลัมน์ ${P.voids[0].c} และแถว ${P.voids[1].r} คอลัมน์ ${P.voids[1].c} (นับจาก 0) และยังเห็น<b>ลายทองแดงที่ขาด</b>ใต้ตัวถัง (กรอบชมพูซ้าย) ซึ่งแสงธรรมดามองไม่เห็นเลย`, `<b>The voids</b> (pink circles) are brighter spots inside a ball's dark shadow, because there is no solder there. ${P.voids.length} balls have one: row ${P.voids[0].r}, column ${P.voids[0].c}, and row ${P.voids[1].r}, column ${P.voids[1].c} (counted from 0). The X-ray also shows a <b>broken trace</b> under the package (the pink box on the left), invisible to ordinary light.`) },
+  { why: t(`<b>อินฟราเรดความร้อน</b>: R2 ร้อน ${P.hot.T.toFixed(0)} °C มากกว่า R1 (${P.parts[2].T.toFixed(0)} °C) และ R3 (${P.parts[4].T.toFixed(0)} °C) มาก ทั้งที่หน้าตาเหมือนกันทุกประการในแสงธรรมดาและในเอกซเรย์ ตัวควบคุมแรงดัน U2 อุ่น ${P.parts[1].T.toFixed(0)} °C ซึ่งเป็นปกติของมัน ภาพความร้อนบอกอุณหภูมิ ไม่บอกโครงสร้างข้างใน`, `<b>Thermal infrared</b>: R2 is at ${P.hot.T.toFixed(0)} °C, far above R1 (${P.parts[2].T.toFixed(0)} °C) and R3 (${P.parts[4].T.toFixed(0)} °C), though all three look identical in light and in X-rays. The regulator U2 is warm, ${P.parts[1].T.toFixed(0)} °C, normal for it. A thermal picture tells temperature, not the structure inside.`) } ],
+  answer: () => t(`(ก) <b>${P.voids.length}</b> ลูก (เห็นในภาพเอกซเรย์) · (ข) <b>${P.hot.name}</b> ร้อน ${P.hot.T.toFixed(0)} °C (เห็นในภาพความร้อน)`, `(a) <b>${P.voids.length}</b> balls (seen in the X-ray) · (b) <b>${P.hot.name}</b> at ${P.hot.T.toFixed(0)} °C (seen in the thermal picture)`) });
+
+/* ================= 3: the first program ================= */
+const S3 = { mode: 'rgb', src: 'caps', im: S.caps(), file: 'caps.png', hov: null, step: 0 };
+let B3 = null;
+const st3 = IPW.stage(el('cv3'), { aspect: w => { const im = S3.im, a = im.h / im.w; return a + (a * (w / 3 - 8) / w) + 34 / w; }, maxH: 560, minH: 220, draw: (c, W, H) => { const Cc = C(), im = S3.im; c.fillStyle = Cc.panel2; c.fillRect(0, 0, W, H);
+  const thumbH = (W / 3 - 8) * im.h / im.w, B = B3 = IPW.fit(im.w, im.h, 6, 6, W - 12, H - thumbH - 34 - 6); c.imageSmoothingEnabled = B.k < 1.5;
+  const shown = S3.mode === 'raw' ? IP.swapRB(im) : im; c.drawImage(IPW.canvasOf(shown), B.x, B.y, B.w, B.h);
+  IPW.chip(c, B.x + 4, B.y + 4, S3.mode === 'raw' ? 'plt.imshow(img)' : 'plt.imshow(cv.cvtColor(img, cv.COLOR_BGR2RGB))', { px: 11.5, col: S3.mode === 'raw' ? Cc.bad : Cc.good });
+  if (S3.hov) { const h = S3.hov; c.strokeStyle = Cc.accent2; c.lineWidth = 2; c.strokeRect(B.x + h.c * B.k - 4, B.y + h.r * B.k - 4, Math.max(2, B.k) + 8, Math.max(2, B.k) + 8); }
+  const ty = H - thumbH - 22; ['b', 'g', 'r'].forEach((nm, j) => { const ch = IP.channel(im, 2 - j), x = 6 + j * (W - 12) / 3, tw = (W - 12) / 3 - 6;
+    c.drawImage(IPW.canvasOf(ch), x, ty, tw, thumbH); c.strokeStyle = Cc.line; c.strokeRect(x, ty, tw, thumbH);
+    c.fillStyle = [Cc.accent, Cc.good, Cc.bad][j]; c.font = IPW.mono(12); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(`${nm}${t(' (ช่อง ', ' (channel ')}${2 - j === 2 ? 0 : 2 - j === 1 ? 1 : 2})`, x, ty + thumbH + 3); }); } });
+/* the channel order on screen: cv.split gives b = channel 0, g = 1, r = 2 of the B, G, R array */
+{ const cv = el('cv3'), Pt = e => { const r = cv.getBoundingClientRect(), tt = e.touches ? e.touches[0] : e; return { x: tt.clientX - r.left, y: tt.clientY - r.top }; };
+  const pix = p => { const B = B3, im = S3.im; if (!B) return null; const c = Math.floor((p.x - B.x) / B.k), r = Math.floor((p.y - B.y) / B.k); return r >= 0 && c >= 0 && r < im.h && c < im.w ? { r, c } : null; };
+  const hov = e => { const h = pix(Pt(e)); if (h) { S3.hov = h; st3.redraw(); read3(); } };
+  cv.addEventListener('mousemove', hov); cv.addEventListener('touchstart', hov, { passive: true }); cv.style.cursor = 'crosshair'; }
+const md3 = ui.radio(el('ctl3'), [{ id: 'm-rgb', label: t('หลัง cvtColor (สีถูก)', 'after cvtColor (right colours)'), on: true }, { id: 'm-raw', label: t('plt.imshow(img) ไม่แปลง', 'plt.imshow(img), no conversion') }], id => { S3.mode = id.slice(2); st3.redraw(); code3(); });
+el('ctl3').querySelector('.toggles').style.gridColumn = '1 / -1';
+el('src3').innerHTML = `<span class="lab">${t('ภาพ:', 'Picture:')}</span><button type="button" class="btn on" data-k="caps">${t('ฝาขวด (สร้างด้วยโค้ด)', 'bottle caps (drawn by code)')}</button><label class="btn" data-k="own"><input type="file" accept="image/*">${t('ภาพสีของฉัน…', 'my colour photo…')}</label>`;
+const srcSet3 = k => el('src3').querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+el('src3').querySelector('button').addEventListener('click', () => { S3.src = 'caps'; S3.im = S.caps(); S3.file = 'caps.png'; S3.hov = null; srcSet3('caps'); st3.cw = 0; st3.redraw(); read3(); code3(); });
+el('src3').querySelector('input').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { S3.im = await IP.fromFile(f, 640, true); S3.src = 'own'; S3.file = f.name; S3.hov = null; srcSet3('own'); st3.cw = 0; st3.redraw(); read3(); code3(); } catch (er) { el('ro3').textContent = t('เปิดไฟล์นี้ไม่ได้', 'Could not open this file'); } });
+const arr = v => { const wd = Math.max(...v.map(x => String(x).length)); return `array([${v.map(x => String(x).padStart(wd)).join(', ')}], dtype=uint8)`; };   // NumPy pads every value to the widest
+const read3 = () => { const im = S3.im, [lo, hi] = S.minMax(im), h = S3.hov || (S3.src === 'caps' ? { r: S.CAPS[1].y, c: S.CAPS[1].x } : { r: im.h >> 1, c: im.w >> 1 }), px = S.bgrAt(im, h.r, h.c);
+  el('ro3').innerHTML = `<span class="pr">&gt;&gt;&gt;</span> img.shape\n<span class="hot">${S.shapeOf(im)}</span>\n<span class="pr">&gt;&gt;&gt;</span> img.dtype\ndtype('uint8')\n<span class="pr">&gt;&gt;&gt;</span> img.min(), img.max()\n(${lo}, ${hi})\n` +
+    `<span class="pr">&gt;&gt;&gt;</span> img[${h.r}, ${h.c}]        <span class="pr"># B, G, R</span>\n<span class="hot">${arr(px)}</span>`; };
+const code3 = IPW.code(el('code3'), () => [`import cv2 as cv`, `import matplotlib.pyplot as plt`, `img = cv.imread('⟦${esc(S3.file)}⟧')        # ${t('อาร์เรย์ B, G, R ชนิด uint8', 'a B, G, R array of uint8')}`, `print(img.shape, img.dtype)   # ⟦${S.shapeOf(S3.im)} uint8⟧`, `b, g, r = cv.split(img)`,
+  S3.mode === 'raw' ? `plt.imshow(img)   # ${t('สีแดงกับน้ำเงินสลับกัน!', 'red and blue swapped!')}` : `plt.imshow(⟦cv.cvtColor(img, cv.COLOR_BGR2RGB)⟧)`, `plt.show()`]);
+read3();
+LS.ask(el('ask3a'), { fields: [{ label: '(ก) img.shape = (', ok: x => x === 480, w: 3.6 }, { label: ',', ok: x => x === 640, w: 3.6 }, { label: ',', ok: x => x === 3, w: 2.6 }],
+  check: v => v[0] === 640 && v[1] === 480 ? t('NumPy ใส่<b>จำนวนแถว</b> (ความสูง 480) ก่อน<b>จำนวนคอลัมน์</b> (ความกว้าง 640)', 'NumPy puts the <b>number of rows</b> (the height, 480) before the <b>number of columns</b> (the width, 640)') : v[2] !== 3 ? t('ภาพสีมีสามช่อง (B, G, R)', 'A colour picture has three channels (B, G, R)') : '' });
+LS.choose(el('ask3b'), { options: [t('แดง', 'red'), t('เขียว', 'green'), t('น้ำเงิน', 'blue')], answer: 0, labels: [t('(ข)', '(b)'), '', ''],
+  onPick: (i, ok) => { if (!ok && i === 2) el('ask3b').querySelector('.askres').innerHTML += ' ' + t('— OpenCV เรียงค่าเป็น B, G, R ไม่ใช่ R, G, B', '— OpenCV orders the values B, G, R, not R, G, B'); } });
+const put3 = k => { S3.mode = k === 4 ? 'raw' : 'rgb'; md3.set('m-' + S3.mode); if (S3.src !== 'caps') { S3.src = 'caps'; S3.im = S.caps(); S3.file = 'caps.png'; srcSet3('caps'); st3.cw = 0; }
+  S3.hov = k >= 3 ? { r: S.CAPS[0].y, c: S.CAPS[0].x } : null; st3.redraw(); read3(); code3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.mode = 'rgb'; md3.set('m-rgb'); S3.hov = null; st3.redraw(); read3(); code3(); } }, steps: [
+  { why: t('<b>ติดตั้งและตรวจ</b>: บนเครื่องตัวเองใช้ pip ถ้าใช้ Google Colab มี OpenCV อยู่แล้ว ข้อควรรู้: <code>cv.imshow</code> เปิดหน้าต่างใหม่ได้เฉพาะบนเครื่องตัวเอง บน Colab หรือ Jupyter ที่รันบนเซิร์ฟเวอร์ใช้ไม่ได้ จึงใช้ matplotlib แสดงภาพ', '<b>Install and check</b>: on your own computer use pip; Google Colab already has OpenCV. Note: <code>cv.imshow</code> opens a window only on your own computer; on Colab or a server-side Jupyter it does not work, so pictures are shown with matplotlib.'),
+    body: '<pre class="pycon" style="margin:4px 0">pip install opencv-python\n<span class="pr">&gt;&gt;&gt;</span> import cv2\n<span class="pr">&gt;&gt;&gt;</span> print(cv2.__version__)</pre>' },
+  { why: t('<b>อ่านภาพ</b>: <code>cv.imread</code> คืนอาร์เรย์ NumPy ขนาด (แถว, คอลัมน์, ช่อง) แถวคือแนวตั้ง จึงเป็นความสูง ภาพ 640 × 480 (กว้าง × สูง) จึงได้ (480, 640, 3) ค่าแต่ละช่องเป็น uint8 ตั้งแต่ 0 ถึง 255 (ถ้าเปิดไฟล์ไม่ได้ imread ไม่แจ้งข้อผิดพลาด แต่คืน None)', '<b>Read the picture</b>: <code>cv.imread</code> returns a NumPy array of shape (rows, columns, channels). Rows run downwards, so their number is the height: a 640 × 480 picture (width × height) gives (480, 640, 3). Each value is a uint8 from 0 to 255. (If the file cannot be opened, imread raises no error but returns None.)'),
+    tex: '\\texttt{img.shape} = (\\text{rows}, \\text{cols}, 3) = (480,\\ 640,\\ 3)' },
+  { why: t('<b>OpenCV เก็บสีเป็น B, G, R</b>: <code>img[72, 72]</code> ของฝาขวดสีแดงพิมพ์ <code>[ 40  40 220]</code> ค่าแรกคือน้ำเงิน ค่าสุดท้ายคือแดง ในแถวล่าง ฝาแดงสว่างในช่อง r (ช่อง 2) และมืดในช่อง b (ช่อง 0) <code>b, g, r = cv.split(img)</code> จึงคืนช่องตามลำดับนี้', '<b>OpenCV keeps colours as B, G, R</b>: <code>img[72, 72]</code> on the red cap prints <code>[ 40  40 220]</code>: the first value is blue, the last is red. In the bottom row the red cap is bright in r (channel 2) and dark in b (channel 0), and <code>b, g, r = cv.split(img)</code> returns the channels in that order.') },
+  { why: t('<b>กับดัก</b>: matplotlib ถือว่าค่าแรกคือแดง <code>plt.imshow(img)</code> ตรง ๆ จึงสลับแดงกับน้ำเงิน ฝาแดงกลายเป็นน้ำเงิน ฝาน้ำเงินกลายเป็นแดง ฝาเหลืองกลายเป็นฟ้า ฝาเขียวเหมือนเดิมเพราะอยู่ตรงกลาง', '<b>The trap</b>: matplotlib takes the first value as red, so a plain <code>plt.imshow(img)</code> swaps red and blue: the red cap turns blue, the blue cap red, the yellow cap light blue; the green cap stays, being in the middle.') },
+  { why: t('<b>แก้</b>: แปลงลำดับก่อนแสดง (หรือกลับลำดับช่องด้วย <code>img[:, :, ::-1]</code>) ส่วนการคำนวณด้วย OpenCV เองไม่ต้องแปลง เพราะทุกฟังก์ชันของ OpenCV ถือว่าเป็น B, G, R อยู่แล้ว', '<b>The fix</b>: convert the order before showing it (or reverse the channels with <code>img[:, :, ::-1]</code>). Processing with OpenCV itself needs no conversion: every OpenCV function already assumes B, G, R.'),
+    tex: '\\texttt{rgb = cv.cvtColor(img, cv.COLOR\\_BGR2RGB)}' } ],
+  answer: t('(ก) <code>(480, 640, 3)</code> · (ข) <b>ฝาสีแดง</b>: [B G R] = [40 40 220]', '(a) <code>(480, 640, 3)</code> · (b) <b>the red cap</b>: [B G R] = [40 40 220]') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>
