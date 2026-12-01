@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="4.2 — Histograms: counting pixels level by level">4.2 — Histogram: นับพิกเซลทีละระดับ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=10">
+<script src="assets/stops.js?v=10"></script><script src="assets/shell.js?v=10"></script>
+<script src="assets/ip.js?v=10"></script><script src="assets/lesson.js?v=10"></script><script src="assets/ip3d.js?v=10"></script><script src="assets/ipw.js?v=10"></script><script src="assets/ch4_2.js?v=10"></script>
+<style>
+/* page 4.2: counted cells fade, the next cell is framed; the small n_k / p table; the ROI is dragged on the picture */
+table.pm td.done{opacity:.32}
+table.pm td.nxt{border-color:var(--accent2)}
+table.pm.pick td:not(.idx){cursor:pointer}
+table.tbl.nk{font-size:14px;margin-top:4px}
+table.tbl.nk td,table.tbl.nk th{padding:2px 7px;text-align:center}
+table.tbl.nk tr.hl td{background:color-mix(in srgb,var(--accent2) 14%,var(--panel))}
+@media (max-width:480px){table.tbl.nk{font-size:12.5px}table.tbl.nk td,table.tbl.nk th{padding:2px 4px}}
+#cv2p{cursor:crosshair;touch-action:none}
+#cv3v{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Histogram: นับพิกเซลทีละระดับ <span class="en">Histograms — counting pixels level by level</span></h1>
+<h1 data-l="en">Histograms <span class="en">Counting pixels level by level</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 226" role="img" aria-label="a small picture of gray squares; each square is dropped into the column of its level, so the columns become the histogram">
+      <g id="ihist"></g>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <path d="M150,92 C190,92 200,120 226,130" fill="none" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ah)"/>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" fill="var(--ink)">
+        <text x="74" y="200" text-anchor="middle" data-l="th">ภาพ 5 × 5, ระดับ 0–7</text><text x="74" y="200" text-anchor="middle" data-l="en">5 × 5 picture, levels 0–7</text>
+        <text x="320" y="218" text-anchor="middle" data-l="th">ระดับความสว่าง r_k</text><text x="320" y="218" text-anchor="middle" data-l="en">brightness level r_k</text>
+        <text x="320" y="20" text-anchor="middle" data-l="th">h(r_k) = n_k: จำนวนพิกเซลแต่ละระดับ</text><text x="320" y="20" text-anchor="middle" data-l="en">h(r_k) = n_k: pixels at each level</text></g>
+    </svg>
+    <figcaption data-l="th">histogram คือการเทพิกเซลทุกตัวลงในช่องของระดับความสว่างของมัน แล้วนับว่าแต่ละช่องมีกี่ตัว ตำแหน่งของพิกเซลหายไป เหลือแค่จำนวน</figcaption>
+    <figcaption data-l="en">A histogram pours every pixel into the slot of its brightness level and counts how many each slot holds. Where the pixels were is lost; only the counts remain.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th"><b>Histogram</b> ของภาพเทาบอกว่าแต่ละระดับความสว่างมีพิกเซลกี่ตัว เป็นเครื่องมือแรกที่ใช้ดูภาพทุกภาพ: ภาพมืดมีแท่งกองอยู่ทางซ้าย ภาพสว่างกองอยู่ทางขวา ภาพที่ความต่างน้อยกองอยู่แคบ ๆ ตรงกลาง ภาพที่ความต่างดีกระจายเต็มช่วง กล้องหลายรุ่นแสดง histogram สด ๆ บนจอเพื่อเตือนว่าภาพสว่างเกินหรือมืดเกิน</p>
+    <p class="sub" data-l="th">หน้านี้เริ่มจากนับด้วยมือบนภาพ 25 พิกเซล แล้วใช้ <code>cv.calcHist</code> กับภาพจริง (จำนวนช่อง ช่วง และ mask) และจบที่การอ่านลักษณะของภาพจาก histogram หน้า 4.3 ใช้ histogram ทำ equalization และหน้า 4.4 ทำทีละบริเวณ (CLAHE)</p>
+    <p class="sub" data-l="en">A gray picture's <b>histogram</b> says how many pixels each brightness level has. It is the first tool for looking at any picture: a dark picture piles its bars on the left, a bright one on the right, a dull one in a narrow heap in the middle, a contrasty one across the whole range. Many cameras show a live histogram to warn of over- or under-exposure.</p>
+    <p class="sub" data-l="en">This page starts by counting by hand on a 25-pixel picture, then uses <code>cv.calcHist</code> on a real picture (bins, range and mask), and ends by reading a picture from its histogram. Page 4.3 uses the histogram for equalization, and page 4.4 does it region by region (CLAHE).</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>Histogram</b>: \(h(r_k) = n_k\) คือจำนวนพิกเซลที่มีระดับ \(r_k\) สำหรับ \(k = 0, 1, \dots, L-1\) ผลรวมของ \(n_k\) ทั้งหมดคือ \(MN\) จำนวนพิกเซลของภาพ</li>
+  <li><b>Histogram แบบปกติ (normalized)</b>: \(p(r_k) = n_k / MN\) เป็นสัดส่วน (ประมาณความน่าจะเป็นที่พิกเซลหนึ่งจะมีระดับ \(r_k\)) รวมกันได้ 1</li>
+  <li>Histogram ไม่เก็บ<b>ตำแหน่ง</b>: สลับที่พิกเซลอย่างไร histogram ก็เท่าเดิม ภาพต่างกันมากอาจมี histogram เดียวกันได้</li>
+  <li><code>cv.calcHist([img], [ช่อง], mask, [จำนวนช่อง], [ล่าง, บน])</code> ช่วงเป็นแบบ<b>ไม่รวมขอบบน</b> จึงต้องเขียน <code>[0, 256]</code> ไม่ใช่ <code>[0, 255]</code> (ไม่อย่างนั้นค่า 255 หายไป) ผลเป็น float32 รูปร่าง (จำนวนช่อง, 1) ค่า v ตกในช่อง \(\lfloor (v - \text{ล่าง}) \cdot \text{จำนวนช่อง} / (\text{บน} - \text{ล่าง}) \rfloor\)</li>
+  <li><b>อ่านภาพจาก histogram</b>: ค่าเฉลี่ยบอกความสว่าง ส่วนเบี่ยงเบนมาตรฐานบอกความต่าง (contrast)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Histogram</b>: \(h(r_k) = n_k\), the number of pixels with level \(r_k\), for \(k = 0, 1, \dots, L-1\). All the \(n_k\) add up to \(MN\), the number of pixels in the picture.</li>
+  <li><b>Normalized histogram</b>: \(p(r_k) = n_k / MN\), a fraction (an estimate of the probability that a pixel has level \(r_k\)); they add up to 1.</li>
+  <li>A histogram keeps no <b>positions</b>: shuffle the pixels and it does not change, so very different pictures can share one histogram.</li>
+  <li><code>cv.calcHist([img], [channel], mask, [bins], [lo, hi])</code>: the range <b>excludes its upper end</b>, so write <code>[0, 256]</code>, not <code>[0, 255]</code> (or the 255s vanish). The result is float32 of shape (bins, 1); a value v falls in bin \(\lfloor (v - \text{lo}) \cdot \text{bins} / (\text{hi} - \text{lo}) \rfloor\).</li>
+  <li><b>Reading a picture from its histogram</b>: the mean says how bright it is, the standard deviation how much contrast it has.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>นับด้วยมือ</a><a href="#ex2"><b>2</b>พารามิเตอร์ของ cv.calcHist</a><a href="#ex3"><b>3</b>อ่านภาพจาก histogram</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Count it by hand</a><a href="#ex2"><b>2</b>The parameters of cv.calcHist</a><a href="#ex3"><b>3</b>Reading a picture from its histogram</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">นับด้วยมือ: เทพิกเซลลงช่อง</h2><h2 data-l="en">Count it by hand: pour the pixels into slots</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 9–11 (ตัวเลขชุดใหม่) · Gonzalez 4e หัวข้อ 3.3 · คลิกหรือแตะช่องในตาราง · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides pp. 9–11 (new numbers) · Gonzalez 4e section 3.3 · click or tap a cell of the table · drag the 3-D view to turn it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div class="c3"><canvas id="cv1b" class="grab"></canvas></div><div><canvas id="cv1p"></canvas></div></div>
+      <div class="mats" id="mat1"></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">ภาพ 5 × 5 พิกเซล ระดับความสว่าง 0–7 (3 บิต, L = 8) ทุกครั้งที่นับพิกเซลหนึ่งตัว ลูกบาศก์หนึ่งลูกตกลงในกองของระดับนั้น (ซ้าย, สามมิติ) ความสูงของกองคือ \(n_k\) กราฟขวาคือ \(p(r_k) = n_k / 25\) ของพิกเซลที่นับแล้ว คลิกช่องในตารางเพื่อนับทีละตัว หรือใช้ปุ่ม</div>
+      <div class="simnote" data-l="en">A 5 × 5 picture with levels 0–7 (3 bits, L = 8). Every pixel counted drops a cube onto the pile of its level (left, 3-D); a pile's height is \(n_k\). The chart on the right is \(p(r_k) = n_k / 25\) of the pixels counted so far. Click cells of the table to count them one by one, or use the buttons.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพเทาแบบ 3 บิตขนาด 5 × 5 $$f = \begin{bmatrix} 1 & 3 & 3 & 5 & 6 \\ 2 & 3 & 4 & 5 & 6 \\ 2 & 3 & 4 & 4 & 7 \\ 1 & 3 & 3 & 4 & 5 \\ 0 & 2 & 3 & 4 & 5 \end{bmatrix}$$ หา \(n_3\) (จำนวนพิกเซลที่มีระดับ 3) และ \(p(r_3)\)</div>
+        <div data-l="en">A 3-bit gray picture of 5 × 5 $$f = \begin{bmatrix} 1 & 3 & 3 & 5 & 6 \\ 2 & 3 & 4 & 5 & 6 \\ 2 & 3 & 4 & 4 & 7 \\ 1 & 3 & 3 & 4 & 5 \\ 0 & 2 & 3 & 4 & 5 \end{bmatrix}$$ Find \(n_3\) (the number of pixels at level 3) and \(p(r_3)\).</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">พารามิเตอร์ของ cv.calcHist: ช่อง ช่วง และ mask</h2><h2 data-l="en">The parameters of cv.calcHist: bins, range and mask</h2>
+    <div class="src" data-l="th">notebook §3 · เอกสาร OpenCV ของ <code>cv.calcHist</code> · ลากบนภาพเพื่อวาดบริเวณ mask</div><div class="src" data-l="en">notebook §3 · OpenCV documentation of <code>cv.calcHist</code> · drag on the picture to draw the mask region</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv2p"></canvas></div><div><canvas id="cv2h"></canvas></div></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ภาพชิ้นงานหกสีบนถาด ส่วนขวาอยู่ในเงา และชิ้นงานมีจุดสะท้อนแสงขาวจัด (ค่า 255) โหมดเทานับภาพที่แปลงเป็นเทา โหมดสีวาดเส้นของช่อง B, G, R แยกกันแบบใน notebook เมื่อเปิด mask จะนับเฉพาะในกรอบที่ลากบนภาพ</div>
+      <div class="simnote" data-l="en">Parts of six colours on a tray, the right part in shadow, with pure-white glints (value 255) on the parts. Gray mode counts the picture turned gray; colour mode draws the B, G and R channels as separate lines, as in the notebook. With the mask on, only the box dragged on the picture is counted.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th"><code>hist = cv.calcHist([img], [0], None, [16], [0, 256])</code> แบ่งช่วง 0–255 เป็น 16 ช่อง <b>(ก)</b> พิกเซลค่า 200 ถูกนับในช่องที่เท่าไร (นับจาก 0) <b>(ข)</b> ถ้าเขียนช่วงเป็น <code>[0, 255]</code> พิกเซลใดที่หายไปจากการนับ</div>
+        <div data-l="en"><code>hist = cv.calcHist([img], [0], None, [16], [0, 256])</code> splits 0–255 into 16 bins. <b>(a)</b> In which bin (counting from 0) is a pixel of value 200 counted? <b>(b)</b> If the range is written <code>[0, 255]</code>, which pixels go uncounted?</div></div>
+      <div id="ask2a"></div><div id="ask2b"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">อ่านภาพจาก histogram</h2><h2 data-l="en">Reading a picture from its histogram</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 10 (ภาพมืด สว่าง ความต่างน้อยและมาก) · Gonzalez 4e หัวข้อ 3.3 · คลิกภาพเพื่อเลือก</div><div class="src" data-l="en">Pre-processing slides p. 10 (dark, bright, low and high contrast) · Gonzalez 4e section 3.3 · click a picture to choose it</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv3v"></canvas></div><div><canvas id="cv3h"></canvas></div></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div>
+      <div class="simnote" data-l="th">แผงวงจรภาพเดียวกันสี่แบบ (สร้างด้วยโค้ด แล้วปรับด้วย look-up table) ภาพเรียงเป็นหมายเลข 1–4 histogram เรียงเป็น A–D คนละลำดับกัน คลิกภาพเพื่อเลือก แล้วดูค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐานของภาพนั้น</div>
+      <div class="simnote" data-l="en">One circuit board four ways (drawn by code, then changed with look-up tables). The pictures are numbered 1–4 and the histograms lettered A–D, in different orders. Click a picture to choose it and read its mean and standard deviation.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพ 1–4 คือแผงวงจรภาพเดียวกันแบบมืด สว่าง ความต่างน้อย และความต่างมาก (ไม่ได้เรียงตามนี้) <b>(ก)</b> histogram ตัวใดเป็นของภาพความต่างน้อย <b>(ข)</b> histogram D เป็นของภาพหมายเลขใด</div>
+        <div data-l="en">Pictures 1–4 are one circuit board made dark, bright, low-contrast and high-contrast (not in that order). <b>(a)</b> Which histogram belongs to the low-contrast picture? <b>(b)</b> Which picture does histogram D belong to?</div></div>
+      <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ภาพความต่างน้อยในข้อ 3 ใช้ระดับความสว่างแค่ราว 40 จาก 256 ระดับ <a href="ch4_3_equalization.html">หน้า 4.3</a> ใช้ histogram ของภาพเองสร้างฟังก์ชันแปลงค่า (histogram equalization) ที่แผ่ภาพออกให้เต็มช่วงโดยอัตโนมัติ และ <a href="ch4_4_clahe_matching.html">หน้า 4.4</a> ทำแบบเดียวกันทีละบริเวณ (CLAHE) ส่วนการเลือก T จาก histogram อยู่ใน<a href="ch5_1_global_threshold.html">บทที่ 5</a></p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>The low-contrast picture of problem 3 uses only about 40 of the 256 levels. <a href="ch4_3_equalization.html">Page 4.3</a> builds a transform from the picture's own histogram (histogram equalization) that spreads it over the full range automatically, and <a href="ch4_4_clahe_matching.html">page 4.4</a> does the same region by region (CLAHE). Choosing T from a histogram is <a href="ch5_1_global_threshold.html">chapter 5</a>.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), S = CH4.hist;
+const narrow = (cam, W, H, base = 0.85) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const g8 = k => Math.round(255 * k / 7);   /* a 3-bit level shown as 8-bit gray */
+
+/* the intro figure: the 5 × 5 cells and the eight columns */
+(() => { const F = S.flat(), n = S.count(); let s = '';
+  F.forEach((v, i) => { const r = Math.floor(i / 5), c = i % 5, x = 14 + c * 24, y = 54 + r * 24, g = g8(v); s += `<rect x="${x}" y="${y}" width="23" height="23" fill="rgb(${g},${g},${g})" stroke="var(--line)"/><text x="${x + 11.5}" y="${y + 16}" font-size="11" text-anchor="middle" font-family="IBM Plex Mono, monospace" fill="${g < 128 ? '#fff' : '#111'}">${v}</text>`; });
+  n.forEach((k, j) => { const x = 236 + j * 22, g = g8(j); for (let q = 0; q < k; q++) s += `<rect x="${x}" y="${190 - (q + 1) * 20}" width="19" height="18" rx="2" fill="rgb(${g},${g},${g})" stroke="var(--line)"/>`;
+    s += `<text x="${x + 9.5}" y="${204}" font-size="11" text-anchor="middle" font-family="IBM Plex Mono, monospace" fill="var(--muted)">${j}</text>`; });
+  s += `<line x1="232" y1="190" x2="414" y2="190" stroke="var(--muted)"/>`; el('ihist').innerHTML = s; })();
+
+/* ================= 1: count by hand ================= */
+const F1 = S.flat(), S1 = { done: [], shuf: false, step: 0, cam: { az: -62, el: 22, dist: 4.4, tgt: [0, 0, 0.72], fov: 30 } };
+const vals1 = () => S1.shuf ? S.shuffled() : F1;
+const n1 = () => S.count(S1.done);
+const QS = 0.2, QG = 0.27, xOf = k => (k - 3.5) * QG;
+let M1 = { key: '' };
+const b1 = GL ? IPW.stage(el('cv1b'), { aspect: 0.85, maxH: 320, minH: 210, draw: (c, W, H, st) => { const CC = C(), dark = IPW.dark(), key = `${S1.done.join(',')}|${dark}`;
+  if (M1.key !== key) { M1.key = key; G3.free(M1.cubes); G3.free(M1.floor); const list = [], h = new Array(8).fill(0);
+    S1.done.forEach(i => { const v = F1[i], k = 0.12 + 0.82 * v / 7; list.push({ x: xOf(v), y: 0, z0: h[v] * QS + 0.004, z1: (h[v] + 1) * QS - 0.012, sx: QS * 0.92, sy: QS * 0.92, col: [k, k, k] }); h[v]++; });
+    M1.cubes = list.length ? G3.boxes(list) : null; M1.floor = G3.plane(-1.15, 1.15, -0.3, 0.3, 0, dark ? [0.2, 0.25, 0.32] : [0.86, 0.89, 0.93]); M1.last = S1.done.length ? S1.done[S1.done.length - 1] : -1; }
+  const items = [{ m: M1.floor }]; if (M1.cubes) items.push({ m: M1.cubes }); const pj = IPW.gl(c, st, items, narrow(S1.cam, W, H));
+  const n = n1(); for (let k = 0; k < 8; k++) { IPW.tag(c, pj, [xOf(k), -0.32, 0], String(k), { px: 11, col: CC.muted, dx: -6, dy: 2 }); if (n[k]) IPW.tag(c, pj, [xOf(k), 0, n[k] * QS + 0.04], String(n[k]), { px: 11.5, col: k === 3 && S1.step >= 2 ? CC.accent2 : CC.ink, dx: -6, dy: -16 }); }
+  IPW.chip(c, 6, 6, t(`กองของแต่ละระดับ: n_k (นับแล้ว ${S1.done.length}/25)`, `a pile per level: n_k (counted ${S1.done.length}/25)`), { px: 11.5 }); } }) : null;
+if (GL) G3.orbit(el('cv1b'), S1.cam, () => b1.redraw()); else el('cv1b').parentElement.style.display = 'none';
+const p1 = IPW.stage(el('cv1p'), { aspect: 0.85, maxH: 320, minH: 200, draw: (c, W, H) => { const CC = C(), n = n1(), p = S.norm(n.map(x => x)).map((_, k) => n[k] / 25), x0 = 34, x1 = W - 10, y0 = 30, y1 = H - 28, bw = (x1 - x0) / 8, Y = v => y1 - v / 0.32 * (y1 - y0);
+  c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.strokeStyle = CC.line; c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  c.font = IPW.mono(10.5); c.fillStyle = CC.muted; c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 0.1, 0.2, 0.3].forEach(v => { c.fillText(v.toFixed(1), x0 - 4, Y(v)); c.beginPath(); c.moveTo(x0, Y(v) + 0.5); c.lineTo(x1, Y(v) + 0.5); c.globalAlpha = 0.4; c.stroke(); c.globalAlpha = 1; });
+  for (let k = 0; k < 8; k++) { const g = g8(k), x = x0 + k * bw + bw * 0.15, h = y1 - Y(p[k]); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(x, Y(p[k]), bw * 0.7, h); c.strokeStyle = k === 3 && S1.step >= 3 ? CC.accent2 : CC.line; c.lineWidth = k === 3 && S1.step >= 3 ? 2.5 : 1; c.strokeRect(x, Y(p[k]), bw * 0.7, h);
+    c.fillStyle = CC.muted; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(k), x + bw * 0.35, y1 + 4); if (n[k]) { c.fillStyle = CC.ink; c.textBaseline = 'bottom'; c.fillText(p[k].toFixed(2), x + bw * 0.35, Y(p[k]) - 2); } }
+  c.fillStyle = CC.ink; c.font = IPW.font(12, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('p(r_k) = n_k / 25', x0, 8); } });
+const mat1 = () => { const v = vals1(), nxt = [...Array(25).keys()].find(i => !S1.done.includes(i)), bg = k => { const g = g8(k); return `background:rgb(${g},${g},${g});color:${g < 128 ? '#fff' : '#111'}`; };
+  let s = `<div><div class="pm-cap"><b>f</b> ${S1.shuf ? t('(สลับตำแหน่งแล้ว)', '(shuffled)') : ''} · ${t('คลิกช่องเพื่อนับ', 'click a cell to count it')}</div><table class="pm sm pick">`;
+  for (let r = 0; r < 5; r++) { s += '<tr>'; for (let c = 0; c < 5; c++) { const i = r * 5 + c, cls = S1.done.includes(i) ? 'done' : i === nxt ? 'nxt' : ''; s += `<td class="${cls} ${S1.step >= 2 && !S1.shuf && v[i] === 3 ? 'eq' : ''}" data-i="${i}" style="${bg(v[i])}">${v[i]}</td>`; } s += '</tr>'; }
+  s += '</table></div>'; const n = n1();
+  s += `<div><div class="pm-cap">${t('ตารางนับ', 'tally')}</div><table class="tbl nk"><tr><th>r_k</th>${n.map((_, k) => `<th>${k}</th>`).join('')}</tr><tr class="${S1.step >= 2 ? 'hl' : ''}"><td>n_k</td>${n.map(x => `<td>${x}</td>`).join('')}</tr><tr><td>p(r_k)</td>${n.map(x => `<td>${(x / 25).toFixed(2)}</td>`).join('')}</tr></table></div>`;
+  el('mat1').innerHTML = s; };
+el('mat1').addEventListener('click', e => { const td = e.target.closest('td[data-i]'); if (!td) return; const i = +td.dataset.i; if (!S1.done.includes(i)) { S1.done.push(i); upd1(); } });
+const upd1 = () => { mat1(); b1 && b1.redraw(); p1.redraw(); read1(); };
+const bt1 = ui.buttons(el('ctl1'), [{ id: 'n1', label: t('▶ นับพิกเซลถัดไป', '▶ count the next pixel'), on: true, onclick: () => { const i = [...Array(25).keys()].find(k => !S1.done.includes(k)); if (i !== undefined) { S1.done.push(i); upd1(); } } },
+  { id: 'r1', label: t('นับทั้งแถว', 'count a row'), onclick: () => { let m = 0; for (let k = 0; k < 25 && m < 5; k++) if (!S1.done.includes(k)) { S1.done.push(k); m++; } upd1(); } },
+  { id: 'a1', label: t('นับทั้งหมด', 'count all'), onclick: () => { for (let k = 0; k < 25; k++) if (!S1.done.includes(k)) S1.done.push(k); upd1(); } },
+  { id: 'z1', label: t('↺ เริ่มใหม่', '↺ start again'), onclick: () => { S1.done = []; upd1(); } },
+  { id: 's1', label: t('สลับตำแหน่งพิกเซล', 'shuffle the pixels'), onclick: () => { S1.shuf = !S1.shuf; bt1.s1.classList.toggle('on', S1.shuf); upd1(); } }]);
+el('ctl1').querySelector('.toggles').style.gridColumn = '1 / -1';
+const read1 = () => { const n = n1(), k = S1.done.length, last = k ? F1[S1.done[k - 1]] : null;
+  el('ro1').innerHTML = `${t('นับแล้ว', 'counted')} <b>${k}</b> / 25${last !== null ? ` · ${t('ตัวล่าสุดระดับ', 'last one: level')} ${last}` : ''} · Σ n_k = ${n.reduce((a, b) => a + b, 0)} · Σ p(r_k) = ${(n.reduce((a, b) => a + b, 0) / 25).toFixed(2)}` +
+    (S1.shuf ? `<div>${t('ภาพสลับตำแหน่งมี histogram เดียวกันทุกช่อง: histogram ไม่รู้ว่าพิกเซลอยู่ที่ไหน', 'the shuffled picture has the very same histogram: a histogram does not know where the pixels are')}</div>` : ''); };
+upd1();
+LS.ask(el('ask1'), { fields: [{ label: 'n₃ =', ok: x => x === 7, w: 3.5 }, { label: 'p(r₃) =', ok: x => Math.abs(x - 0.28) < 0.005, w: 4.5 }],
+  check: v => v[0] === 7 && Math.abs(v[1] - 7) < 1e-9 ? t('p(r_k) คือสัดส่วน: หารด้วยจำนวนพิกเซลทั้งหมด MN = 25', 'p(r_k) is a fraction: divide by the number of pixels, MN = 25') : v[0] === 6 || v[0] === 8 ? t('นับใหม่ทีละแถว: แถวแรกมี 3 สองตัว', 'Count again row by row: the first row has two 3s') : '' });
+const put1 = k => { S1.shuf = k === 4; bt1.s1.classList.toggle('on', S1.shuf); S1.done = k === 1 ? [0, 1, 2, 3, 4] : k >= 2 ? [...Array(25).keys()] : []; G3.home(S1.cam); upd1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); }, steps: [
+  { why: t('<b>นับทีละพิกเซล</b>: อ่านภาพทีละแถว พิกเซลแต่ละตัวเพิ่มหนึ่งในช่องของระดับตัวเอง แถวแรก 1, 3, 3, 5, 6 ให้ระดับ 1 หนึ่งตัว ระดับ 3 สองตัว ระดับ 5 และ 6 อย่างละตัว', '<b>Count pixel by pixel</b>: read the picture row by row; each pixel adds one to the slot of its level. The first row 1, 3, 3, 5, 6 gives one at level 1, two at level 3, one each at 5 and 6.'),
+    tex: 'h(r_k) = n_k = \\text{(the number of pixels with level } r_k)' },
+  { why: t('<b>นับครบ 25 ตัว</b>: ระดับ 3 มีทั้งหมด 7 ตัว (กรอบม่วงในตาราง) แถวละ 2, 1, 1, 2, 1 ตัว และผลรวมของ n_k ทั้งหมดต้องเท่ากับจำนวนพิกเซล', '<b>All 25 counted</b>: level 3 appears 7 times (purple frames in the table), 2, 1, 1, 2 and 1 per row, and all the n_k must add up to the number of pixels.'),
+    tex: 'n_3 = 2 + 1 + 1 + 2 + 1 = 7, \\qquad \\sum_{k=0}^{7} n_k = 1 + 2 + 3 + 7 + 5 + 4 + 2 + 1 = 25 = MN' },
+  { why: t('<b>ทำให้เป็นสัดส่วน</b>: หารด้วยจำนวนพิกเซล MN = 25 ได้ histogram แบบปกติ ซึ่งเทียบภาพต่างขนาดกันได้', '<b>Make it a fraction</b>: divide by the number of pixels, MN = 25, to get the normalized histogram, which compares pictures of different sizes.'),
+    tex: 'p(r_3) = \\frac{n_3}{MN} = \\frac{7}{25} = 0.28, \\qquad \\sum_k p(r_k) = 1' },
+  { why: t('<b>Histogram ไม่รู้ตำแหน่ง</b>: สลับที่พิกเซลทั้ง 25 ตัวได้ภาพที่ต่างไปโดยสิ้นเชิง แต่ตารางนับเท่าเดิมทุกช่อง histogram จึงบอกแค่ "มีความสว่างระดับใดเท่าไร" ไม่ได้บอกรูปร่าง', '<b>A histogram has no positions</b>: shuffling all 25 pixels gives a completely different picture with the very same tally. A histogram says only how much of each brightness there is, not the shapes.') } ],
+  answer: t('\\(n_3\\) = <b>7</b>, \\(p(r_3)\\) = 7/25 = <b>0.28</b>', '\\(n_3\\) = <b>7</b>, \\(p(r_3)\\) = 7/25 = <b>0.28</b>') });
+
+/* ================= 2: cv.calcHist ================= */
+const P2 = S.pic2(), G2 = P2.gray, S2 = { mode: 'gray', bins: 256, lo: 0, hi: 256, mask: false, rect: [40, 30, 160, 120], hl: null, step: 0 };
+let D2 = {};
+const calc2 = () => { const m = S2.mask ? S.rectMask(G2.w, G2.h, S2.rect) : null; D2.m = m;
+  D2.H = S2.mode === 'gray' ? [IP.calcHist(G2, m, S2.bins, S2.lo, S2.hi)] : [2, 1, 0].map(ch => IP.calcHist(IP.channel(P2.img, ch), m, S2.bins, S2.lo, S2.hi));   /* B, G, R as OpenCV's channels 0, 1, 2 */
+  p2.redraw(); h2.redraw(); read2(); code2(); };
+let B2 = null;
+const p2 = IPW.stage(el('cv2p'), { aspect: 0.62, maxH: 300, minH: 160, draw: (c, W, H) => { const CC = C(); c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); const B = B2 = IPW.fit(G2.w, G2.h, 4, 4, W - 8, H - 8);
+  c.drawImage(IPW.canvasOf(S2.mode === 'gray' ? G2 : P2.img), B.x, B.y, B.w, B.h);
+  if (S2.mask) { const r = S2.rect; c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.rect(B.x, B.y, B.w, B.h); c.rect(B.x + r[0] * B.k, B.y + r[1] * B.k, (r[2] - r[0]) * B.k, (r[3] - r[1]) * B.k); c.fill('evenodd');
+    c.strokeStyle = CC.accent2; c.lineWidth = 2; c.strokeRect(B.x + r[0] * B.k, B.y + r[1] * B.k, (r[2] - r[0]) * B.k, (r[3] - r[1]) * B.k); IPW.chip(c, B.x + r[0] * B.k + 3, B.y + r[1] * B.k + 3, 'mask', { px: 11, col: CC.accent2 }); }
+  IPW.chip(c, 6, 6, S2.mode === 'gray' ? t('ภาพเทา', 'gray') : t('ภาพสี (B, G, R)', 'colour (B, G, R)'), { px: 11 }); } });
+(() => { const cv = el('cv2p'); let a = null; const P = e => { const r = cv.getBoundingClientRect(), q = e.touches ? e.touches[0] : e; return [(q.clientX - r.left - B2.x) / B2.k, (q.clientY - r.top - B2.y) / B2.k]; };
+  const cl = (v, m) => Math.max(0, Math.min(m, Math.round(v)));
+  const down = e => { if (!B2) return; a = P(e); }, move = e => { if (!a) return; e.preventDefault(); const b = P(e); if (Math.abs(b[0] - a[0]) < 3 && Math.abs(b[1] - a[1]) < 3) return;
+    S2.rect = [cl(Math.min(a[0], b[0]), G2.w), cl(Math.min(a[1], b[1]), G2.h), cl(Math.max(a[0], b[0]), G2.w), cl(Math.max(a[1], b[1]), G2.h)]; if (!S2.mask) { S2.mask = true; mk2.classList.add('on'); } calc2(); }, up = () => { a = null; };
+  cv.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  cv.addEventListener('touchstart', down, { passive: true }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', up, { passive: true }); })();
+const h2 = IPW.stage(el('cv2h'), { aspect: 0.62, maxH: 300, minH: 170, draw: (c, W, H) => { const CC = C(); if (!D2.H) return; const x0 = 12, x1 = W - 12, y0 = 24, y1 = H - 34, X = v => x0 + v / 256 * (x1 - x0);
+  let top = 1; D2.H.forEach(h => { const s = Array.from(h).sort((a, b) => b - a); top = Math.max(top, s[0] > 3 * (s[2] || 1) ? s[2] * 1.3 : s[0] * 1.05); });
+  c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.fillStyle = CC.line; c.globalAlpha = 0.35; c.fillRect(x0, y0, X(S2.lo) - x0, y1 - y0); c.fillRect(X(S2.hi), y0, x1 - X(S2.hi), y1 - y0); c.globalAlpha = 1;
+  const bw = (X(S2.hi) - X(S2.lo)) / S2.bins, Yv = v => y1 - Math.min(1, v / top) * (y1 - y0);
+  if (S2.mode === 'gray') { const h = D2.H[0]; for (let k = 0; k < S2.bins; k++) { const x = X(S2.lo) + k * bw; c.fillStyle = S2.hl === k ? CC.accent2 : CC.muted; c.fillRect(x + (S2.bins <= 64 ? 1 : 0), Yv(h[k]), Math.max(1, bw - (S2.bins <= 64 ? 2 : 0.3)), y1 - Yv(h[k]));
+      if (h[k] > top) { c.fillStyle = CC.bad; c.fillRect(x, y0 - 3, Math.max(1, bw), 2); } } }
+  else { const cols = ['#3b6fe0', '#2e9b4c', '#d43b3b']; D2.H.forEach((h, j) => { c.strokeStyle = cols[j]; c.lineWidth = 1.8; c.beginPath(); for (let k = 0; k < S2.bins; k++) { const x = X(S2.lo) + (k + 0.5) * bw, y = Yv(h[k]); if (k) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); });
+    c.font = IPW.font(12, 700); c.textBaseline = 'top'; c.textAlign = 'left'; ['B', 'G', 'R'].forEach((s, j) => { c.fillStyle = cols[j]; c.fillText(s, x1 - 54 + j * 18, y0 + 4); }); }
+  const gr = c.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#fff'); c.fillStyle = gr; c.fillRect(x0, y1 + 3, x1 - x0, 6);
+  c.fillStyle = CC.muted; c.font = IPW.mono(10.5); c.textBaseline = 'top'; [[0, 'left'], [128, 'center'], [255, 'right']].forEach(([v, al]) => { c.textAlign = al; c.fillText(String(v), v === 255 ? x1 : X(v), y1 + 12); });
+  if (S2.hl !== null) { const [a, b] = S.edges(S2.hl, S2.bins, S2.lo, S2.hi); IPW.chip(c, x1, 4, t(`ช่อง ${S2.hl}: [${a}, ${b})`, `bin ${S2.hl}: [${a}, ${b})`), { right: true, px: 11, col: CC.accent2 }); }
+  IPW.chip(c, x0, 2, `${S2.bins} bins · [${S2.lo}, ${S2.hi})`, { px: 11 }); } });
+const ctl2 = el('ctl2');
+const md2 = ui.radio(ctl2, [{ id: 'g', label: t('ภาพเทา', 'gray'), on: true }, { id: 'c', label: t('ภาพสี B, G, R', 'colour B, G, R') }], id => { S2.mode = id === 'g' ? 'gray' : 'color'; calc2(); });
+const bn2 = ui.radio(ctl2, [256, 64, 16, 8].map(b => ({ id: 'b' + b, label: `histSize ${b}`, on: b === S2.bins })), id => { S2.bins = +id.slice(1); S2.hl = null; calc2(); });
+const mk2 = ui.buttons(ctl2, [{ id: 'mk', label: t('ใช้ mask (ลากกรอบบนภาพ)', 'use a mask (drag a box on the picture)'), onclick: el2 => { S2.mask = !S2.mask; el2.classList.toggle('on', S2.mask); calc2(); } }]).mk;
+ctl2.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const lo2 = ui.slider(ctl2, { id: 'lo2', label: t('ranges: ล่าง', 'ranges: lo'), min: 0, max: 128, step: 1, value: S2.lo, fmt: v => String(v), oninput: v => { S2.lo = v; S2.hl = null; calc2(); } });
+const hi2 = ui.slider(ctl2, { id: 'hi2', label: t('ranges: บน', 'ranges: hi'), min: 129, max: 256, step: 1, value: S2.hi, fmt: v => String(v), oninput: v => { S2.hi = v; S2.hl = null; calc2(); } });
+const read2 = () => { const tot = D2.H[0].reduce((a, b) => a + b, 0), all = S2.mask ? D2.m.d.reduce((a, v) => a + (v ? 1 : 0), 0) : G2.w * G2.h, n255 = G2.d.reduce((a, v) => a + (v === 255 ? 1 : 0), 0);
+  const b200 = S.binOf(200, S2.bins, S2.lo, S2.hi);
+  el('ro2').innerHTML = `<div>${t('ผลลัพธ์', 'result')}: float32 ${t('รูปร่าง', 'shape')} <b>(${S2.bins}, 1)</b> · ${t('นับได้', 'counted')} <b>${tot.toLocaleString('en-US')}</b> ${t('จาก', 'of')} ${all.toLocaleString('en-US')} ${t('พิกเซล', 'pixels')}${S2.mask ? ' ' + t('ใน mask', 'in the mask') : ''}${S2.mode === 'color' ? ' ' + t('(ต่อช่องสี)', '(per channel)') : ''}</div>` +
+    `<div>${t('ค่า 200 อยู่ในช่อง', 'value 200 falls in bin')} <b>${b200 < 0 ? t('ไม่ถูกนับ (นอกช่วง)', 'none (out of range)') : b200}</b> · ${t('พิกเซลค่า 255 ในภาพเทา', 'pixels of value 255 in the gray picture')}: ${n255}${S2.hi <= 255 ? ` <b style="color:var(--bad)">${t('ไม่ถูกนับ', 'not counted')}</b>` : ''}</div>`; };
+const code2 = IPW.code(el('code2'), () => [...(S2.mask ? [`mask = np.zeros(img.shape[:2], np.uint8)`, `mask[⟦${S2.rect[1]}⟧:⟦${S2.rect[3]}⟧, ⟦${S2.rect[0]}⟧:⟦${S2.rect[2]}⟧] = 255`] : []),
+  ...(S2.mode === 'gray' ? [`gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)`, `hist = cv.calcHist([gray], [0], ⟦${S2.mask ? 'mask' : 'None'}⟧, [⟦${S2.bins}⟧], [⟦${S2.lo}⟧, ⟦${S2.hi}⟧])   # (${S2.bins}, 1) float32`]
+    : [`for i, col in enumerate(('b', 'g', 'r')):`, `    hist = cv.calcHist([img], [i], ⟦${S2.mask ? 'mask' : 'None'}⟧, [⟦${S2.bins}⟧], [⟦${S2.lo}⟧, ⟦${S2.hi}⟧])`, `    plt.plot(hist, color=col)`])]);
+calc2();
+LS.ask(el('ask2a'), { fields: [{ label: t('(ก) ช่องที่', '(a) bin'), ok: x => x === 12, w: 3.5 }],
+  check: v => v[0] === 13 ? t('ตำแหน่ง 200 × 16 / 256 = 12.5 แล้วปัดลง (floor) ได้ 12: ช่อง 12 คือ [192, 208)', '200 × 16 / 256 = 12.5, rounded down (floor) to 12: bin 12 is [192, 208)') : v[0] === 12.5 ? t('ช่องเป็นจำนวนเต็ม: ปัดลง', 'Bins are whole numbers: round down') : '' });
+LS.choose(el('ask2b'), { options: [t('ไม่มี เพราะ 255 อยู่ในช่วงอยู่แล้ว', 'none, 255 is already in the range'), t('พิกเซลที่มีค่า 255 พอดี (ขอบบนไม่ถูกรวม)', 'the pixels of exactly 255 (the upper end is excluded)'), t('พิกเซลที่มีค่า 0', 'the pixels of 0')], answer: 1, labels: [t('(ข)', '(b)'), '', ''] });
+const put2 = k => { S2.mode = k === 5 ? 'color' : 'gray'; md2.set(S2.mode === 'gray' ? 'g' : 'c'); S2.bins = k === 2 ? 16 : 256; bn2.set('b' + S2.bins); S2.lo = 0; S2.hi = k === 3 ? 255 : 256; lo2.set(S2.lo); hi2.set(S2.hi);
+  S2.mask = k === 4; mk2.classList.toggle('on', S2.mask); if (k === 4) S2.rect = S.SHADOW(G2.w); else S2.rect = [40, 30, 160, 120]; S2.hl = k === 2 ? 12 : null; calc2(); };
+const n255 = G2.d.reduce((a, v) => a + (v === 255 ? 1 : 0), 0), mShadow = S.rectMask(G2.w, G2.h, S.SHADOW(G2.w)), Hs = IP.calcHist(G2, mShadow), Ns = Hs.reduce((a, b) => a + b, 0), meanS = Hs.reduce((a, v, i) => a + v * i, 0) / Ns, meanA = IP.stats(IP.hist(G2)).mean;
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) put2(k); }, steps: [
+  { why: t('<b>images และ channels</b>: พารามิเตอร์แรกเป็นรายการของภาพ <code>[gray]</code> (ต้องมีวงเล็บเหลี่ยม) ส่วน <code>[0]</code> คือช่องที่จะนับ ภาพเทามีช่องเดียวคือ 0 ภาพสีของ OpenCV มี 0 = B, 1 = G, 2 = R', '<b>images and channels</b>: the first argument is a list of pictures, <code>[gray]</code> (square brackets needed), and <code>[0]</code> the channel to count; a gray picture has only channel 0, and an OpenCV colour picture has 0 = B, 1 = G, 2 = R.') },
+  { why: t('<b>histSize และ ranges</b>: 16 ช่องบนช่วง [0, 256) กว้างช่องละ 256/16 = 16 ระดับ ค่า v ตกในช่อง ⌊v·16/256⌋ ค่า 200 จึงอยู่ในช่อง 12 ซึ่งคือ [192, 208) (แท่งชมพู) ช่องน้อยลงทำให้ histogram เรียบแต่หยาบ', '<b>histSize and ranges</b>: 16 bins over [0, 256) are 256/16 = 16 levels wide each; v falls in bin ⌊v·16/256⌋, so 200 is in bin 12, which is [192, 208) (the pink bar). Fewer bins give a smoother but coarser histogram.'),
+    tex: 'k = \\left\\lfloor \\frac{200 \\cdot 16}{256} \\right\\rfloor = \\lfloor 12.5 \\rfloor = 12' },
+  { why: t(`<b>ขอบบนไม่ถูกรวม</b>: ranges [0, 255] นับเฉพาะ 0 ≤ v &lt; 255 จุดสะท้อนแสงขาวจัดบนชิ้นงานทั้ง ${n255} พิกเซล (ค่า 255) จึงหายไปจาก histogram ทั้งที่เป็นส่วนที่สว่างที่สุดของภาพ ต้องเขียน [0, 256]`, `<b>The upper end is excluded</b>: ranges [0, 255] count only 0 ≤ v &lt; 255, so all ${n255} pixels of the pure-white glints on the parts (value 255) vanish from the histogram, though they are the brightest part of the picture. Write [0, 256].`) },
+  { why: t(`<b>mask</b>: ภาพ uint8 ขนาดเดียวกับภาพที่ไม่เป็นศูนย์เฉพาะบริเวณที่สนใจ (ROI) ที่นี่ใช้ส่วนที่อยู่ในเงา (${Ns.toLocaleString('en-US')} พิกเซล): ค่าเฉลี่ยเหลือ ${meanS.toFixed(1)} เทียบกับทั้งภาพ ${meanA.toFixed(1)} histogram ของ ROI บอกได้ว่าบริเวณไหนต้องปรับ`, `<b>mask</b>: a uint8 picture of the same size, non-zero only over the region of interest (ROI). Here it is the shadowed part (${Ns.toLocaleString('en-US')} pixels): its mean is ${meanS.toFixed(1)} against ${meanA.toFixed(1)} for the whole picture; an ROI's histogram tells which region needs fixing.`) },
+  { why: t('<b>ภาพสี</b>: นับทีละช่อง B, G, R แล้ววาดเป็นเส้นสามเส้นแบบในตัวอย่างดอกไม้ของ notebook ชิ้นงานสีแดงยกเส้น R ทางขวา ชิ้นสีน้ำเงินยกเส้น B ส่วนถาดสีเทายกทั้งสามเส้นที่ตำแหน่งเดียวกัน', '<b>Colour</b>: count B, G and R one at a time and draw three lines, as in the notebook\'s flower example. The red parts lift the R line on the right, the blue parts the B line, while the gray tray lifts all three lines at the same place.') } ],
+  answer: t('(ก) ช่อง <b>12</b> (คือ [192, 208)) · (ข) <b>พิกเซลค่า 255 พอดี</b> หายไป เพราะขอบบนของ ranges ไม่ถูกรวม', '(a) bin <b>12</b> (that is [192, 208)) · (b) <b>the pixels of exactly 255</b> vanish, because the upper end of ranges is excluded') });
+
+/* ================= 3: reading a picture from its histogram ================= */
+const V3 = S.versions(), S3 = { sel: 0, step: 0, hl: null };
+let B3 = null;
+const v3 = IPW.stage(el('cv3v'), { aspect: 0.72, maxH: 320, minH: 200, draw: (c, W, H) => { const CC = C(), gap = 6, w = (W - gap) / 2, h = (H - gap) / 2; B3 = [];
+  S.PIC_ORDER.forEach((key, j) => { const x = (j % 2) * (w + gap), y = Math.floor(j / 2) * (h + gap), im = V3[key].im, B = IPW.fit(im.w, im.h, x, y, w, h); B3.push([x, y, w, h]);
+    c.drawImage(IPW.canvasOf(im), B.x, B.y, B.w, B.h); const on = S3.sel === j || (S3.hl && S3.hl.pic === j); c.strokeStyle = on ? CC.accent2 : CC.line; c.lineWidth = on ? 3 : 1; c.strokeRect(B.x + 0.5, B.y + 0.5, B.w - 1, B.h - 1);
+    IPW.chip(c, B.x + 4, B.y + 4, String(j + 1), { px: 12, col: on ? CC.accent2 : CC.ink }); }); } });
+el('cv3v').addEventListener('click', e => { if (!B3) return; const r = el('cv3v').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; B3.forEach((b, j) => { if (x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3]) { S3.sel = j; v3.redraw(); h3.redraw(); read3(); } }); });
+const h3 = IPW.stage(el('cv3h'), { aspect: 0.72, maxH: 320, minH: 200, draw: (c, W, H) => { const CC = C(), gap = 8, w = (W - gap) / 2, h = (H - gap) / 2;
+  S.HIST_ORDER.forEach((key, j) => { const x = (j % 2) * (w + gap), y = Math.floor(j / 2) * (h + gap), Hh = V3[key].H, x0 = x + 4, x1 = x + w - 4, y0 = y + 20, y1 = y + h - 10;
+    const on = S3.hl && S3.hl.hist === j; c.fillStyle = CC.panel2; c.fillRect(x, y, w, h); c.strokeStyle = on ? CC.accent2 : CC.line; c.lineWidth = on ? 3 : 1; c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    const s = Array.from(Hh).sort((a, b) => b - a), top = s[0] > 3 * s[3] ? s[3] * 1.3 : s[0] * 1.05; c.fillStyle = on ? CC.accent2 : CC.muted;
+    for (let v = 0; v < 256; v++) { if (!Hh[v]) continue; const bh = Math.min(1, Hh[v] / top) * (y1 - y0); c.fillRect(x0 + v / 256 * (x1 - x0), y1 - bh, Math.max(1, (x1 - x0) / 256), bh); }
+    c.strokeStyle = CC.line; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, y1 + 0.5); c.lineTo(x1, y1 + 0.5); c.stroke(); c.fillStyle = CC.muted; c.font = IPW.mono(9.5); c.textBaseline = 'top'; c.textAlign = 'left'; c.fillText('0', x0, y1 + 1); c.textAlign = 'right'; c.fillText('255', x1, y1 + 1);
+    IPW.chip(c, x + 4, y + 3, 'ABCD'[j], { px: 12, col: on ? CC.accent2 : CC.ink }); }); } });
+const read3 = () => { const key = S.PIC_ORDER[S3.sel], v = V3[key]; el('ro3').innerHTML = `${t('ภาพ', 'picture')} <b>${S3.sel + 1}</b>: ${t('ค่าเฉลี่ย', 'mean')} <b>${v.mean.toFixed(1)}</b> · ${t('ส่วนเบี่ยงเบนมาตรฐาน', 'standard deviation')} <b>${v.std.toFixed(1)}</b> · ${t('ค่าต่ำสุด–สูงสุด', 'min–max')} ${Math.min(...v.im.d)}–${Math.max(...v.im.d)}`; };
+read3();
+LS.choose(el('ask3a'), { options: ['A', 'B', 'C', 'D'], answer: 'ABCD'.indexOf(S.letterOf('low')), labels: [t('(ก)', '(a)'), '', '', ''] });
+LS.ask(el('ask3b'), { fields: [{ label: t('(ข) histogram D เป็นของภาพหมายเลข', '(b) histogram D belongs to picture'), ok: x => x === S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1, w: 3 }] });
+const ord = ['dark', 'bright', 'low', 'high'], put3 = k => { if (!k) { S3.hl = null; S3.sel = 0; } else { const key = ord[k - 1]; S3.sel = S.PIC_ORDER.indexOf(key); S3.hl = { pic: S3.sel, hist: S.HIST_ORDER.indexOf(key) }; } v3.redraw(); h3.redraw(); read3(); };
+const sd = key => `${t('ค่าเฉลี่ย', 'mean')} ${V3[key].mean.toFixed(1)}, ${t('ส่วนเบี่ยงเบนมาตรฐาน', 'std')} ${V3[key].std.toFixed(1)}`;
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: [
+  { why: t(`<b>ภาพมืด</b> (ภาพ ${S.PIC_ORDER.indexOf('dark') + 1}, histogram ${S.letterOf('dark')}): แท่งกองอยู่ทางซ้าย ค่าเฉลี่ยต่ำ (${sd('dark')}) ระดับสว่างแทบไม่ถูกใช้`, `<b>Dark</b> (picture ${S.PIC_ORDER.indexOf('dark') + 1}, histogram ${S.letterOf('dark')}): the bars pile on the left, the mean is low (${sd('dark')}), and the bright levels are hardly used.`) },
+  { why: t(`<b>ภาพสว่าง</b> (ภาพ ${S.PIC_ORDER.indexOf('bright') + 1}, histogram ${S.letterOf('bright')}): แท่งกองอยู่ทางขวา ค่าเฉลี่ยสูง (${sd('bright')})`, `<b>Bright</b> (picture ${S.PIC_ORDER.indexOf('bright') + 1}, histogram ${S.letterOf('bright')}): the bars pile on the right, the mean is high (${sd('bright')}).`) },
+  { why: t(`<b>ความต่างน้อย</b> (ภาพ ${S.PIC_ORDER.indexOf('low') + 1}, histogram ${S.letterOf('low')}): แท่งทั้งหมดอัดอยู่ในช่วงแคบตรงกลาง (${Math.min(...V3.low.im.d)}–${Math.max(...V3.low.im.d)}) ส่วนเบี่ยงเบนมาตรฐานเล็กที่สุด (${sd('low')}) ภาพดูเป็นสีเทาทึม คำตอบของ (ก)`, `<b>Low contrast</b> (picture ${S.PIC_ORDER.indexOf('low') + 1}, histogram ${S.letterOf('low')}): every bar is squeezed into a narrow band in the middle (${Math.min(...V3.low.im.d)}–${Math.max(...V3.low.im.d)}), with the smallest standard deviation (${sd('low')}); the picture looks a dull gray. This answers (a).`),
+    tex: '\\sigma = \\sqrt{\\textstyle\\sum_k (r_k - \\mu)^2\\, p(r_k)} \\quad\\text{small} \\;\\Rightarrow\\; \\text{low contrast}' },
+  { why: t(`<b>ความต่างมาก</b> (ภาพ ${S.PIC_ORDER.indexOf('high') + 1}, histogram ${S.letterOf('high')}): แท่งกระจายเต็มช่วง 0–255 ส่วนเบี่ยงเบนมาตรฐานมากที่สุด (${sd('high')}) histogram D ที่กองซ้ายจึงเป็นของภาพมืด คือภาพ ${S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1}`, `<b>High contrast</b> (picture ${S.PIC_ORDER.indexOf('high') + 1}, histogram ${S.letterOf('high')}): the bars spread over the whole 0–255 range, with the largest standard deviation (${sd('high')}). Histogram D, piled on the left, is therefore the dark one, picture ${S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1}.`) } ],
+  answer: t(`(ก) histogram <b>${S.letterOf('low')}</b> · (ข) histogram D คือภาพมืด ภาพหมายเลข <b>${S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1}</b>`, `(a) histogram <b>${S.letterOf('low')}</b> · (b) histogram D is the dark picture, number <b>${S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1}</b>`) });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

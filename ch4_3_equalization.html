@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="4.3 — Histogram equalization step by step">4.3 — Histogram equalization ทีละขั้น</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=10">
+<script src="assets/stops.js?v=10"></script><script src="assets/shell.js?v=10"></script>
+<script src="assets/ip.js?v=10"></script><script src="assets/lesson.js?v=10"></script><script src="assets/ip3d.js?v=10"></script><script src="assets/ipw.js?v=10"></script><script src="assets/ch4_3.js?v=10"></script>
+<style>
+/* page 4.3: the hand-method table, with columns that open step by step */
+table.eqt{border-collapse:collapse;font:500 14px "IBM Plex Mono",monospace;margin:4px auto;min-width:100%}
+table.eqt th,table.eqt td{border:1px solid var(--line);padding:3px 7px;text-align:center}
+table.eqt th{background:var(--panel2);font-family:"IBM Plex Sans Thai",sans-serif;font-weight:600}
+table.eqt td.hid{color:transparent;background:repeating-linear-gradient(45deg,var(--panel2),var(--panel2) 4px,var(--panel) 4px,var(--panel) 8px)}
+table.eqt td.s{font-weight:700;color:var(--accent2)}
+.tbwrap{overflow-x:auto;padding:0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Histogram equalization ทีละขั้น <span class="en">Histogram equalization step by step</span></h1>
+<h1 data-l="en">Histogram equalization <span class="en">Step by step, by hand and with OpenCV</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 236" role="img" aria-label="a narrow histogram, its cumulative curve rising steeply, and the cumulative curve used as the transfer function that spreads the histogram">
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <rect x="20" y="20" width="160" height="150" fill="var(--panel2)" stroke="var(--line)"/>
+      <g fill="var(--muted)" opacity=".55"><rect x="70" y="120" width="8" height="50"/><rect x="80" y="80" width="8" height="90"/><rect x="90" y="60" width="8" height="110"/><rect x="100" y="95" width="8" height="75"/><rect x="110" y="135" width="8" height="35"/></g>
+      <polyline fill="none" stroke="var(--accent2)" stroke-width="3" points="20,170 70,170 78,153 88,123 98,86 108,48 118,30 180,20"/>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" fill="var(--ink)"><text x="100" y="190" text-anchor="middle" data-l="th">r (ค่าเข้า)</text><text x="100" y="190" text-anchor="middle" data-l="en">r (input)</text>
+        <text x="122" y="40" fill="var(--accent2)" font-weight="700">CDF</text><text x="100" y="210" text-anchor="middle" fill="var(--muted)" data-l="th">histogram แคบ</text><text x="100" y="210" text-anchor="middle" fill="var(--muted)" data-l="en">narrow histogram,</text><text x="100" y="228" text-anchor="middle" fill="var(--muted)" data-l="th">CDF ชันในช่วงนั้น</text><text x="100" y="228" text-anchor="middle" fill="var(--muted)" data-l="en">steep CDF there</text></g>
+      <line x1="190" y1="95" x2="226" y2="95" stroke="var(--muted)" stroke-width="2" marker-end="url(#a4)"/>
+      <rect x="236" y="20" width="164" height="150" fill="var(--panel2)" stroke="var(--line)"/>
+      <g fill="var(--accent)" opacity=".75"><rect x="240" y="120" width="10" height="50"/><rect x="268" y="80" width="10" height="90"/><rect x="304" y="60" width="10" height="110"/><rect x="346" y="95" width="10" height="75"/><rect x="384" y="135" width="10" height="35"/></g>
+      <line x1="236" y1="170" x2="400" y2="20" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="5 4"/>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" fill="var(--ink)"><text x="318" y="190" text-anchor="middle" data-l="th">s = 255·CDF(r)</text><text x="318" y="190" text-anchor="middle" data-l="en">s = 255·CDF(r)</text>
+        <text x="318" y="210" text-anchor="middle" fill="var(--muted)" data-l="th">แท่งเดิม กระจายเต็มช่วง</text><text x="318" y="210" text-anchor="middle" fill="var(--muted)" data-l="en">same bars, spread out;</text><text x="318" y="228" text-anchor="middle" fill="var(--muted)" data-l="th">CDF ใหม่ ≈ เส้นทแยง</text><text x="318" y="228" text-anchor="middle" fill="var(--muted)" data-l="en">new CDF ≈ diagonal</text></g>
+    </svg>
+    <figcaption data-l="th">ใช้ CDF ของภาพเป็นฟังก์ชันแปลงค่าเอง: ตรงไหนพิกเซลแน่น CDF ชัน ค่าในช่วงนั้นจึงถูกยืดออก ตรงไหนพิกเซลน้อย CDF แบน ช่วงนั้นถูกบีบ</figcaption>
+    <figcaption data-l="en">Use the picture's own CDF as the transform: where pixels crowd, the CDF is steep and those values are stretched apart; where pixels are few, the CDF is flat and that range is squeezed.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 4.1 ปรับภาพด้วยฟังก์ชันที่เราเลือกเอง เช่น gamma หน้านี้ให้<b>ภาพเลือกฟังก์ชันเอง</b>: <b>histogram equalization</b> สร้างฟังก์ชันแปลงค่าจาก histogram ของภาพ โดยใช้ฟังก์ชันการแจกแจงสะสม (cumulative distribution function, CDF) ระดับความสว่างที่มีพิกเซลมากจะถูกยืดให้ห่างกัน ภาพที่ทึมหรือมืดจึงใช้ช่วง 0–255 เต็มที่โดยไม่ต้องตั้งค่าอะไรเลย</p>
+    <p class="sub" data-l="th">ข้อ 1 ทำด้วยมือบนภาพ 3 บิตขนาด 8 × 8 แบบที่ออกข้อสอบ ข้อ 2 ใช้กับภาพจริงและดูว่าทำไม CDF ใหม่เป็นเส้นทแยง ข้อ 3 เทียบสูตรของตำรากับ <code>cv.equalizeHist</code> และวิธีใช้กับภาพสี</p>
+    <p class="sub" data-l="en">Page 4.1 adjusts a picture with a function we choose, such as gamma. Here <b>the picture chooses its own</b>: <b>histogram equalization</b> builds the transform from the picture's histogram, through its cumulative distribution function (CDF). Levels holding many pixels are stretched apart, so a dull or dark picture uses the whole 0–255 range with nothing to set.</p>
+    <p class="sub" data-l="en">Problem 1 does it by hand on a 3-bit 8 × 8 picture, exam style. Problem 2 applies it to a real picture and shows why the new CDF is a diagonal. Problem 3 compares the textbook formula with <code>cv.equalizeHist</code> and shows how to use it on colour pictures.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>สูตร</b> (Gonzalez 4e สมการ 3-15): \(s_k = \operatorname{round}\big((L - 1)\sum_{j=0}^{k} p_r(r_j)\big)\) โดย \(p_r(r_j) = n_j / MN\) ภาพ 8 บิตมี L = 256 ภาพ 3 บิตมี L = 8</li>
+  <li><b>ทำด้วยมือ</b>: นับ \(n_k\) → หารด้วยจำนวนพิกเซลได้ \(p\) → รวมสะสมได้ CDF → คูณ \(L - 1\) → ปัดเป็นจำนวนเต็มได้ \(s_k\) → พิกเซลที่เคยเป็น \(r_k\) ทั้งหมดกลายเป็น \(s_k\)</li>
+  <li><b>ผลลัพธ์ไม่แบนสนิท</b>: ภาพดิจิทัลมีระดับจำกัด equalization แค่ย้ายระดับ (บางระดับรวมกัน บางระดับว่าง) ไม่แตกพิกเซลระดับเดียวกันออกจากกัน จำนวนระดับที่ใช้จึงไม่เพิ่ม แต่ CDF ใหม่อยู่บนเส้นทแยงพอดีที่ทุกระดับที่ใช้</li>
+  <li><b>cv.equalizeHist</b> ลบ CDF ของระดับแรกที่มีพิกเซลออกก่อน: \(s = \operatorname{round}\big((\text{cdf}(r) - \text{cdf}_{\min})\cdot 255/(MN - n_{\min})\big)\) ระดับที่มืดที่สุดจึงเป็น 0 เสมอ ภาพสีให้ equalize เฉพาะช่องความสว่าง (Y ของ YCrCb) ไม่ใช่ R, G, B แยกกัน</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The formula</b> (Gonzalez 4e, eq. 3-15): \(s_k = \operatorname{round}\big((L - 1)\sum_{j=0}^{k} p_r(r_j)\big)\) with \(p_r(r_j) = n_j / MN\). An 8-bit picture has L = 256, a 3-bit one L = 8.</li>
+  <li><b>By hand</b>: count \(n_k\) → divide by the number of pixels for \(p\) → add up for the CDF → multiply by \(L - 1\) → round to \(s_k\) → every pixel that was \(r_k\) becomes \(s_k\).</li>
+  <li><b>The result is not perfectly flat</b>: a digital picture has few levels; equalization only moves levels (some merge, some stay empty) and never splits the pixels of one level, so the number of levels in use does not grow. Yet the new CDF lies exactly on the diagonal at every level in use.</li>
+  <li><b>cv.equalizeHist</b> first takes away the CDF of the first level in use: \(s = \operatorname{round}\big((\text{cdf}(r) - \text{cdf}_{\min})\cdot 255/(MN - n_{\min})\big)\), so the darkest level always becomes 0. For colour, equalize the brightness channel only (Y of YCrCb), not R, G and B separately.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ทำด้วยมือบนภาพ 3 บิต</a><a href="#ex2"><b>2</b>CDF คือฟังก์ชันแปลงค่า</a><a href="#ex3"><b>3</b>สูตรของตำรา, OpenCV และภาพสี</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>By hand on a 3-bit picture</a><a href="#ex2"><b>2</b>The CDF is the transform</a><a href="#ex3"><b>3</b>Textbook, OpenCV and colour</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ทำด้วยมือบนภาพ 3 บิต</h2><h2 data-l="en">By hand on a 3-bit picture</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 11 และ 17 · Gonzalez 4e หัวข้อ 3.3 (ตัวเลขชุดใหม่) · ลากภาพสามมิติเพื่อหมุน · เลื่อนแถบ "ก่อน → หลัง"</div><div class="src" data-l="en">Pre-processing slides pp. 11 and 17 · Gonzalez 4e section 3.3 (new numbers) · drag the 3-D view to turn it · move the "before → after" slider</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div class="c3"><canvas id="cv1b" class="grab"></canvas></div><div><canvas id="cv1h"></canvas></div></div>
+      <div class="tbwrap" id="tb1"></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
+      <div class="simnote" data-l="th">ภาพ 8 × 8 พิกเซล 3 บิต (ระดับ 0–7) เป็นแท่งสามมิติ สูงตามระดับ แถบ "ก่อน → หลัง" เลื่อนทุกแท่งจากระดับเดิม r ไปที่ระดับใหม่ s ขวา: histogram ก่อน (เทา) และหลัง (ฟ้า) ตารางเปิดทีละคอลัมน์ตามขั้นของเฉลย</div>
+      <div class="simnote" data-l="en">An 8 × 8, 3-bit picture (levels 0–7) as 3-D bars, as tall as their level. The "before → after" slider moves every bar from its old level r to its new level s. Right: the histogram before (gray) and after (blue). The table opens one column at a time with the solution.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพ 3 บิต (L = 8) ขนาด 8 × 8 = 64 พิกเซล มี histogram \(n_k\) = 12, 18, 14, 8, 6, 3, 2, 1 สำหรับ \(r_k\) = 0, 1, …, 7 ใช้ histogram equalization ตามสูตรของ Gonzalez หาระดับใหม่ \(s_2\) และ \(s_3\) แล้วบอกว่า histogram ใหม่แบนสนิทหรือไม่</div>
+        <div data-l="en">A 3-bit picture (L = 8) of 8 × 8 = 64 pixels has the histogram \(n_k\) = 12, 18, 14, 8, 6, 3, 2, 1 for \(r_k\) = 0, 1, …, 7. Equalize it with Gonzalez's formula: find the new levels \(s_2\) and \(s_3\), and say whether the new histogram is perfectly flat.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">CDF คือฟังก์ชันแปลงค่า</h2><h2 data-l="en">The CDF is the transform</h2>
+    <div class="src" data-l="th">notebook §5.2 (<code>cv.equalizeHist</code>) · Gonzalez 4e หัวข้อ 3.3 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">notebook §5.2 (<code>cv.equalizeHist</code>) · Gonzalez 4e section 3.3 · drag the divider to compare, point at the picture to read values</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <div class="views"><div><canvas id="cv2h"></canvas><div class="vcap" data-l="th">histogram (แท่ง) และ CDF (เส้นม่วง) ของภาพที่เลือก</div><div class="vcap" data-l="en">histogram (bars) and CDF (purple) of the chosen picture</div></div>
+        <div><canvas id="cv2t"></canvas><div class="vcap" data-l="th">ฟังก์ชันแปลงค่า s = T(r) ที่ได้จาก CDF ของภาพเดิม</div><div class="vcap" data-l="en">the transform s = T(r) made from the original's CDF</div></div></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ภาพแผงวงจรที่ถูกบีบให้เหลือช่วงความสว่างแคบ (ทึม) แถบเลื่อนตั้งช่วงนั้น ซ้ายของเส้นแบ่งคือภาพทึม ขวาคือหลัง equalize</div>
+      <div class="simnote" data-l="en">The circuit board squeezed into a narrow brightness range (dull); the sliders set that range. Left of the divider is the dull picture, right is after equalization.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพแผงวงจรที่ทึมใช้ความสว่างแค่ 90–150 หลัง <code>cv.equalizeHist</code> ภาพใช้ช่วง 0–255 เต็ม จำนวนระดับความสว่างที่ภาพใช้จริง (ระดับที่มีพิกเซลอย่างน้อยหนึ่งตัว) เปลี่ยนอย่างไร</div>
+        <div data-l="en">The dull board uses only brightness 90–150. After <code>cv.equalizeHist</code> the picture spans the whole 0–255. How does the number of levels it actually uses (levels with at least one pixel) change?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">สูตรของตำรา, OpenCV และภาพสี</h2><h2 data-l="en">Textbook, OpenCV and colour</h2>
+    <div class="src" data-l="th">เอกสาร OpenCV ของ <code>equalizeHist</code> · Gonzalez 4e หัวข้อ 6.5 (histogram ของภาพสี) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV <code>equalizeHist</code> documentation · Gonzalez 4e section 6.5 (colour histograms) · drag the divider to compare</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3m"></canvas>
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ระดับใหม่ของภาพ 3 บิตในข้อ 1 ตามสองสูตร (แท่งเทา = Gonzalez, แท่งชมพู = OpenCV) ล่าง: ภาพสีที่ทึม ซ้ายคือต้นฉบับ ขวาคือหลัง equalize แบบที่เลือก ค่า "สีเพี้ยน" คือค่าเฉลี่ยที่ H ของชิ้นงานเปลี่ยนไป</div>
+      <div class="simnote" data-l="en">Top: the new levels of problem 1's 3-bit picture by the two formulas (gray = Gonzalez, pink = OpenCV). Bottom: a dull colour picture, left original, right after the chosen equalization; "hue drift" is the mean change of the parts' H.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ใช้ภาพ 3 บิตของข้อ 1 แต่ใช้กฎของ <code>cv.equalizeHist</code> (ลบ CDF ของระดับแรกออกก่อน) ระดับ 0 และระดับ 1 กลายเป็นเท่าไร</div>
+        <div data-l="en">Take problem 1's 3-bit picture but use the rule of <code>cv.equalizeHist</code> (take away the CDF of the first level first). What do levels 0 and 1 become?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>equalization ใช้ CDF ของ<b>ทั้งภาพ</b> ภาพที่มีทั้งส่วนสว่างและมุมมืดจึงยังไม่ดีพอ <a href="ch4_4_clahe_matching.html">หน้า 4.4</a> ทำ equalization ทีละแผ่นและจำกัดความชัน (CLAHE) และทำให้ภาพหนึ่งมีโทนตามอีกภาพ (histogram matching)</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Equalization uses the CDF of the <b>whole picture</b>, so a picture with both bright parts and a dark corner is still not served well. <a href="ch4_4_clahe_matching.html">Page 4.4</a> equalizes tile by tile with a limited slope (CLAHE), and gives one picture the tones of another (histogram matching).</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), GL = G3.ok(), E = CH4.eq;
+const narrow = (cam, W, H, base = 0.85) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const TB = E.table(), SG = TB.map(r => r.sG), SCV = TB.map(r => r.sCV), f3 = x => (+x).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+
+/* ================= 1: the 3-bit picture by hand ================= */
+const S1 = { mix: 0, rule: 'g', step: 0, cam: { az: -55, el: 32, dist: 3.6, tgt: [0, 0, 0.3], fov: 30 } };
+const sOf = () => S1.rule === 'g' ? SG : SCV;
+let M1 = { key: '' };
+const b1 = GL ? IPW.stage(el('cv1b'), { aspect: 0.85, maxH: 320, minH: 220, draw: (c, W, H, st) => { const dark = IPW.dark(), s = sOf(), key = `${S1.mix.toFixed(3)}|${S1.rule}|${dark}`;
+  if (M1.key !== key) { M1.key = key; G3.free(M1.bars); G3.free(M1.floor); const g = 0.2, list = [];
+    E.pic8.forEach((row, i) => row.forEach((r, j) => { const lv = r + (s[r] - r) * S1.mix, k = 0.12 + 0.88 * lv / 7; list.push({ x: (j - 3.5) * g, y: (3.5 - i) * g, z0: 0, z1: 0.03 + lv / 7 * 0.75, sx: g * 0.86, sy: g * 0.86, col: [k, k, k] }); }));
+    M1.bars = G3.boxes(list); M1.floor = G3.plane(-0.9, 0.9, -0.9, 0.9, -0.003, dark ? [0.2, 0.25, 0.32] : [0.86, 0.89, 0.93]); }
+  const pj = IPW.gl(c, st, [{ m: M1.floor }, { m: M1.bars }], narrow(S1.cam, W, H));
+  if (W >= 420) E.pic8.forEach((row, i) => row.forEach((r, j) => { const lv = r + (s[r] - r) * S1.mix, q = pj([(j - 3.5) * 0.2, (3.5 - i) * 0.2, 0.06 + lv / 7 * 0.75]); if (!q) return; c.font = IPW.mono(10.5); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = C().ink; c.fillText(String(Math.round(lv)), q[0], q[1]); }));
+  IPW.chip(c, 6, 6, S1.mix < 0.01 ? t('ก่อน: ระดับเดิม r', 'before: old level r') : S1.mix > 0.99 ? t('หลัง: ระดับใหม่ s', 'after: new level s') : t('กำลังเลื่อน r → s', 'moving r → s'), { px: 11.5, col: C().accent2 }); } }) : null;
+if (GL) G3.orbit(el('cv1b'), S1.cam, () => b1.redraw()); else el('cv1b').parentElement.style.display = 'none';
+const h1 = IPW.stage(el('cv1h'), { aspect: 0.85, maxH: 320, minH: 200, draw: (c, W, H) => { const CC = C(), s = sOf(), A = E.after(E.N, s), x0 = 30, x1 = W - 10, y0 = 24, y1 = H - 30, bw = (x1 - x0) / 8, top = 20;
+  c.strokeStyle = CC.line; c.beginPath(); c.moveTo(x0, y1 + 0.5); c.lineTo(x1, y1 + 0.5); c.stroke();
+  for (let k = 0; k < 8; k++) { const xb = x0 + k * bw, hb = E.N[k] / top * (y1 - y0), ha = A[k] / top * (y1 - y0);
+    c.fillStyle = CC.muted; c.globalAlpha = 0.45; c.fillRect(xb + bw * 0.08, y1 - hb, bw * 0.4, hb); c.globalAlpha = 1;
+    if (S1.mix > 0.5 || S1.step >= 4) { c.fillStyle = CC.accent; c.fillRect(xb + bw * 0.52, y1 - ha, bw * 0.4, ha); if (A[k]) { c.fillStyle = CC.accent; c.font = IPW.mono(10.5); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(String(A[k]), xb + bw * 0.72, y1 - ha - 2); } }
+    c.fillStyle = CC.ink; c.font = IPW.mono(10.5); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(String(E.N[k]), xb + bw * 0.28, y1 - hb - 2);
+    c.fillStyle = CC.muted; c.textBaseline = 'top'; c.fillText(String(k), xb + bw / 2, y1 + 4); }
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(t('จำนวนพิกเซล n', 'pixel count n'), x0, 4); c.textAlign = 'right'; c.fillText(t('ระดับ', 'level'), x1, y1 + 16); } });
+const tb1 = () => { const k = S1.step, show = col => k === 0 ? col <= 1 : col <= [1, 2, 3, 5, 5, 5][Math.min(k, 5)], s = sOf();
+  const cols = [['k', 'r_k'], ['n_k', 'n_k'], ['p', 'p(r_k)'], ['cdf', 'CDF'], ['7cdf', '7·CDF'], ['s', 's_k']];
+  el('tb1').innerHTML = `<table class="eqt"><tr>${cols.map(([, h]) => `<th>${h}</th>`).join('')}</tr>` + TB.map(r => `<tr>${[r.k, r.n, f3(r.p), f3(r.cdf), f3(r.scaled), s[r.k]].map((v, j) => `<td class="${show(j) ? (j === 5 ? 's' : '') : 'hid'}">${v}</td>`).join('')}</tr>`).join('') + '</table>'; };
+const ctl1 = el('ctl1');
+const sm1 = ui.slider(ctl1, { id: 'sm1', label: t('ก่อน → หลัง', 'before → after'), min: 0, max: 1, step: 0.01, value: S1.mix, fmt: v => v < 0.01 ? t('ก่อน', 'before') : v > 0.99 ? t('หลัง', 'after') : Math.round(v * 100) + ' %', oninput: v => { S1.mix = v; b1 && b1.redraw(); h1.redraw(); } });
+const rr1 = ui.radio(ctl1, [{ id: 'g', label: 'Gonzalez', on: true }, { id: 'cv', label: 'cv.equalizeHist' }], id => { S1.rule = id; b1 && b1.redraw(); h1.redraw(); tb1(); read1(); });
+ctl1.querySelector('.toggles').style.gridColumn = '1 / -1';
+const read1 = () => { const s = sOf(), A = E.after(E.N, s); el('ro1').innerHTML = `${t('ระดับที่ใช้', 'levels in use')}: ${t('ก่อน', 'before')} ${E.used(E.N)} → ${t('หลัง', 'after')} ${E.used(A)} · ${t('ระดับว่างหลัง equalize', 'empty levels after')}: ${A.map((n, k) => n ? null : k).filter(v => v !== null).join(', ') || '—'}`; };
+tb1(); read1();
+LS.ask(el('ask1'), { fields: [{ label: 's₂ =', ok: x => x === 5, w: 3.4 }, { label: 's₃ =', ok: x => x === 6, w: 3.4 }],
+  check: v => v[0] === 4 && v[1] === 5 ? t('นั่นคือกฎของ OpenCV (ข้อ 3) สูตรของ Gonzalez คูณ CDF ด้วย L − 1 ตรง ๆ', 'That is OpenCV\'s rule (problem 3); Gonzalez multiplies the CDF by L − 1 directly') : Math.abs(v[0] - 4.8125) < 0.01 ? t('อย่าลืมปัดเป็นจำนวนเต็ม: ระดับต้องเป็น 0–7', 'Remember to round: levels must be 0–7') : v[0] === 2 ? t('2 คือ r₂ ต้องแปลงผ่าน CDF', '2 is r₂ itself; it must go through the CDF') : '' });
+const put1 = k => { S1.rule = 'g'; rr1.set('g'); S1.mix = k >= 4 ? 1 : 0; sm1.set(S1.mix); G3.home(S1.cam); b1 && b1.redraw(); h1.redraw(); tb1(); read1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); }, steps: [
+  { why: t('<b>ความน่าจะเป็นของแต่ละระดับ</b>: หารจำนวนพิกเซลด้วย 64 เช่นระดับ 0 มี 12 พิกเซล', '<b>The probability of each level</b>: divide the counts by 64; level 0 has 12 pixels, for example'), tex: 'p(r_k) = \\frac{n_k}{MN}: \\quad p(r_0) = \\frac{12}{64} = 0.1875' },
+  { why: t('<b>บวกสะสม</b> ได้ CDF: ถึงระดับ 2 มี 12 + 18 + 14 = 44 พิกเซล', '<b>Add up</b> for the CDF: up to level 2 there are 12 + 18 + 14 = 44 pixels'), tex: '\\text{CDF}(r_2) = \\frac{44}{64} = 0.6875, \\qquad \\text{CDF}(r_3) = \\frac{52}{64} = 0.8125' },
+  { why: t('<b>คูณด้วย L − 1 = 7 แล้วปัด</b>', '<b>Multiply by L − 1 = 7 and round</b>'), tex: '\\begin{aligned} s_2 &= \\operatorname{round}(7 \\times 0.6875) = \\operatorname{round}(4.8125) = 5 \\\\ s_3 &= \\operatorname{round}(7 \\times 0.8125) = \\operatorname{round}(5.6875) = 6 \\end{aligned}' },
+  { why: t('<b>ย้ายพิกเซล</b>: ทุกพิกเซลที่เป็น 2 กลายเป็น 5 ทุกพิกเซลที่เป็น 3 กลายเป็น 6 (ภาพสามมิติเลื่อนไปที่ "หลัง") histogram ใหม่อยู่ที่ระดับ 1, 3, 5, 6, 7 = 12, 18, 14, 14, 6 พิกเซล', '<b>Move the pixels</b>: every 2 becomes 5 and every 3 becomes 6 (the 3-D view slides to "after"). The new histogram sits at levels 1, 3, 5, 6, 7 with 12, 18, 14, 14, 6 pixels.') },
+  { why: t('<b>ไม่แบนสนิท</b>: ระดับ 3 กับ 4 รวมกันเป็น 6 ระดับ 5, 6, 7 รวมเป็น 7 และระดับ 0, 2, 4 ว่าง เพราะพิกเซลที่มีระดับเดียวกันต้องไปที่ระดับเดียวกันเสมอ แต่ภาพใช้ช่วงกว้างขึ้นมาก (เดิมพิกเซลส่วนใหญ่อยู่ที่ 0–2)', '<b>Not perfectly flat</b>: levels 3 and 4 merge into 6, levels 5, 6, 7 into 7, and levels 0, 2, 4 are empty, because pixels of one level always go to one level together. But the picture now spreads much wider (most pixels used to sit at 0–2).') } ],
+  answer: t('s₂ = <b>5</b>, s₃ = <b>6</b> · histogram ใหม่<b>ไม่แบนสนิท</b> (12, 18, 14, 14, 6 ที่ระดับ 1, 3, 5, 6, 7)', 's₂ = <b>5</b>, s₃ = <b>6</b> · the new histogram is <b>not perfectly flat</b> (12, 18, 14, 14, 6 at levels 1, 3, 5, 6, 7)') });
+
+/* ================= 2: the CDF is the transform ================= */
+const S2 = { lo: 70, hi: 200, view: 'before', rule: 'cv', step: 0 }; let D2 = {};
+const calc2 = () => { const src = E.dull(S2.lo, S2.hi), H0 = IP.hist(src), L = S2.rule === 'cv' ? (b => { const t2 = E.table(Array.from(H0), 256); return Uint8ClampedArray.from(t2, r => r.sCV); })() : IP.eqGonzalez(H0), out = IP.lut(src, L);
+  D2 = { src, out, H0, H1: IP.hist(out), L }; w2.redraw(); hh2.redraw(); tt2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.6, maxH: 300, get: () => ({ a: D2.src, b: D2.out, la: t('ทึม', 'dull'), lb: 'equalized' }) });
+const hh2 = IPW.hist(el('cv2h'), { aspect: 0.66, maxH: 260, get: () => { if (!D2.H0) return null; const H = S2.view === 'before' ? D2.H0 : D2.H1; return { H, T: null, lo: S2.view === 'before' ? C().muted : C().accent, curve: { v: E.cdf255(H), col: C().purple, text: 'CDF' } }; } });
+const tt2 = IPW.transfer(el('cv2t'), { aspect: 0.66, maxH: 260, xLabel: () => 'r', yLabel: () => 's', get: () => D2.L ? { fn: r => D2.L[r], T: null, H: D2.H0, name: S2.rule === 'cv' ? 'equalizeHist' : 'Gonzalez' } : null });
+const ctl2 = el('ctl2');
+const sl2a = ui.slider(ctl2, { id: 'lo2', label: t('ทึม: ต่ำสุด', 'dull: lowest'), min: 0, max: 120, step: 1, value: S2.lo, fmt: v => String(v), oninput: v => { S2.lo = Math.min(v, S2.hi - 10); calc2(); } });
+const sl2b = ui.slider(ctl2, { id: 'hi2', label: t('ทึม: สูงสุด', 'dull: highest'), min: 130, max: 255, step: 1, value: S2.hi, fmt: v => String(v), oninput: v => { S2.hi = Math.max(v, S2.lo + 10); calc2(); } });
+const vw2 = ui.radio(ctl2, [{ id: 'before', label: t('histogram ก่อน', 'histogram before'), on: true }, { id: 'after', label: t('histogram หลัง', 'histogram after') }], id => { S2.view = id; hh2.redraw(); });
+ctl2.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const read2 = () => { el('ro2').innerHTML = `${t('ส่วนเบี่ยงเบนมาตรฐาน', 'standard deviation')}: <b>${E.std(D2.src).toFixed(1)}</b> → <b>${E.std(D2.out).toFixed(1)}</b> · ${t('ระดับที่ใช้', 'levels in use')}: <b>${E.used(D2.H0)}</b> → <b>${E.used(D2.H1)}</b>`; };
+const code2 = IPW.code(el('code2'), () => [`eq = cv.equalizeHist(img)`, `hist = cv.calcHist([eq], [0], None, [256], [0, 256])`, `cdf = hist.cumsum() / hist.sum()   # ${t('หลัง equalize ≈ เส้นทแยง', 'after equalizing ≈ the diagonal')}`, `print(len(np.unique(img)), len(np.unique(eq)))   # ⟦${D2.H0 ? E.used(D2.H0) : ''}⟧ ⟦${D2.H1 ? E.used(D2.H1) : ''}⟧`]);
+calc2();
+LS.choose(el('ask2'), { options: [t('เพิ่มขึ้น เพราะภาพใช้ช่วง 0–255 เต็ม', 'more, since the picture now spans 0–255'), t('เท่าเดิมหรือน้อยลง', 'the same or fewer'), t('กลายเป็น 256 ระดับพอดี', 'exactly 256')], answer: 1 });
+const P90 = (() => { const src = E.dull(90, 150), eq = IP.equalize(src); return { before: E.used(IP.hist(src)), after: E.used(IP.hist(eq)), s0: E.std(src), s1: E.std(eq) }; })();
+const put2 = k => { S2.lo = k ? 90 : 70; S2.hi = k ? 150 : 200; sl2a.set(S2.lo); sl2b.set(S2.hi); S2.view = k >= 3 ? 'after' : 'before'; vw2.set(S2.view); S2.rule = 'cv'; calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) put2(k); }, steps: () => [
+  { why: t(`<b>ภาพทึม</b>: ทุกพิกเซลอยู่ใน 90–150 histogram แคบ และ CDF (เส้นม่วง) เป็นศูนย์จนถึง 90 แล้วขึ้นชันไปถึง 1 ที่ 150 ส่วนเบี่ยงเบนมาตรฐานแค่ ${P90.s0.toFixed(1)}`, `<b>The dull picture</b>: every pixel is in 90–150, the histogram is narrow, and the CDF (purple) stays at zero up to 90, then climbs steeply to 1 by 150. The standard deviation is only ${P90.s0.toFixed(1)}.`) },
+  { why: t('<b>ใช้ CDF เป็นฟังก์ชันแปลงค่า</b> (กราฟขวา): ส่วนที่ชันของ CDF ยืดช่วง 90–150 ให้เต็ม 0–255 ระดับที่มีพิกเซลมากได้ระยะห่างมาก', '<b>Use the CDF as the transform</b> (right plot): its steep part stretches 90–150 over the whole 0–255; levels with many pixels get the most room.'), tex: 's = T(r) = 255\\,\\text{CDF}(r)' },
+  { why: t(`<b>หลัง equalize</b>: histogram กระจายทั้งช่วงแบบมีช่องว่าง (เหมือนซี่หวี) ส่วนเบี่ยงเบนมาตรฐานจาก ${P90.s0.toFixed(1)} เป็น ${P90.s1.toFixed(1)} และ CDF ใหม่อยู่บนเส้นทแยงพอดีที่ทุกระดับที่มีพิกเซล`, `<b>After equalizing</b>: the histogram spreads over the whole range with gaps (like a comb), the standard deviation goes from ${P90.s0.toFixed(1)} to ${P90.s1.toFixed(1)}, and the new CDF sits exactly on the diagonal at every level in use.`) },
+  { why: t(`<b>จำนวนระดับไม่เพิ่ม</b>: ก่อน ${P90.before} ระดับ หลัง ${P90.after} ระดับ ฟังก์ชันแปลงค่าส่งแต่ละระดับไปที่ระดับเดียว (บางระดับรวมกันตอนปัด) จึงสร้างระดับใหม่ไม่ได้ ภาพดูชัดขึ้นเพราะระดับเดิมถูก<b>กางออก</b> ไม่ใช่เพราะมีรายละเอียดเพิ่ม`, `<b>The number of levels does not grow</b>: ${P90.before} before, ${P90.after} after. The transform sends each level to one level (some merge when rounding), so it cannot create new ones. The picture looks clearer because the old levels are <b>spread apart</b>, not because detail was added.`) } ],
+  answer: () => t(`<b>เท่าเดิมหรือน้อยลง</b>: ${P90.before} → ${P90.after} ระดับ`, `<b>the same or fewer</b>: ${P90.before} → ${P90.after} levels`) });
+
+/* ================= 3: textbook, OpenCV and colour ================= */
+const COL = E.dullColor(), S3 = { mode: 'y', step: 0 }; let D3 = {};
+const calc3 = () => { D3.out = S3.mode === 'none' ? COL : E.color(COL, S3.mode); D3.shift = S3.mode === 'none' ? 0 : E.hueShift(COL, D3.out); w3.redraw(); read3(); code3(); };
+const m3 = IPW.stage(el('cv3m'), { aspect: 0.32, maxH: 170, minH: 120, draw: (c, W, H) => { const CC = C(), x0 = 30, x1 = W - 10, y0 = 18, y1 = H - 22, bw = (x1 - x0) / 8, hl = S3.step === 1 ? 0 : S3.step >= 2 && S3.step <= 3 ? -1 : -2;
+  for (let k = 0; k < 8; k++) { const xb = x0 + k * bw, a = SG[k] / 7 * (y1 - y0), b = SCV[k] / 7 * (y1 - y0);
+    c.fillStyle = CC.muted; c.globalAlpha = 0.6; c.fillRect(xb + bw * 0.1, y1 - a, bw * 0.38, a); c.globalAlpha = 1; c.fillStyle = CC.accent2; c.fillRect(xb + bw * 0.52, y1 - b, bw * 0.38, b);
+    c.font = IPW.mono(10.5); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillStyle = CC.ink; c.fillText(String(SG[k]), xb + bw * 0.29, y1 - a - 1); c.fillStyle = CC.accent2; c.fillText(String(SCV[k]), xb + bw * 0.71, y1 - b - 1);
+    c.fillStyle = CC.muted; c.textBaseline = 'top'; c.fillText(`r=${k}`, xb + bw / 2, y1 + 3); }
+  c.strokeStyle = CC.line; c.beginPath(); c.moveTo(x0, y1 + 0.5); c.lineTo(x1, y1 + 0.5); c.stroke(); c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top';
+  c.fillStyle = CC.muted; c.fillText('Gonzalez', x0, 2); c.fillStyle = CC.accent2; c.fillText('cv.equalizeHist', x0 + 80, 2); } });
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.6, maxH: 300, get: () => ({ a: COL, b: D3.out, la: t('ทึม', 'dull'), lb: S3.mode === 'y' ? 'Y only' : S3.mode === 'rgb' ? 'R, G, B' : '—' }) });
+const md3 = ui.radio(el('ctl3'), [{ id: 'none', label: t('ไม่ equalize', 'no equalization') }, { id: 'rgb', label: t('R, G, B แยกกัน', 'R, G, B separately') }, { id: 'y', label: t('เฉพาะ Y (YCrCb)', 'Y only (YCrCb)'), on: true }], id => { S3.mode = id; calc3(); });
+el('ctl3').querySelector('.toggles').style.gridColumn = '1 / -1';
+const read3 = () => { el('ro3').innerHTML = `${t('สีเพี้ยน: H ของชิ้นงานเปลี่ยนเฉลี่ย', 'hue drift: the parts\' H moves on average')} <b>${D3.shift.toFixed(2)}</b> (${t('หน่วย H ของ OpenCV', 'OpenCV H units')})`; };
+const code3 = IPW.code(el('code3'), () => S3.mode === 'y' ? [`ycc = cv.cvtColor(img, cv.COLOR_BGR2YCrCb)`, `ycc[:, :, 0] = cv.equalizeHist(ycc[:, :, 0])   # ${t('เฉพาะ Y', 'Y only')}`, `out = cv.cvtColor(ycc, cv.COLOR_YCrCb2BGR)`] :
+  S3.mode === 'rgb' ? [`b, g, r = cv.split(img)`, `out = cv.merge([cv.equalizeHist(b), cv.equalizeHist(g), cv.equalizeHist(r)])   # ${t('สีเพี้ยน', 'colours drift')}`] : [`out = img`]);
+calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('ระดับ 0 →', 'level 0 →'), ok: x => x === 0, w: 3.4 }, { label: t('ระดับ 1 →', 'level 1 →'), ok: x => x === 2, w: 3.4 }],
+  check: v => v[0] === 1 && v[1] === 3 ? t('นั่นคือสูตรของ Gonzalez (ข้อ 1) OpenCV ลบ 12 พิกเซลของระดับแรกออกก่อน', 'That is Gonzalez\'s formula (problem 1); OpenCV first takes away the 12 pixels of the first level') : '' });
+const RGBY = (() => { const a = E.hueShift(COL, E.color(COL, 'rgb')), b = E.hueShift(COL, E.color(COL, 'y')); return { a, b }; })();
+const put3 = k => { S3.mode = k === 4 ? 'rgb' : 'y'; md3.set(S3.mode); m3.redraw(); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: () => [
+  { why: t('<b>สูตรของ OpenCV</b>: ลบ CDF ของระดับแรกที่มีพิกเซล (ที่นี่ระดับ 0 มี 12 พิกเซล) แล้วหารด้วยพิกเซลที่เหลือ ระดับที่มืดที่สุดจึงเป็น 0 เสมอ', '<b>OpenCV\'s formula</b>: take away the CDF of the first level in use (here level 0, with 12 pixels) and divide by the pixels left, so the darkest level always becomes 0'),
+    tex: 's = \\operatorname{round}\\Big(\\frac{\\text{cum}(r) - n_{\\min}}{MN - n_{\\min}}\\,(L - 1)\\Big)' },
+  { why: t('<b>ใส่ตัวเลข</b> (L = 8, MN = 64, n_min = 12)', '<b>Put the numbers in</b> (L = 8, MN = 64, n_min = 12)'), tex: '\\begin{aligned} s(0) &= \\operatorname{round}\\big(\\tfrac{12 - 12}{52} \\cdot 7\\big) = 0 \\\\ s(1) &= \\operatorname{round}\\big(\\tfrac{30 - 12}{52} \\cdot 7\\big) = \\operatorname{round}(2.42) = 2 \\end{aligned}' },
+  { why: t('<b>เทียบสองสูตร</b> (แถบบน): Gonzalez ให้ 1 3 5 6 6 7 7 7 OpenCV ให้ 0 2 4 5 6 7 7 7 OpenCV ใช้ช่วงเต็มจาก 0 ถึงสูงสุด ส่วนภาพ 8 บิตจริงที่มีพิกเซลหลายหมื่นตัว ความต่างนี้เหลือแค่ไม่กี่ระดับ', '<b>Compare the two</b> (top bars): Gonzalez gives 1 3 5 6 6 7 7 7, OpenCV 0 2 4 5 6 7 7 7. OpenCV uses the full range from 0 to the top. On a real 8-bit picture of tens of thousands of pixels the difference shrinks to a few levels.') },
+  { why: t(`<b>ภาพสี</b>: ถ้า equalize R, G, B แยกกัน แต่ละช่องถูกยืดไม่เท่ากัน สีจึงเพี้ยน (H เปลี่ยนเฉลี่ย ${RGBY.a.toFixed(2)}) ให้แปลงเป็น YCrCb แล้ว equalize แค่ Y ความสว่างถูกยืดแต่สีคงเดิม (H เปลี่ยนแค่ ${RGBY.b.toFixed(2)})`, `<b>Colour pictures</b>: equalizing R, G and B separately stretches each channel differently, so the colours drift (H moves ${RGBY.a.toFixed(2)} on average). Convert to YCrCb and equalize only Y: the brightness is stretched and the colours stay (H moves only ${RGBY.b.toFixed(2)}).`) } ],
+  answer: t('ระดับ 0 → <b>0</b>, ระดับ 1 → <b>2</b> (สูตรของ Gonzalez ให้ 1 และ 3)', 'level 0 → <b>0</b>, level 1 → <b>2</b> (Gonzalez\'s formula gives 1 and 3)') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

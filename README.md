@@ -12,6 +12,7 @@ Interactive Thai/English teaching site for an image processing course: every pic
 | 1 Machine vision | `ch1_1_machine_vision` ระบบห้าส่วนบนสายพาน · `ch1_2_lighting` แสงสว่าง · `ch1_3_lens_sensor` เลนส์และเซนเซอร์ · `ch1_4_spectrum_tools` ช่วงคลื่นและเครื่องมือ |
 | 2 พื้นฐานภาพดิจิทัล | `ch2_1_image_matrix` ภาพคือเมทริกซ์ · `ch2_2_sampling_quantization` · `ch2_3_image_types` ชนิดของภาพ · `ch2_4_pixel_relations` เพื่อนบ้าน ระยะทาง การคำนวณกับภาพ |
 | 3 สีและเรขาคณิต | `ch3_1_color_models` RGB, HSV, CMY, YCrCb · `ch3_2_color_segmentation` cv.inRange · `ch3_3_affine` affine และ interpolation · `ch3_4_perspective` perspective |
+| 4 ความสว่างและ histogram | `ch4_1_point_operations` การแปลงค่าทีละจุด · `ch4_2_histogram` histogram · `ch4_3_equalization` histogram equalization · `ch4_4_clahe_matching` CLAHE และ histogram matching |
 | 5 Thresholding | `ch5_1_global_threshold` · `ch5_2_otsu` วิธีวนซ้ำและ Otsu · `ch5_3_adaptive` adaptive threshold |
 
 บทอื่นจะเพิ่มทีละบท (แผนที่การเรียนใน `index.html` แสดงเป็น "ตามแผน")

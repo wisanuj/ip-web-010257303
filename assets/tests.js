@@ -134,6 +134,21 @@ ALL.push(T => {
   const SP = IP.synth.sorting(); T('sorting picture: 360 × 220 colour, 10 parts', SP.img.w * 1e4 + SP.img.h * 10 + (SP.img.c === 3 ? 1 : 0) + SP.parts.length * 1e7, 360 * 1e4 + 2201 + 1e8, 0);
   T('sorting picture: a part in the shadow keeps its hue (within 4) but loses brightness', (() => { const p = SP.parts.find(q => q.x > 240 && IP.synth.SORT[q.k].key !== 'red'); const i = p.y * 360 + p.x, q = IP.hsv1(SP.img.d[3 * i], SP.img.d[3 * i + 1], SP.img.d[3 * i + 2]), s = IP.synth.SORT[p.k].rgb, r = IP.hsv1(...s);
     return Math.abs(q[0] - r[0]) <= 4 && q[2] < 0.6 * r[2] ? 'yes' : 'no'; })(), 'yes');
+  /* point operations (chapter 4) */
+  T('negative: 0 → 255, 255 → 0', IP.L.negative()[0] * 1000 + IP.L.negative()[255], 255000, 0); T('log: 0 → 0, 1 → 32, 255 → 255', [0, 1, 255].map(r => IP.L.log()[r]).join(' '), '0 32 255');
+  T('gamma 0.5: 64 → 128', IP.L.gamma(0.5)[64], 128, 0); T('gamma 2: 128 → 64', IP.L.gamma(2)[128], 64, 0); T('gamma 1 is the identity', IP.L.gamma(1).every((v, r) => v === r) ? 'yes' : 'no', 'yes');
+  T('stretch through (100, 50), (150, 200)', [0, 100, 125, 150, 255].map(r => IP.L.stretch(100, 50, 150, 200)[r]).join(' '), '0 50 125 200 255');
+  T('convertScaleAbs(1.5, 50): 200 → 255, 10 → 65', IP.L.scaleAbs(1.5, 50)[200] * 1000 + IP.L.scaleAbs(1.5, 50)[10], 255065, 0); T('convertScaleAbs(−1, 0) takes the absolute value: 100 → 100', IP.L.scaleAbs(-1, 0)[100], 100, 0);
+  T('bit planes of 200 = 11001000: plane 7 on, plane 0 off', IP.L.bit(7)[200] * 1000 + IP.L.bit(0)[200], 255000, 0); T('NORM_MINMAX [50, 150]: 100 → 128', IP.L.minmax(50, 150)[100], 128, 0);
+  const hm = IP.fromRows([[0, 63, 64, 255]]); T('calcHist 4 bins over [0, 256)', Array.from(IP.calcHist(hm, null, 4)).join(' '), '2 1 0 1'); T('calcHist with a mask', Array.from(IP.calcHist(hm, IP.fromRows([[0, 255, 255, 0]]), 4)).join(' '), '1 1 0 0');
+  T('calcHist range [64, 128) ignores the rest', Array.from(IP.calcHist(hm, null, 2, 64, 128)).join(' '), '1 0');
+  T('Gonzalez equalization, L = 4, n = 2 2 0 0 → s = 2 3 3 3', Array.from(IP.eqGonzalez(Uint32Array.from([2, 2, 0, 0]), 4)).join(' '), '2 3 3 3');
+  T('matching a histogram to itself changes nothing (used levels)', (() => { const H = IP.hist(IP.synth.board()), L = IP.matchLUT(H, H); let ok = true; for (let r = 0; r < 256; r++) if (H[r] && L[r] !== r) ok = false; return ok ? 'yes' : 'no'; })(), 'yes');
+  T('matching a flat histogram to a dark one pushes values down', (() => { const flat = new Uint32Array(256).fill(1), dark = new Uint32Array(256); for (let v = 0; v < 128; v++) dark[v] = 1; return IP.matchLUT(flat, dark)[200]; })(), 100, 1);
+  const one = IP.img(16, 16); one.d.fill(100); T('CLAHE of a flat picture (2 × 2 tiles of 64 px, clip 40 → 10): 100 → 143', IP.clahe(one, 40, 2, 2).out.d[37], 143, 0);
+  T('CLAHE without clipping and one tile = round(cdf·255/N)', (() => { const b = IP.synth.board(), c = IP.clahe(b, 0, 1, 1).out, L = IP.eqGonzalez(IP.hist(b)); return b.d.every((v, i) => c.d[i] === L[v]) ? 'yes' : 'no'; })(), 'yes');
+  T('CLAHE keeps the size of a picture that the tiles do not divide', (() => { const r = IP.clahe(IP.synth.board({ w: 101, h: 67 }), 2, 8, 8).out; return r.w * 1000 + r.h; })(), 101067, 0);
+  T('board picture is 320 × 220', (b => b.w * 1000 + b.h)(IP.synth.board()), 320220, 0);
   T('resize keeps colour: 1×1 red → 2×2 red', Array.from(IP.resize(IP.rgb(1, 1, Uint8ClampedArray.from([255, 0, 0])), 2, 2, 'nearest').d).join(' '), '255 0 0 255 0 0 255 0 0 255 0 0');
 });
 })(typeof window !== 'undefined' ? window : globalThis);

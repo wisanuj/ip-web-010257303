@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="4.1 — Point operations: s = T(r)">4.1 — Point operation: s = T(r)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=10">
+<script src="assets/stops.js?v=10"></script><script src="assets/shell.js?v=10"></script>
+<script src="assets/ip.js?v=10"></script><script src="assets/lesson.js?v=10"></script><script src="assets/ip3d.js?v=10"></script><script src="assets/ipw.js?v=10"></script><script src="assets/ch4_1.js?v=10"></script>
+<style>
+/* page 4.1: the control points of the stretching curve are dragged; the bit-plane grid */
+#cv2f{touch-action:none}
+.leg{display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:13.5px;color:var(--muted)}
+.leg i{display:inline-block;width:18px;height:3px;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Point operation: s = T(r) <span class="en">Point operations — one rule for every pixel, s = T(r)</span></h1>
+<h1 data-l="en">Point operations <span class="en">One rule for every pixel, s = T(r)</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 420 256" role="img" aria-label="five transfer curves on the same axes: identity, negative, log, gamma 0.4 and gamma 2.5">
+      <rect x="50" y="30" width="180" height="180" fill="var(--panel2)" stroke="var(--line)"/>
+      <polyline fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4" points="50.0,210.0 230.0,30.0"/>
+      <polyline fill="none" stroke="var(--accent2)" stroke-width="2.6" points="50.0,30.0 230.0,210.0"/>
+      <polyline fill="none" stroke="var(--warn)" stroke-width="2.6" points="50.0,210.0 55.6,138.7 61.3,118.0 66.9,105.5 72.6,96.5 78.2,89.5 83.9,83.7 89.5,78.8 95.2,74.5 100.8,70.7 106.5,67.4 112.1,64.3 117.8,61.5 123.4,58.9 129.1,56.5 134.7,54.3 140.4,52.2 146.0,50.3 151.6,48.5 157.3,46.7 162.9,45.1 168.6,43.5 174.2,42.0 179.9,40.5 185.5,39.2 191.2,37.9 196.8,36.6 202.5,35.4 208.1,34.2 213.8,33.1 219.4,32.0 225.1,30.9 230.0,30.0"/>
+      <polyline fill="none" stroke="var(--good)" stroke-width="2.6" points="50.0,210.0 55.6,164.9 61.3,150.5 66.9,140.1 72.6,131.5 78.2,124.2 83.9,117.7 89.5,111.8 95.2,106.5 100.8,101.5 106.5,96.8 112.1,92.4 117.8,88.2 123.4,84.3 129.1,80.5 134.7,76.9 140.4,73.4 146.0,70.0 151.6,66.8 157.3,63.6 162.9,60.6 168.6,57.7 174.2,54.8 179.9,52.0 185.5,49.3 191.2,46.7 196.8,44.1 202.5,41.6 208.1,39.1 213.8,36.7 219.4,34.3 225.1,32.0 230.0,30.0"/>
+      <polyline fill="none" stroke="var(--purple)" stroke-width="2.6" points="50.0,210.0 55.6,210.0 61.3,209.8 66.9,209.5 72.6,209.0 78.2,208.2 83.9,207.2 89.5,205.9 95.2,204.3 100.8,202.4 106.5,200.1 112.1,197.4 117.8,194.3 123.4,190.9 129.1,187.0 134.7,182.7 140.4,177.9 146.0,172.6 151.6,166.9 157.3,160.6 162.9,153.9 168.6,146.6 174.2,138.8 179.9,130.4 185.5,121.5 191.2,111.9 196.8,101.8 202.5,91.1 208.1,79.8 213.8,67.9 219.4,55.3 225.1,42.1 230.0,30.0"/>
+      <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="var(--muted)"><text x="50" y="226" text-anchor="middle">0</text><text x="230" y="226" text-anchor="middle">255</text><text x="44" y="214" text-anchor="end">0</text><text x="44" y="34" text-anchor="end">255</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" font-weight="600">
+        <text x="140" y="244" text-anchor="middle" fill="var(--ink)" data-l="th">ค่าเข้า r</text><text x="140" y="244" text-anchor="middle" fill="var(--ink)" data-l="en">input r</text>
+        <text x="16" y="120" fill="var(--ink)" transform="rotate(-90 16 120)" text-anchor="middle" data-l="th">ค่าออก s</text><text x="16" y="120" fill="var(--ink)" transform="rotate(-90 16 120)" text-anchor="middle" data-l="en">output s</text>
+        <text x="250" y="58" fill="var(--warn)">log</text><text x="250" y="82" fill="var(--good)">γ = 0.4</text><text x="250" y="106" fill="var(--muted)" data-l="th">เท่าเดิม s = r</text><text x="250" y="106" fill="var(--muted)" data-l="en">identity s = r</text>
+        <text x="250" y="130" fill="var(--purple)">γ = 2.5</text><text x="250" y="154" fill="var(--accent2)" data-l="th">negative 255 − r</text><text x="250" y="154" fill="var(--accent2)" data-l="en">negative 255 − r</text>
+        <text x="250" y="188" fill="var(--muted)" font-weight="400" font-size="11.5" data-l="th">เหนือเส้นประ: สว่างขึ้น</text><text x="250" y="188" fill="var(--muted)" font-weight="400" font-size="11.5" data-l="en">above the dashes: brighter</text>
+        <text x="250" y="204" fill="var(--muted)" font-weight="400" font-size="11.5" data-l="th">ใต้เส้นประ: มืดลง</text><text x="250" y="204" fill="var(--muted)" font-weight="400" font-size="11.5" data-l="en">below the dashes: darker</text></g>
+    </svg>
+    <figcaption data-l="th">ฟังก์ชันแปลงค่าห้าแบบบนแกนเดียวกัน: ค่าเข้า r ของพิกเซลถูกส่งเป็นค่าออก s = T(r) โดยไม่สนใจพิกเซลข้างเคียง ความชันของเส้นบอกว่าช่วงความสว่างตรงนั้นถูกยืด (ชันกว่าเส้นประ) หรือถูกบีบ (ลาดกว่า)</figcaption>
+    <figcaption data-l="en">Five transfer functions on the same axes: a pixel's input r is sent to s = T(r) without looking at its neighbours. The slope says whether that range of brightness is stretched (steeper than the dashes) or squeezed (flatter).</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th"><b>Point operation</b> คือการแปลงที่ค่าใหม่ของพิกเซลขึ้นกับค่าเดิมของพิกเซลนั้นเท่านั้น: \(s = T(r)\) เมื่อ r คือความสว่างเดิมและ s คือความสว่างใหม่ เพราะภาพ 8 บิตมีค่าเข้าได้แค่ 256 ค่า T ทั้งหมดจึงเขียนเป็น<b>ตาราง (look-up table, LUT)</b> 256 ช่องได้ คำนวณตารางครั้งเดียวแล้วเปิดตารางให้ทุกพิกเซล ซึ่ง <code>cv.LUT</code> ทำได้เร็วมาก</p>
+    <p class="sub" data-l="th">หน้านี้วางกราฟของ T(r) ข้างภาพทุกครั้ง ชี้ภาพแล้วจะเห็นค่า r ของพิกเซลนั้นเดินไปเป็น s บนกราฟ ภาพตัวอย่างคือแผงวงจรที่สร้างด้วยโค้ด ทำให้มืด ซีด หรือทึมไว้ก่อน (ส่วนการอ่าน histogram อยู่ใน<a href="ch4_2_histogram.html">หน้า 4.2</a> และ equalization อยู่ใน<a href="ch4_3_equalization.html">หน้า 4.3</a>)</p>
+    <p class="sub" data-l="en">A <b>point operation</b> is a transform where a pixel's new value depends only on its own old value: \(s = T(r)\), with r the old brightness and s the new one. An 8-bit picture has only 256 possible inputs, so any T can be written as a <b>look-up table (LUT)</b> of 256 entries: compute the table once, then look up every pixel, which <code>cv.LUT</code> does very fast.</p>
+    <p class="sub" data-l="en">This page always puts the curve T(r) beside the picture; point at the picture and you see that pixel's r travel to s on the curve. The example is a circuit board drawn by code, made dark, washed out or dull first. (Reading histograms is <a href="ch4_2_histogram.html">page 4.2</a>; equalization is <a href="ch4_3_equalization.html">page 4.3</a>.)</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>Negative</b> \(s = 255 - r\) ใช้ดูรายละเอียดสีขาวหรือเทาในพื้นที่มืดขนาดใหญ่ · <b>log</b> \(s = c\ln(1 + r)\) โดย \(c = 255/\ln 256\) ยืดช่วงมืดมากและบีบช่วงสว่าง (ใช้แสดงสเปกตรัมฟูเรียร์ในบทที่ 8)</li>
+  <li><b>Gamma</b> \(s = 255\,(r/255)^{\gamma}\): \(\gamma < 1\) ทำให้ภาพสว่างขึ้นและเห็นรายละเอียดในที่มืด \(\gamma > 1\) ทำให้มืดลงและแก้ภาพซีด \(\gamma = 1\) เท่าเดิม</li>
+  <li><b>\(\alpha f + \beta\)</b> ด้วย <code>cv.convertScaleAbs(img, alpha, beta)</code>: α ปรับความต่าง β ปรับความสว่าง ผลที่เกิน 255 ถูกตัดที่ 255 และระวัง: ฟังก์ชันนี้<b>เอาค่าสัมบูรณ์</b>ก่อน ค่าติดลบจึงไม่กลายเป็น 0 (α = −1, β = 0 ให้ภาพเดิม ไม่ใช่ภาพกลับสี)</li>
+  <li><b>Contrast stretching</b> ยืดช่วงที่ภาพใช้จริงให้เต็ม 0–255 โดยไม่ตัดปลาย · <b>gray-level slicing</b> เน้นช่วงความสว่างที่สนใจ · <b>bit plane</b> k ของพิกเซลคือบิตที่ k ของค่า 8 บิต บิตบน ๆ เก็บรูปร่าง บิตล่าง ๆ เหมือนสัญญาณรบกวน</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Negative</b> \(s = 255 - r\) shows white or gray detail in large dark areas · <b>log</b> \(s = c\ln(1 + r)\) with \(c = 255/\ln 256\) stretches the dark range a lot and squeezes the bright one (used to show Fourier spectra in chapter 8).</li>
+  <li><b>Gamma</b> \(s = 255\,(r/255)^{\gamma}\): \(\gamma < 1\) brightens the picture and reveals detail in the dark; \(\gamma > 1\) darkens it and repairs a washed-out picture; \(\gamma = 1\) changes nothing.</li>
+  <li><b>\(\alpha f + \beta\)</b> with <code>cv.convertScaleAbs(img, alpha, beta)</code>: α sets the contrast, β the brightness; results over 255 are cut to 255. Beware: the function <b>takes the absolute value</b> first, so negative results do not become 0 (α = −1, β = 0 gives the picture back, not its negative).</li>
+  <li><b>Contrast stretching</b> spreads the range a picture really uses over 0–255 without cutting the ends · <b>gray-level slicing</b> highlights a band of brightness · <b>bit plane</b> k of a pixel is bit k of its 8-bit value; the top planes hold the shapes, the bottom ones look like noise.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เส้นโค้งแปลงค่า: negative, log, gamma</a><a href="#ex2"><b>2</b>ความสว่างและความต่าง: α·f + β</a><a href="#ex3"><b>3</b>Slicing และ bit plane</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The transfer curve: negative, log, gamma</a><a href="#ex2"><b>2</b>Brightness and contrast: α·f + β</a><a href="#ex3"><b>3</b>Slicing and bit planes</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">เส้นโค้งแปลงค่า: negative, log และ gamma</h2><h2 data-l="en">The transfer curve: negative, log and gamma</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 16–17 · notebook §5.1 · Gonzalez 4e หัวข้อ 3.2 · ชี้หรือแตะภาพขวาแล้วดูจุดบนกราฟ</div><div class="src" data-l="en">Pre-processing slides pp. 16–17 · notebook §5.1 · Gonzalez 4e section 3.2 · point at or tap the right picture and follow the dot on the graph</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv1f"></canvas><div class="vcap" data-l="th">กราฟ s = T(r) บน histogram จาง ๆ ของภาพต้นฉบับ</div><div class="vcap" data-l="en">The curve s = T(r) over the faint histogram of the original</div></div>
+        <div><canvas id="cv1w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์ · ลาก ◀▶ เพื่อเทียบ</div><div class="vcap" data-l="en">Left: original · right: result · drag ◀▶ to compare</div></div></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">เลือกฟังก์ชันและภาพ แถบ γ ใช้กับฟังก์ชัน gamma เท่านั้น จุดบนกราฟคือพิกเซลที่ชี้อยู่ ภาพ "มืด" คือแผงวงจรที่ผ่าน γ = 2.5 มาแล้ว ภาพ "ซีด" ผ่าน γ = 0.4</div>
+      <div class="simnote" data-l="en">Choose the function and the picture; the γ slider applies to gamma only. The dot on the graph is the pixel you point at. The "dark" picture is the board put through γ = 2.5, the "washed out" one through γ = 0.4.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพแผงวงจรถ่ายในที่แสงน้อย พิกเซลเกือบทั้งหมดมีค่าต่ำกว่า 64 <b>(ก)</b> ใช้ gamma ที่ \(\gamma = 0.5\) พิกเซลที่มีค่า r = 64 จะได้ค่า s เท่าไร (ปัดเป็นจำนวนเต็ม) <b>(ข)</b> ถ้าต้องการเห็นรายละเอียดในที่มืด ควรเลือก γ แบบใด</div>
+        <div data-l="en">A circuit board photographed in poor light: almost every pixel is below 64. <b>(a)</b> With gamma at \(\gamma = 0.5\), what does a pixel of r = 64 become (rounded)? <b>(b)</b> To see detail in the dark, which γ should you choose?</div></div>
+      <div id="ask1a"></div><div id="ask1b"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ความสว่างและความต่าง: α·f + β กับ contrast stretching</h2><h2 data-l="en">Brightness and contrast: α·f + β and contrast stretching</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 17 · notebook §5.3 (<code>cv.convertScaleAbs</code>) · Gonzalez 4e หัวข้อ 3.2 · ในโหมด stretching ลากจุดบนกราฟได้</div><div class="src" data-l="en">Pre-processing slides p. 17 · notebook §5.3 (<code>cv.convertScaleAbs</code>) · Gonzalez 4e section 3.2 · in stretching mode drag the points on the graph</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv2f"></canvas><div class="vcap"><span class="leg"><i style="background:var(--accent)"></i>T(r)</span><span class="leg"><i style="background:var(--muted)"></i>α·r + β</span><span class="leg"><i style="background:var(--bad);opacity:.5;height:9px"></i><span data-l="th">ถูกตัดที่ 255</span><span data-l="en">cut at 255</span></span><span class="leg"><i style="background:var(--purple);opacity:.5;height:9px"></i><span data-l="th">ติดลบ (|·|)</span><span data-l="en">negative (|·|)</span></span></div></div>
+        <div><canvas id="cv2w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์ · แว่นขยาย: แดง = ถูกตัดที่ 255, ม่วง = ติดลบแล้วถูกกลับเป็นบวก</div><div class="vcap" data-l="en">Left: original · right: result · magnifier: red = cut at 255, purple = negative, turned positive</div></div></div>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ภาพ "ทึม" ใช้ความสว่างแค่ราว 103–142 จาก 0–255 ทั้งสามโหมดพยายามแผ่ช่วงนี้ออก: <code>convertScaleAbs</code> ใช้เส้นตรงเส้นเดียว stretching ใช้เส้นหักที่ผ่านจุดควบคุมสองจุด (ลากได้) normalize ยืดจากค่าน้อยสุดถึงมากสุดของภาพ</div>
+      <div class="simnote" data-l="en">The "dull" picture uses only about 103–142 of 0–255. All three modes try to spread that range: <code>convertScaleAbs</code> with one straight line, stretching with a broken line through two control points (draggable), normalize from the picture's smallest to its largest value.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th"><code>out = cv.convertScaleAbs(img, alpha=1.5, beta=50)</code> พิกเซลค่า r = 10 และ r = 200 ได้ค่าเท่าไร</div>
+        <div data-l="en"><code>out = cv.convertScaleAbs(img, alpha=1.5, beta=50)</code>: what do pixels of r = 10 and r = 200 become?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">Gray-level slicing และ bit-plane slicing</h2><h2 data-l="en">Gray-level slicing and bit-plane slicing</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 20 · Gonzalez 4e หัวข้อ 3.2 (intensity-level slicing, bit-plane slicing)</div><div class="src" data-l="en">Pre-processing slides p. 20 · Gonzalez 4e section 3.2 (intensity-level slicing, bit-plane slicing)</div></div></div>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div id="v3s" class="views"><div><canvas id="cv3f"></canvas><div class="vcap" data-l="th">ฟังก์ชันแปลงค่าของการ slicing</div><div class="vcap" data-l="en">The transfer function of the slicing</div></div>
+        <div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์</div><div class="vcap" data-l="en">Left: original · right: result</div></div></div>
+      <div id="v3b"><canvas id="cv3p"></canvas><div class="vcap" data-l="th">bit plane ทั้ง 8 ของแผงวงจร (ขาว = บิตเป็น 1) · กรอบชมพู = plane ที่ใช้สร้างภาพใหม่</div><div class="vcap" data-l="en">The board's 8 bit planes (white = the bit is 1) · pink frame = planes used to rebuild</div>
+        <canvas id="cv3r"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: สร้างจาก plane บน ๆ เท่านั้น</div><div class="vcap" data-l="en">Left: original · right: rebuilt from the top planes only</div></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">Slicing: เลือกช่วง [A, B] ที่จะทำให้ขาว ส่วนนอกช่วงคงค่าเดิมหรือทำให้มืดเท่ากันหมด เส้นทองแดง แผ่นบัดกรี และตัวหนังสือบนแผงวงจรอยู่ในช่วงสว่างราว 135–210 Bit plane: ชี้ภาพผลลัพธ์เพื่อดูค่าและบิตของพิกเซลนั้น</div>
+      <div class="simnote" data-l="en">Slicing: choose the band [A, B] to make white; outside it, keep the old values or flatten them to one dark level. The copper traces, pads and printing on the board sit at about 135–210. Bit planes: point at the result to read that pixel's value and bits.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">พิกเซลหนึ่งมีค่า 200 <b>(ก)</b> bit plane ใดบ้างที่บิตเป็น 1 <b>(ข)</b> ถ้าเก็บเฉพาะ 4 plane บน (7, 6, 5, 4) แล้วสร้างภาพกลับ พิกเซลนี้จะได้ค่าเท่าไร</div>
+        <div data-l="en">A pixel has the value 200. <b>(a)</b> In which bit planes is its bit 1? <b>(b)</b> If only the top 4 planes (7, 6, 5, 4) are kept and the picture is rebuilt, what value does this pixel get?</div></div>
+      <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ทุกฟังก์ชันในหน้านี้ต้องเลือกรูปร่างของ T(r) เอง <a href="ch4_2_histogram.html">หน้า 4.2</a> สอนให้อ่าน histogram เพื่อรู้ว่าภาพใช้ความสว่างช่วงไหน และ<a href="ch4_3_equalization.html">หน้า 4.3</a> ให้ histogram ของภาพเป็นคนเลือกรูปร่างของ T(r) เอง (histogram equalization) ส่วน threshold ในบทที่ 5 ก็คือ point operation แบบขั้นบันไดหนึ่งขั้น</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Every function on this page needs you to choose the shape of T(r). <a href="ch4_2_histogram.html">Page 4.2</a> teaches reading the histogram to see which brightness range a picture uses, and <a href="ch4_3_equalization.html">page 4.3</a> lets the picture's histogram choose the shape of T(r) itself (histogram equalization). The threshold of chapter 5 is also a point operation: a single step.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), P = CH4.pt, pc = x => (100 * x).toFixed(1) + ' %';
+const fx = (x, n = 2) => (+x).toFixed(n).replace(/\.?0+$/, '');
+
+/* ================= 1: negative, log, gamma ================= */
+const S1 = { fn: 'gamma', g: 1.5, pic: 'dark', hov: null, step: 0 }; let D1 = {};
+const NAMES = { identity: ['เท่าเดิม s = r', 'identity s = r'], negative: ['negative 255 − r', 'negative 255 − r'], log: ['log c·ln(1 + r)', 'log c·ln(1 + r)'], gamma: ['gamma 255(r/255)^γ', 'gamma 255(r/255)^γ'] };
+const calc1 = () => { const im = P.pic(S1.pic); D1 = { im, H: IP.hist(im), L: P.lut(S1.fn, S1.g) }; D1.out = IP.lut(im, D1.L); f1.redraw(); w1.redraw(); read1(); code1(); };
+const f1 = IPW.transfer(el('cv1f'), { aspect: 0.86, maxH: 300, xLabel: () => t('r (ค่าเข้า)', 'r (input)'), yLabel: () => t('s (ค่าออก)', 's (output)'),
+  get: () => D1.L ? { fn: r => D1.L[r], T: null, H: D1.H, name: S1.fn === 'gamma' ? `gamma γ = ${fx(S1.g)}` : S1.fn, r: S1.hov ? IP.at(D1.im, S1.hov.r, S1.hov.c) : null } : null });
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.86, maxH: 300, get: () => ({ a: D1.im, b: D1.out, la: 'r', lb: 's' }), loupeTitle: () => t('ค่า r รอบจุด', 'r around the point'), hover: h => { S1.hov = h; f1.redraw(); read1(); } });
+const ctl1 = el('ctl1');
+const fr1 = ui.radio(ctl1, Object.keys(NAMES).map(k => ({ id: 'f-' + k, label: k, on: k === S1.fn })), id => { S1.fn = id.slice(2); calc1(); });
+const pr1 = ui.radio(ctl1, ['dark', 'washed', 'board'].map(k => ({ id: 'p-' + k, label: t(...P.PICS[k]), on: k === S1.pic })), id => { S1.pic = id.slice(2); calc1(); });
+ctl1.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const sg1 = ui.slider(ctl1, { id: 'sg1', label: 'γ', min: 0.2, max: 5, step: 0.05, value: S1.g, fmt: v => fx(v), oninput: v => { S1.g = v; if (S1.fn !== 'gamma') { S1.fn = 'gamma'; fr1.set('f-gamma'); } calc1(); } });
+const read1 = () => { const [a, b] = P.range(D1.im), [c, d] = P.range(D1.out); let s = `<div>${t('ช่วงที่ใช้ (1–99 %)', 'range used (1–99 %)')}: ${a}–${b} → <b>${c}–${d}</b> · ${t('พิกเซลที่ต่ำกว่า 64', 'pixels below 64')}: ${pc(P.below(D1.im, 64))} → <b>${pc(P.below(D1.out, 64))}</b></div>`;
+  if (S1.hov) { const r = IP.at(D1.im, S1.hov.r, S1.hov.c); s += `<div><code>img[${S1.hov.r}, ${S1.hov.c}]</code>: r = ${r} → s = <b>${D1.L[r]}</b></div>`; } el('ro1').innerHTML = s; };
+const code1 = IPW.code(el('code1'), () => S1.fn === 'gamma' ? [`lut = np.round(255 * (np.arange(256) / 255) ** ⟦${fx(S1.g)}⟧).astype(np.uint8)`, `out = cv.LUT(img, lut)`]
+  : S1.fn === 'log' ? [`c = 255 / np.log(256)   # ${t('ให้ r = 255 ไปที่ s = 255', 'so that r = 255 goes to s = 255')}`, `lut = np.round(c * np.log1p(np.arange(256))).astype(np.uint8)`, `out = cv.LUT(img, lut)`]
+  : S1.fn === 'negative' ? [`out = 255 - img   # ${t('หรือ', 'or')} cv.bitwise_not(img)`] : [`out = img.copy()`]);
+calc1();
+LS.ask(el('ask1a'), { fields: [{ label: t('(ก) γ = 0.5: r = 64 → s =', '(a) γ = 0.5: r = 64 → s ='), ok: x => x === 128, w: 4 }],
+  check: v => v[0] === 127 ? t('255·√(64/255) = 127.75 ปัดเป็น 128', '255·√(64/255) = 127.75 rounds to 128') : v[0] === 32 || v[0] === 16 ? t('นั่นคือ γ > 1 ซึ่งทำให้มืดลง ลองใส่ γ = 0.5 ในสูตร', 'That is γ > 1, which darkens; put γ = 0.5 in the formula') : v[0] === 8 ? t('อย่าลืมหารด้วย 255 ก่อนยกกำลัง แล้วคูณ 255 กลับ', 'Divide by 255 before the power, then multiply by 255') : '' });
+LS.choose(el('ask1b'), { options: ['γ < 1', 'γ = 1', 'γ > 1'], answer: 0, labels: [t('(ข)', '(b)'), '', ''] });
+const PUT1 = [null, ['identity', 1.5, 'dark'], ['negative', 1.5, 'dark'], ['log', 1.5, 'dark'], ['gamma', 0.5, 'dark'], ['gamma', 2.5, 'washed']];
+const put1 = k => { const p = k ? PUT1[k] : ['gamma', 1.5, 'dark']; [S1.fn, S1.g, S1.pic] = p; fr1.set('f-' + S1.fn); pr1.set('p-' + S1.pic); sg1.set(S1.g); S1.hov = k === 4 ? { r: 0, c: 0 } : null;
+  if (k === 4) { const im = P.pic('dark'); let best = null; for (let i = 0; i < im.d.length; i++) if (im.d[i] === 64) { best = { r: Math.floor(i / im.w), c: i % im.w }; break; } S1.hov = best; } calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); }, steps: () => [
+  { why: t(`<b>เริ่มที่เส้นตรง s = r</b>: ภาพเดิมไม่เปลี่ยน ภาพนี้มืดมาก ${pc(P.below(P.pic('dark'), 64))} ของพิกเซลต่ำกว่า 64 รายละเอียดของแผงวงจรจึงอัดกันอยู่ในช่วงแคบด้านล่าง`, `<b>Start with the line s = r</b>: nothing changes. This picture is very dark: ${pc(P.below(P.pic('dark'), 64))} of its pixels are below 64, so the board's detail is packed into a narrow band at the bottom.`), tex: 's = T(r) = r' },
+  { why: t('<b>Negative</b>: กลับขาวเป็นดำ ความชันเท่าเดิมแต่กลับทิศ ไม่ได้เพิ่มรายละเอียด แต่ทำให้รายละเอียดสีขาวหรือเทาในพื้นที่มืดกว้าง ๆ (เช่น ภาพเอกซเรย์) ดูง่ายขึ้นสำหรับตาคน', '<b>Negative</b>: black and white swap; the slope is the same but reversed. It adds no detail, but white or gray detail in large dark areas (an X-ray, say) becomes easier for the eye.'), tex: 's = 255 - r' },
+  { why: t(`<b>Log</b>: ช่วงมืดถูกยืดมาก (r = 10 ไปที่ ${P.lut('log')[10]}) ช่วงสว่างถูกบีบ เหมาะกับข้อมูลที่ช่วงค่ากว้างมาก เช่น สเปกตรัมฟูเรียร์ในบทที่ 8 แต่สำหรับภาพนี้ยืดมากเกินจนพื้นดูซีด`, `<b>Log</b>: the dark range is stretched a lot (r = 10 goes to ${P.lut('log')[10]}), the bright range squeezed. It suits data with a huge range, such as the Fourier spectra of chapter 8, but stretches this picture so much that it looks washed out.`), tex: 's = c\\,\\ln(1 + r), \\qquad c = \\frac{255}{\\ln 256} = 45.99' },
+  { why: t(`<b>Gamma γ = 0.5</b>: เส้นโค้งอยู่เหนือเส้นประ ทุกค่าสว่างขึ้น และชันที่สุดในช่วงมืด รายละเอียดในที่มืดจึงถูกแผ่ออก พิกเซลที่ชี้มีค่า 64 ไปที่ 128 พิกเซลที่ต่ำกว่า 64 เหลือ ${pc(P.below(IP.lut(P.pic('dark'), P.lut('gamma', 0.5)), 64))}`, `<b>Gamma γ = 0.5</b>: the curve lies above the dashes, every value gets brighter, and it is steepest in the dark range, so the dark detail spreads out. The pointed pixel, 64, goes to 128; only ${pc(P.below(IP.lut(P.pic('dark'), P.lut('gamma', 0.5)), 64))} of pixels stay below 64.`),
+    tex: 's = 255\\left(\\frac{64}{255}\\right)^{0.5} = 255(0.501) = 127.75 \\approx 128' },
+  { why: t('<b>Gamma γ = 2.5 กับภาพซีด</b>: เส้นโค้งอยู่ใต้เส้นประ ชันในช่วงสว่าง ภาพที่ใช้แค่ช่วงสว่าง (123–215) จึงได้ความต่างกลับมา จอภาพก็ใช้ gamma แบบนี้ เพราะตาคนรับรู้ความสว่างไม่เป็นเส้นตรง', '<b>Gamma γ = 2.5 on the washed-out picture</b>: the curve lies below the dashes and is steep in the bright range, so a picture that uses only the bright range (123–215) gets its contrast back. Screens use such a gamma too, because the eye does not perceive brightness linearly.') } ],
+  answer: t('(ก) s = <b>128</b> · (ข) <b>γ < 1</b>: เส้นโค้งชันในช่วงมืด รายละเอียดในที่มืดจึงถูกแผ่ออก', '(a) s = <b>128</b> · (b) <b>γ < 1</b>: the curve is steep in the dark range, so dark detail spreads out') });
+
+/* ================= 2: α·f + β, stretching, normalize ================= */
+const DULL = P.pic('dull'), DH = IP.hist(DULL), AUTO = P.stretchAuto(DULL), MN = Math.min(...DULL.d), MX = Math.max(...DULL.d);
+const S2 = { mode: 'scale', a: 1, b: 0, r1: 90, s1: 30, r2: 160, s2: 225, step: 0, drag: null }; let D2 = {};
+const lut2 = () => S2.mode === 'scale' ? IP.L.scaleAbs(S2.a, S2.b) : S2.mode === 'stretch' ? IP.L.stretch(S2.r1, S2.s1, S2.r2, S2.s2) : IP.L.minmax(MN, MX);
+const calc2 = () => { D2.L = lut2(); D2.out = IP.lut(DULL, D2.L); D2.st = S2.mode === 'scale' ? P.scaleStats(DULL, S2.a, S2.b) : null; f2.redraw(); w2.redraw(); read2(); code2(); vis2(); };
+/* the graph: like IPW.transfer, plus the raw line α·r + β, the bands of r that get cut or flipped, and the draggable control points */
+let G2 = null;
+const f2 = IPW.stage(el('cv2f'), { aspect: 0.86, maxH: 300, minH: 200, draw: (c, W, H) => { if (!D2.L) return; const CC = C(), side = Math.min(W - 58, H - 66), x0 = 44 + (W - 58 - side) / 2, y1 = 28 + side, X = v => x0 + v / 255 * side, Y = v => y1 - v / 255 * side; G2 = { x0, y1, side };
+  c.fillStyle = CC.panel2; c.fillRect(x0, y1 - side, side, side); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(x0, y1 - side, side, side);
+  const top = Math.max(...Array.from(DH).sort((a, b) => b - a).slice(2, 3), 1) * 1.2; c.fillStyle = CC.muted; c.globalAlpha = 0.22;
+  for (let v = 0; v < 256; v++) { const h = Math.min(1, DH[v] / top) * side * 0.4; c.fillRect(X(v), y1 - h, side / 256 + 0.4, h); } c.globalAlpha = 1;
+  if (S2.mode === 'scale') { for (let r = 0; r < 256; r++) { const v = P.raw(r, S2.a, S2.b); if (Math.abs(v) > 255 || v < 0) { c.fillStyle = v < 0 ? CC.purple : CC.bad; c.globalAlpha = 0.18; c.fillRect(X(r), y1 - side, side / 255 + 0.5, side); c.globalAlpha = 1; } }
+    c.save(); c.beginPath(); c.rect(x0, y1 - side - 18, side, side + 18); c.clip(); c.strokeStyle = CC.muted; c.setLineDash([5, 4]); c.lineWidth = 1.4; c.beginPath(); c.moveTo(X(0), Y(S2.b)); c.lineTo(X(255), Y(P.raw(255, S2.a, S2.b))); c.stroke(); c.setLineDash([]); c.restore(); }
+  else { c.strokeStyle = CC.muted; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(255), Y(255)); c.stroke(); c.setLineDash([]); }
+  c.strokeStyle = CC.accent; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); for (let r = 0; r <= 255; r++) { const s = D2.L[r]; if (r) c.lineTo(X(r), Y(s)); else c.moveTo(X(r), Y(s)); } c.stroke();
+  if (S2.mode === 'stretch') [[S2.r1, S2.s1, 1], [S2.r2, S2.s2, 2]].forEach(([r, s, n]) => { c.fillStyle = S2.drag === n ? CC.accent2 : CC.panel; c.strokeStyle = CC.accent2; c.lineWidth = 2.5; c.beginPath(); c.arc(X(r), Y(s), 8, 0, 7); c.fill(); c.stroke();
+    IPW.chip(c, Math.min(X(r) + 10, x0 + side - 4), Math.max(Y(s) - 26, y1 - side + 2), `(r${n}, s${n}) = (${r}, ${s})`, { px: 11.5, col: CC.accent2, right: X(r) + 130 > x0 + side }); });
+  c.fillStyle = CC.muted; c.font = IPW.mono(10.5); c.textAlign = 'center'; c.textBaseline = 'top'; [0, 128, 255].forEach(v => c.fillText(String(v), X(v), y1 + 4));
+  c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 128, 255].forEach(v => c.fillText(String(v), x0 - 5, Y(v)));
+  c.fillStyle = CC.accent; c.font = IPW.mono(12.5); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillText(S2.mode === 'scale' ? `convertScaleAbs α = ${fx(S2.a)}, β = ${S2.b}` : S2.mode === 'stretch' ? 'contrast stretching' : `NORM_MINMAX ${MN}…${MX} → 0…255`, x0, y1 - side - 8);
+  c.font = IPW.font(12, 600); c.fillStyle = CC.ink; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText('r', x0 + side, y1 + 18); } });
+(() => { const cv = el('cv2f'), P2 = e => { const r = cv.getBoundingClientRect(), q = e.touches ? e.touches[0] : e; return [q.clientX - r.left, q.clientY - r.top]; };
+  const toRS = p => [Math.round(Math.max(0, Math.min(255, (p[0] - G2.x0) / G2.side * 255))), Math.round(Math.max(0, Math.min(255, (G2.y1 - p[1]) / G2.side * 255)))];
+  const hit = p => { if (S2.mode !== 'stretch' || !G2) return null; for (const [n, r, s] of [[1, S2.r1, S2.s1], [2, S2.r2, S2.s2]]) { const x = G2.x0 + r / 255 * G2.side, y = G2.y1 - s / 255 * G2.side; if (Math.hypot(p[0] - x, p[1] - y) < 16) return n; } return null; };
+  const move = e => { if (!S2.drag) { if (!e.touches) cv.style.cursor = hit(P2(e)) ? 'grab' : 'default'; return; } e.preventDefault(); const [r, s] = toRS(P2(e));
+    if (S2.drag === 1) { S2.r1 = Math.min(r, S2.r2 - 1); S2.s1 = s; } else { S2.r2 = Math.max(r, S2.r1 + 1); S2.s2 = s; } calc2(); };
+  cv.addEventListener('mousedown', e => { S2.drag = hit(P2(e)); if (S2.drag) { e.preventDefault(); f2.redraw(); } }); window.addEventListener('mousemove', move); window.addEventListener('mouseup', () => { if (S2.drag) { S2.drag = null; f2.redraw(); } });
+  cv.addEventListener('touchstart', e => { S2.drag = hit(P2(e)); }, { passive: true }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', () => { S2.drag = null; f2.redraw(); }, { passive: true }); })();
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.86, maxH: 300, get: () => ({ a: DULL, b: D2.out, la: 'r', lb: 's', mark: v => { if (S2.mode !== 'scale') return ''; const x = P.raw(v, S2.a, S2.b); return Math.abs(x) > 255 ? C().bad : x < 0 ? C().purple : ''; } }),
+  loupeTitle: () => t('ค่า r รอบจุด', 'r around the point'), hover: h => { S2.hov = h; read2(); } });
+const ctl2 = el('ctl2');
+const mr2 = ui.radio(ctl2, [{ id: 'm-scale', label: 'convertScaleAbs', on: true }, { id: 'm-stretch', label: 'stretching' }, { id: 'm-minmax', label: 'normalize (min–max)' }], id => { S2.mode = id.slice(2); calc2(); });
+ctl2.querySelector('.toggles').style.gridColumn = '1 / -1';
+const sa2 = ui.slider(ctl2, { id: 'sa2', label: 'α (contrast)', min: -2, max: 6, step: 0.05, value: S2.a, fmt: v => fx(v), oninput: v => { S2.a = v; calc2(); } });
+const sb2 = ui.slider(ctl2, { id: 'sb2', label: 'β (brightness)', min: -255, max: 255, step: 1, value: S2.b, fmt: v => String(v), oninput: v => { S2.b = v; calc2(); } });
+const bt2 = ui.buttons(ctl2, [{ id: 'auto2', label: t('จุดอัตโนมัติจากช่วง 1–99 %', 'automatic points from the 1–99 % range'), onclick: () => { Object.assign(S2, { r1: AUTO.r1, s1: AUTO.s1, r2: AUTO.r2, s2: AUTO.s2 }); calc2(); } }]);
+const vis2 = () => { const sc = S2.mode === 'scale'; [sa2, sb2].forEach(s => { s.block.style.display = sc ? '' : 'none'; }); bt2.auto2.parentElement.style.display = S2.mode === 'stretch' ? '' : 'none'; };
+const read2 = () => { const [a, b] = P.range(D2.out); let s = '';
+  if (D2.st) s += `<div>${t('ถูกตัดที่ 255', 'cut at 255')}: <b style="color:var(--bad)">${D2.st.over.toLocaleString()}</b> ${t('พิกเซล', 'px')} (${pc(D2.st.over / D2.st.n)}) · ${t('ติดลบแล้วกลับเป็นบวก', 'negative, turned positive')}: <b style="color:var(--purple)">${D2.st.neg.toLocaleString()}</b> (${pc(D2.st.neg / D2.st.n)})</div>`;
+  s += `<div>${t('ช่วงที่ใช้ (1–99 %)', 'range used (1–99 %)')}: ${AUTO.r1}–${AUTO.r2} → <b>${a}–${b}</b>${S2.mode === 'minmax' ? ` · min ${MN}, max ${MX}` : ''}</div>`;
+  if (S2.hov) { const r = IP.at(DULL, S2.hov.r, S2.hov.c), raw = P.raw(r, S2.a, S2.b); s += `<div><code>img[${S2.hov.r}, ${S2.hov.c}]</code>: r = ${r}${S2.mode === 'scale' ? ` → α·r + β = ${fx(raw, 1)}` : ''} → s = <b>${D2.L[r]}</b></div>`; }
+  el('ro2').innerHTML = s; };
+const code2 = IPW.code(el('code2'), () => S2.mode === 'scale' ? [`out = cv.convertScaleAbs(img, alpha=⟦${fx(S2.a)}⟧, beta=⟦${S2.b}⟧)   # saturate(|α·img + β|)`]
+  : S2.mode === 'stretch' ? [`lut = np.interp(np.arange(256), [0, ⟦${S2.r1}⟧, ⟦${S2.r2}⟧, 255], [0, ⟦${S2.s1}⟧, ⟦${S2.s2}⟧, 255])`, `out = cv.LUT(img, np.round(lut).astype(np.uint8))`]
+  : [`out = cv.normalize(img, None, 0, 255, cv.NORM_MINMAX)   # ⟦${MN}⟧…⟦${MX}⟧ → 0…255`]);
+calc2();
+LS.ask(el('ask2'), { fields: [{ label: 'r = 10 →', ok: x => x === 65, w: 3.6 }, { label: 'r = 200 →', ok: x => x === 255, w: 3.6 }],
+  check: v => v[1] === 350 ? t('ผลเกิน 255: uint8 เก็บไม่ได้ OpenCV จึงตัดไว้ที่ 255', 'Over 255: a uint8 cannot hold it, so OpenCV cuts it to 255') : v[1] === 94 ? t('นั่นคือการวนรอบแบบ NumPy (350 − 256) แต่ OpenCV อิ่มตัวที่ 255', 'That is NumPy\'s wrap (350 − 256); OpenCV saturates at 255') : v[0] === 15 ? t('บวก β = 50 ด้วย', 'Add β = 50 too') : '' });
+const PUT2 = [null, { mode: 'scale', a: 1, b: 50 }, { mode: 'scale', a: 1.5, b: 50 }, { mode: 'scale', a: -1, b: 0 }, { mode: 'stretch', r1: AUTO.r1, s1: 0, r2: AUTO.r2, s2: 255 }, { mode: 'minmax' }];
+const put2 = k => { Object.assign(S2, { mode: 'scale', a: 1, b: 0, r1: 90, s1: 30, r2: 160, s2: 225 }, k ? PUT2[k] : {}); mr2.set('m-' + S2.mode); sa2.set(S2.a); sb2.set(S2.b); calc2(); };
+const over15 = P.scaleStats(DULL, 1.5, 50);
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) put2(k); }, steps: () => [
+  { why: t('<b>α·f + β</b>: α คูณ (ความชันของเส้น = ความต่าง) β บวก (ยกเส้นขึ้นลง = ความสว่าง) α = 1, β = 50 ยกทุกค่าขึ้น 50 ภาพสว่างขึ้นแต่ความต่างเท่าเดิม', '<b>α·f + β</b>: α multiplies (the slope = contrast), β adds (moves the line up or down = brightness). α = 1, β = 50 lifts every value by 50: brighter, but the same contrast.'), tex: 'g(x, y) = \\operatorname{saturate}\\big(|\\alpha\\, f(x, y) + \\beta|\\big)' },
+  { why: t(`<b>α = 1.5, β = 50</b>: เส้นชันขึ้น ความต่างเพิ่ม แต่ส่วนบนของเส้นทะลุ 255 พิกเซลที่สว่างพอจะถูกตัดไว้ที่ 255 (แถบแดง) ในภาพทึมนี้มี ${over15.over.toLocaleString()} พิกเซล (${pc(over15.over / over15.n)})`, `<b>α = 1.5, β = 50</b>: a steeper line, more contrast, but its top runs past 255; bright enough pixels are cut to 255 (the red band). In this dull picture that is ${over15.over.toLocaleString()} pixels (${pc(over15.over / over15.n)}).`),
+    tex: '\\begin{aligned} r = 10:&\\ 1.5(10) + 50 = 65 \\\\ r = 200:&\\ 1.5(200) + 50 = 350 \\to 255 \\end{aligned}' },
+  { why: t('<b>กับดักค่าสัมบูรณ์</b>: α = −1, β = 0 ควรได้ภาพกลับสี แต่ <code>convertScaleAbs</code> เอา |−r| = r ภาพจึง<b>เหมือนเดิมทุกพิกเซล</b> (แถบม่วงทั้งกราฟ) ภาพกลับสีที่ถูกต้องคือ α = −1, β = 255', '<b>The absolute-value trap</b>: α = −1, β = 0 should give the negative, but <code>convertScaleAbs</code> takes |−r| = r, so <b>every pixel stays the same</b> (purple across the graph). The real negative is α = −1, β = 255.'), tex: '|-1 \\cdot r + 0| = r \\ne 255 - r' },
+  { why: t(`<b>Contrast stretching</b>: เส้นหักผ่าน (r₁, 0) และ (r₂, 255) ยืดช่วงที่ภาพใช้จริง ${AUTO.r1}–${AUTO.r2} ให้เต็ม 0–255 พอดี ไม่มีพิกเซลไหนทะลุ ลากจุดทั้งสองบนกราฟเพื่อลองเอง`, `<b>Contrast stretching</b>: a broken line through (r₁, 0) and (r₂, 255) spreads the range the picture really uses, ${AUTO.r1}–${AUTO.r2}, exactly over 0–255, with nothing pushed past the ends. Drag the two points on the graph to try.`),
+    tex: `s = \\frac{r - ${AUTO.r1}}{${AUTO.r2} - ${AUTO.r1}}\\,255 \\quad (${AUTO.r1} \\le r \\le ${AUTO.r2})` },
+  { why: t(`<b>normalize แบบ min–max</b>: ใช้ค่าน้อยสุดและมากสุดของทั้งภาพ (${MN} และ ${MX}) จุดรบกวนไม่กี่จุดที่สุดขั้วจึงกำหนดความชันทั้งเส้น ผลจึงยืดน้อยกว่าการใช้ช่วง 1–99 %`, `<b>Min–max normalize</b>: uses the picture's smallest and largest values (${MN} and ${MX}), so a few extreme noisy pixels set the slope of the whole line, and it stretches less than the 1–99 % range does.`) } ],
+  answer: t('r = 10 → <b>65</b> · r = 200 → 350 → <b>255</b> (ตัดที่ 255)', 'r = 10 → <b>65</b> · r = 200 → 350 → <b>255</b> (cut at 255)') });
+
+/* ================= 3: slicing and bit planes ================= */
+const BOARD = P.board(), BH = IP.hist(BOARD), PLANES = P.planes(BOARD);
+const S3 = { mode: 'slice', A: 60, B: 100, keep: true, k: 8, hov: null, step: 0 }; let D3 = {};
+const calc3 = () => { D3.L = IP.L.slice(S3.A, S3.B, S3.keep); D3.slice = IP.lut(BOARD, D3.L); D3.rb = P.rebuild(BOARD, S3.k); vis3(); f3.redraw(); w3.redraw(); p3.redraw(); r3.redraw(); read3(); code3(); };
+const f3 = IPW.transfer(el('cv3f'), { aspect: 0.86, maxH: 300, xLabel: () => 'r', yLabel: () => 's', get: () => D3.L ? { fn: r => D3.L[r], T: null, H: BH, name: `[${S3.A}, ${S3.B}]`, r: S3.hov ? IP.at(BOARD, S3.hov.r, S3.hov.c) : null } : null });
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.86, maxH: 300, get: () => ({ a: BOARD, b: D3.slice, la: 'r', lb: 'slice' }), hover: h => { S3.hov = h; f3.redraw(); read3(); } });
+const p3 = IPW.stage(el('cv3p'), { aspect: 0.36, maxH: 330, minH: 150, draw: (c, W, H) => { const CC = C(), cols = W < 420 ? 2 : 4, rows = 8 / cols, g = 6, bw = (W - g * (cols - 1)) / cols, bh = (H - g * (rows - 1)) / rows;
+  for (let i = 0; i < 8; i++) { const k = 7 - i, x = (i % cols) * (bw + g), y = Math.floor(i / cols) * (bh + g), B = IPW.fit(BOARD.w, BOARD.h, x, y, bw, bh); c.drawImage(IPW.canvasOf(PLANES[k]), B.x, B.y, B.w, B.h);
+    if (k >= 8 - S3.k) { c.strokeStyle = CC.accent2; c.lineWidth = 3; c.strokeRect(B.x + 1.5, B.y + 1.5, B.w - 3, B.h - 3); } IPW.chip(c, B.x + 3, B.y + 3, `${k} (${1 << k})`, { px: 11 }); } } });
+const r3 = IPW.wipe(el('cv3r'), { aspect: 0.62, maxH: 300, get: () => ({ a: BOARD, b: D3.rb, la: t('ต้นฉบับ', 'original'), lb: t(`${S3.k} plane บน`, `top ${S3.k} planes`) }), hover: h => { S3.hov = h; read3(); } });
+const ctl3 = el('ctl3');
+const mr3 = ui.radio(ctl3, [{ id: 'q-slice', label: 'gray-level slicing', on: true }, { id: 'q-bits', label: 'bit planes' }], id => { S3.mode = id.slice(2); S3.hov = null; calc3(); });
+const kr3 = ui.radio(ctl3, [{ id: 'keep-1', label: t('นอกช่วง: คงค่าเดิม', 'outside: keep'), on: true }, { id: 'keep-0', label: t('นอกช่วง: มืดเท่ากัน', 'outside: flatten') }], id => { S3.keep = id === 'keep-1'; calc3(); });
+ctl3.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const sA3 = ui.slider(ctl3, { id: 'sA3', label: 'A', min: 0, max: 255, step: 1, value: S3.A, fmt: v => String(v), oninput: v => { S3.A = Math.min(v, S3.B); calc3(); } });
+const sB3 = ui.slider(ctl3, { id: 'sB3', label: 'B', min: 0, max: 255, step: 1, value: S3.B, fmt: v => String(v), oninput: v => { S3.B = Math.max(v, S3.A); calc3(); } });
+const sk3 = ui.slider(ctl3, { id: 'sk3', label: t('เก็บ plane บน', 'top planes kept'), min: 1, max: 8, step: 1, value: S3.k, fmt: v => String(v), oninput: v => { S3.k = v; calc3(); } });
+const vis3 = () => { const sl = S3.mode === 'slice'; el('v3s').style.display = sl ? '' : 'none'; el('v3b').style.display = sl ? 'none' : ''; kr3.btns['keep-1'].parentElement.style.display = sl ? '' : 'none';
+  [sA3, sB3].forEach(s => { s.block.style.display = sl ? '' : 'none'; }); sk3.block.style.display = sl ? 'none' : ''; };
+const read3 = () => { let s = '';
+  if (S3.mode === 'slice') { let n = 0; for (const v of BOARD.d) if (v >= S3.A && v <= S3.B) n++; s += `<div>${t('พิกเซลในช่วง', 'pixels in the band')} [${S3.A}, ${S3.B}]: <b>${pc(n / BOARD.d.length)}</b></div>`; }
+  else s += `<div>${t('เก็บ', 'kept')} ${S3.k} ${t('plane บน', 'top planes')}: mask = <code>0b${P.binary(P.topMask(S3.k))}</code> · ${t('คลาดเฉลี่ย', 'mean error')} <b>${fx(P.mae(BOARD, D3.rb))}</b> ${t('ระดับ', 'levels')} · ${t('เหมือนสัญญาณรบกวน (plane 0–7)', 'noise-likeness (planes 0–7)')}: ${PLANES.map(pl => fx(P.flips(pl))).join(' ')}</div>`;
+  if (S3.hov) { const v = IP.at(BOARD, S3.hov.r, S3.hov.c); s += `<div><code>img[${S3.hov.r}, ${S3.hov.c}]</code> = ${v} = <code>${P.binary(v)}</code>${S3.mode === 'slice' ? ` → <b>${D3.L[v]}</b>` : ` → <b>${v & P.topMask(S3.k)}</b> (plane ${P.bitsOn(v).join(', ')})`}</div>`; }
+  el('ro3').innerHTML = s; };
+const code3 = IPW.code(el('code3'), () => S3.mode === 'slice' ? [`band = (img >= ⟦${S3.A}⟧) & (img <= ⟦${S3.B}⟧)`, S3.keep ? `out = np.where(band, 255, img).astype(np.uint8)` : `out = np.where(band, 255, 20).astype(np.uint8)`]
+  : [`planes = [((img >> k) & 1) * 255 for k in range(8)]   # plane k`, `out = img & ⟦0b${P.binary(P.topMask(S3.k))}⟧   # ${t('เก็บ', 'keep the top')} ⟦${S3.k}⟧ ${t('plane บน', 'planes')}`]);
+calc3();
+LS.choose(el('ask3a'), { options: ['7, 6, 3', '7, 5, 3', '6, 3', '7, 6, 4'], answer: 0, labels: [t('(ก)', '(a)'), '', '', ''] });
+LS.ask(el('ask3b'), { fields: [{ label: t('(ข) 4 plane บน →', '(b) top 4 planes →'), ok: x => x === 192, w: 4 }], check: v => v[0] === 200 ? t('บิตที่ 3 (ค่า 8) ถูกตัดทิ้ง', 'Bit 3 (worth 8) is dropped') : v[0] === 12 ? t('นั่นคือค่าของบิตที่ถูกทิ้ง ไม่ใช่ที่เหลือ', 'That is what the dropped bits are worth, not what remains') : '' });
+const PUT3 = [null, { mode: 'slice', A: 135, B: 210, keep: true }, { mode: 'slice', A: 135, B: 210, keep: false }, { mode: 'bits', k: 8 }, { mode: 'bits', k: 8 }, { mode: 'bits', k: 4 }];
+const put3 = k => { Object.assign(S3, { mode: 'slice', A: 60, B: 100, keep: true, k: 8 }, k ? PUT3[k] : {}); mr3.set('q-' + S3.mode); kr3.set(S3.keep ? 'keep-1' : 'keep-0'); sA3.set(S3.A); sB3.set(S3.B); sk3.set(S3.k); S3.hov = null; calc3(); };
+const FL = PLANES.map(pl => P.flips(pl)), E4 = P.mae(BOARD, P.rebuild(BOARD, 4));
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: () => [
+  { why: t('<b>Gray-level slicing</b>: ทำให้ช่วง [135, 210] เป็นขาว ส่วนอื่นคงค่าเดิม เส้นทองแดง แผ่นบัดกรี และตัวหนังสือสว่างเด่นขึ้น โดยยังเห็นแผงวงจรรอบ ๆ', '<b>Gray-level slicing</b>: make the band [135, 210] white and keep the rest. The copper traces, pads and printing stand out, with the rest of the board still visible.'), tex: 's = \\begin{cases} 255 & A \\le r \\le B \\\\ r & \\text{otherwise} \\end{cases}' },
+  { why: t('<b>ทำให้นอกช่วงมืดเท่ากัน</b>: ได้ภาพที่เกือบเป็นไบนารี ใช้เป็นจุดเริ่มของการหาเส้นทองแดง (ต่างจาก threshold ตรงที่ตัดได้สองด้าน)', '<b>Flatten everything outside</b>: an almost binary picture, a starting point for finding the traces (unlike a threshold, it cuts on both sides).'), tex: 's = \\begin{cases} 255 & A \\le r \\le B \\\\ 20 & \\text{otherwise} \\end{cases}' },
+  { why: t('<b>Bit planes</b>: ค่า 8 บิตคือผลรวมของบิตคูณ 128, 64, …, 1 ค่า 200 = 128 + 64 + 8 จึงเป็น 11001000 บิตที่เป็น 1 อยู่ใน plane 7, 6 และ 3 คำตอบของ (ก)', '<b>Bit planes</b>: an 8-bit value is the sum of its bits times 128, 64, …, 1. 200 = 128 + 64 + 8, so it is 11001000, with 1s in planes 7, 6 and 3. That answers (a).'), tex: '200 = 128 + 64 + 8 = \\underline{1}\\underline{1}00\\underline{1}000_2' },
+  { why: t(`<b>Plane บนเก็บรูปร่าง plane ล่างเหมือนสัญญาณรบกวน</b>: plane 7 แบ่งภาพเป็นสองส่วนใหญ่ ๆ จุดข้างเคียงต่างกันแค่ ${pc(FL[7])} ส่วน plane 0–2 สลับไปมาราวครึ่งหนึ่ง (${pc(FL[0])}) เหมือนสัญญาณรบกวน`, `<b>Top planes hold the shapes, bottom planes look like noise</b>: plane 7 splits the picture into a few large areas, neighbours differing only ${pc(FL[7])} of the time, while planes 0–2 flip about half the time (${pc(FL[0])}), like noise.`) },
+  { why: t(`<b>สร้างกลับจาก 4 plane บน</b>: AND กับ 11110000 ทิ้ง 4 บิตล่าง 200 จึงเหลือ 192 ทั้งภาพคลาดเฉลี่ยแค่ ${fx(E4)} ระดับ ทั้งที่ใช้ข้อมูลครึ่งเดียว นี่คือแนวคิดหนึ่งของการบีบอัดภาพ`, `<b>Rebuild from the top 4 planes</b>: AND with 11110000 drops the 4 low bits, so 200 becomes 192. The whole picture is off by only ${fx(E4)} levels on average, from half the data: one of the ideas behind image compression.`), tex: '200\\ \\&\\ 11110000_2 = 11000000_2 = 192' } ],
+  answer: t('(ก) plane <b>7, 6, 3</b> · (ข) <b>192</b>', '(a) planes <b>7, 6, 3</b> · (b) <b>192</b>') });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

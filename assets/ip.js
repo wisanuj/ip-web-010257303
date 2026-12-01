@@ -228,6 +228,58 @@ IP.resize = (im, w, h, mode = 'linear') => { const C = im.c === 3 ? 3 : 1, sw = 
       for (let k = 0; k < C; k++) o.d[(y * w + x) * C + k] = Math.round(acc[k] / wsum); } }
   return o; };
 
+/* ---------- point operations s = T(r) as look-up tables (apply with IP.lut) ----------
+   negative 255 − r; log c·ln(1 + r) with c = 255/ln 256; gamma 255·(r/255)^γ; piecewise-linear contrast stretching through (r1, s1), (r2, s2);
+   gray-level slicing; bit plane k. All rounded to the nearest integer */
+IP.L = {
+  negative: () => Uint8ClampedArray.from({ length: 256 }, (_, r) => 255 - r),
+  log: () => { const c = 255 / Math.log(256); return Uint8ClampedArray.from({ length: 256 }, (_, r) => Math.round(c * Math.log(1 + r))); },
+  gamma: g => Uint8ClampedArray.from({ length: 256 }, (_, r) => Math.round(255 * Math.pow(r / 255, g))),
+  stretch: (r1, s1, r2, s2) => Uint8ClampedArray.from({ length: 256 }, (_, r) => Math.round(r <= r1 ? (r1 > 0 ? s1 * r / r1 : s1) : r <= r2 ? (r2 > r1 ? s1 + (s2 - s1) * (r - r1) / (r2 - r1) : s2) : (r2 < 255 ? s2 + (255 - s2) * (r - r2) / (255 - r2) : s2))),
+  slice: (a, b, keep = true, hi = 255, lo = 20) => Uint8ClampedArray.from({ length: 256 }, (_, r) => r >= a && r <= b ? hi : keep ? r : lo),
+  bit: k => Uint8ClampedArray.from({ length: 256 }, (_, r) => ((r >> k) & 1) * 255),
+  /* cv.convertScaleAbs(src, alpha, beta): saturate(round(|α·r + β|)) — note the absolute value */
+  scaleAbs: (a, b) => Uint8ClampedArray.from({ length: 256 }, (_, r) => Math.round(Math.abs(a * r + b))),
+  /* cv.normalize(src, None, 0, 255, cv.NORM_MINMAX): stretch [min, max] to [0, 255] */
+  minmax: (mn, mx) => Uint8ClampedArray.from({ length: 256 }, (_, r) => mx > mn ? Math.round((r - mn) * 255 / (mx - mn)) : r) };
+/* ---------- cv.calcHist([img], [0], mask, [bins], [lo, hi]): uniform bins over [lo, hi), only where mask ≠ 0 (mask optional) ---------- */
+IP.calcHist = (im, mask = null, bins = 256, lo = 0, hi = 256) => { const H = new Uint32Array(bins), k = bins / (hi - lo);
+  for (let i = 0; i < im.d.length; i++) { if (mask && !mask.d[i]) continue; const v = im.d[i]; if (v < lo || v >= hi) continue; H[Math.min(bins - 1, Math.floor((v - lo) * k))]++; } return H; };
+/* ---------- histogram equalization as Gonzalez writes it: s_k = round((L − 1)·Σ p(r_j)), and its table of steps ---------- */
+IP.eqGonzalez = (H, L = 256) => { let N = 0; for (const v of H) N += v; let s = 0; return Uint8ClampedArray.from({ length: H.length }, (_, k) => { s += H[k]; return Math.round((L - 1) * s / N); }); };
+/* ---------- histogram matching (specification): map r to the s whose reference CDF first reaches the source CDF ---------- */
+IP.matchLUT = (Hs, Hr) => { const cdf = H => { let N = 0; for (const v of H) N += v; let s = 0; return Array.from(H, v => (s += v) / N); }, A = cdf(Hs), B = cdf(Hr), L = new Uint8ClampedArray(256);
+  for (let r = 0, s = 0; r < 256; r++) { while (s < 255 && B[s] < A[r] - 1e-12) s++; L[r] = s; } return L; };
+/* ---------- cv.createCLAHE(clipLimit, (tilesX, tilesY)).apply(img), following OpenCV's algorithm ----------
+   tiles of the picture (padded at the bottom/right by BORDER_REFLECT_101 when it does not divide); each tile's histogram is clipped at
+   max(1, int(clipLimit·tileArea/256)), the excess spread evenly (and the remainder in steps), the tile's look-up table is round(cdf·255/tileArea),
+   and every pixel blends the tables of the four nearest tile centres bilinearly. Returns { out, luts, tiles, clip } */
+IP.clahe = (im, clipLimit = 40, tx = 8, ty = 8) => { const W = im.w, H = im.h, pw = W % tx ? W + tx - W % tx : W, ph = H % ty ? H + ty - H % ty : H, B = IP.BORDER.reflect101;
+  const tw = pw / tx, th = ph / ty, area = tw * th, clip = clipLimit > 0 ? Math.max(1, Math.floor(clipLimit * area / 256)) : 0, scale = 255 / area, luts = [];
+  const at = (r, c) => im.d[B(r, H) * W + B(c, W)];
+  for (let j = 0; j < ty; j++) for (let i = 0; i < tx; i++) { const h = new Int32Array(256);
+    for (let r = j * th; r < (j + 1) * th; r++) for (let c = i * tw; c < (i + 1) * tw; c++) h[at(r, c)]++;
+    if (clip > 0) { let cl = 0; for (let v = 0; v < 256; v++) if (h[v] > clip) { cl += h[v] - clip; h[v] = clip; }
+      const batch = Math.floor(cl / 256); let res = cl - batch * 256; for (let v = 0; v < 256; v++) h[v] += batch;
+      if (res) { const step = Math.max(Math.floor(256 / res), 1); for (let v = 0; v < 256 && res > 0; v += step, res--) h[v]++; } }
+    const L = new Uint8ClampedArray(256); let s = 0; for (let v = 0; v < 256; v++) { s += h[v]; L[v] = Math.round(s * scale); } luts.push(L); }
+  const out = IP.img(W, H);
+  for (let y = 0; y < H; y++) { const tyf = y / th - 0.5; let y1 = Math.floor(tyf); const ya = tyf - y1; let y2 = y1 + 1; y1 = Math.max(y1, 0); y2 = Math.min(y2, ty - 1);
+    for (let x = 0; x < W; x++) { const txf = x / tw - 0.5; let x1 = Math.floor(txf); const xa = txf - x1; let x2 = x1 + 1; x1 = Math.max(x1, 0); x2 = Math.min(x2, tx - 1); const v = im.d[y * W + x];
+      out.d[y * W + x] = Math.round((luts[y1 * tx + x1][v] * (1 - xa) + luts[y1 * tx + x2][v] * xa) * (1 - ya) + (luts[y2 * tx + x1][v] * (1 - xa) + luts[y2 * tx + x2][v] * xa) * ya); } }
+  return { out, luts, tiles: [tx, ty], tile: [tw, th], clip }; };
+/* ---------- a gray circuit board for chapter 4 (320 × 220): green board in gray, copper traces, pads, chips with printed text, holes,
+   and a soft light falling off towards the bottom-right; o.shadow (0…1) darkens the bottom-right further (for CLAHE) ---------- */
+IP.synth.board = (o = {}) => { const w = o.w || 320, h = o.h || 220, rnd = IP.rng(o.seed || 23), im = IP.img(w, h), f = new Float32Array(w * h), txt = new Uint8Array(w * h), sh = o.shadow || 0;
+  IP.text(txt, w, h, 'U1 MCU', 48, 52, 1); IP.text(txt, w, h, 'U2 7805', 200, 140, 1); IP.text(txt, w, h, 'R1 4K7', 40, 175, 1); IP.text(txt, w, h, 'C3 100U', 236, 40, 1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 108 + 6 * Math.sin(x * 0.9) * Math.sin(y * 0.8);
+    if ((y % 36 === 20 && x > 20 && x < 300) || (x % 52 === 30 && y > 16 && y < 200) || Math.abs((x - y) - 60) < 1.5 && x > 120 && x < 260) v = 162;   /* copper traces */
+    for (const [cx, cy] of [[30, 20], [134, 20], [238, 20], [30, 128], [134, 200], [290, 92], [186, 92]]) { const d = Math.hypot(x - cx, y - cy); if (d < 7) v = d < 2.5 ? 22 : 196; }   /* pads with holes */
+    if (x > 36 && x < 110 && y > 40 && y < 76) v = 46; if (x > 190 && x < 262 && y > 126 && y < 160) v = 54; if (x > 30 && x < 90 && y > 166 && y < 186) v = 70; if (x > 226 && x < 296 && y > 30 && y < 56) v = 84;   /* chips and parts */
+    if (txt[y * w + x]) v = 150; const light = 1.05 - 0.22 * (x / w) - 0.12 * (y / h), dark = 1 - sh * Math.max(0, Math.min(1, (x - w * 0.45) / (w * 0.25))) * Math.max(0, Math.min(1, (y - h * 0.35) / (h * 0.3)));
+    f[y * w + x] = v * light * dark + 3 * IP.gauss(rnd); }
+  for (let i = 0; i < w * h; i++) im.d[i] = Math.round(f[i]); return im; };
+
 /* ---------- cv.equalizeHist: lut[v] = round((cdf(v) − cdf(first non-zero)) · 255 / (N − n_first)) ---------- */
 IP.equalize = im => { const H = IP.hist(im), N = im.d.length; let i = 0; while (!H[i]) i++; const L = new Uint8ClampedArray(256);
   if (H[i] === N) { L.fill(i); return IP.lut(im, L); } const k = 255 / (N - H[i]); let s = 0; L[i] = 0; for (let v = i + 1; v < 256; v++) { s += H[v]; L[v] = Math.round(s * k); } return IP.lut(im, L); };

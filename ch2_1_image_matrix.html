@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=8">
-<script src="assets/stops.js?v=8"></script><script src="assets/shell.js?v=8"></script>
-<script src="assets/ip.js?v=8"></script><script src="assets/lesson.js?v=8"></script><script src="assets/ip3d.js?v=8"></script><script src="assets/ipw.js?v=8"></script><script src="assets/ch2_1.js?v=8"></script>
+<link rel="stylesheet" href="assets/ip.css?v=10">
+<script src="assets/stops.js?v=10"></script><script src="assets/shell.js?v=10"></script>
+<script src="assets/ip.js?v=10"></script><script src="assets/lesson.js?v=10"></script><script src="assets/ip3d.js?v=10"></script><script src="assets/ipw.js?v=10"></script><script src="assets/ch2_1.js?v=10"></script>
 <style>
 /* page 2.1: the zoom view is dragged (pan), the coordinate grid is clicked */
 #cv1z{cursor:grab;touch-action:none}
@@ -28,19 +28,18 @@
 
 <div class="intro-duo">
   <figure class="intro-fig" style="margin:0">
-    <svg viewBox="0 0 420 232" role="img" aria-label="a small picture of 4 rows and 6 columns; the origin at the top left; x or the row index runs down, y or the column index runs right; OpenCV points give the column first">
+    <svg viewBox="0 0 440 258" role="img" aria-label="a small picture of 4 rows and 6 columns; the origin at the top left; x or the row index runs down, y or the column index runs right; OpenCV points give the column first">
       <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
         <g id="cells"></g>
       </g>
       <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent2)"/></marker>
         <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
-      <line x1="70" y1="34" x2="70" y2="206" stroke="var(--accent2)" stroke-width="2.2" marker-end="url(#a2)"/><line x1="70" y1="34" x2="378" y2="34" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#a3)"/>
+      <line x1="60" y1="36" x2="60" y2="250" stroke="var(--accent2)" stroke-width="2.2" marker-end="url(#a2)"/><line x1="60" y1="36" x2="428" y2="36" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#a3)"/><circle cx="60" cy="36" r="3.5" fill="var(--muted)"/>
       <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" font-weight="600">
-        <text x="56" y="214" fill="var(--accent2)" text-anchor="middle" data-l="th">แถว r</text><text x="56" y="214" fill="var(--accent2)" text-anchor="middle" data-l="en">row r</text>
-        <text x="56" y="228" fill="var(--accent2)" text-anchor="middle" font-weight="400" font-size="11">(Gonzalez: x)</text>
-        <text x="392" y="30" fill="var(--accent)" text-anchor="end" data-l="th">คอลัมน์ c</text><text x="392" y="30" fill="var(--accent)" text-anchor="end" data-l="en">column c</text>
-        <text x="392" y="18" fill="var(--accent)" text-anchor="end" font-weight="400" font-size="11">(Gonzalez: y · OpenCV point: x)</text>
-        <text x="64" y="26" fill="var(--muted)" text-anchor="end">(0, 0)</text></g>
+        <g transform="rotate(-90 44 142)"><text x="44" y="142" fill="var(--accent2)" text-anchor="middle"><tspan data-l="th">แถว r</tspan><tspan data-l="en">row r</tspan><tspan font-weight="400" font-size="11" dx="6">(Gonzalez: x)</tspan></text></g>
+        <text x="428" y="27" fill="var(--accent)" text-anchor="end" data-l="th">คอลัมน์ c</text><text x="428" y="27" fill="var(--accent)" text-anchor="end" data-l="en">column c</text>
+        <text x="92" y="27" fill="var(--accent)" font-weight="400" font-size="11">(Gonzalez: y · OpenCV point: x)</text>
+        <text x="54" y="28" fill="var(--muted)" text-anchor="end" font-weight="400" font-size="11">(0, 0)</text></g>
     </svg>
     <figcaption data-l="th">ภาพเทาขนาด 4 × 6 คือตาราง 4 แถว 6 คอลัมน์ของความสว่าง 0–255 จุดเริ่มต้นอยู่มุมซ้ายบน ช่องสีชมพูคือ <code>img[2, 3]</code> = 250 (แถว 2 คอลัมน์ 3 นับจาก 0)</figcaption>
     <figcaption data-l="en">A 4 × 6 gray picture is a table of 4 rows and 6 columns of brightness 0–255, with the origin at the top left. The pink cell is <code>img[2, 3]</code> = 250 (row 2, column 3, counted from 0).</figcaption>
@@ -144,9 +143,9 @@ const narrow = (cam, W, H, base = 0.8) => ({ ...cam, dist: cam.dist * Math.max(1
 const fmt = n => n.toLocaleString('en-US');
 
 /* the intro figure: the 4 × 6 cells as gray squares with their numbers */
-(() => { const g = document.getElementById('cells'); let s = ''; M.grid.d.forEach((v, i) => { const r = Math.floor(i / 6), c = i % 6, x = 70 + c * 50, y = 34 + r * 42;
+(() => { const g = document.getElementById('cells'); let s = ''; M.grid.d.forEach((v, i) => { const r = Math.floor(i / 6), c = i % 6, x = 86 + c * 50, y = 58 + r * 42;
   s += `<rect x="${x}" y="${y}" width="50" height="42" fill="rgb(${v},${v},${v})" stroke="${r === 2 && c === 3 ? 'var(--accent2)' : 'var(--line)'}" stroke-width="${r === 2 && c === 3 ? 3 : 1}"/><text x="${x + 25}" y="${y + 26}" fill="${v < 128 ? '#fff' : '#111'}">${v}</text>`; });
-  for (let c = 0; c < 6; c++) s += `<text x="${95 + c * 50}" y="${30 - 0}" fill="var(--muted)" font-size="10.5" dy="-4">${c}</text>`; for (let r = 0; r < 4; r++) s += `<text x="${58}" y="${60 + r * 42}" fill="var(--muted)" font-size="10.5">${r}</text>`;
+  for (let c = 0; c < 6; c++) s += `<text x="${111 + c * 50}" y="52" fill="var(--muted)" font-size="10.5">${c}</text>`; for (let r = 0; r < 4; r++) s += `<text x="74" y="${83 + r * 42}" fill="var(--muted)" font-size="10.5">${r}</text>`;
   g.innerHTML = s; })();
 
 /* ================= 1: zoom until the numbers show ================= */
