@@ -20,7 +20,10 @@ IPW.font = (px, w) => `${w || 400} ${px}px ${FONT}`; IPW.mono = px => `500 ${px}
 /* ---------- stages ---------- */
 const ALL = [];
 IPW.stage = (cv, o) => { const st = { cv, o, dirty: true, cw: 0, ch: 0 }; ALL.push(st);
-  const size = () => { const cw = Math.round(cv.parentElement.clientWidth || cv.clientWidth); if (!cw) return false;
+  /* the parent's content width (clientWidth less its padding), so the canvas neither overflows the card nor gets squeezed by max-width */
+  const size = () => { const p = cv.parentElement, pw = p ? p.clientWidth : 0;
+    if (pw !== st.pw) { st.pw = pw; const cs = p ? global.getComputedStyle(p) : null; st.pad = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0; }
+    const cw = Math.round(pw ? pw - st.pad : cv.clientWidth); if (!cw) return false;
     const a = typeof o.aspect === 'function' ? o.aspect(cw) : o.aspect, ch = Math.round(Math.max(o.minH || 0, Math.min(o.maxH || 1e9, cw * a)));
     if (cw === st.cw && ch === st.ch) return false; st.cw = cw; st.ch = ch; const dpr = Math.min(2.5, global.devicePixelRatio || 1);
     cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); st.dpr = dpr; return true; };

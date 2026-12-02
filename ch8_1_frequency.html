@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="8.1 — Frequencies in a picture">8.1 — ความถี่ของภาพ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=14">
+<script src="assets/stops.js?v=14"></script><script src="assets/shell.js?v=14"></script>
+<script src="assets/ip.js?v=14"></script><script src="assets/lesson.js?v=14"></script><script src="assets/ip3d.js?v=14"></script><script src="assets/ipw.js?v=14"></script><script src="assets/ch8_1.js?v=14"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">ความถี่ของภาพ <span class="en">Frequencies in a picture</span></h1>
+<h1 data-l="en">Frequencies in a picture <span class="en">A picture is a sum of waves</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="a diagonal grating drawn as a grid of gray cells; an arrow labelled DFT leads to a black spectrum with a bright centre dot and a pair of dots on either side of it, on the line perpendicular to the stripes">
+      <g id="fig81"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="var(--ink)">
+        <text x="94" y="26" data-l="th">ภาพ f(x, y): ลายคลื่นเฉียง</text><text x="94" y="26" data-l="en">picture f(x, y): a diagonal grating</text>
+        <text x="342" y="26" data-l="th">spectrum |F(u, v)| หลัง fftshift</text><text x="342" y="26" data-l="en">spectrum |F(u, v)| after fftshift</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--accent)">
+        <text x="218" y="110">DFT</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="10" text-anchor="middle" fill="var(--muted)"><text x="218" y="138">np.fft.fft2</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" text-anchor="middle" fill="var(--muted)">
+        <text x="94" y="222" data-l="th">แถบเปลี่ยนตาม x และ y</text><text x="94" y="222" data-l="en">stripes change along x and y</text>
+        <text x="342" y="222" data-l="th">จุดคู่ตั้งฉากกับแถบ</text><text x="342" y="222" data-l="en">a pair of dots across the stripes</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">
+        <text x="220" y="250" data-l="th">ลายคลื่นหนึ่งลาย = จุดคู่หนึ่งคู่ + จุด DC ตรงกลาง</text><text x="220" y="250" data-l="en">one grating = one pair of dots + the DC dot in the middle</text></g>
+    </svg>
+    <figcaption data-l="th">ลายคลื่นเฉียงหนึ่งลาย (ซ้าย) เมื่อแปลงด้วย DFT กลายเป็นจุดสามจุดบน spectrum (ขวา): จุดกลางคือค่าเฉลี่ย (DC) และจุดคู่ที่ ±(u₀, v₀) บอกว่าลายคลื่นถี่แค่ไหนและเอียงไปทางใด</figcaption>
+    <figcaption data-l="en">One diagonal grating (left) becomes three dots on its spectrum after the DFT (right): the middle dot is the mean (DC), and the pair at ±(u₀, v₀) tells how fine the stripes are and which way they lean.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">บทที่ 6–7 กรองภาพในโดเมนพื้นที่ (spatial domain): เลื่อน kernel ไปบนพิกเซล บทนี้มองภาพเดียวกันอีกแบบ: <b>ภาพทุกภาพคือผลรวมของลายคลื่น</b> (ลายแถบสว่างมืดแบบ cosine) หลายความถี่และหลายทิศ DFT (Discrete Fourier Transform การแปลงฟูริเยร์แบบไม่ต่อเนื่อง) บอกว่าภาพมีลายคลื่นแต่ละความถี่อยู่มากเท่าไร ผลลัพธ์ที่วาดเป็นภาพเรียกว่า spectrum</p>
+    <p class="sub" data-l="th">ข้อ 1 คิด DFT ของแถวสี่พิกเซลด้วยมือ ข้อ 2 ดูว่าลายคลื่นหนึ่งลายกลายเป็นจุดคู่บน spectrum ข้อ 3 วางจุดบน spectrum แล้วดูลายที่ได้ และเดาว่าบาร์โค้ดมี spectrum แบบไหน ท้ายหน้ามีโปรแกรม Python + NumPy ทีละช่วงที่หาลายรบกวนในภาพแผงวงจร</p>
+    <p class="sub" data-l="en">Chapters 6–7 filtered pictures in the spatial domain, sliding a kernel over the pixels. This chapter looks at the same picture another way: <b>every picture is a sum of waves</b> (cosine stripes of light and dark) of many frequencies and directions. The DFT (Discrete Fourier Transform) tells how much of each wave a picture holds; drawn as a picture, the result is called the spectrum.</p>
+    <p class="sub" data-l="en">Problem 1 works out the DFT of a four-pixel row by hand. Problem 2 shows how one grating becomes a pair of dots on the spectrum. Problem 3 places dots on a spectrum to see the pattern they make, and asks what a barcode's spectrum looks like. At the end of the page the Python + NumPy program, block by block, finds an interference pattern in the circuit board.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch8/s05.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 5: the DFT formulas, what u, F(0) and |F(u)| mean, and a grating of vertical stripes with its spectrum of three dots"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>DFT หนึ่งมิติ</b> (Gonzalez 4e สมการ 4-44): \(F(u) = \sum_{x=0}^{M-1} f(x)\,e^{-j2\pi ux/M}\), \(u = 0, 1, \dots, M - 1\) แต่ละ F(u) คือผลคูณกับคลื่นความถี่ u (ครบ u รอบในความยาว M) แล้วรวมกัน ผลเป็นจำนวนเชิงซ้อน: ขนาด |F(u)| บอกว่ามีคลื่นนั้นมากเท่าไร มุมบอกว่าคลื่นเลื่อนไปเท่าไร</li>
+  <li><b>F(0) = ผลรวมของทุกพิกเซล</b> = M × ค่าเฉลี่ย (เรียกว่า DC) ส่วนคลื่น cosine แอมพลิจูด A ให้ |F| = A·M/2 ที่ u และที่ M − u</li>
+  <li><b>ภาพจริงให้ spectrum สมมาตร</b> (หัวข้อ 4.6): \(F(-u, -v) = F^*(u, v)\) จุดจึงมาเป็นคู่ตรงข้ามกันรอบจุดกลางเสมอ</li>
+  <li><b>DFT สองมิติ</b> (สมการ 4-67): \(F(u, v) = \sum_x \sum_y f(x, y)\,e^{-j2\pi(ux/M + vy/N)}\) ลายคลื่น \(A\cos 2\pi(u_0x/M + v_0y/N)\) กลายเป็นจุดคู่ที่ ±(u₀, v₀) สูง A·MN/2 จุดอยู่บนเส้นที่<b>ตั้งฉากกับแถบ</b> ยิ่งแถบถี่ จุดยิ่งห่างจากกลาง</li>
+  <li><b>NumPy</b>: <code>np.fft.fft2</code> คำนวณ DFT สองมิติ <code>np.fft.fftshift</code> ย้าย F(0, 0) ไปไว้กลางภาพ (ที่ M/2, N/2) และ <code>np.fft.ifft2</code> แปลงกลับเป็นภาพเดิมโดยไม่สูญเสียอะไร</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The 1-D DFT</b> (Gonzalez 4e, eq. 4-44): \(F(u) = \sum_{x=0}^{M-1} f(x)\,e^{-j2\pi ux/M}\), \(u = 0, 1, \dots, M - 1\). Each F(u) multiplies the row by a wave of frequency u (u full cycles over the length M) and adds up. The result is complex: its size |F(u)| tells how much of that wave there is, its angle how far the wave is shifted.</li>
+  <li><b>F(0) is the sum of all the pixels</b> = M × the mean (called DC). A cosine wave of amplitude A gives |F| = A·M/2 at u and at M − u.</li>
+  <li><b>A real picture has a symmetric spectrum</b> (section 4.6): \(F(-u, -v) = F^*(u, v)\), so dots always come in pairs opposite each other about the centre.</li>
+  <li><b>The 2-D DFT</b> (eq. 4-67): \(F(u, v) = \sum_x \sum_y f(x, y)\,e^{-j2\pi(ux/M + vy/N)}\). A grating \(A\cos 2\pi(u_0x/M + v_0y/N)\) becomes a pair of dots at ±(u₀, v₀), each A·MN/2 high, on the line <b>perpendicular to the stripes</b>; the finer the stripes, the farther the dots from the centre.</li>
+  <li><b>NumPy</b>: <code>np.fft.fft2</code> computes the 2-D DFT, <code>np.fft.fftshift</code> moves F(0, 0) to the middle (to M/2, N/2), and <code>np.fft.ifft2</code> gives the picture back with nothing lost.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>DFT สี่จุดด้วยมือ</a><a href="#ex2"><b>2</b>ลายคลื่นคือจุดคู่</a><a href="#ex3"><b>3</b>จาก spectrum กลับเป็นภาพ</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A four-point DFT by hand</a><a href="#ex2"><b>2</b>A grating is two dots</a><a href="#ex3"><b>3</b>From the spectrum back to the picture</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">DFT สี่จุดด้วยมือ</h2><h2 data-l="en">A four-point DFT by hand</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.4 สมการ 4-44 (ตัวเลขชุดใหม่) · คลิกกราฟ |F(u)| เพื่อเลือก u</div><div class="src" data-l="en">Gonzalez 4e section 4.4, eq. 4-44 (new numbers) · click the |F(u)| plot to pick u</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: the four values 100, 140, 100, 60 with the factors of u = 1 and the question about F(0), |F(1)| and F(2)"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1" class="grab"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">แถบเทาด้านบนคือแถวของภาพ (M พิกเซล) กราฟแรกคือ f(x) กราฟที่สองคือคลื่นที่ DFT ใช้คูณสำหรับ u ที่เลือก: ส่วนจริง cos(2πux/M) (น้ำเงิน) และส่วนจินตภาพ −sin(2πux/M) (ชมพู) กราฟล่างคือ |F(u)| ทุก u แถวสร้างจาก f(x) = ค่าเฉลี่ย + A₁cos(2πu₁x/M + φ₁) + A₂cos(2πu₂x/M)</div>
+      <div class="simnote" data-l="en">The gray strip on top is the row (M pixels). The first plot is f(x); the second is the wave the DFT multiplies by for the chosen u: its real part cos(2πux/M) (blue) and imaginary part −sin(2πux/M) (pink). The bottom plot is |F(u)| for every u. The row is built as f(x) = mean + A₁cos(2πu₁x/M + φ₁) + A₂cos(2πu₂x/M).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">แถวของภาพสี่พิกเซล f = 100, 140, 100, 60 (x = 0, 1, 2, 3) หา F(0), |F(1)| และ F(2) จาก \(F(u) = \sum_{x=0}^{3} f(x)\,e^{-j2\pi ux/4}\)</div>
+        <div data-l="en">A row of four pixels f = 100, 140, 100, 60 (x = 0, 1, 2, 3). Find F(0), |F(1)| and F(2) from \(F(u) = \sum_{x=0}^{3} f(x)\,e^{-j2\pi ux/4}\).</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ลายคลื่นหนึ่งลายคือจุดคู่หนึ่งคู่</h2><h2 data-l="en">A grating is a pair of dots</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.5–4.6 (DFT สองมิติ, สมมาตร) · เลื่อน u₀, v₀ และ A</div><div class="src" data-l="en">Gonzalez 4e sections 4.5–4.6 (the 2-D DFT, symmetry) · move u₀, v₀ and A</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s07.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 7: a grating eight cycles across and the middle of its spectrum, with the question about the column of the right-hand dot and |F| there"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ภาพลายคลื่น 128 × 128 พิกเซล f(x, y) = 128 + A·cos 2π(u₀x/128 + v₀y/128) (x คือแถว y คือคอลัมน์) ขวา: spectrum หลัง fftshift แสดงแบบ log วงกลมล้อมทุกจุดที่ |F| ไม่เป็นศูนย์ เส้นประคือแกน u (ลง) และ v (ขวา) ผ่านจุดกลาง (64, 64)</div>
+      <div class="simnote" data-l="en">Left: the grating, 128 × 128 pixels, f(x, y) = 128 + A·cos 2π(u₀x/128 + v₀y/128) (x the row, y the column). Right: its spectrum after fftshift on a log scale; circles mark every point where |F| is not zero. The dashed lines are the u axis (down) and the v axis (right) through the centre (64, 64).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพ 128 × 128 เป็นลายแถบแนวตั้ง f(x, y) = 128 + 50 cos(2π·8y/128) คือ u₀ = 0, v₀ = 8, A = 50 หลัง <code>np.fft.fftshift</code> จุดกลาง (DC) อยู่ที่แถว 64 คอลัมน์ 64 จุดคู่ของลายคลื่นอยู่คอลัมน์ใด และ |F| ที่จุดนั้นเท่าไร</div>
+        <div data-l="en">A 128 × 128 picture of vertical stripes f(x, y) = 128 + 50 cos(2π·8y/128), that is u₀ = 0, v₀ = 8, A = 50. After <code>np.fft.fftshift</code> the centre dot (DC) is at row 64, column 64. In which column is the right-hand dot of the grating, and what is |F| there?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">จาก spectrum กลับเป็นภาพ</h2><h2 data-l="en">From the spectrum back to the picture</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.5–4.6 (DFT ย้อนกลับ, ทิศของลาย) · คลิกบน spectrum เพื่อวางจุดคู่</div><div class="src" data-l="en">Gonzalez 4e sections 4.5–4.6 (the inverse DFT, directions) · click on the spectrum to place a pair of dots</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: vertical, horizontal and diagonal stripes and two waves with their spectra, and a barcode with the question about its spectrum"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3" style="cursor:crosshair"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: spectrum หลัง fftshift (log) ขวา: ภาพ 128 × 128 คลิกบน spectrum เพื่อวางจุดคู่ (จุดที่คลิกและจุดตรงข้าม) แล้วภาพทางขวาคำนวณใหม่ด้วย <code>np.fft.ifft2</code> ภาพสำเร็จรูป (บาร์โค้ด แท่งแนวนอน แผงวงจร) คำนวณทางกลับ: จากภาพไปหา spectrum</div>
+      <div class="simnote" data-l="en">Left: the spectrum after fftshift (log). Right: the 128 × 128 picture. Click on the spectrum to place a pair of dots (where you click and the opposite point); the picture on the right is rebuilt with <code>np.fft.ifft2</code>. The ready-made pictures (barcode, horizontal bars, circuit board) go the other way, from the picture to its spectrum.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">บาร์โค้ดหนึ่งมิติเป็นแท่งแนวตั้งกว้างไม่เท่ากัน ทุกแถวของภาพเหมือนกันหมด spectrum ของภาพบาร์โค้ด (หลัง fftshift) มีลักษณะแบบใด</div>
+        <div data-l="en">A 1-D barcode is a set of vertical bars of different widths; every row of the picture is the same. What does the spectrum of the barcode picture (after fftshift) look like?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + NumPy ทีละช่วง</h2><h2 data-l="en">The Python + NumPy program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจร เติม "ลายรบกวนเป็นคาบ" (ลายคลื่นจาง ๆ แบบที่เกิดจากไฟกะพริบหรือสัญญาณรบกวนในสายกล้อง) หา DFT สองมิติด้วย <code>np.fft.fft2</code> ย้ายจุดกลางด้วย <code>np.fft.fftshift</code> แสดง spectrum แบบ log หาจุดคู่ของลายรบกวน แล้วแปลงกลับด้วย <code>np.fft.ifft2</code> เพื่อดูว่าไม่มีอะไรสูญหาย บทที่ 9 จะลบจุดคู่นี้ทิ้งเพื่อลบลายรบกวน (notch filter)</p>
+  <p class="sub" data-l="en">The program reads the circuit board, adds a "periodic interference" (faint stripes such as flickering light or noise on a camera cable cause), takes the 2-D DFT with <code>np.fft.fft2</code>, moves the centre with <code>np.fft.fftshift</code>, shows the spectrum on a log scale, finds the pair of dots of the interference, and transforms back with <code>np.fft.ifft2</code> to see that nothing is lost. Chapter 9 removes this pair of dots to remove the stripes (a notch filter).</p>
+  <figure class="slide q wide"><img src="slides/ch8/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: the NumPy code for the spectrum of a picture next to the board and its log spectrum"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ข้อ 2 ใช้แค่ขนาด |F| <a href="ch8_2_dft2.html">หน้า 8.2</a> คิด DFT สองมิติของภาพ 2 × 2 ด้วยมือ ดูว่าทำไมต้องแสดง spectrum ด้วย log และ fftshift ดูว่าการเลื่อน หมุน และย่อขยายวัตถุทำอะไรกับ spectrum และพบว่าเฟสเก็บโครงสร้างของภาพไว้มากกว่าขนาด</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Problem 2 used only the size |F|. <a href="ch8_2_dft2.html">Page 8.2</a> works out a 2-D DFT of a 2 × 2 picture by hand, shows why a spectrum is displayed with a log and fftshift, what moving, turning and resizing an object do to the spectrum, and that the phase holds more of a picture's structure than the magnitude.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), D = CH8.freq;
+const sgn = v => String(v).replace('-', '−'), num = (v, d = 1) => sgn(NUM.fmt(D.clean(v, 6), d)), big = v => Math.round(v).toLocaleString('en-US');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+/* a complex number as text: 400, −80j, 3 + 4j */
+const cx = (re, im, d = 2) => { const a = D.clean(re, d), b = D.clean(im, d); if (!b) return num(a, d); const bj = (Math.abs(b) === 1 ? '' : NUM.fmt(Math.abs(b), d)) + 'j';
+  if (!a) return (b < 0 ? '−' : '') + bj; return `${num(a, d)} ${b < 0 ? '−' : '+'} ${bj}`; };
+/* a picture drawn into a box with crisp pixels; returns the box */
+const pic = (c, im, x, y, w, h) => { const B = IPW.fit(im.w, im.h, x, y, w, h); c.imageSmoothingEnabled = false; c.drawImage(IPW.canvasOf(im), B.x, B.y, B.w, B.h); c.imageSmoothingEnabled = true; return B; };
+const title = (c, s, x, y) => { c.fillStyle = C().ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); };
+
+/* ---------- the intro figure, drawn from the same formula ---------- */
+(() => { let s = ''; const n = 16, k = 10, x0 = 14, y0 = 40, u0 = 1, v0 = 2;
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { const v = Math.round(128 + 100 * Math.cos(2 * Math.PI * (u0 * r / n + v0 * c / n))); s += `<rect x="${x0 + c * k}" y="${y0 + r * k}" width="${k + 0.4}" height="${k + 0.4}" fill="rgb(${v},${v},${v})"/>`; }
+  s += `<rect x="${x0}" y="${y0}" width="160" height="160" fill="none" stroke="var(--line)"/>`;
+  s += `<line x1="186" y1="120" x2="248" y2="120" stroke="var(--accent)" stroke-width="2.5"/><path d="M248 113 L258 120 L248 127 Z" fill="var(--accent)"/>`;
+  const X0 = 262, cxp = X0 + 80, cyp = 120, q = 14;
+  s += `<rect x="${X0}" y="${y0}" width="160" height="160" fill="#0c0f14" stroke="var(--line)"/><line x1="${X0 + 4}" y1="${cyp}" x2="${X0 + 156}" y2="${cyp}" stroke="#56606e" stroke-dasharray="3 3"/><line x1="${cxp}" y1="${y0 + 4}" x2="${cxp}" y2="${y0 + 156}" stroke="#56606e" stroke-dasharray="3 3"/>`;
+  s += `<text x="${X0 + 152}" y="${cyp - 5}" font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-style="italic" fill="#aab3c0" text-anchor="end">v</text><text x="${cxp + 6}" y="${y0 + 152}" font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-style="italic" fill="#aab3c0">u</text>`;
+  s += `<circle cx="${cxp}" cy="${cyp}" r="6" fill="#fff"/><circle cx="${cxp + v0 * q}" cy="${cyp + u0 * q}" r="4.5" fill="#ffd166"/><circle cx="${cxp - v0 * q}" cy="${cyp - u0 * q}" r="4.5" fill="#ffd166"/>`;
+  const lab = (x, y, str, anc = 'middle') => `<text x="${x}" y="${y}" font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-weight="600" fill="#f2f4f7" text-anchor="${anc}">${str}</text>`;
+  s += lab(cxp, cyp + 20, 'DC') + lab(cxp + v0 * q, cyp + u0 * q + 20, '(u₀, v₀)') + lab(cxp - v0 * q, cyp - u0 * q - 10, '(−u₀, −v₀)');
+  el('fig81').innerHTML = s; })();
+
+/* ================= 1: a four-point DFT by hand ================= */
+const S1 = { M: 8, mean: 120, A1: 50, u1: 2, ph1: 0, A2: 0, u2: 3, u: 2, step: 0 }; let L1 = null;
+const row1 = () => D.row(S1.M, S1.mean, [{ A: S1.A1, u: S1.u1, ph: S1.ph1 }, { A: S1.A2, u: S1.u2, ph: 0 }]);
+const c1 = IPW.stage(el('cv1'), { aspect: w => w >= 520 ? 0.7 : 1.05, maxH: 470, minH: 300, draw: (c, W, H) => { const CC = C(), f = row1(), R = D.dft(f), M = S1.M, u = S1.u;
+  const x0 = 40, x1 = W - 10, dx = (x1 - x0) / M, X = i => x0 + (i + 0.5) * dx, gap = 10, top = 32, ph = (H - top - 22 - 2 * gap) / 3;
+  f.forEach((v, i) => { const g = Math.max(0, Math.min(255, Math.round(v))); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(x0 + i * dx, 4, dx + 0.5, 22);
+    if (dx >= 30) { c.fillStyle = g < 128 ? '#fff' : '#111'; c.font = IPW.mono(10.5); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(num(v, 1), x0 + (i + 0.5) * dx, 15.5); } });
+  c.strokeStyle = CC.line; c.strokeRect(x0 + 0.5, 4.5, x1 - x0 - 1, 22);
+  const panel = (k, lab, col) => { const y0 = top + k * (ph + gap); c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, ph); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, ph - 1);
+    c.fillStyle = col; c.font = IPW.font(12.5, 700); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(lab, x0 - 5, y0 + ph / 2); return y0; };
+  /* f(x) */
+  let y0 = panel(0, 'f', CC.ink); const Yf = v => y0 + ph - 6 - (Math.max(0, Math.min(255, v)) / 255) * (ph - 12);
+  c.strokeStyle = CC.ink; c.lineWidth = 1.6; c.beginPath(); f.forEach((v, i) => { if (i) c.lineTo(X(i), Yf(v)); else c.moveTo(X(i), Yf(v)); }); c.stroke();
+  f.forEach((v, i) => { c.fillStyle = CC.ink; c.beginPath(); c.arc(X(i), Yf(v), dx > 14 ? 3 : 1.8, 0, 7); c.fill(); });
+  /* the wave the DFT multiplies by for u: cos and −sin, continuous faint + samples */
+  y0 = panel(1, `u = ${u}`, CC.accent2); const ym = y0 + ph / 2, Yw = v => ym - v * (ph / 2 - 7);
+  c.strokeStyle = CC.muted; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x0, ym + 0.5); c.lineTo(x1, ym + 0.5); c.stroke();
+  [[th => Math.cos(th), CC.accent], [th => -Math.sin(th), CC.accent2]].forEach(([g, col]) => { c.strokeStyle = col; c.globalAlpha = 0.35; c.lineWidth = 1.2; c.beginPath();
+    for (let p = 0; p <= 200; p++) { const xx = -0.5 + M * p / 200, px = x0 + (xx + 0.5) * dx, py = Yw(g(2 * Math.PI * u * xx / M)); if (p) c.lineTo(px, py); else c.moveTo(px, py); } c.stroke(); c.globalAlpha = 1;
+    for (let i = 0; i < M; i++) { c.fillStyle = col; c.beginPath(); c.arc(X(i), Yw(g(2 * Math.PI * u * i / M)), dx > 14 ? 3.2 : 2, 0, 7); c.fill(); } });
+  /* |F(u)| */
+  y0 = panel(2, '|F|', CC.accent); const mx = Math.max(1, ...R.abs), Yb = v => y0 + ph - 4 - (v / mx) * (ph - 18);
+  R.abs.forEach((v, i) => { c.fillStyle = i === u ? CC.accent2 : CC.accent; if (v > 1e-9) c.fillRect(X(i) - dx * 0.3, Yb(v), dx * 0.6, y0 + ph - 4 - Yb(v));
+    if (dx >= 22 && v > 1e-9) { c.fillStyle = CC.ink; c.font = IPW.mono(dx > 34 ? 10.5 : 9); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(num(v, 1), X(i), Math.max(y0 + 12, Yb(v) - 2)); } });
+  c.strokeStyle = CC.accent2; c.lineWidth = 2; c.strokeRect(x0 + u * dx + 1, y0 + 1, dx - 2, ph - 2);
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; const st = dx > 14 ? 1 : Math.ceil(16 / dx);
+  for (let i = 0; i < M; i += st) c.fillText(String(i), X(i), H - 16);
+  c.textAlign = 'left'; c.fillText('x, u', 2, H - 16);
+  L1 = { x0, dx, y0, ph }; } });
+el('cv1').addEventListener('click', e => { if (!L1) return; const r = el('cv1').getBoundingClientRect(), i = Math.floor((e.clientX - r.left - L1.x0) / L1.dx); if (i >= 0 && i < S1.M) { S1.u = i; su1.set(i); up1(); } });
+const unit = (c, s) => { const a = D.clean(c, 3), b = D.clean(s, 3); if (!b) return `(${num(a, 3)})`; if (!a) return `(${b < 0 ? '−' : ''}j)`; return `(${num(a, 3)} ${b < 0 ? '−' : '+'} ${NUM.fmt(Math.abs(b), 3)}j)`; };
+const read1 = () => { const f = row1(), R = D.dft(f), u = S1.u, terms = R.terms[u];
+  const sum = S1.M <= 8 ? f.map((v, x) => `${num(v, 1)}·${unit(terms[x].c, terms[x].s)}`).join(' + ') : `${t('รวม', 'a sum of')} ${S1.M} ${t('พจน์', 'terms')}`;
+  el('ro1').innerHTML = `M = <b>${S1.M}</b> · u = <b>${u}</b><br>F(${u}) = ${sum} = <b>${cx(R.re[u], R.im[u])}</b> · |F(${u})| = <b>${num(R.abs[u], 2)}</b>`; };
+const code1 = IPW.code(el('code1'), () => { const R = D.dft(row1());
+  return [`x = np.arange(⟦${S1.M}⟧)`, `f = ⟦${S1.mean}⟧ + ⟦${S1.A1}⟧*np.cos(2*np.pi*⟦${S1.u1}⟧*x/${S1.M} + np.deg2rad(⟦${S1.ph1}⟧))` + (S1.A2 ? ` + ⟦${S1.A2}⟧*np.cos(2*np.pi*⟦${S1.u2}⟧*x/${S1.M})` : ''),
+    `F = np.fft.fft(f)                  # F(0) … F(${S1.M - 1})`, `print(F[⟦${S1.u}⟧], abs(F[⟦${S1.u}⟧]))      # ⟦${cx(R.re[S1.u], R.im[S1.u])}⟧, ⟦${num(R.abs[S1.u], 2)}⟧`]; });
+const ctl1 = el('ctl1');
+const limit1 = () => { [su1, sw1, sw2].forEach(s => { s.el.max = S1.M - 1; }); S1.u = Math.min(S1.u, S1.M - 1); S1.u1 = Math.min(S1.u1, S1.M - 1); S1.u2 = Math.min(S1.u2, S1.M - 1); su1.set(S1.u); sw1.set(S1.u1); sw2.set(S1.u2); };
+const rm1 = ui.radio(ctl1, [4, 8, 16, 32].map(m => ({ id: 'p1-m' + m, label: `M = ${m}`, on: m === S1.M })), id => { S1.M = +id.slice(4); limit1(); up1(); });
+const sm1 = ui.slider(ctl1, { id: 'sm1', label: t('ค่าเฉลี่ย', 'mean'), min: 0, max: 200, step: 5, value: S1.mean, fmt: v => String(v), oninput: v => { S1.mean = v; up1(); } });
+const sa1 = ui.slider(ctl1, { id: 'sa1', label: 'A₁', min: 0, max: 100, step: 5, value: S1.A1, fmt: v => String(v), oninput: v => { S1.A1 = v; up1(); } });
+const sw1 = ui.slider(ctl1, { id: 'sw1', label: t('u₁ (รอบ)', 'u₁ (cycles)'), min: 0, max: S1.M - 1, step: 1, value: S1.u1, fmt: v => String(v), oninput: v => { S1.u1 = v; up1(); } });
+const sp1 = ui.slider(ctl1, { id: 'sp1', label: 'φ₁', min: -180, max: 180, step: 45, value: S1.ph1, fmt: v => sgn(v) + '°', oninput: v => { S1.ph1 = v; up1(); } });
+const sb1 = ui.slider(ctl1, { id: 'sb1', label: 'A₂', min: 0, max: 100, step: 5, value: S1.A2, fmt: v => String(v), oninput: v => { S1.A2 = v; up1(); } });
+const sw2 = ui.slider(ctl1, { id: 'sw2', label: t('u₂ (รอบ)', 'u₂ (cycles)'), min: 0, max: S1.M - 1, step: 1, value: S1.u2, fmt: v => String(v), oninput: v => { S1.u2 = v; up1(); } });
+const su1 = ui.slider(ctl1, { id: 'su1', label: t('u ที่ดู', 'u to look at'), min: 0, max: S1.M - 1, step: 1, value: S1.u, fmt: v => String(v), oninput: v => { S1.u = v; up1(); } });
+wrapCols(ctl1);
+const up1 = () => { c1.redraw(); read1(); code1(); };
+up1();
+LS.ask(el('ask1'), { fields: [{ label: 'F(0) =', ok: x => Math.abs(x - 400) < 0.01, w: 4 }, { label: '|F(1)| =', ok: x => Math.abs(x - 80) < 0.01, w: 4 }, { label: 'F(2) =', ok: x => Math.abs(x) < 0.01, w: 3.6 }],
+  check: v => Math.abs(v[0] - 100) < 0.01 ? t('F(0) คือผลรวม ไม่ใช่ค่าเฉลี่ย: สมการ 4-44 ไม่มี 1/M ข้างหน้า', 'F(0) is the sum, not the mean: eq. 4-44 has no 1/M in front') :
+    Math.abs(v[1] - 40) < 0.01 ? t('40 คือแอมพลิจูดของคลื่น แต่ DFT รวมทั้ง M พิกเซล: |F| = A·M/2', '40 is the amplitude of the wave, but the DFT adds over all M pixels: |F| = A·M/2') :
+    Math.abs(v[1] - 160) < 0.01 || Math.abs(v[1] - 240) < 0.01 ? t('ที่ u = 1 ตัวคูณคือ 1, −j, −1, j: ส่วนจริงหักล้างกัน เหลือแต่ส่วนจินตภาพ', 'At u = 1 the factors are 1, −j, −1, j: the real parts cancel and only the imaginary part is left') : null });
+const put1 = k => { Object.assign(S1, { M: 4, mean: 100, A1: 40, u1: 1, ph1: -90, A2: 0, u: [0, 1, 2, 3, 1][k - 1] }); rm1.set('p1-m4'); limit1(); sm1.set(100); sa1.set(40); sw1.set(1); sp1.set(-90); sb1.set(0); su1.set(S1.u); up1(); };
+const reset1 = () => { Object.assign(S1, { M: 8, mean: 120, A1: 50, u1: 2, ph1: 0, A2: 0, u2: 3, u: 2 }); rm1.set('p1-m8'); limit1(); sm1.set(120); sa1.set(50); sw1.set(2); sp1.set(0); sb1.set(0); sw2.set(3); su1.set(2); up1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) reset1(); }, steps: [
+  { why: t('<b>u = 0</b>: e<sup>0</sup> = 1 ทุกพิกเซล F(0) จึงเป็นผลรวมของแถว = M × ค่าเฉลี่ย (DC)', '<b>u = 0</b>: e<sup>0</sup> = 1 for every pixel, so F(0) is the sum of the row = M × the mean (DC)'), tex: 'F(0) = 100 + 140 + 100 + 60 = 400 = 4 \\times 100' },
+  { why: t('<b>u = 1</b>: ตัวคูณ e<sup>−j2πx/4</sup> ที่ x = 0, 1, 2, 3 คือ 1, −j, −1, j (คลื่นครบหนึ่งรอบในสี่พิกเซล)', '<b>u = 1</b>: the factors e<sup>−j2πx/4</sup> at x = 0, 1, 2, 3 are 1, −j, −1, j (one full cycle in four pixels)'), tex: '\\begin{aligned} F(1) &= 100(1) + 140(-j) + 100(-1) + 60(j) \\\\ &= -80j, \\quad |F(1)| = 80 \\end{aligned}' },
+  { why: t('<b>u = 2</b>: ตัวคูณคือ 1, −1, 1, −1 (สองรอบในสี่พิกเซล ถี่ที่สุดที่สี่พิกเซลแสดงได้) แถวนี้ไม่มีคลื่นความถี่นี้เลย', '<b>u = 2</b>: the factors are 1, −1, 1, −1 (two cycles in four pixels, the finest four pixels can show). This row holds none of that wave'), tex: 'F(2) = 100 - 140 + 100 - 60 = 0' },
+  { why: t('<b>u = 3</b>: ตัวคูณคือ 1, j, −1, −j ได้ F(3) = +80j ซึ่งเป็น conjugate ของ F(1) ภาพจริงมี F(M − u) = F*(u) เสมอ (หัวข้อ 4.6) ครึ่งบนของ spectrum จึงเป็นภาพสะท้อนของครึ่งล่าง', '<b>u = 3</b>: the factors are 1, j, −1, −j, giving F(3) = +80j, the conjugate of F(1). A real picture always has F(M − u) = F*(u) (section 4.6), so the upper half of the spectrum mirrors the lower half'), tex: 'F(3) = 100 + 140j - 100 - 60j = 80j = F^*(1)' },
+  { why: t('<b>อ่านผล</b>: แถวนี้คือ 100 + 40 sin(2πx/4) ค่าเฉลี่ย 100 ให้ F(0) = 400 คลื่นแอมพลิจูด 40 ให้ |F| = A·M/2 = 80 ที่ u = 1 และ 3 เพราะเป็น sine (เฟส −90°) F จึงเป็นจินตภาพล้วน ลองเลื่อนเฟส φ: มุมของ F เปลี่ยน แต่ |F| ยังเป็น 80', '<b>Reading the result</b>: the row is 100 + 40 sin(2πx/4). The mean 100 gives F(0) = 400; the wave of amplitude 40 gives |F| = A·M/2 = 80 at u = 1 and 3. Being a sine (phase −90°), its F is purely imaginary. Move the phase φ: the angle of F changes but |F| stays 80'), tex: '|F(1)| = \\frac{A\\,M}{2} = \\frac{40 \\times 4}{2} = 80' }],
+  answer: t('F(0) = <b>400</b>, |F(1)| = <b>80</b> (F(1) = −80j), F(2) = <b>0</b>', 'F(0) = <b>400</b>, |F(1)| = <b>80</b> (F(1) = −80j), F(2) = <b>0</b>') });
+
+/* ================= 2: a grating is a pair of dots ================= */
+const S2 = { u0: 6, v0: 12, A: 40, step: 0 }; let V2 = {};
+const calc2 = () => { const g = D.grating(S2.u0, S2.v0, S2.A), A = D.specAbs(g); V2 = { g, view: IP.roundU8(g), A, spec: IP.specView(A), dots: D.dots(A) }; c2.redraw(); read2(); code2(); };
+const c2 = IPW.stage(el('cv2'), { aspect: w => w >= 460 ? 0.56 : 1.55, maxH: 640, minH: 240, draw: (c, W, H) => { if (!V2.g) return; const CC = C(), side = W >= 460, pad = 22;
+  const bw = side ? (W - 3 * 10) / 2 : W - 20, bh = side ? H - pad - 8 : (H - 2 * pad - 16) / 2;
+  const b1 = { x: 10, y: pad, w: bw, h: bh }, b2 = side ? { x: 20 + bw, y: pad, w: bw, h: bh } : { x: 10, y: 2 * pad + bh + 8, w: bw, h: bh };
+  title(c, t('ภาพ f(x, y)', 'picture f(x, y)'), b1.x, b1.y - 7); title(c, t('|F(u, v)| หลัง fftshift (log)', '|F(u, v)| after fftshift (log)'), b2.x, b2.y - 7);
+  pic(c, V2.view, b1.x, b1.y, b1.w, b1.h); const B = pic(c, V2.spec, b2.x, b2.y, b2.w, b2.h), k = B.k;
+  c.strokeStyle = 'rgba(160,170,185,.55)'; c.setLineDash([4, 4]); c.lineWidth = 1; c.beginPath(); c.moveTo(B.x, B.y + 64.5 * k); c.lineTo(B.x + B.w, B.y + 64.5 * k); c.moveTo(B.x + 64.5 * k, B.y); c.lineTo(B.x + 64.5 * k, B.y + B.h); c.stroke(); c.setLineDash([]);
+  V2.dots.forEach(d => { const x = B.x + (d.c + 0.5) * k, y = B.y + (d.r + 0.5) * k, dc = !d.du && !d.dv; c.strokeStyle = dc ? '#ffffff' : '#ffd166'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, dc ? 7 : 6, 0, 7); c.stroke();
+    if (!dc) { c.font = IPW.mono(10.5); c.fillStyle = '#ffd166'; const lab = `(${d.r}, ${d.c})`, tw = c.measureText(lab).width, pos = d.dv > 0 || (d.dv === 0 && d.du > 0);
+      let lx = pos ? x + 8 : x - 8 - tw, ly = pos ? y + 15 : y - 13; lx = Math.max(B.x + 2, Math.min(B.x + B.w - tw - 2, lx)); ly = Math.max(B.y + 9, Math.min(B.y + B.h - 9, ly));
+      c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lab, lx, ly); } });
+  c.fillStyle = '#aab3c0'; c.font = IPW.font(11, 600); c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText('v →', B.x + B.w - 4, B.y + 65 * k + 3); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('u ↓', B.x + 64 * k + 5, B.y + B.h - 16); } });
+const read2 = () => { const dc = V2.dots.find(d => !d.du && !d.dv), ds = V2.dots.filter(d => d.du || d.dv);
+  el('ro2').innerHTML = `u₀ = <b>${S2.u0}</b>, v₀ = <b>${sgn(S2.v0)}</b>, A = <b>${S2.A}</b> · DC (64, 64): <b>${big(dc.a)}</b><br>` +
+    (ds.length ? ds.map(d => `(${d.r}, ${d.c}): |F| = <b>${big(d.a)}</b>`).join(' · ') : t('ไม่มีจุดอื่นนอกจาก DC (A = 0 หรือ u₀ = v₀ = 0)', 'no dot but DC (A = 0, or u₀ = v₀ = 0)')); };
+const code2 = IPW.code(el('code2'), () => { const ds = V2.dots ? V2.dots.filter(d => d.du || d.dv) : [], d = ds.length ? ds[ds.length - 1] : null;
+  return ['M = N = 128', 'x, y = np.mgrid[0:M, 0:N]                 # x = row, y = column', `f = 128 + ⟦${S2.A}⟧*np.cos(2*np.pi*(⟦${S2.u0}⟧*x/M + ⟦${S2.v0}⟧*y/N))`, 'Fs = np.fft.fftshift(np.fft.fft2(f))',
+    `print(np.argwhere(np.abs(Fs) > 1).tolist())   # ⟦${(V2.dots || []).map(q => `[${q.r}, ${q.c}]`).join(', ')}⟧`, ...(d ? [`print(np.abs(Fs[${d.r}, ${d.c}]))              # ⟦${big(d.a)}⟧`] : [])]; });
+const ctl2 = el('ctl2');
+const su2 = ui.slider(ctl2, { id: 'su2', label: t('u₀ (รอบตาม x)', 'u₀ (cycles along x)'), min: 0, max: 20, step: 1, value: S2.u0, fmt: v => String(v), oninput: v => { S2.u0 = v; calc2(); } });
+const sv2 = ui.slider(ctl2, { id: 'sv2', label: t('v₀ (รอบตาม y)', 'v₀ (cycles along y)'), min: -20, max: 20, step: 1, value: S2.v0, fmt: v => sgn(v), oninput: v => { S2.v0 = v; calc2(); } });
+const sa2 = ui.slider(ctl2, { id: 'sa2', label: t('แอมพลิจูด A', 'amplitude A'), min: 0, max: 100, step: 5, value: S2.A, fmt: v => String(v), oninput: v => { S2.A = v; calc2(); } });
+calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('คอลัมน์ =', 'column ='), ok: x => x === 72, w: 3.6 }, { label: '|F| =', ok: x => Math.abs(x - 409600) < 1, w: 6 }],
+  check: v => v[0] === 8 ? t('8 คือระยะจากจุดกลาง จุดกลางอยู่คอลัมน์ 64 หลัง fftshift', '8 is the distance from the centre, which is column 64 after fftshift') : v[0] === 56 ? t('คอลัมน์ 56 คือจุดซ้าย ถามจุดขวา', 'Column 56 is the left-hand dot; the question asks for the right one') :
+    Math.abs(v[1] - 819200) < 1 ? t('cos แบ่งเป็นสองจุด แต่ละจุดได้ครึ่งหนึ่ง: A/2', 'A cosine splits into two dots, each gets half: A/2') : Math.abs(v[1] - 50) < 1 || Math.abs(v[1] - 25) < 1 ? t('DFT รวมทุกพิกเซล MN = 16,384 ตัว', 'The DFT adds over all MN = 16,384 pixels') : Math.abs(v[1] - 3200) < 1 ? t('รวมทั้งภาพ M × N ไม่ใช่แค่หนึ่งแถว', 'Sum over the whole M × N picture, not one row') : null });
+const put2 = k => { Object.assign(S2, k === 5 ? { u0: 4, v0: 8, A: 50 } : { u0: 0, v0: 8, A: 50 }); su2.set(S2.u0); sv2.set(S2.v0); sa2.set(S2.A); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { Object.assign(S2, { u0: 6, v0: 12, A: 40 }); su2.set(6); sv2.set(12); sa2.set(40); calc2(); } }, steps: [
+  { why: t('<b>ภาพเปลี่ยนตามคอลัมน์ y เท่านั้น</b>: 8 รอบเต็มใน 128 คอลัมน์ และทุกแถวเหมือนกัน (u₀ = 0) ลายคลื่นนี้จึงมีความถี่เฉพาะตามแนว v และจุดทุกจุดอยู่บนแถว u = 0 ซึ่งคือแถว 64 หลัง fftshift', '<b>The picture changes along the columns y only</b>: 8 full cycles in 128 columns, and every row is the same (u₀ = 0). The wave has a frequency along v only, so every dot lies on the row u = 0, which is row 64 after fftshift') },
+  { why: t('<b>cos หนึ่งตัวคือคลื่นเชิงซ้อนสองตัว</b> ที่ความถี่ +8 และ −8 จึงได้จุดคู่ที่ v = ±8 ห่างจากจุดกลางข้างละ 8 คอลัมน์', '<b>One cosine is two complex waves</b>, at frequencies +8 and −8, so the dots sit at v = ±8, eight columns either side of the centre'), tex: '\\cos\\theta = \\tfrac{1}{2}\\left(e^{j\\theta} + e^{-j\\theta}\\right) \\;\\Rightarrow\\; \\text{columns } 64 \\pm 8 = 56,\\ 72' },
+  { why: t('<b>ความสูงของจุด</b>: แต่ละคลื่นเชิงซ้อนมีขนาด A/2 และ DFT รวมทุกพิกเซล MN ตัว', '<b>The height of a dot</b>: each complex wave has size A/2, and the DFT adds over all MN pixels'), tex: '|F(64, 72)| = \\frac{A}{2}\\,MN = 25 \\times 16{,}384 = 409{,}600' },
+  { why: t('<b>จุดกลาง (DC)</b> คือผลรวมของภาพ = ค่าเฉลี่ย × MN แอมพลิจูด A เปลี่ยนเฉพาะจุดคู่ ค่าเฉลี่ยเปลี่ยนเฉพาะจุดกลาง', '<b>The centre dot (DC)</b> is the sum of the picture = mean × MN. The amplitude A changes only the pair; the mean changes only the centre'), tex: 'F(0, 0) = 128 \\times 16{,}384 = 2{,}097{,}152' },
+  { why: t('<b>หมุนลาย</b>: ตั้ง u₀ = 4 แถบเอียง จุดคู่ย้ายไปที่ (68, 72) และ (60, 56) เส้นที่ลากผ่านจุดคู่<b>ตั้งฉากกับแถบ</b>เสมอ ลองเพิ่ม v₀: แถบถี่ขึ้นและจุดเลื่อนห่างจากกลาง (ความถี่สูงอยู่ไกลจากกลาง)', '<b>Turning the stripes</b>: with u₀ = 4 the stripes lean and the pair moves to (68, 72) and (60, 56). The line through the pair is always <b>perpendicular to the stripes</b>. Raise v₀: the stripes get finer and the dots move away from the centre (high frequencies lie far out)') }],
+  answer: t('คอลัมน์ <b>72</b> (อีกจุดที่คอลัมน์ 56) |F| = <b>409,600</b>', 'Column <b>72</b> (the other dot at column 56), |F| = <b>409,600</b>') });
+
+/* ================= 3: from the spectrum back to the picture ================= */
+const S3 = { mode: 'two', own: [], A: 50, step: 0 }; let V3 = {}, L3 = null;
+const calc3 = () => { const P = D.PRESETS[S3.mode];
+  if (P.pic) { const im = P.pic(), A = D.specAbs(im); V3 = { pic: im, spec: IP.specView(A), A, dots: null, row: D.onCentreRow(im) }; }
+  else { const dots = S3.mode === 'dots' ? S3.own : P.dots, R = D.fromDots(dots), A = IP.cabs(R.Z); V3 = { pic: IP.roundU8(R.img), spec: IP.specView(A), A, dots }; }
+  c3.redraw(); read3(); code3(); };
+const c3 = IPW.stage(el('cv3'), { aspect: w => w >= 460 ? 0.56 : 1.55, maxH: 640, minH: 240, draw: (c, W, H) => { if (!V3.pic) return; const side = W >= 460, pad = 22;
+  const bw = side ? (W - 3 * 10) / 2 : W - 20, bh = side ? H - pad - 8 : (H - 2 * pad - 16) / 2;
+  const b1 = { x: 10, y: pad, w: bw, h: bh }, b2 = side ? { x: 20 + bw, y: pad, w: bw, h: bh } : { x: 10, y: 2 * pad + bh + 8, w: bw, h: bh };
+  title(c, t('spectrum (คลิกเพื่อวางจุด)', 'spectrum (click to place dots)'), b1.x, b1.y - 7); title(c, V3.dots ? t('ภาพจาก np.fft.ifft2', 'picture from np.fft.ifft2') : t('ภาพ', 'picture'), b2.x, b2.y - 7);
+  const B = pic(c, V3.spec, b1.x, b1.y, b1.w, b1.h), k = B.k; pic(c, V3.pic, b2.x, b2.y, b2.w, b2.h); L3 = B;
+  c.strokeStyle = 'rgba(160,170,185,.45)'; c.setLineDash([4, 4]); c.lineWidth = 1; c.beginPath(); c.moveTo(B.x, B.y + 64.5 * k); c.lineTo(B.x + B.w, B.y + 64.5 * k); c.moveTo(B.x + 64.5 * k, B.y); c.lineTo(B.x + 64.5 * k, B.y + B.h); c.stroke(); c.setLineDash([]);
+  if (V3.dots) V3.dots.forEach(d => [[d.du, d.dv], [-d.du, -d.dv]].forEach(([a, b]) => { c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.beginPath(); c.arc(B.x + (64 + b + 0.5) * k, B.y + (64 + a + 0.5) * k, 6, 0, 7); c.stroke(); })); } });
+el('cv3').addEventListener('click', e => { if (!L3) return; const r = el('cv3').getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+  if (px < L3.x || py < L3.y || px > L3.x + L3.w || py > L3.y + L3.h) return; const du = Math.floor((py - L3.y) / L3.k) - 64, dv = Math.floor((px - L3.x) / L3.k) - 64;
+  if (!du && !dv) return; if (S3.mode !== 'dots') { S3.mode = 'dots'; rp3.set('p3-dots'); }
+  S3.own = S3.own.filter(d => !((d.du === du && d.dv === dv) || (d.du === -du && d.dv === -dv))); S3.own.push({ du, dv, A: S3.A }); if (S3.own.length > 6) S3.own.shift(); calc3(); });
+const read3 = () => { if (V3.dots) { el('ro3').innerHTML = V3.dots.length ? `${t('จุดคู่', 'dot pairs')}: ` + V3.dots.map(d => `<b>±(${sgn(d.du)}, ${sgn(d.dv)}), A ${d.A}</b>`).join(' · ') + ` · ${t('ภาพคือผลรวมของลายคลื่นทุกคู่', 'the picture is the sum of the gratings of all pairs')}` : t('ยังไม่มีจุด: ภาพเรียบค่า 128 (มีแต่ DC) คลิกบน spectrum เพื่อวางจุดคู่', 'no dots yet: a flat 128 (DC only). Click on the spectrum to place a pair'); return; }
+  el('ro3').innerHTML = `${t('กำลัง (|F|², ไม่นับ DC) บนแถวกลาง u = 0', 'power (|F|², DC left out) on the centre row u = 0')}: <b>${V3.row.toFixed(1)} %</b>`; };
+const code3 = IPW.code(el('code3'), () => !V3.pic ? [] : V3.dots ? ['M = N = 128', 'Fs = np.zeros((M, N), complex)', 'Fs[64, 64] = 128 * M * N                  # DC: a mean of 128',
+  ...V3.dots.flatMap(d => [`Fs[${64 + d.du}, ${64 + d.dv}] = Fs[${64 - d.du}, ${64 - d.dv}] = ⟦${d.A}⟧ * M * N / 2`]), 'f = np.real(np.fft.ifft2(np.fft.ifftshift(Fs)))   # back to a picture'] :
+  [`f = cv.imread('${S3.mode}.png', cv.IMREAD_GRAYSCALE)`, 'A = np.abs(np.fft.fftshift(np.fft.fft2(f)))', 'A[64, 64] = 0                              # leave DC out', `print(100 * (A[64, :]**2).sum() / (A**2).sum())   # ⟦${V3.row.toFixed(1)}⟧ % on the row u = 0`]);
+const ctl3 = el('ctl3');
+const rp3 = ui.radio(ctl3, Object.entries(D.PRESETS).map(([k, p]) => ({ id: 'p3-' + k, label: t(p.th, p.en), on: k === S3.mode })), id => { S3.mode = id.slice(3); calc3(); });
+ui.slider(ctl3, { id: 'sa3', label: t('แอมพลิจูดของจุดที่วางใหม่', 'amplitude of new dots'), min: 10, max: 100, step: 10, value: S3.A, fmt: v => String(v), oninput: v => { S3.A = v; } });
+ui.buttons(ctl3, [{ id: 'p3-clear', label: t('ลบจุดที่วางเอง', 'Clear your dots'), onclick: () => { S3.own = []; S3.mode = 'dots'; rp3.set('p3-dots'); calc3(); } }]);
+wrapCols(ctl3); calc3();
+const EX3 = [t('ถูก: ทุกคลื่นในบาร์โค้ดมี u = 0 จุดทั้งหมดจึงเรียงบนแถวกลาง', 'Right: every wave in a barcode has u = 0, so all the dots line up on the centre row'), t('เส้นแนวตั้งเป็นของแท่งแนวนอน: เส้นของจุดตั้งฉากกับแท่ง', 'A vertical line belongs to horizontal bars: the line of dots is perpendicular to the bars'), t('วงแหวนเกิดจากลวดลายที่มีทุกทิศเท่ากัน เช่น วงกลม ไม่ใช่แท่งที่ไปทางเดียว', 'A ring comes from a pattern the same in every direction, such as a circle, not from bars that run one way')];
+LS.choose(el('ask3'), { options: [t('เส้นจุดแนวนอนผ่านจุดกลาง', 'a horizontal line of dots through the centre'), t('เส้นจุดแนวตั้งผ่านจุดกลาง', 'a vertical line of dots through the centre'), t('วงแหวนรอบจุดกลาง', 'a ring around the centre')], answer: 0,
+  onPick: i => { el('ask3').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX3[i]); } });
+const put3 = k => { S3.mode = ['bar', 'hbar', 'diag', 'board', 'dots'][k - 1]; if (k === 5) S3.own = [{ du: 0, dv: 20, A: 50 }, { du: 3, dv: 3, A: 50 }]; rp3.set('p3-' + S3.mode); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.mode = 'two'; S3.own = []; rp3.set('p3-two'); calc3(); } }, steps: [
+  { why: t('<b>บาร์โค้ด</b>: ความสว่างเปลี่ยนจากคอลัมน์หนึ่งไปอีกคอลัมน์ แต่เหมือนกันทุกแถว เหมือนข้อ 2 ที่ u₀ = 0 ทุกคลื่นในภาพจึงอยู่บนแถว u = 0: spectrum เป็น<b>เส้นจุดแนวนอน</b>ผ่านจุดกลาง (กำลังทั้งหมด 100 % นอก DC อยู่บนแถวนี้) แท่งที่กว้างต่างกันคือคลื่นหลายความถี่ v รวมกัน', '<b>The barcode</b>: brightness changes from column to column but is the same on every row, as in problem 2 with u₀ = 0. Every wave in it lies on the row u = 0: the spectrum is a <b>horizontal line of dots</b> through the centre (100 % of the power outside DC is on that row). Bars of different widths are many frequencies v added together') },
+  { why: t('<b>แท่งแนวนอน</b> (บาร์โค้ดหมุน 90°): spectrum หมุนตามเป็นเส้นแนวตั้ง กำลังบนแถวกลางเหลือ 0 % เส้นของจุด<b>ตั้งฉากกับแท่ง</b>เสมอ', '<b>Horizontal bars</b> (the barcode turned 90°): the spectrum turns with it into a vertical line, and 0 % of the power is left on the centre row. The line of dots is always <b>perpendicular to the bars</b>') },
+  { why: t('<b>ลายเฉียง</b>: จุดคู่ที่ ±(6, 6) อยู่บนเส้นทแยงที่ตั้งฉากกับแถบเฉียง', '<b>A diagonal grating</b>: the pair at ±(6, 6) lies on the diagonal perpendicular to the slanted stripes') },
+  { why: t('<b>แผงวงจร</b>: ชิป ลายทองแดง และตัวหนังสือมีขอบแนวตั้งและแนวนอนเป็นส่วนใหญ่ spectrum จึงเป็น<b>กากบาท</b>สว่าง ขอบของภาพที่ตัดมาก็เพิ่มกากบาทด้วย เพราะ DFT มองภาพเป็นคาบ ขอบขวาที่ต่อกับขอบซ้ายจึงเป็นขอบอีกเส้นหนึ่ง', '<b>The circuit board</b>: chips, copper traces and text have mostly vertical and horizontal edges, so the spectrum is a bright <b>cross</b>. The cut edges of the piece add to the cross as well: the DFT treats the picture as repeating, so the jump from the right edge back to the left edge is one more edge') },
+  { why: t('<b>วางจุดเอง</b>: จุดที่ (0, ±20) ไกลจากกลางให้แถบแนวตั้งถี่ จุดที่ ±(3, 3) ใกล้กลางให้แถบเฉียงกว้าง ภาพคือผลรวมของลายคลื่นทุกคู่ นี่คือ DFT ย้อนกลับ: ภาพทุกภาพสร้างได้จากการบวกลายคลื่น ลองคลิกเพิ่มจุดเอง', '<b>Your own dots</b>: the pair at (0, ±20), far from the centre, gives fine vertical stripes; the pair at ±(3, 3), near the centre, gives wide diagonal ones. The picture is the sum of the gratings of every pair: that is the inverse DFT, and any picture can be built by adding waves. Click to add more dots') }],
+  answer: t('<b>เส้นจุดแนวนอนผ่านจุดกลาง</b> (ตั้งฉากกับแท่งแนวตั้ง)', '<b>A horizontal line of dots through the centre</b> (perpendicular to the vertical bars)') });
+
+/* ================= the program, block by block ================= */
+const mark = (im, pk) => { const o = IP.rgb(im.w, im.h); for (let i = 0; i < im.w * im.h; i++) o.d[3 * i] = o.d[3 * i + 1] = o.d[3 * i + 2] = im.d[i];
+  pk.forEach(p => { for (let a = 0; a < 360; a += 3) for (const rr of [7, 8]) { const x = Math.round(p.c + rr * Math.cos(a * Math.PI / 180)), y = Math.round(p.r + rr * Math.sin(a * Math.PI / 180)); if (x < 0 || y < 0 || x >= im.w || y >= im.h) continue; const i = y * im.w + x; o.d[3 * i] = 255; o.d[3 * i + 1] = 70; o.d[3 * i + 2] = 70; } }); return o; };
+IPW.prog(el('prog1'), { file: 'board.png', input: () => IP.synth.board(), start: 3, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'M, N = img.shape                 # rows, columns', 'print(M, N, img.mean())'],
+    run: p => ({ img: p.img }), out: s => [`${s.img.h} ${s.img.w} ${IP.describe(s.img).mean.toFixed(2)}`],
+    does: ['อ่านภาพเป็นภาพเทา M แถว N คอลัมน์ ค่าเฉลี่ยของภาพจะกลับมาเป็น F(0, 0)/MN ในบล็อก 3', 'Reads the picture in gray, M rows by N columns. Its mean comes back as F(0, 0)/MN in block 3'],
+    change: () => ['ยังไม่เปลี่ยน: ภาพตั้งต้น', 'No change yet: the input picture'], use: ['ใช้ภาพเทาเสมอเมื่อหา DFT (ภาพสีให้ทำทีละช่อง)', 'Always take the DFT of a gray picture (for colour, one channel at a time)'] },
+  { t: ['เติมลายรบกวนเป็นคาบ', 'Add a periodic interference'], params: [{ k: 'A', label: ['แอมพลิจูด A', 'amplitude A'], min: 0, max: 40, step: 5, v: D.PROG.A }, { k: 'u0', label: ['u₀ (รอบตามแถว)', 'u₀ (cycles down)'], min: 0, max: 40, step: 2, v: D.PROG.u0 }, { k: 'v0', label: ['v₀ (รอบตามคอลัมน์)', 'v₀ (cycles across)'], min: -60, max: 60, step: 2, v: D.PROG.v0, fmt: v => sgn(v) }],
+    code: P => ['x, y = np.mgrid[0:M, 0:N]                  # x = row, y = column', `f = img + ⟦${P.A}⟧*np.cos(2*np.pi*(⟦${P.u0}⟧*x/M + ⟦${P.v0}⟧*y/N))   # float64`],
+    run: (p, P) => { const f = D.interfere(p.img, P.A, P.u0, P.v0); return { img: IP.roundU8(f), f }; },
+    does: ['บวกลายคลื่นจาง ๆ เข้ากับทุกพิกเซล (แบบสัญญาณรบกวนที่มีคาบในภาพจากกล้องจริง) ผลเป็น float64 ไม่ปัดเศษ', 'Adds a faint grating to every pixel (like the periodic noise of real camera pictures). The result is float64, not rounded'],
+    change: (s, p, P) => [P.A ? `แถบเฉียงจาง ๆ ทับทั้งภาพ: ${P.u0} รอบตามแนวตั้งและ ${Math.abs(P.v0)} รอบตามแนวนอน ค่าเบี่ยงเบนมาตรฐานเพิ่มจาก ${IP.describe(p.img).std.toFixed(1)} เป็น ${IP.describe(s.img).std.toFixed(1)}` : 'A = 0: ไม่มีลายรบกวน', P.A ? `Faint slanted stripes over the whole picture: ${P.u0} cycles down and ${Math.abs(P.v0)} across; the standard deviation rises from ${IP.describe(p.img).std.toFixed(1)} to ${IP.describe(s.img).std.toFixed(1)}` : 'A = 0: no interference'],
+    use: ['ลายรบกวนแบบนี้เกิดจากไฟ AC กะพริบ การสั่น หรือสัญญาณรบกวนในสาย ในโดเมนพื้นที่แยกยาก แต่ในโดเมนความถี่เป็นจุดคู่ชัดเจน', 'Such stripes come from flickering AC lights, vibration or noise on a cable. Hard to separate in the spatial domain, they are a clear pair of dots in the frequency domain'] },
+  { t: ['DFT สองมิติ', 'The 2-D DFT'],
+    code: () => ['F = np.fft.fft2(f)                 # complex128, M × N', 'print(F.shape, F.dtype)', 'print(F[0, 0].real, f.sum())      # DC = the sum of the pixels'],
+    run: p => { const Z = IP.fft2(p.f), view = IP.specView(Z); return { img: view, f: p.f, Z, view }; }, show: s => s.view, plain: true,
+    out: s => { let sum = 0; s.f.f.forEach(v => { sum += v; }); return [`(${s.f.h}, ${s.f.w}) complex128`, `${s.Z.re[0].toFixed(1)} ${sum.toFixed(1)}`]; },
+    nums: s => [{ k: ['F(0, 0) (DC)', 'F(0, 0) (DC)'], a: null, b: s.Z.re[0], f: 0 }],
+    does: ['<code>np.fft.fft2</code> คำนวณ DFT สองมิติ (Gonzalez สมการ 4-67) ได้อาร์เรย์จำนวนเชิงซ้อนขนาดเท่าภาพ F[0, 0] คือผลรวมของทุกพิกเซล ภาพทางขวาคือ log|F| ก่อนเลื่อน', '<code>np.fft.fft2</code> computes the 2-D DFT (Gonzalez eq. 4-67): a complex array the size of the picture. F[0, 0] is the sum of all the pixels. The picture on the right is log|F| before shifting'],
+    change: () => ['ไม่ใช่ภาพอีกต่อไปแต่เป็น spectrum: ส่วนที่สว่างอยู่ที่<b>สี่มุม</b> เพราะความถี่ต่ำ (รวม DC) อยู่ที่ดัชนี 0 และวนรอบไปมุมอื่น', 'No longer a picture but a spectrum: the bright parts sit in the <b>four corners</b>, because the low frequencies (DC among them) are at index 0 and wrap round to the other corners'],
+    use: ['ใช้ <code>cv.dft(np.float32(f), flags=cv.DFT_COMPLEX_OUTPUT)</code> ได้ผลเดียวกันในสองช่อง (จริง, จินตภาพ) NumPy เขียนง่ายกว่า', '<code>cv.dft(np.float32(f), flags=cv.DFT_COMPLEX_OUTPUT)</code> gives the same numbers in two channels (real, imaginary); NumPy is simpler to write'] },
+  { t: ['ย้ายจุดกลางด้วย fftshift', 'Centre it with fftshift'],
+    code: () => ['Fs = np.fft.fftshift(F)            # F(0, 0) moves to (M//2, N//2)', 'print(np.unravel_index(np.argmax(np.abs(Fs)), Fs.shape))'],
+    run: p => { const Zs = IP.fftshift(p.Z), view = IP.specView(Zs); return { img: view, Zs, view }; }, show: s => s.view, plain: true,
+    out: s => { const A = IP.cabs(s.Zs); let m = 0, at = 0; A.f.forEach((v, i) => { if (v > m) { m = v; at = i; } }); return [`(${Math.floor(at / s.Zs.w)}, ${at % s.Zs.w})`]; },
+    does: ['<code>np.fft.fftshift</code> สลับครึ่งบนกับล่างและซ้ายกับขวา จุด F(0, 0) ไปอยู่กลางภาพที่ (M/2, N/2) ความถี่ต่ำอยู่ตรงกลาง ความถี่สูงอยู่รอบนอก (Gonzalez วาด spectrum แบบนี้เสมอ)', '<code>np.fft.fftshift</code> swaps the top and bottom halves and the left and right halves, so F(0, 0) moves to the middle at (M/2, N/2): low frequencies in the middle, high ones round the outside (how Gonzalez always draws a spectrum)'],
+    change: () => ['สี่มุมรวมกันเป็นจุดสว่างกลางภาพ เห็นกากบาทจากขอบแนวตั้งและแนวนอนของแผงวงจร และจุดคู่ของลายรบกวน', 'The four corners join into one bright centre; the cross from the board\'s vertical and horizontal edges shows, and so does the pair of dots of the interference'],
+    use: ['ก่อนกรองในโดเมนความถี่ (หน้า 8.3) ต้อง fftshift ให้ตัวกรอง H อยู่ตรงกลางด้วย และใช้ <code>np.fft.ifftshift</code> ย้ายกลับก่อนแปลงกลับ', 'Before filtering in the frequency domain (page 8.3), shift so that the filter H sits in the middle too, and move back with <code>np.fft.ifftshift</code> before transforming back'] },
+  { t: ['แสดง spectrum แบบ log', 'Show the spectrum on a log scale'], params: [{ k: 'sc', label: ['การแสดงผล', 'display'], choices: [['log', 'log: c·log(1 + |F|)', 'log: c·log(1 + |F|)'], ['lin', 'เส้นตรง: |F|', 'linear: |F|']], v: 'log' }],
+    code: P => ['A = np.abs(Fs)', P.sc === 'log' ? 'view = np.round(255 * np.log1p(A) / np.log1p(A).max()).astype(np.uint8)' : 'view = np.round(255 * A / A.max()).astype(np.uint8)   # linear: almost all black', 'print((view > 20).mean() * 100)   # % of visible points'],
+    run: (p, P) => { const A = IP.cabs(p.Zs), view = IP.specView(A, P.sc === 'lin'); return { img: view, A, Zs: p.Zs, view }; }, show: s => s.view, plain: true,
+    out: s => [`${(100 * s.view.d.filter(v => v > 20).length / s.view.d.length).toFixed(2)}`], nums: s => [{ k: ['จุดที่สว่างกว่า 20 (%)', 'points brighter than 20 (%)'], a: null, b: 100 * s.view.d.filter(v => v > 20).length / s.view.d.length, f: 2 }],
+    does: ['|F| มีช่วงกว้างมาก (DC ราว 6.6 ล้าน ส่วนใหญ่ไม่ถึงพัน) แสดงตรง ๆ จะดำเกือบทั้งภาพ จึงใช้ s = c·log(1 + |F|) (Gonzalez สมการ 3-4) โดย c ทำให้ค่าสูงสุดเป็น 255', '|F| spans a huge range (DC about 6.6 million, most values below a thousand), so shown as it is the picture is almost all black. Hence s = c·log(1 + |F|) (Gonzalez eq. 3-4), with c making the largest value 255'],
+    change: (s, p, P) => [P.sc === 'log' ? 'log ยกค่าเล็กขึ้นมาให้เห็นโครงสร้างทั้งหมดของ spectrum' : 'แบบเส้นตรงเห็นแค่จุด DC ตรงกลาง ส่วนอื่นมืดเกือบหมด', P.sc === 'log' ? 'The log lifts the small values so the whole structure of the spectrum shows' : 'On a linear scale only the DC dot in the middle shows; the rest is nearly black'],
+    use: ['ใช้ log ทุกครั้งที่ดู spectrum แต่คำนวณ (กรอง) กับ F ตัวจริง ไม่ใช่ภาพ log', 'Always look at a spectrum through a log, but compute (filter) with the real F, not with the log picture'] },
+  { t: ['หาจุดคู่ของลายรบกวน', 'Find the pair of dots of the interference'], params: [{ k: 'r0', label: ['รัศมีที่ซ่อน (รอบ DC)', 'radius hidden (round DC)'], min: 2, max: 20, step: 1, v: D.PROG.r0 }],
+    code: P => ['cy, cx = M // 2, N // 2', 'yy, xx = np.mgrid[0:M, 0:N]', `A2 = A.copy(); A2[np.hypot(yy - cy, xx - cx) <= ⟦${P.r0}⟧] = 0   # hide DC and the lowest frequencies`, 'for i in np.argsort(A2.ravel())[-2:]:', '    u, v = np.unravel_index(i, A2.shape)', '    print(u - cy, v - cx, round(A2[u, v]))'],
+    run: (p, P) => { const pk = D.peaks(p.A, P.r0), view = mark(IP.specView(p.A), pk); return { img: view, pk, view }; }, show: s => s.view, plain: true,
+    out: s => s.pk.slice().sort((a, b) => a.du - b.du || a.dv - b.dv).map(q => `${q.du} ${q.dv} ${Math.round(q.a)}`),
+    does: ['ซ่อนบริเวณรอบ DC (ความถี่ต่ำของภาพเองมีค่าสูง) แล้วหาสองค่าที่ใหญ่ที่สุดด้วย <code>np.argsort</code> และ <code>np.unravel_index</code> ได้ตำแหน่ง (u, v) ของจุดคู่เทียบกับจุดกลาง', 'Hides the area round DC (the picture\'s own low frequencies are large), then finds the two largest values with <code>np.argsort</code> and <code>np.unravel_index</code>: the (u, v) of the pair relative to the centre'],
+    change: (s) => { const q = s.pk[0]; return [`วงแดงล้อมสองจุดที่ (${s.pk.map(z => `${z.du}, ${z.dv}`).join(') และ (')}) |F| ≈ ${Math.round(q.a).toLocaleString('en-US')} ถ้าลายรบกวนมีจริง จะตรงกับ ±(u₀, v₀) ที่ตั้งในบล็อก 2 และสูงราว A·MN/2`, `Red rings mark the two points at (${s.pk.map(z => `${z.du}, ${z.dv}`).join(') and (')}), |F| ≈ ${Math.round(q.a).toLocaleString('en-US')}. With the interference present they match ±(u₀, v₀) of block 2 and stand about A·MN/2 high`]; },
+    use: ['ตำแหน่งนี้คือที่ที่ notch filter ในบทที่ 9 จะกดให้เป็นศูนย์เพื่อลบลายรบกวน ถ้า A เล็กมากหรือรัศมีเล็กเกินไป จุดที่พบอาจเป็นของภาพเอง (เช่น (0, ±6))', 'These are the points a notch filter in chapter 9 sets to zero to remove the stripes. If A is very small or the radius too small, the points found may be the picture\'s own (such as (0, ±6))'] },
+  { t: ['แปลงกลับด้วย ifft2', 'Back with ifft2'],
+    code: () => ['g = np.real(np.fft.ifft2(F))', 'print(np.abs(g - f).max())         # ≈ 1e-13: nothing lost', 'out = np.uint8(np.clip(np.round(g), 0, 255))'],
+    run: (p, P, S) => { const g = IP.creal(IP.ifft2(S[3].Z)); let e = 0; g.f.forEach((v, i) => { e = Math.max(e, Math.abs(v - S[2].f.f[i])); }); return { img: IP.roundU8(g), e }; },
+    out: s => [`≈ ${s.e.toExponential(1)}`], nums: s => [{ k: ['ผิดพลาดสูงสุด', 'largest error'], a: null, b: s.e, f: 15 }], plain: true,
+    does: ['<code>np.fft.ifft2</code> คือ DFT ย้อนกลับ (Gonzalez สมการ 4-68 หารด้วย MN) ได้ภาพเดิมกลับมา ส่วนจินตภาพเหลือแค่ค่าเศษเล็กมาก จึงเก็บแค่ <code>np.real</code> แล้วปัดเป็น uint8', '<code>np.fft.ifft2</code> is the inverse DFT (Gonzalez eq. 4-68, divided by MN): the picture comes back. The imaginary part is only tiny rounding, so keep <code>np.real</code> and round to uint8'],
+    change: () => ['ภาพเหมือนบล็อก 2 ทุกพิกเซล ความผิดพลาดระดับ 10⁻¹³ มาจากการปัดเศษของเลขทศนิยมเท่านั้น', 'The picture equals block 2 in every pixel; the 10⁻¹³ error is floating-point rounding only'],
+    use: ['การกรองในหน้า 8.3–8.4 คือแก้ F ระหว่างบล็อก 4 กับบล็อกนี้ (คูณด้วย H) แล้วแปลงกลับ', 'Filtering on pages 8.3–8.4 changes F between block 4 and this block (multiplying by H), then transforms back'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(11, 3.8))', "plt.subplot(1, 2, 1); plt.imshow(out, cmap='gray', vmin=0, vmax=255); plt.title('f'); plt.axis('off')", "plt.subplot(1, 2, 2); plt.imshow(view, cmap='gray'); plt.title('log |F| (shifted)'); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[2].img, S[5].view], 10) }), plain: true,
+    does: ['วางภาพกับ spectrum ไว้ข้างกัน ภาพที่มีลายรบกวนกับจุดคู่ที่เป็นสาเหตุ', 'Puts the picture and its spectrum side by side: the stripes and the pair of dots behind them'],
+    change: () => ['ภาพที่มีลายรบกวน (ซ้าย) และ spectrum แบบ log ที่เห็นจุดคู่ชัดเจน (ขวา)', 'The picture with the stripes (left) and the log spectrum in which the pair of dots stands out (right)'],
+    use: ['ลองตั้ง A ในบล็อก 2 เป็น 5: ในภาพแทบมองไม่เห็นลาย แต่ใน spectrum ยังเห็นจุดคู่ นี่คือเหตุที่ใช้ spectrum ตรวจปัญหาแบบนี้', 'Set A in block 2 to 5: the stripes are hard to see in the picture, yet the pair still shows in the spectrum. That is why spectra are used to find this kind of fault'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

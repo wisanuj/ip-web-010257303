@@ -410,6 +410,96 @@ IP.Canny = (im, low, high, ksize = 3, L2 = false) => { if (low > high) [low, hig
     for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const yy = y + j, xx = x + k; if (yy < 0 || xx < 0 || yy >= H || xx >= W) continue; const q = yy * W + xx; if (map[q] === 1) { map[q] = 2; stack.push(q); } } }
   const edges = IP.img(W, H); for (let i = 0; i < W * H; i++) if (map[i] === 2) edges.d[i] = 255;
   return { edges, dx, dy, mag, nms, strong, weak }; };
+/* ---------- chapter 8: the discrete Fourier transform and filtering in the frequency domain ----------
+   The DFT is computed exactly as np.fft does (any length, float64, no scaling forward, 1/N backward), so a page's numbers are the
+   numbers students get from NumPy. Lengths whose factors are 2, 3, 4, 5, 7, 11, 13 use a mixed-radix Cooley–Tukey FFT (kissfft's
+   recursive scheme); a length with a larger prime factor goes through Bluestein's chirp-z algorithm on a power of two.
+   Complex pictures are { w, h, re, im } (Float64Array, row by row). Gonzalez writes F(u, v) with u down the rows, as NumPy's F[u, v]. */
+IP.cimg = (w, h, re, im) => ({ w, h, re: re || new Float64Array(w * h), im: im || new Float64Array(w * h) });
+const PLANS = new Map();
+const planOf = N => { let pl = PLANS.get(N); if (pl) return pl; const fac = []; let n = N, big = 1;
+  for (const r of [4, 2, 3, 5, 7, 11, 13]) while (n % r === 0) { fac.push(r); n /= r; } if (n > 1) big = n;
+  pl = { N, tR: new Float64Array(N), tI: new Float64Array(N) }; for (let j = 0; j < N; j++) { const a = -2 * Math.PI * j / N; pl.tR[j] = Math.cos(a); pl.tI[j] = Math.sin(a); }
+  if (big > 1 || N === 1) { pl.blue = N > 1; }
+  if (!pl.blue) { pl.F = []; let m = N; fac.forEach(p => { m /= p; pl.F.push(p, m); }); const mp = Math.max(...fac, 2); pl.sR = new Float64Array(mp); pl.sI = new Float64Array(mp); }
+  else { let M = 1; while (M < 2 * N - 1) M *= 2; pl.M = M; pl.wR = new Float64Array(N); pl.wI = new Float64Array(N); const bR = new Float64Array(M), bI = new Float64Array(M);
+    for (let k = 0; k < N; k++) { const q = (k * k) % (2 * N), a = -Math.PI * q / N; pl.wR[k] = Math.cos(a); pl.wI[k] = Math.sin(a); }
+    for (let k = 0; k < N; k++) { bR[k] = pl.wR[k]; bI[k] = -pl.wI[k]; if (k) { bR[M - k] = pl.wR[k]; bI[M - k] = -pl.wI[k]; } }
+    fft1(bR, bI); pl.bR = bR; pl.bI = bI; pl.aR = new Float64Array(M); pl.aI = new Float64Array(M); }
+  PLANS.set(N, pl); return pl; };
+/* kissfft's recursion: split into p interleaved sub-sequences of length m, transform each, then one generic radix-p butterfly */
+const work = (oR, oI, o, iR, iI, i0, fs, F, k, pl) => { const p = F[k], m = F[k + 1];
+  if (m === 1) for (let j = 0, a = i0; j < p; j++, a += fs) { oR[o + j] = iR[a]; oI[o + j] = iI[a]; }
+  else for (let j = 0; j < p; j++) work(oR, oI, o + j * m, iR, iI, i0 + j * fs, fs * p, F, k + 2, pl);
+  const N = pl.N, tR = pl.tR, tI = pl.tI, sR = pl.sR, sI = pl.sI;
+  for (let u = 0; u < m; u++) { for (let q = 0, kk = u; q < p; q++, kk += m) { sR[q] = oR[o + kk]; sI[q] = oI[o + kk]; }
+    for (let q1 = 0, kk = u; q1 < p; q1++, kk += m) { let tw = 0, aR = sR[0], aI = sI[0];
+      for (let q = 1; q < p; q++) { tw += fs * kk; tw %= N; const c = tR[tw], s = tI[tw]; aR += sR[q] * c - sI[q] * s; aI += sR[q] * s + sI[q] * c; }
+      oR[o + kk] = aR; oI[o + kk] = aI; } } };
+/* one forward DFT in place: X[k] = Σ x[n]·e^(−j2πkn/N) */
+const fft1 = (re, im) => { const N = re.length; if (N < 2) return; const pl = planOf(N);
+  if (!pl.blue) { const iR = Float64Array.from(re), iI = Float64Array.from(im); work(re, im, 0, iR, iI, 0, 1, pl.F, 0, pl); return; }
+  const { M, wR, wI, aR, aI, bR, bI } = pl; aR.fill(0); aI.fill(0);
+  for (let k = 0; k < N; k++) { aR[k] = re[k] * wR[k] - im[k] * wI[k]; aI[k] = re[k] * wI[k] + im[k] * wR[k]; }
+  fft1(aR, aI); for (let k = 0; k < M; k++) { const r = aR[k] * bR[k] - aI[k] * bI[k], i = aR[k] * bI[k] + aI[k] * bR[k]; aR[k] = r; aI[k] = -i; }
+  fft1(aR, aI); for (let k = 0; k < N; k++) { const r = aR[k] / M, i = -aI[k] / M; re[k] = r * wR[k] - i * wI[k]; im[k] = r * wI[k] + i * wR[k]; } };
+/* np.fft.fft(x) / np.fft.ifft(X) on arrays (copies; ifft divides by N) */
+IP.fft = (re, im) => { const R = Float64Array.from(re), I = im ? Float64Array.from(im) : new Float64Array(re.length); fft1(R, I); return { re: R, im: I }; };
+IP.ifft = (re, im) => { const N = re.length, R = Float64Array.from(re), I = Float64Array.from(im, v => -v); fft1(R, I); for (let k = 0; k < N; k++) { R[k] /= N; I[k] = -I[k] / N; } return { re: R, im: I }; };
+/* the 2-D DFT of a picture (gray, float or complex), zero-padded at the bottom and right to P rows × Q columns: np.fft.fft2(f, s=(P, Q)) */
+IP.fft2 = (src, P, Q, inv = false) => { P = P || src.h; Q = Q || src.w; const Z = IP.cimg(Q, P), W = src.w;
+  for (let y = 0; y < Math.min(P, src.h); y++) for (let x = 0; x < Math.min(Q, W); x++) { const i = y * W + x, o = y * Q + x;
+    Z.re[o] = src.re ? src.re[i] : src.f ? src.f[i] : src.d[i]; Z.im[o] = src.im ? (inv ? -src.im[i] : src.im[i]) : 0; }
+  const rR = new Float64Array(Q), rI = new Float64Array(Q); for (let y = 0; y < P; y++) { const o = y * Q; rR.set(Z.re.subarray(o, o + Q)); rI.set(Z.im.subarray(o, o + Q)); fft1(rR, rI); Z.re.set(rR, o); Z.im.set(rI, o); }
+  const cR = new Float64Array(P), cI = new Float64Array(P); for (let x = 0; x < Q; x++) { for (let y = 0; y < P; y++) { cR[y] = Z.re[y * Q + x]; cI[y] = Z.im[y * Q + x]; } fft1(cR, cI); for (let y = 0; y < P; y++) { Z.re[y * Q + x] = cR[y]; Z.im[y * Q + x] = cI[y]; } }
+  if (inv) { const n = P * Q; for (let i = 0; i < n; i++) { Z.re[i] /= n; Z.im[i] = -Z.im[i] / n; } } return Z; };
+/* np.fft.ifft2(Z) */
+IP.ifft2 = Z => IP.fft2(Z, Z.h, Z.w, true);
+/* np.roll on both axes; fftshift moves F(0, 0) to (⌊P/2⌋, ⌊Q/2⌋), ifftshift moves it back (they differ only for odd sizes) */
+IP.roll = (Z, dy, dx) => { const { w, h } = Z, isC = !!Z.re, o = isC ? IP.cimg(w, h) : IP.fimg(w, h), A = isC ? Z.re : Z.f, B = isC ? o.re : o.f;
+  for (let y = 0; y < h; y++) { const yy = (((y + dy) % h) + h) % h; for (let x = 0; x < w; x++) { const xx = (((x + dx) % w) + w) % w; B[yy * w + xx] = A[y * w + x]; if (isC) o.im[yy * w + xx] = Z.im[y * w + x]; } } return o; };
+IP.fftshift = Z => IP.roll(Z, Z.h >> 1, Z.w >> 1);
+IP.ifftshift = Z => IP.roll(Z, -(Z.h >> 1), -(Z.w >> 1));
+/* spectrum and phase: np.abs(F), np.angle(F) (radians, −π … π) as float pictures; the real part np.real(z) */
+IP.cabs = Z => IP.fimg(Z.w, Z.h, Float64Array.from(Z.re, (r, i) => Math.hypot(r, Z.im[i])));
+IP.cangle = Z => IP.fimg(Z.w, Z.h, Float64Array.from(Z.re, (r, i) => Math.atan2(Z.im[i], r)));
+IP.creal = Z => IP.fimg(Z.w, Z.h, Float64Array.from(Z.re));
+/* magnitude of one and phase of another: |A|·e^(j·∠B) (np.abs(A) * np.exp(1j * np.angle(B))) */
+IP.polar = (mag, ph) => { const o = IP.cimg(mag.w, mag.h); for (let i = 0; i < mag.f.length; i++) { o.re[i] = mag.f[i] * Math.cos(ph.f[i]); o.im[i] = mag.f[i] * Math.sin(ph.f[i]); } return o; };
+/* what the page shows of a spectrum: s = c·log(1 + |F|) with c = 255 / log(1 + max|F|) (Gonzalez eq. 3-4), rounded:
+   np.round(255 * np.log1p(A) / np.log1p(A).max()).astype(np.uint8); lin = true shows |F| itself scaled the same way (mostly black) */
+IP.specView = (A, lin = false) => { const f = A.re ? IP.cabs(A).f : A.f; let mx = 0; const L = Float64Array.from(f, v => lin ? v : Math.log1p(v)); for (const v of L) if (v > mx) mx = v;
+  const o = IP.img(A.w, A.h); for (let i = 0; i < L.length; i++) o.d[i] = mx > 0 ? IP.rint(255 * L[i] / mx) : 0; return o; };
+/* the phase angle as a picture: −π → 0, +π → 255 */
+IP.phaseView = A => { const o = IP.img(A.w, A.h); for (let i = 0; i < A.f.length; i++) o.d[i] = IP.rint((A.f[i] + Math.PI) * 255 / (2 * Math.PI)); return o; };
+/* a float picture back to uint8: np.uint8(np.clip(np.round(g), 0, 255)) */
+IP.roundU8 = F => { const o = IP.img(F.w, F.h); for (let i = 0; i < F.f.length; i++) o.d[i] = Math.max(0, Math.min(255, IP.rint(F.f[i]))); return o; };
+/* distances from the centre of a P × Q spectrum, D(u, v) = √((u − ⌊P/2⌋)² + (v − ⌊Q/2⌋)²) (Gonzalez eq. 4-112), as a float picture Q wide */
+IP.Dgrid = (P, Q) => { const o = IP.fimg(Q, P), cu = P >> 1, cv = Q >> 1; for (let u = 0; u < P; u++) for (let v = 0; v < Q; v++) o.f[u * Q + v] = Math.hypot(u - cu, v - cv); return o; };
+/* lowpass transfer functions of D (Gonzalez 4e eqs. 4-111, 4-116, 4-117); a highpass is 1 − lowpass (eqs. 4-118 to 4-120) */
+IP.HLP = { ideal: (D, D0) => D <= D0 ? 1 : 0, butter: (D, D0, n = 2) => 1 / (1 + Math.pow(D / D0, 2 * n)), gauss: (D, D0) => Math.exp(-D * D / (2 * D0 * D0)) };
+IP.Hfilter = (P, Q, type, D0, n = 2, high = false) => { const G = IP.Dgrid(P, Q), f = IP.HLP[type]; for (let i = 0; i < G.f.length; i++) { const v = f(G.f[i], D0, n); G.f[i] = high ? 1 - v : v; } return G; };
+/* the homomorphic filter (Gonzalez eq. 4-147): H = (γH − γL)(1 − e^(−c·D²/D0²)) + γL */
+IP.Hhomo = (P, Q, gL, gH, c, D0) => { const G = IP.Dgrid(P, Q); for (let i = 0; i < G.f.length; i++) G.f[i] = (gH - gL) * (1 - Math.exp(-c * G.f[i] * G.f[i] / (D0 * D0))) + gL; return G; };
+/* the centred spectrum of a picture for filtering: zero-padded to P = 2M, Q = 2N (Gonzalez 4.7.3; pad = true), mirrored to that size
+   (pad = 'symmetric') or not padded (pad = false), then fftshift: F = np.fft.fftshift(np.fft.fft2(f, s=(P, Q))). Keep it and apply many H with IP.applyH. */
+IP.spectrum = (im, pad = true) => { const M = im.h, N = im.w, P = pad ? 2 * M : M, Q = pad ? 2 * N : N; return { M, N, P, Q, F: IP.fftshift(IP.fft2(pad === 'symmetric' ? IP.padSym(im) : im, P, Q)) }; };
+/* np.pad(f, ((0, M), (0, N)), mode='symmetric'): the picture mirrored to 2M × 2N, so the periodic extension the DFT assumes has no jumps */
+IP.padSym = im => { const M = im.h, N = im.w, o = IP.fimg(2 * N, 2 * M), A = im.f || im.d; for (let y = 0; y < 2 * M; y++) { const yy = y < M ? y : 2 * M - 1 - y;
+  for (let x = 0; x < 2 * N; x++) o.f[y * 2 * N + x] = A[yy * N + (x < N ? x : 2 * N - 1 - x)]; } return o; };
+/* g = np.real(np.fft.ifft2(np.fft.ifftshift(H * F)))[:M, :N]: the filtered picture as floats (H a float picture P × Q, centred) */
+IP.applyH = (S, H) => { const G = IP.cimg(S.Q, S.P); for (let i = 0; i < G.re.length; i++) { G.re[i] = S.F.re[i] * H.f[i]; G.im[i] = S.F.im[i] * H.f[i]; }
+  const g = IP.ifft2(IP.ifftshift(G)), o = IP.fimg(S.N, S.M); for (let y = 0; y < S.M; y++) for (let x = 0; x < S.N; x++) o.f[y * S.N + x] = g.re[y * S.Q + x]; return o; };
+/* the five steps in one call: pad, transform, multiply, transform back, crop */
+IP.freqFilter = (im, H, pad = true) => IP.applyH(IP.spectrum(im, pad), H);
+/* the share of the power (|F|²) inside radius D0 in percent (Gonzalez eq. 4-114), from a centred spectrum */
+IP.powerIn = (S, D0) => { const G = IP.Dgrid(S.P, S.Q); let a = 0, t = 0; for (let i = 0; i < G.f.length; i++) { const p = S.F.re[i] * S.F.re[i] + S.F.im[i] * S.F.im[i]; t += p; if (G.f[i] <= D0) a += p; } return 100 * a / t; };
+/* the frequency response of a small spatial kernel on a P × Q grid: the kernel turned half a turn (filter2D correlates) with its centre at (0, 0), wrapping round; DFT; fftshift.
+   Real for a symmetric kernel. Filtering with it equals cv.filter2D(img, -1, K, borderType=cv.BORDER_WRAP) without padding (circular) */
+IP.kernelH = (K, P, Q) => { const kh = K.length, kw = K[0].length, Z = IP.fimg(Q, P);
+  for (let j = 0; j < kh; j++) for (let i = 0; i < kw; i++) { const y = (((kh >> 1) - j) % P + P) % P, x = (((kw >> 1) - i) % Q + Q) % Q; Z.f[y * Q + x] += K[j][i]; }
+  return IP.fftshift(IP.fft2(Z, P, Q)); };
+
 /* ---------- binary/gray morphology with a k × k square (cv.erode / cv.dilate with the default border: outside counts as "no effect") ---------- */
 IP.erode = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let m = 255;
     for (let j = -r; j <= r; j++) { const yy = y + j; if (yy < 0 || yy >= im.h) continue; for (let i = -r; i <= r; i++) { const xx = x + i; if (xx < 0 || xx >= im.w) continue; const v = im.d[yy * im.w + xx]; if (v < m) m = v; } }

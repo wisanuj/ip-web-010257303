@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="8.4 — Highpass, sharpening and homomorphic filtering">8.4 — ความถี่สูง ทำให้คม และ homomorphic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=14">
+<script src="assets/stops.js?v=14"></script><script src="assets/shell.js?v=14"></script>
+<script src="assets/ip.js?v=14"></script><script src="assets/lesson.js?v=14"></script><script src="assets/ip3d.js?v=14"></script><script src="assets/ipw.js?v=14"></script><script src="assets/ch8_4.js?v=14"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">ความถี่สูง ทำให้คม และ homomorphic <span class="en">Highpass, sharpening and homomorphic filtering</span></h1>
+<h1 data-l="en">Highpass, sharpening and homomorphic filtering <span class="en">Keep the detail, tame the light</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="the transfer functions of this page plotted against the distance D from the centre of the spectrum: a Gaussian lowpass falling from 1 to 0, the Gaussian highpass rising from 0 to 1, high-frequency emphasis rising from 0.5 to 1.25, and the homomorphic filter rising from 0.25 to 2">
+      <g id="fig84"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="700" text-anchor="end">
+        <text x="424" y="27" fill="var(--accent2)">homomorphic: γL 0.25 → γH 2</text>
+        <text x="424" y="101" fill="var(--purple)">HFE: 0.5 + 0.75 · GHPF</text>
+        <text x="424" y="127" fill="var(--accent)">GHPF = 1 − GLPF</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="600" fill="var(--muted)">
+        <text x="58" y="126" data-l="th">GLPF (หน้า 8.3)</text><text x="58" y="126" data-l="en">GLPF (page 8.3)</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--muted)" text-anchor="end">
+        <text x="46" y="240">0</text><text x="46" y="140">1</text><text x="46" y="40">2</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" fill="var(--muted)" text-anchor="middle">
+        <text x="52" y="253">0</text><text x="176" y="253">D₀</text><text x="300" y="253">2D₀</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="600" fill="var(--ink)">
+        <text x="12" y="18">H(u, v)</text><text x="424" y="253" text-anchor="end">D(u, v)</text></g>
+    </svg>
+    <figcaption data-l="th">ตัวกรองทุกตัวในหน้านี้วาดเทียบกับระยะ D จากจุดศูนย์กลางของ spectrum: ตัวกรองความถี่สูง (GHPF) คือ 1 ลบตัวกรองความถี่ต่ำ (GLPF) ของหน้า 8.3, high-frequency emphasis (HFE) ยกทั้งเส้นขึ้นให้ความถี่ต่ำเหลือ 0.5 และขยายความถี่สูง 1.25 เท่า ส่วน homomorphic กดความถี่ต่ำเหลือ γL และขยายความถี่สูงเป็น γH</figcaption>
+    <figcaption data-l="en">Every filter on this page against the distance D from the centre of the spectrum: the Gaussian highpass (GHPF) is 1 minus the Gaussian lowpass (GLPF) of page 8.3; high-frequency emphasis (HFE) lifts the whole curve, keeping 0.5 of the low frequencies and 1.25 of the high ones; the homomorphic filter presses the low frequencies down to γL and lifts the high ones to γH.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 8.3 ตัดความถี่สูงทิ้งแล้วได้ภาพเบลอ หน้านี้ทำกลับกัน: <b>ตัดความถี่ต่ำ</b> ซึ่งเป็นพื้นที่เรียบและแสงที่ค่อย ๆ เปลี่ยน ให้เหลือแต่ขอบและรายละเอียด ตรงกับสิ่งที่ Laplacian และ unsharp masking ของบทที่ 7 ทำในโดเมนพื้นที่ แต่ในโดเมนความถี่เราเลือกได้ละเอียดว่าจะเก็บหรือขยายความถี่ไหนเท่าไร</p>
+    <p class="sub" data-l="th">ข้อ 1 ตัวกรองความถี่สูง (HPF, highpass filter) สามแบบและเหตุที่ผลลัพธ์มีค่าเฉลี่ยเป็นศูนย์ ข้อ 2 high-frequency emphasis ทำภาพแผงวงจรให้คมโดยไม่เสียพื้น ข้อ 3 homomorphic filtering แก้แสงไม่สม่ำเสมอของหน้ากระดาษในบทที่ 5 ก่อนใช้ Otsu ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Page 8.3 cut the high frequencies away and got a blur. This page does the opposite: it <b>cuts the low frequencies</b>, the flat areas and slowly changing light, and keeps the edges and detail. That is what the Laplacian and unsharp masking of chapter 7 do in the spatial domain, but in the frequency domain we can choose exactly how much of each frequency to keep or boost.</p>
+    <p class="sub" data-l="en">Problem 1 looks at the three highpass filters (HPF) and why their output averages zero. Problem 2 sharpens the circuit board with high-frequency emphasis without losing its background. Problem 3 uses homomorphic filtering to even out the light on the paper of chapter 5 before Otsu. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>ความถี่สูง = 1 − ความถี่ต่ำ</b> (Gonzalez 4e สมการ 4-118): \(H_{HP}(u, v) = 1 - H_{LP}(u, v)\) ได้ ideal (IHPF, 4-119): 0 เมื่อ \(D \le D_0\) และ 1 เมื่อ \(D > D_0\), Gaussian (GHPF, 4-120): \(1 - e^{-D^2/2D_0^2}\), Butterworth (BHPF, 4-121): \(1/[1 + (D_0/D)^{2n}]\)</li>
+  <li>ทุกแบบมี \(H(0, 0) = 0\) จึงลบพจน์ DC (ค่าเฉลี่ย) ทิ้ง ผลลัพธ์มีค่าเฉลี่ยเป็นศูนย์ ติดลบได้ ต้องแสดงรอบเทากลาง ideal ยังเกิด ringing เหมือนในหน้า 8.3</li>
+  <li><b>high-frequency emphasis</b> (สมการ 4-133): \(H = k_1 + k_2 H_{HP}\) เก็บพื้นไว้ \(k_1\) เท่า ขยายรายละเอียด \(k_1 + k_2\) เท่า เมื่อ \(k_1 = 1, k_2 = k\) คือ unsharp masking ในโดเมนความถี่ (สมการ 4-131, 4-132; หน้า 7.3)</li>
+  <li><b>homomorphic filtering</b> (หัวข้อ 4.9): ภาพ = แสง × การสะท้อน \(f = i\,r\) ใช้ \(\ln\) เปลี่ยนการคูณเป็นการบวก แล้วกรองด้วย \(H = (\gamma_H - \gamma_L)[1 - e^{-cD^2/D_0^2}] + \gamma_L\) (สมการ 4-147) แสง (ความถี่ต่ำ) ถูกกดเป็น \(i^{\gamma_L}\) รายละเอียดถูกขยาย แล้วกลับด้วย \(\exp\)</li>
+  <li><b>padding</b>: ภาพที่ตัดความถี่ต่ำหรือผ่าน \(\ln\) แล้ว padding ด้วยศูนย์จะเกิดขอบปลอมที่กรอบภาพ ใช้การสะท้อนกระจก <code>np.pad(..., mode='symmetric')</code> แทน</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Highpass = 1 − lowpass</b> (Gonzalez 4e, eq. 4-118): \(H_{HP}(u, v) = 1 - H_{LP}(u, v)\). This gives the ideal (IHPF, 4-119): 0 for \(D \le D_0\) and 1 for \(D > D_0\); the Gaussian (GHPF, 4-120): \(1 - e^{-D^2/2D_0^2}\); the Butterworth (BHPF, 4-121): \(1/[1 + (D_0/D)^{2n}]\).</li>
+  <li>All of them have \(H(0, 0) = 0\), so they remove the DC term (the mean): the output averages zero, can be negative, and must be shown around mid-gray. The ideal one rings, as on page 8.3.</li>
+  <li><b>High-frequency emphasis</b> (eq. 4-133): \(H = k_1 + k_2 H_{HP}\) keeps \(k_1\) of the background and boosts the detail \(k_1 + k_2\) times. With \(k_1 = 1, k_2 = k\) it is unsharp masking in the frequency domain (eqs. 4-131, 4-132; page 7.3).</li>
+  <li><b>Homomorphic filtering</b> (section 4.9): a picture is light × reflectance, \(f = i\,r\). The \(\ln\) turns the product into a sum; the filter \(H = (\gamma_H - \gamma_L)[1 - e^{-cD^2/D_0^2}] + \gamma_L\) (eq. 4-147) presses the light (low frequencies) down to \(i^{\gamma_L}\) and boosts the detail; \(\exp\) undoes the log.</li>
+  <li><b>Padding</b>: a picture whose low frequencies you remove, or one that went through \(\ln\), gets a false edge at its border when padded with zeros. Mirror it instead: <code>np.pad(..., mode='symmetric')</code>.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ความถี่สูง = 1 − ความถี่ต่ำ</a><a href="#ex2"><b>2</b>high-frequency emphasis</a><a href="#ex3"><b>3</b>homomorphic แก้แสง</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Highpass = 1 − lowpass</a><a href="#ex2"><b>2</b>High-frequency emphasis</a><a href="#ex3"><b>3</b>Homomorphic filtering</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ตัวกรองความถี่สูงคือ 1 ลบตัวกรองความถี่ต่ำ</h2><h2 data-l="en">A highpass filter is 1 minus a lowpass filter</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.9 สมการ 4-118 ถึง 4-121 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 4.9, eqs. 4-118 to 4-121 · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: the ideal, Butterworth and Gaussian highpass filters against D and the board after two of them, with the question about H at D0 and the mean"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1w"></canvas>
+      <canvas id="cv1p"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ซ้ายของเส้นแบ่งคือภาพแผงวงจร ขวาคือผลของตัวกรองความถี่สูงแสดงเป็น 128 + g (เทากลาง = 0, สว่าง = บวก, มืด = ลบ) ล่าง: H เทียบกับระยะ D จากจุดศูนย์กลางของ spectrum ทั้งสามแบบ เส้นหนาคือแบบที่เลือก เส้นประคือ D₀</div>
+      <div class="simnote" data-l="en">Top: left of the divider the circuit board, right the highpass output shown as 128 + g (mid-gray = 0, bright = positive, dark = negative). Bottom: H against the distance D from the centre of the spectrum for the three types; the thick curve is the chosen one, the dashed line is D₀.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ตัวกรองความถี่สูงแบบ Gaussian (GHPF) ได้จาก 1 ลบตัวกรองความถี่ต่ำแบบ Gaussian หาค่า H ที่ระยะ D = D₀ (ทศนิยม 3 ตำแหน่ง) และค่า H(0, 0) ที่จุดศูนย์กลาง แล้วบอกว่าภาพผลลัพธ์จะมีค่าเฉลี่ยเท่าไร</div>
+        <div data-l="en">The Gaussian highpass filter (GHPF) is 1 minus the Gaussian lowpass filter. Find H at the distance D = D₀ (three decimal places) and H(0, 0) at the centre, and say what the mean of the output picture will be.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">high-frequency emphasis: คมขึ้นโดยไม่เสียพื้น</h2><h2 data-l="en">High-frequency emphasis: sharper without losing the background</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.9 สมการ 4-131 ถึง 4-133 และตัวอย่าง 4.22 · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 4.9, eqs. 4-131 to 4-133 and example 4.22 · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: the board after high-frequency emphasis, then equalized, and after unsharp masking in the frequency domain, with the question about the mean and the gain"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพแผงวงจร | ผล high-frequency emphasis (ปัดเป็น uint8 แล้ว) เส้นชมพูคือแถว 60 ล่าง: กราฟบนคือ H = k₁ + k₂ · GHPF เทียบกับ D กราฟล่างคือแถว 60 ของภาพเดิม (เทา) และผลลัพธ์ (ชมพู)</div>
+      <div class="simnote" data-l="en">Top: the circuit board | the high-frequency emphasis result (rounded to uint8); the pink line is row 60. Bottom: above, H = k₁ + k₂ · GHPF against D; below, row 60 of the original (gray) and of the result (pink).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพแผงวงจรมีค่าเฉลี่ย 93.35 กรองด้วย high-frequency emphasis \(H = k_1 + k_2 H_{HP}\) แบบในตัวอย่าง 4.22 ของ Gonzalez: \(k_1 = 0.5,\ k_2 = 0.75\) และ \(H_{HP}\) เป็น GHPF ที่ \(D_0 = 32\) หาค่าเฉลี่ยของผลลัพธ์ g (ก่อนแปลงเป็น uint8) และอัตราขยายของความถี่ที่อยู่ไกลจากจุดศูนย์กลางมาก</div>
+        <div data-l="en">The circuit board has a mean of 93.35. It is filtered with high-frequency emphasis \(H = k_1 + k_2 H_{HP}\) as in Gonzalez's example 4.22: \(k_1 = 0.5,\ k_2 = 0.75\), with \(H_{HP}\) a GHPF at \(D_0 = 32\). Find the mean of the output g (before it becomes uint8) and the gain of frequencies far from the centre.</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">homomorphic filtering แก้แสงไม่สม่ำเสมอ</h2><h2 data-l="en">Homomorphic filtering against uneven light</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.9 สมการ 4-134 ถึง 4-147 · ภาพกระดาษของหน้า 5.3 · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 4.9, eqs. 4-134 to 4-147 · the paper of page 5.3 · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: the homomorphic filter curve, the formulas and the steps log, mirrored pad, DFT and exp, with the question about the light ratio"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <canvas id="cv3p"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ซ้ายของเส้นแบ่งคือภาพกระดาษ ขวาคือผล homomorphic (หรือผลของ Otsu ทั้งสองฝั่ง ถ้าเลือก "ผล Otsu") กรอบเหลืองสองกรอบคือมุมที่สว่างที่สุดและมืดที่สุดที่ใช้วัดอัตราส่วนแสง ล่าง: H เทียบกับ D เริ่มที่ γL ขึ้นไปหา γH</div>
+      <div class="simnote" data-l="en">Top: left of the divider the paper, right the homomorphic result (or, with "Otsu results", Otsu on both sides). The two yellow boxes are the brightest and darkest corners used to measure the light ratio. Bottom: H against D, from γL up to γH.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">บนกระดาษแผ่นนี้ แสงที่มุมซ้ายบนสว่างกว่ามุมขวาล่างราว 4 เท่า (อัตราส่วน 4 : 1) ถ้า homomorphic filter คูณส่วนความถี่ต่ำของ ln f ด้วย γL ทั้งหมด หลังกรองอัตราส่วนของแสงจะเหลือเท่าไรเมื่อ γL = 0.5 และเมื่อ γL = 0.25 (ตอบอัตราส่วนเป็นจำนวนเดียว เช่น 3 หมายถึง 3 : 1)</div>
+        <div data-l="en">On this sheet the light in the top-left corner is about 4 times as bright as in the bottom-right one (a ratio of 4 : 1). If the homomorphic filter multiplies the low-frequency part of ln f by γL, what does the light ratio become with γL = 0.5, and with γL = 0.25? (Give the ratio as one number: 3 means 3 : 1.)</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch8/s26.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 26: the unevenly lit page and the page after homomorphic filtering, each thresholded with Otsu"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้แก้แสงไม่สม่ำเสมอของภาพกระดาษ (<code>paper.png</code> ภาพเดียวกับหน้า 5.3) ด้วย homomorphic filtering: ลอง Otsu กับภาพเดิมก่อน แล้ว ln(1 + f), สะท้อนภาพเป็น 2M × 2N, DFT, สร้าง H, คูณ, DFT ย้อนกลับ, exp, ยืดเป็น 0–255 และ Otsu อีกครั้ง โดยใช้ NumPy ทำ DFT และ OpenCV อ่านภาพกับหา threshold</p>
+  <p class="sub" data-l="en">The program evens out the light on the paper (<code>paper.png</code>, the picture of page 5.3) by homomorphic filtering: it tries Otsu on the picture as it is, then takes ln(1 + f), mirrors it to 2M × 2N, transforms it, builds H, multiplies, transforms back, takes exp, stretches to 0–255 and runs Otsu again. NumPy does the DFT; OpenCV reads the picture and finds the threshold.</p>
+  <figure class="slide q wide"><img src="slides/ch8/s27.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 27: the NumPy code for homomorphic filtering followed by Otsu"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>บทที่ 8 จบแล้ว: ภาพคือผลรวมของลายคลื่น (<a href="ch8_1_frequency.html">หน้า 8.1</a>) spectrum บอกขนาดและเฟส (หน้า 8.2) ความถี่ต่ำคือพื้นและแสง ความถี่สูงคือขอบและรายละเอียด (หน้า 8.3 และหน้านี้) บทที่ 9 (การฟื้นฟูภาพ อยู่ในแผน) ใช้ spectrum ต่อ: ภาพเบลอจากการเคลื่อนที่ inverse และ Wiener filter และ notch filter ที่ลบจุดสว่างบน spectrum เพื่อกำจัด noise ที่เป็นคาบ ส่วนวิธีแก้แสงไม่สม่ำเสมออีกวิธีคือ top-hat ในบทที่ 10 ดูแผนทั้งวิชาที่ <a href="index.html">หน้าแรก</a></p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Chapter 8 is complete: a picture is a sum of waves (<a href="ch8_1_frequency.html">page 8.1</a>), the spectrum tells their size and phase (page 8.2), low frequencies are the background and the light, high frequencies the edges and detail (page 8.3 and this page). Chapter 9 (image restoration, planned) keeps using the spectrum: motion blur, the inverse and Wiener filters, and notch filters that remove periodic noise by deleting bright spots on the spectrum. Another cure for uneven light, the top-hat, is in chapter 10. The whole course plan is on the <a href="index.html">home page</a>.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), H8 = CH8.hp;
+const n2 = v => LS.u(v, 2), n3 = v => LS.u(v, 3), sgn = v => String(v).replace('-', '−');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+/* work that costs a DFT runs once per animation frame, however fast a slider moves */
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const TYPES = { ideal: ['ideal (IHPF)', 'ideal (IHPF)'], butter: ['Butterworth (BHPF)', 'Butterworth (BHPF)'], gauss: ['Gaussian (GHPF)', 'Gaussian (GHPF)'] };
+const tName = k => t(TYPES[k][0], TYPES[k][1]);
+
+/* ---------- a small plot of H against D: B = { x0, y0, x1, y1 }; o = { Dmax, lo, hi, ticks, curves: [{ f, col, lw, a, dash }], marks: [{ D, label }], legend, title } ---------- */
+const curve = (c, B, o) => { const CC = C(), X = d => B.x0 + d / o.Dmax * (B.x1 - B.x0), Y = h => B.y1 - (h - o.lo) / (o.hi - o.lo) * (B.y1 - B.y0);
+  c.fillStyle = CC.panel2; c.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(B.x0 + 0.5, B.y0 + 0.5, B.x1 - B.x0 - 1, B.y1 - B.y0 - 1);
+  c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle';
+  (o.ticks || []).forEach(h => { const y = Math.round(Y(h)) + 0.5; c.strokeStyle = CC.line; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(B.x0, y); c.lineTo(B.x1, y); c.stroke(); c.setLineDash([]); c.fillStyle = CC.muted; c.fillText(NUM.fmt(h, 2), B.x0 - 4, y); });
+  (o.marks || []).forEach(m => { const x = Math.round(X(m.D)) + 0.5; c.strokeStyle = CC.accent2; c.lineWidth = 1.5; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(x, B.y0); c.lineTo(x, B.y1); c.stroke(); c.setLineDash([]);
+    c.fillStyle = CC.accent2; c.font = IPW.font(11.5, 700); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(m.label, x, B.y1 + 3); });
+  o.curves.forEach(s => { c.globalAlpha = s.a ?? 1; c.strokeStyle = s.col; c.lineWidth = s.lw || 2; c.setLineDash(s.dash || []); c.beginPath();
+    for (let i = 0; i <= 240; i++) { const d = i * o.Dmax / 240, y = Math.max(B.y0 + 1, Math.min(B.y1 - 1, Y(s.f(d)))); if (i) c.lineTo(X(d), y); else c.moveTo(X(d), y); } c.stroke(); c.setLineDash([]); c.globalAlpha = 1; });
+  c.fillStyle = CC.muted; c.font = IPW.font(11, 600); c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText('D', B.x1 - 4, B.y1 + 3);
+  if (o.title) { c.fillStyle = CC.ink; c.font = IPW.font(11.5, 700); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(o.title, B.x0 + 6, B.y0 + 5); }
+  if (o.legend) { let x = B.x1 - 6; c.font = IPW.font(11, 700); c.textAlign = 'right'; c.textBaseline = 'top'; [...o.legend].reverse().forEach(L => { c.globalAlpha = L.a ?? 1; c.fillStyle = L.col; c.fillText(L.text, x, B.y0 + 5); x -= c.measureText(L.text).width + 12; c.globalAlpha = 1; }); }
+  return { X, Y }; };
+/* one row of two pictures as lines (0 … 255) */
+const rowPlot = (c, B, rows) => { const CC = C(), n = rows[0].v.length, X = i => B.x0 + i * (B.x1 - B.x0) / (n - 1), Y = v => B.y1 - Math.max(0, Math.min(255, v)) / 255 * (B.y1 - B.y0);
+  c.fillStyle = CC.panel2; c.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(B.x0 + 0.5, B.y0 + 0.5, B.x1 - B.x0 - 1, B.y1 - B.y0 - 1);
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 255].forEach(v => c.fillText(String(v), B.x0 - 4, Y(v)));
+  rows.forEach(r => { c.strokeStyle = r.col; c.lineWidth = r.lw || 1.6; c.beginPath(); r.v.forEach((v, i) => { if (i) c.lineTo(X(i), Y(v)); else c.moveTo(X(i), Y(v)); }); c.stroke(); });
+  let x = B.x1 - 6; c.font = IPW.font(11, 700); c.textAlign = 'right'; c.textBaseline = 'top'; [...rows].reverse().forEach(r => { c.fillStyle = r.col; c.fillText(r.label, x, B.y0 + 4); x -= c.measureText(r.label).width + 12; }); };
+
+/* ---------- the intro figure, drawn from the same formulas (D in units of D0) ---------- */
+(() => { const x0 = 52, x1 = 424, y0 = 236, k = 100, Dm = 3, X = d => x0 + d / Dm * (x1 - x0), Y = h => y0 - h * k;
+  const pts = f => Array.from({ length: 121 }, (_, i) => { const d = i * Dm / 120; return `${X(d).toFixed(1)},${Y(f(d)).toFixed(1)}`; }).join(' ');
+  const glp = d => IP.HLP.gauss(d, 1), ghp = d => 1 - glp(d), hfe = d => 0.5 + 0.75 * ghp(d), hom = d => 1.75 * (1 - Math.exp(-d * d)) + 0.25;
+  let s = `<rect x="${x0}" y="${Y(2.12)}" width="${x1 - x0}" height="${y0 - Y(2.12)}" fill="var(--panel2)" stroke="var(--line)"/>`;
+  [1, 2].forEach(h => { s += `<line x1="${x0}" y1="${Y(h)}" x2="${x1}" y2="${Y(h)}" stroke="var(--line)" stroke-dasharray="3 3"/>`; });
+  [1, 2].forEach(d => { s += `<line x1="${X(d)}" y1="${y0}" x2="${X(d)}" y2="${y0 + 4}" stroke="var(--muted)"/>`; });
+  s += `<line x1="${X(1)}" y1="${Y(2.12)}" x2="${X(1)}" y2="${y0}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".6"/>`;
+  s += `<polyline fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="6 4" points="${pts(glp)}"/>`;
+  s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" points="${pts(ghp)}"/>`;
+  s += `<polyline fill="none" stroke="var(--purple)" stroke-width="2.4" points="${pts(hfe)}"/>`;
+  s += `<polyline fill="none" stroke="var(--accent2)" stroke-width="2.4" points="${pts(hom)}"/>`;
+  el('fig84').innerHTML = s; })();
+
+/* ================= 1: highpass = 1 − lowpass ================= */
+const BD = H8.board(), S1 = { type: 'butter', D0: 50, n: 2, pad: 'zero', step: 0 }; let V1 = {};
+const spec1 = () => H8.spec(S1.pad === 'sym' ? 'symmetric' : true);
+const calc1 = () => { const g = H8.hpf(spec1(), S1.type, S1.D0, S1.n); V1 = { g, view: IP.signedView(g, 1), mean: H8.mean(g), r: H8.range(g) }; w1.redraw(); p1.redraw(); read1(); code1(); };
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V1.view ? { a: BD, b: V1.view, la: 'f', lb: '128 + g' } : null });
+const p1 = IPW.stage(el('cv1p'), { aspect: w => w >= 520 ? 0.36 : 0.62, maxH: 240, minH: 160, draw: (c, W, H) => { const CC = C(), cols = { ideal: CC.purple, butter: CC.accent, gauss: CC.accent2 };
+  curve(c, { x0: 34, y0: 6, x1: W - 8, y1: H - 20 }, { Dmax: 160, lo: 0, hi: 1.12, ticks: [0, 0.5, 1], marks: [{ D: S1.D0, label: 'D₀' }],
+    curves: ['ideal', 'butter', 'gauss'].map(k => ({ f: d => H8.hpAt(k, d, S1.D0, S1.n), col: cols[k], lw: k === S1.type ? 3 : 1.4, a: k === S1.type ? 1 : 0.5 })),
+    legend: ['ideal', 'butter', 'gauss'].map(k => ({ text: { ideal: 'IHPF', butter: `BHPF n = ${S1.n}`, gauss: 'GHPF' }[k], col: cols[k], a: k === S1.type ? 1 : 0.6 })) }); } });
+const read1 = () => { if (!V1.g) return; el('ro1').innerHTML = `${tName(S1.type)} · D₀ = <b>${S1.D0}</b> · H(D₀) = <b>${n3(H8.hpAt(S1.type, S1.D0, S1.D0, S1.n))}</b> · ${t('ค่าเฉลี่ยของ g', 'mean of g')} = <b>${n2(Math.abs(V1.mean) < 5e-7 ? 0 : V1.mean)}</b> · g ${t('อยู่ในช่วง', 'spans')} ${n2(V1.r.mn)} … ${n2(V1.r.mx)} · ${S1.pad === 'sym' ? t('padding แบบสะท้อน', 'mirrored padding') : t('padding ด้วยศูนย์', 'zero padding')}`; };
+const hLine = (type, D0, n) => type === 'ideal' ? `H = (D > ⟦${D0}⟧).astype(float)                # IHPF, eq. 4-119` : type === 'butter' ? `H = 1 - 1 / (1 + (D / ⟦${D0}⟧)**(2 * ⟦${n}⟧))       # BHPF = 1 − BLPF` : `H = 1 - np.exp(-D**2 / (2 * ⟦${D0}⟧**2))         # GHPF, eq. 4-120`;
+const code1 = IPW.code(el('code1'), () => [S1.pad === 'sym' ? `F = np.fft.fftshift(np.fft.fft2(np.pad(img, ((0, M), (0, N)), mode='⟦symmetric⟧')))` : `F = np.fft.fftshift(np.fft.fft2(img, s=(2 * M, 2 * N)))   # ${t('padding ด้วยศูนย์', 'zero padding')}`,
+  `u, v = np.meshgrid(np.arange(2 * M) - M, np.arange(2 * N) - N, indexing='ij')`, `D = np.hypot(u, v)                               # D(u, v)`, hLine(S1.type, S1.D0, S1.n),
+  `g = np.real(np.fft.ifft2(np.fft.ifftshift(H * F)))[:M, :N]`, `print(g.mean())   # ≈ ${V1.g ? n2(Math.abs(V1.mean) < 5e-7 ? 0 : V1.mean) : ''}`]);
+const ctl1 = el('ctl1');
+const rt1 = ui.radio(ctl1, ['ideal', 'butter', 'gauss'].map(k => ({ id: 'p1-' + k, label: tName(k), on: k === S1.type })), id => { S1.type = id.slice(3); calc1(); });
+const sd1 = ui.slider(ctl1, { id: 's1D0', label: 'D₀', min: 5, max: 120, step: 5, value: S1.D0, fmt: v => String(v), oninput: v => { S1.D0 = v; p1.redraw(); later('c1', calc1); } });
+const sn1 = ui.slider(ctl1, { id: 's1n', label: t('n (Butterworth)', 'n (Butterworth)'), min: 1, max: 6, step: 1, value: S1.n, fmt: v => String(v), oninput: v => { S1.n = v; p1.redraw(); later('c1', calc1); } });
+const rp1 = ui.radio(ctl1, [{ id: 'p1-zero', label: t('padding ด้วยศูนย์ (หน้า 8.3)', 'zero padding (page 8.3)'), on: true }, { id: 'p1-sym', label: t('padding แบบสะท้อน', 'mirrored padding') }], id => { S1.pad = id.slice(3); calc1(); });
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('GHPF ที่ D₀ =', 'GHPF at D₀ ='), ok: x => Math.abs(x - 0.393) < 0.0025, w: 4.4 }, { label: 'H(0, 0) =', ok: x => x === 0, w: 3.2 }],
+  check: v => Math.abs(v[0] - 0.607) < 0.01 ? t('0.607 คือตัวกรองความถี่ต่ำ ความถี่สูงคือ 1 ลบค่านั้น', '0.607 is the lowpass value; the highpass is 1 minus that') : Math.abs(v[0] - 0.5) < 0.01 ? t('0.5 คือ Butterworth ที่ D₀ ส่วน Gaussian ใช้ e^(−1/2)', '0.5 is the Butterworth value at D₀; the Gaussian uses e^(−1/2)') : v[1] === 1 ? t('ที่จุดศูนย์กลาง D = 0 ตัวกรองความถี่ต่ำมีค่า 1', 'At the centre D = 0, where the lowpass is 1') : null });
+const put1 = k => { S1.type = k === 4 ? 'ideal' : 'gauss'; rt1.set('p1-' + S1.type); S1.D0 = k === 5 ? 80 : 30; sd1.set(S1.D0); S1.n = 2; sn1.set(2); S1.pad = k === 3 ? 'zero' : 'sym'; rp1.set('p1-' + S1.pad); calc1(); };
+const M1z = H8.mean(H8.hpf(H8.spec(true), 'gauss', 30, 2));
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.type = 'butter'; rt1.set('p1-butter'); S1.D0 = 50; sd1.set(50); S1.n = 2; sn1.set(2); S1.pad = 'zero'; rp1.set('p1-zero'); calc1(); } }, steps: [
+  { why: t('<b>ความถี่สูง = 1 − ความถี่ต่ำ</b> (สมการ 4-118) ที่ D = D₀ ตัวกรองความถี่ต่ำแบบ Gaussian มีค่า e<sup>−1/2</sup> = 0.607 (หน้า 8.3) จึงได้', '<b>Highpass = 1 − lowpass</b> (eq. 4-118). At D = D₀ the Gaussian lowpass is e<sup>−1/2</sup> = 0.607 (page 8.3), so'), tex: 'H_{GHPF}(D_0) = 1 - e^{-D_0^2/2D_0^2} = 1 - e^{-1/2} = 1 - 0.607 = 0.393' },
+  { why: t('<b>ที่จุดศูนย์กลาง</b> D = 0 ตัวกรองความถี่ต่ำทุกแบบมีค่า 1 ตัวกรองความถี่สูงทุกแบบจึงเป็น 0 พจน์ DC F(0, 0) = MN × ค่าเฉลี่ย ถูกคูณด้วย 0: ผลลัพธ์มี<b>ค่าเฉลี่ยเป็นศูนย์</b> พื้นเรียบกลายเป็นเทากลาง เหลือแต่ขอบ ทั้งบวกและลบ (กรณีนี้ใช้ padding แบบสะท้อน ค่าเฉลี่ยที่วัดได้เป็น 0.00 พอดี)', '<b>At the centre</b> D = 0 every lowpass is 1, so every highpass is 0. The DC term F(0, 0) = MN × mean is multiplied by 0: the output has <b>a mean of zero</b>. Flat areas turn mid-gray and only the edges remain, positive and negative (with mirrored padding, as here, the measured mean is exactly 0.00)'), tex: 'H(0, 0) = 1 - H_{LP}(0, 0) = 1 - 1 = 0 \\;\\Rightarrow\\; \\bar g = 0' },
+  { why: t(`<b>ระวัง padding ด้วยศูนย์</b>: ขอบภาพจริงกับศูนย์ที่ต่อเติมเป็นขั้นบันไดใหญ่ ตัวกรองความถี่สูงจึงเห็นเป็นขอบ เกิด<b>กรอบสว่าง</b>รอบภาพ และค่าเฉลี่ยในส่วนที่ตัดออกมาไม่เป็นศูนย์ (${n2(M1z)}) ตัวกรองที่ตัดความถี่ต่ำควร pad แบบสะท้อน <code>np.pad(img, ((0, M), (0, N)), mode='symmetric')</code> ภาพที่ต่อเติมจะไม่มีขอบปลอม`, `<b>Beware zero padding</b>: the real border against the added zeros is a big step, which the highpass sees as an edge: a <b>bright frame</b> appears round the picture and the mean of the cropped part is not zero (${n2(M1z)}). A filter that removes low frequencies should pad by mirroring, <code>np.pad(img, ((0, M), (0, N)), mode='symmetric')</code>, which adds no false edge`) },
+  { why: t('<b>ideal</b> ตัดที่ D₀ แบบหักมุม จึงเกิด <b>ringing</b>: ระลอกคลื่นขนานกับขอบทุกเส้น เหมือนตัวกรองความถี่ต่ำแบบ ideal ในหน้า 8.3 (kernel ในโดเมนพื้นที่เป็น sinc ที่มีหางเป็นระลอก) Butterworth n = 2 และ Gaussian เปลี่ยนแบบนุ่มจึงไม่มีปัญหานี้', '<b>The ideal filter</b> cuts at D₀ with a sharp corner, so it <b>rings</b>: ripples run beside every edge, as with the ideal lowpass on page 8.3 (its spatial kernel is a sinc with rippling tails). Butterworth n = 2 and the Gaussian change smoothly and do not ring') },
+  { why: t('<b>D₀ ใหญ่ขึ้น</b> (80) ตัดความถี่ต่ำทิ้งมากขึ้น เหลือแต่รายละเอียดเล็กที่สุด เช่น ขอบตัวหนังสือและรูพาด ผลคล้าย Laplacian ของหน้า 7.2 ตัวกรองความถี่สูงอย่างเดียวจึงใช้หาขอบ ส่วนการทำภาพให้คมต้องบวกภาพเดิมกลับ (ข้อ 2)', '<b>A larger D₀</b> (80) removes more of the low frequencies and keeps only the finest detail, such as letter edges and pad holes, much like the Laplacian of page 7.2. A highpass alone finds edges; to sharpen you must add the picture back (problem 2)') }],
+  answer: t('H<sub>GHPF</sub>(D₀) = <b>0.393</b>, H(0, 0) = <b>0</b> ภาพผลลัพธ์จึงมี<b>ค่าเฉลี่ย 0</b>', 'H<sub>GHPF</sub>(D₀) = <b>0.393</b>, H(0, 0) = <b>0</b>, so the output has <b>a mean of 0</b>') });
+
+/* ================= 2: high-frequency emphasis ================= */
+const SS = H8.spec('symmetric'), E = H8.HFE, S2 = { k1: 1, k2: 0.5, D0: 32, eq: false, step: 0 }; let V2 = {};
+const calc2 = () => { const g = H8.hfe(SS, S2.k1, S2.k2, S2.D0), u8 = IP.roundU8(g), out = S2.eq ? IP.equalize(u8) : u8;
+  V2 = { g, out, mean: H8.mean(g), d0: IP.describe(BD), d1: IP.describe(out) }; w2.redraw(); p2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V2.out ? { a: BD, b: V2.out, la: 'f', lb: S2.eq ? 'HFE + equalizeHist' : 'HFE' } : null,
+  overlay: (c, B) => { const y = B.y + (H8.ROW + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 1.5; c.globalAlpha = 0.7; c.beginPath(); c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); c.stroke(); c.globalAlpha = 1; } });
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.5 : 0.82, maxH: 320, minH: 230, draw: (c, W, H) => { if (!V2.out) return; const CC = C(), hT = Math.round((H - 30) * 0.4);
+  const hi = Math.max(1.6, S2.k1 + S2.k2 + 0.15);
+  curve(c, { x0: 34, y0: 6, x1: W - 8, y1: 6 + hT }, { Dmax: 160, lo: 0, hi, ticks: [0, 1, ...(S2.k1 + S2.k2 > 1.05 && S2.k1 + S2.k2 < hi - 0.1 ? [S2.k1 + S2.k2] : [])], marks: [{ D: S2.D0, label: 'D₀' }],
+    curves: [{ f: d => 1, col: CC.muted, lw: 1.2, dash: [4, 4], a: 0.7 }, { f: d => S2.k1 + S2.k2 * H8.hpAt('gauss', d, S2.D0), col: CC.purple, lw: 2.6 }], title: `H = ${n2(S2.k1)} + ${n2(S2.k2)} · GHPF` });
+  rowPlot(c, { x0: 34, y0: hT + 26, x1: W - 8, y1: H - 6 }, [{ v: H8.row(BD), col: CC.muted, lw: 1.4, label: t('f แถว 60', 'f, row 60') }, { v: H8.row(V2.out), col: CC.accent2, lw: 1.7, label: t('ผลลัพธ์', 'result') }]); } });
+const read2 = () => { if (!V2.g) return; el('ro2').innerHTML = `H(0, 0) = k₁ = <b>${n2(S2.k1)}</b> · ${t('ไกลจากจุดศูนย์กลาง', 'far from the centre')} k₁ + k₂ = <b>${n2(S2.k1 + S2.k2)}</b> · ${t('ค่าเฉลี่ย', 'mean')} f <b>${n2(V2.d0.mean)}</b> → g <b>${n2(V2.mean)}</b> · ${t('ส่วนเบี่ยงเบนมาตรฐานของภาพ uint8', 'standard deviation of the uint8 picture')} ${n2(V2.d0.std)} → <b>${n2(V2.d1.std)}</b>${S2.eq ? ` (${t('หลัง equalizeHist', 'after equalizeHist')})` : ''}`; };
+const code2 = IPW.code(el('code2'), () => [`F = np.fft.fftshift(np.fft.fft2(np.pad(img, ((0, M), (0, N)), mode='symmetric')))   # D ${t('เหมือนข้อ 1', 'as in problem 1')}`, `Hhp = 1 - np.exp(-D**2 / (2 * ⟦${S2.D0}⟧**2))            # GHPF`, `H = ⟦${n2(S2.k1)}⟧ + ⟦${n2(S2.k2)}⟧ * Hhp                            # ${t('สมการ 4-133', 'eq. 4-133')}`, `g = np.real(np.fft.ifft2(np.fft.ifftshift(H * F)))[:M, :N]`,
+  `out = np.uint8(np.clip(np.round(g), 0, 255))`, ...(S2.eq ? [`out = cv.equalizeHist(out)                        # ${t('แบบตัวอย่าง 4.22', 'as in example 4.22')}`] : []), `print(img.mean(), g.mean())   # ${V2.g ? `${n2(V2.d0.mean)} ${n2(V2.mean)}` : ''}`]);
+const ctl2 = el('ctl2');
+const sk1 = ui.slider(ctl2, { id: 's2k1', label: 'k₁', min: 0, max: 1.5, step: 0.05, value: S2.k1, fmt: v => n2(v), oninput: v => { S2.k1 = v; p2.redraw(); later('c2', calc2); } });
+const sk2 = ui.slider(ctl2, { id: 's2k2', label: 'k₂', min: 0, max: 3, step: 0.05, value: S2.k2, fmt: v => n2(v), oninput: v => { S2.k2 = v; p2.redraw(); later('c2', calc2); } });
+const sd2 = ui.slider(ctl2, { id: 's2D0', label: 'D₀', min: 10, max: 120, step: 2, value: S2.D0, fmt: v => String(v), oninput: v => { S2.D0 = v; p2.redraw(); later('c2', calc2); } });
+const re2 = ui.radio(ctl2, [{ id: 'p2-none', label: t('ไม่ปรับ histogram', 'no histogram step'), on: true }, { id: 'p2-eq', label: t('ตามด้วย cv.equalizeHist', 'then cv.equalizeHist') }], id => { S2.eq = id === 'p2-eq'; calc2(); });
+wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('ค่าเฉลี่ยของ g ≈', 'mean of g ≈'), ok: x => Math.abs(x - 46.67) < 0.3, w: 4.4 }, { label: t('อัตราขยายที่ไกล =', 'gain far out ='), ok: x => Math.abs(x - 1.25) < 0.006, w: 4 }],
+  check: v => Math.abs(v[0] - 93.35) < 0.5 ? t('พจน์ DC ถูกคูณด้วย H(0, 0) = k₁ ค่าเฉลี่ยจึงไม่เท่าเดิม', 'The DC term is multiplied by H(0, 0) = k₁, so the mean changes') : Math.abs(v[1] - 0.75) < 0.01 ? t('ไกลจากจุดศูนย์กลาง H<sub>HP</sub> → 1 จึงเหลือ k₁ + k₂', 'Far from the centre H<sub>HP</sub> → 1, which leaves k₁ + k₂') : null });
+const put2 = k => { const unsharp = k === 4; S2.k1 = unsharp ? 1 : E.k1; sk1.set(S2.k1); S2.k2 = unsharp ? 1 : E.k2; sk2.set(S2.k2); S2.D0 = E.D0; sd2.set(E.D0); S2.eq = k === 3; re2.set(S2.eq ? 'p2-eq' : 'p2-none'); calc2(); };
+const HF = (() => { const g = H8.hfe(SS, E.k1, E.k2, E.D0), u = IP.roundU8(g); return { m: H8.mean(g), s0: IP.describe(BD).std, s1: IP.describe(u).std, s2: IP.describe(IP.equalize(u)).std }; })();
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.k1 = 1; sk1.set(1); S2.k2 = 0.5; sk2.set(0.5); S2.D0 = 32; sd2.set(32); S2.eq = false; re2.set('p2-none'); calc2(); } }, steps: [
+  { why: t('<b>ที่จุดศูนย์กลาง</b> H<sub>HP</sub>(0, 0) = 0 จึงเหลือ k₁ พจน์ DC ซึ่งเป็น MN × ค่าเฉลี่ย ถูกคูณด้วย 0.5 ค่าเฉลี่ยจึงลดลงครึ่งหนึ่ง', '<b>At the centre</b> H<sub>HP</sub>(0, 0) = 0, which leaves k₁. The DC term, MN × the mean, is multiplied by 0.5, so the mean halves'), tex: 'H(0, 0) = k_1 + k_2 \\cdot 0 = 0.5 \\;\\Rightarrow\\; \\bar g = 0.5 \\times 93.35 = 46.67' },
+  { why: t('<b>ไกลจากจุดศูนย์กลาง</b> H<sub>HP</sub> → 1 ขอบ ตัวหนังสือ และรูพาดจึงถูกขยาย 1.25 เท่า ขณะที่พื้นเหลือครึ่งเดียว เทียบกับพื้นแล้วรายละเอียดเด่นขึ้น 1.25 / 0.5 = 2.5 เท่า', '<b>Far from the centre</b> H<sub>HP</sub> → 1, so edges, letters and pad holes are multiplied by 1.25 while the background keeps only half: against the background, the detail stands out 1.25 / 0.5 = 2.5 times more'), tex: 'H \\to k_1 + k_2 = 0.5 + 0.75 = 1.25' },
+  { why: t(`<b>วัดจากภาพ</b>: ค่าเฉลี่ยของ g = ${n2(HF.m)} พอดี (padding แบบสะท้อน) แต่ภาพมืดและทึบ ส่วนเบี่ยงเบนมาตรฐาน ${n2(HF.s0)} → ${n2(HF.s1)} Gonzalez (ตัวอย่าง 4.22) จึงต่อด้วย histogram equalization (บทที่ 4): <code>cv.equalizeHist</code> ได้ภาพที่สว่างทั่วและคม ส่วนเบี่ยงเบนมาตรฐาน ${n2(HF.s2)}`, `<b>Measured</b>: the mean of g is exactly ${n2(HF.m)} (mirrored padding), but the picture is dark and dull: standard deviation ${n2(HF.s0)} → ${n2(HF.s1)}. Gonzalez (example 4.22) therefore follows with histogram equalization (chapter 4): <code>cv.equalizeHist</code> gives a bright, sharp picture, standard deviation ${n2(HF.s2)}`) },
+  { why: t('<b>k₁ = 1, k₂ = k</b>: H = 1 + k·H<sub>HP</sub> (สมการ 4-132) คือ <b>unsharp masking</b> ของหน้า 7.3 ในโดเมนความถี่: H<sub>HP</sub> = 1 − H<sub>LP</sub> และ H<sub>LP</sub>F คือภาพที่เบลอ จึงได้ g = f + k(f − f̄) ทุกประการ ค่าเฉลี่ยกลับมาเท่าเดิมเพราะ H(0, 0) = 1', '<b>k₁ = 1, k₂ = k</b>: H = 1 + k·H<sub>HP</sub> (eq. 4-132) is the <b>unsharp masking</b> of page 7.3 in the frequency domain: H<sub>HP</sub> = 1 − H<sub>LP</sub> and H<sub>LP</sub>F is the blurred picture, so g = f + k(f − f̄) exactly. The mean is back where it was, since H(0, 0) = 1'), tex: '\\begin{aligned} G &= [1 + k(1 - H_{LP})]F = F + k(F - H_{LP}F) \\\\ g &= f + k\\,(f - \\bar f) \\end{aligned}' }],
+  answer: t('ค่าเฉลี่ยของ g ≈ <b>46.67</b> (ครึ่งหนึ่งของ 93.35) อัตราขยายที่ความถี่สูง <b>1.25</b>', 'mean of g ≈ <b>46.67</b> (half of 93.35), gain at high frequencies <b>1.25</b>') });
+
+/* ================= 3: homomorphic filtering ================= */
+const PA = H8.paper(), O0 = H8.otsu(PA.img), SC0 = H8.score(O0.bw), R0 = H8.ratio(PA.img), HM = H8.HOMO;
+const S3 = { gL: 0.8, gH: 1.25, c: 1, D0: 30, pad: 'sym', view: 'pic', step: 0 }; let V3 = {};
+const calc3 = () => { const r = H8.homo(PA.img, S3.gL, S3.gH, S3.c, S3.D0, S3.pad === 'sym' ? 'symmetric' : true), o = H8.otsu(r.out);
+  V3 = { ...r, o, sc: H8.score(o.bw), ratio: H8.ratio(r.g) }; w3.redraw(); p3.redraw(); read3(); code3(); };
+const boxes = (c, B) => { c.strokeStyle = '#f5b700'; c.lineWidth = 2; Object.values(H8.BOX).forEach(b => { c.strokeRect(B.x + b[2] * B.k, B.y + b[0] * B.k, (b[3] - b[2] + 1) * B.k, (b[1] - b[0] + 1) * B.k); }); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V3.out ? (S3.view === 'otsu' ? { a: O0.bw, b: V3.o.bw, la: `Otsu, T = ${O0.T}`, lb: `Otsu, T = ${V3.o.T}` } : { a: PA.img, b: V3.out, la: 'f', lb: 'homomorphic' }) : null, overlay: boxes });
+const p3 = IPW.stage(el('cv3p'), { aspect: w => w >= 520 ? 0.3 : 0.5, maxH: 200, minH: 140, draw: (c, W, H) => { const CC = C(), hi = Math.max(2.2, S3.gH + 0.2);
+  curve(c, { x0: 34, y0: 6, x1: W - 8, y1: H - 20 }, { Dmax: 80, lo: 0, hi, ticks: [S3.gL, 1, S3.gH].filter((v, i, a) => a.indexOf(v) === i), marks: [{ D: S3.D0, label: 'D₀' }],
+    curves: [{ f: d => 1, col: CC.muted, lw: 1.2, dash: [4, 4], a: 0.7 }, { f: d => (S3.gH - S3.gL) * (1 - Math.exp(-S3.c * d * d / (S3.D0 * S3.D0))) + S3.gL, col: CC.accent2, lw: 2.6 }],
+    title: `H: γL ${n2(S3.gL)} → γH ${n2(S3.gH)}, c ${n2(S3.c)}` }); } });
+const read3 = () => { if (!V3.out) return; el('ro3').innerHTML = `${t('อัตราส่วนแสงบนกระดาษ (มุมสว่าง / มุมมืด)', 'paper light ratio (bright corner / dark corner)')} <b>${n2(R0)}</b> → <b>${n2(V3.ratio)}</b> · Otsu T ${O0.T} → <b>${V3.o.T}</b> · ${t('กระดาษที่กลายเป็นดำผิด', 'paper wrongly black')} ${LS.u(100 * SC0.fake, 1)} % → <b>${LS.u(100 * V3.sc.fake, 2)} %</b> · ${t('หมึกที่หาเจอ', 'ink found')} <b>${LS.u(100 * V3.sc.found, 1)} %</b>${S3.pad === 'zero' ? ` · <span class="pill bad">${t('padding ด้วยศูนย์', 'zero padding')}</span>` : ''}`; };
+const code3 = IPW.code(el('code3'), () => [`z = np.log1p(img.astype(np.float64))               # ln(1 + f) = ln i + ln r`, `D = np.hypot(*np.meshgrid(np.arange(2 * M) - M, np.arange(2 * N) - N, indexing='ij'))`, S3.pad === 'sym' ? `Z = np.fft.fftshift(np.fft.fft2(np.pad(z, ((0, M), (0, N)), mode='⟦symmetric⟧')))` : `Z = np.fft.fftshift(np.fft.fft2(np.pad(z, ((0, M), (0, N)), mode='⟦constant⟧')))   # ${t('ศูนย์', 'zeros')}`,
+  `H = (⟦${n2(S3.gH)}⟧ - ⟦${n2(S3.gL)}⟧) * (1 - np.exp(-⟦${n2(S3.c)}⟧ * D**2 / ⟦${S3.D0}⟧**2)) + ⟦${n2(S3.gL)}⟧   # ${t('สมการ 4-147', 'eq. 4-147')}`, `g = np.expm1(np.real(np.fft.ifft2(np.fft.ifftshift(H * Z)))[:M, :N])`,
+  `out = np.uint8(np.round(255 * (g - g.min()) / (g.max() - g.min())))`, `T1, bw1 = cv.threshold(out, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)   # T1 = ${V3.o ? V3.o.T : ''}.0`]);
+const ctl3 = el('ctl3');
+const sgL = ui.slider(ctl3, { id: 's3gL', label: 'γL', min: 0.05, max: 1, step: 0.05, value: S3.gL, fmt: v => n2(v), oninput: v => { S3.gL = v; p3.redraw(); later('c3', calc3); } });
+const sgH = ui.slider(ctl3, { id: 's3gH', label: 'γH', min: 1, max: 3, step: 0.25, value: S3.gH, fmt: v => n2(v), oninput: v => { S3.gH = v; p3.redraw(); later('c3', calc3); } });
+const sc3 = ui.slider(ctl3, { id: 's3c', label: 'c', min: 0.5, max: 4, step: 0.5, value: S3.c, fmt: v => n2(v), oninput: v => { S3.c = v; p3.redraw(); later('c3', calc3); } });
+const sd3 = ui.slider(ctl3, { id: 's3D0', label: 'D₀', min: 5, max: 60, step: 5, value: S3.D0, fmt: v => String(v), oninput: v => { S3.D0 = v; p3.redraw(); later('c3', calc3); } });
+const rv3 = ui.radio(ctl3, [{ id: 'p3-pic', label: t('ภาพ', 'pictures'), on: true }, { id: 'p3-otsu', label: t('ผล Otsu', 'Otsu results') }], id => { S3.view = id.slice(3); w3.redraw(); });
+const rp3 = ui.radio(ctl3, [{ id: 'p3-sym', label: t('padding แบบสะท้อน', 'mirrored padding'), on: true }, { id: 'p3-zero', label: t('padding ด้วยศูนย์', 'zero padding') }], id => { S3.pad = id.slice(3); calc3(); });
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: 'γL = 0.5 →', ok: x => Math.abs(x - 2) < 0.02, w: 4 }, { label: 'γL = 0.25 →', ok: x => Math.abs(x - 1.414) < 0.02, w: 4 }],
+  check: v => Math.abs(v[0] - 1) < 0.02 && Math.abs(v[1] - 1) < 0.02 ? t('γL ไม่ได้กดจนแสงเท่ากันหมด แต่ยกกำลังอัตราส่วนด้วย γL', 'γL does not flatten the light completely; it raises the ratio to the power γL') : Math.abs(v[0] - 2) < 0.02 && Math.abs(v[1] - 1) < 0.02 ? t('ช่องที่สอง: 4 ยกกำลัง 0.25', 'Second box: 4 to the power 0.25') : Math.abs(v[0] - 8) < 0.1 || Math.abs(v[0] - 4.5) < 0.1 ? t('ใน ln f การคูณด้วย γL กลายเป็นการยกกำลังหลัง exp ไม่ใช่การคูณอัตราส่วน', 'Multiplying ln f by γL becomes a power after exp, not a multiplication of the ratio') : null });
+const put3 = k => { const P3 = [[0.5, 2, 1, 15], [0.5, 2, 1, 15], [HM.gL, HM.gH, HM.c, HM.D0], [HM.gL, HM.gH, HM.c, HM.D0], [0.1, 1.25, 1, 10]][k - 1];
+  [S3.gL, S3.gH, S3.c, S3.D0] = P3; sgL.set(P3[0]); sgH.set(P3[1]); sc3.set(P3[2]); sd3.set(P3[3]); S3.pad = k === 3 ? 'zero' : 'sym'; rp3.set('p3-' + S3.pad); S3.view = k >= 4 ? 'otsu' : 'pic'; rv3.set('p3-' + S3.view); calc3(); };
+const HQ = (() => { const r5 = H8.homo(PA.img, 0.5, 2, 1, 15), r = H8.homo(PA.img, HM.gL, HM.gH, HM.c, HM.D0), o = H8.otsu(r.out), rz = H8.homo(PA.img, HM.gL, HM.gH, HM.c, HM.D0, true), oz = H8.otsu(rz.out), rt = H8.homo(PA.img, 0.1, 1.25, 1, 10), ot = H8.otsu(rt.out);
+  return { r5: H8.ratio(r5.g), r25: H8.ratio(r.g), T: o.T, f: H8.score(o.bw).fake, zm: IP.describe(rz.out).mean, zf: H8.score(oz.bw).fake, tf: H8.score(ot.bw).fake }; })();
+const pc = v => LS.u(100 * v, v < 0.1 ? 2 : 1);
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { [S3.gL, S3.gH, S3.c, S3.D0] = [0.8, 1.25, 1, 30]; sgL.set(0.8); sgH.set(1.25); sc3.set(1); sd3.set(30); S3.pad = 'sym'; rp3.set('p3-sym'); S3.view = 'pic'; rv3.set('p3-pic'); calc3(); } }, steps: [
+  { why: t('<b>ภาพ = แสง × การสะท้อน</b> (สมการ 4-134) แสง i เปลี่ยนช้า ๆ ทั่วแผ่น (ความถี่ต่ำ) ส่วนหมึกและเส้นบรรทัดอยู่ใน r (ความถี่สูง) DFT ของผลคูณไม่ใช่ผลคูณของ DFT แต่ ln เปลี่ยนการคูณเป็นการบวก (สมการ 4-136) แล้วกรองแต่ละส่วนแยกกันได้ ใช้ ln(1 + f) เพื่อเลี่ยง ln 0 และใช้ exp − 1 ย้อนกลับ', '<b>Picture = light × reflectance</b> (eq. 4-134). The light i changes slowly across the sheet (low frequencies); the ink and the ruled lines live in r (high frequencies). The DFT of a product is not the product of the DFTs, but ln turns the product into a sum (eq. 4-136), whose parts can be filtered separately. Use ln(1 + f) to avoid ln 0 and exp − 1 to undo it'), tex: '\\ln f = \\ln i + \\ln r \\;\\xrightarrow{\\;H\\;}\\; \\gamma_L \\ln i + \\gamma_H \\ln r \\;\\xrightarrow{\\;\\exp\\;}\\; i^{\\gamma_L}\\, r^{\\gamma_H}' },
+  { why: t(`<b>อัตราส่วนแสง</b> ถ้าความถี่ต่ำถูกคูณด้วย γL ทั้งหมด แสง i กลายเป็น i<sup>γL</sup> อัตราส่วนจึงถูกยกกำลัง γL: 4 : 1 เหลือ 2 : 1 เมื่อ γL = 0.5 และ 1.41 : 1 เมื่อ γL = 0.25 ภาพนี้วัดได้ ${n2(R0)} → ${n2(HQ.r5)} (γL 0.5) และ → ${n2(HQ.r25)} (γL 0.25) มากกว่าทฤษฎีเล็กน้อย เพราะ H ยังขึ้นจาก γL ใกล้จุดศูนย์กลาง และ ln(1 + f) ไม่ใช่ ln f พอดี`, `<b>The light ratio</b>: if the low frequencies are all multiplied by γL, the light i becomes i<sup>γL</sup>, so the ratio is raised to the power γL: 4 : 1 becomes 2 : 1 with γL = 0.5, and 1.41 : 1 with γL = 0.25. This picture measures ${n2(R0)} → ${n2(HQ.r5)} (γL 0.5) and → ${n2(HQ.r25)} (γL 0.25), a little more than the model, because H already rises from γL near the centre and ln(1 + f) is not exactly ln f`), tex: '\\left(\\tfrac{i_1}{i_2}\\right)^{\\gamma_L} = 4^{0.5} = 2, \\qquad 4^{0.25} = 1.41' },
+  { why: t(`<b>ต้อง pad แบบสะท้อน</b>: ln f ของกระดาษสูงราว 4–5.4 ถ้า pad ด้วยศูนย์ ขอบภาพเป็นหน้าผาสูง γH ขยายหน้าผานี้ exp ทำให้กลายเป็นค่าที่ใหญ่มาก พอยืดเป็น 0–255 ภาพทั้งแผ่นจึงดำ (ค่าเฉลี่ย ${n2(HQ.zm)}) และ Otsu ทำให้กระดาษดำผิด ${pc(HQ.zf)} % จึงต้องใช้ <code>mode='symmetric'</code>`, `<b>Pad by mirroring</b>: ln f of the paper is about 4–5.4; padded with zeros, the border becomes a cliff, γH boosts it and exp turns it into huge values. Stretched to 0–255, the whole sheet turns black (mean ${n2(HQ.zm)}) and Otsu marks ${pc(HQ.zf)} % of the paper black. Hence <code>mode='symmetric'</code>`) },
+  { why: t(`<b>γL 0.25, γH 2, c 1, D₀ 15</b> แล้ว Otsu: T = ${HQ.T} กระดาษที่ดำผิดลดจาก ${pc(SC0.fake)} % เหลือ ${pc(HQ.f)} % และหมึกยังหาเจอครบ 100 % (ภาพเดิม Otsu ใช้ T = ${O0.T} ครึ่งขวาที่มืดของกระดาษจึงดำไปทั้งแถบ)`, `<b>γL 0.25, γH 2, c 1, D₀ 15</b>, then Otsu: T = ${HQ.T}; the paper wrongly black drops from ${pc(SC0.fake)} % to ${pc(HQ.f)} % and all of the ink is still found (on the original, Otsu uses T = ${O0.T}, so the dark right half of the sheet goes black in one band)`) },
+  { why: t(`<b>ปรับค่าเพิ่ม</b>: γL 0.1, γH 1.25, D₀ 10 กดแสงลงมากขึ้น กระดาษดำผิดเหลือ ${pc(HQ.tf)} % วิธีอื่นที่แก้แสงไม่สม่ำเสมอได้คือ adaptive threshold (หน้า 5.3) ซึ่งเร็วกว่าแต่ต้องเลือกขนาดหน้าต่าง และ top-hat (บทที่ 10)`, `<b>Tuning further</b>: γL 0.1, γH 1.25, D₀ 10 presses the light down harder and leaves ${pc(HQ.tf)} % of the paper wrongly black. Other cures for uneven light are the adaptive threshold (page 5.3), faster but with a window size to choose, and the top-hat (chapter 10)`) }],
+  answer: t('γL = 0.5: <b>2 : 1</b> (√4) · γL = 0.25: <b>1.41 : 1</b> (4<sup>0.25</sup>)', 'γL = 0.5: <b>2 : 1</b> (√4) · γL = 0.25: <b>1.41 : 1</b> (4<sup>0.25</sup>)') });
+
+/* ================= the program, block by block ================= */
+const isPaper = im => im === PA.img;
+const py = v => Number.isInteger(v) ? v.toFixed(1) : String(+v.toFixed(4));   /* how print(round(x, 4)) shows a float */
+const grid = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * w + x]; }); return o; };
+IPW.prog(el('prog1'), { file: 'paper.png', input: () => PA.img, start: 5, blocks: [
+  { t: ['อ่านภาพและลอง Otsu กับภาพเดิม', 'Read the picture and try Otsu on it as it is'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('paper.png', cv.IMREAD_GRAYSCALE)", 'M, N = img.shape', 'T0, bw0 = cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(M, N, T0)'],
+    run: p => { const o = H8.otsu(p.img); return { img: p.img, bw0: o.bw, T0: o.T }; }, show: s => s.bw0, plain: true,
+    out: s => [`${s.img.h} ${s.img.w} ${s.T0}.0`], nums: s => isPaper(s.img) ? [{ k: ['กระดาษที่ดำผิด (%)', 'paper wrongly black (%)'], a: null, b: 100 * H8.score(s.bw0).fake, f: 1 }] : [],
+    does: ['อ่านภาพเป็นภาพเทา เก็บขนาด M × N แล้วลอง <code>cv.threshold</code> แบบ Otsu กับภาพเดิมเพื่อเป็นตัวเทียบ', 'Reads the picture in gray, keeps its size M × N, and tries Otsu\'s <code>cv.threshold</code> on the picture as it is, as a baseline'],
+    change: s => [`ภาพกลายเป็นขาวดำด้วย T = ${s.T0} ครึ่งซ้ายที่สว่างได้ตัวหนังสือชัด แต่ครึ่งขวาที่มืดกว่า T ดำไปทั้งแถบ: threshold ค่าเดียวใช้กับแสงไม่สม่ำเสมอไม่ได้`, `The picture turns black and white at T = ${s.T0}. The bright left half shows the strokes clearly, but the right half, darker than T, goes black in one band: one threshold cannot cope with uneven light`],
+    use: ['ลองวิธีง่ายก่อนเสมอ แล้วเก็บผลไว้เทียบว่าวิธีที่ซับซ้อนกว่าดีขึ้นจริงหรือไม่', 'Always try the simple method first and keep its result, to see whether the more complex method really helps'] },
+  { t: ['ln(1 + f): เปลี่ยนการคูณเป็นการบวก', 'ln(1 + f): turn the product into a sum'],
+    code: () => ['z = np.log1p(img.astype(np.float64))        # ln(1 + f) = ln i + ln r', 'print(round(z.min(), 4), round(z.max(), 4))'],
+    run: (p, P, S) => { const z = H8.logF(S[0].img); return { img: S[0].img, z, view: H8.minmax(z) }; }, show: s => s.view, plain: true,
+    out: s => { const r = H8.range(s.z); return [`${py(r.mn)} ${py(r.mx)}`]; },
+    does: ['<code>np.log1p</code> คำนวณ ln(1 + f) ทีละพิกเซลแบบ float64 ภาพ = แสง × การสะท้อน จึงกลายเป็นผลบวก ln i + ln r ที่กรองแยกกันได้ (บวก 1 เพื่อเลี่ยง ln 0)', '<code>np.log1p</code> computes ln(1 + f) for every pixel in float64. Picture = light × reflectance becomes the sum ln i + ln r, whose parts can be filtered separately (the 1 avoids ln 0)'],
+    change: () => ['ภาพแสดงหลังยืด z เป็น 0–255: ช่วงสว่างถูกบีบ ช่วงมืดถูกยืด (log ของบทที่ 4) มุมขวาล่างที่มืดจึงเห็นตัวหนังสือชัดขึ้น', 'Shown with z stretched to 0–255: bright values are squeezed and dark ones stretched (the log of chapter 4), so the strokes in the dark bottom-right corner show more clearly'],
+    use: ['ใช้ทุกครั้งที่ปัญหาเป็นผลคูณ เช่น แสงไม่สม่ำเสมอ หรือ noise แบบ speckle ที่คูณกับภาพ (บทที่ 6)', 'Use it whenever the problem is a product: uneven light, or speckle noise that multiplies the picture (chapter 6)'] },
+  { t: ['pad เป็น 2M × 2N แบบสะท้อน', 'Pad to 2M × 2N by mirroring'], params: [{ k: 'pad', label: ['วิธี pad', 'padding'], choices: [['symmetric', "สะท้อน (mode='symmetric')", "mirrored (mode='symmetric')"], ['constant', 'ศูนย์ (mode=\'constant\')', "zeros (mode='constant')"]], v: 'symmetric' }],
+    code: P => [`zp = np.pad(z, ((0, M), (0, N)), mode='⟦${P.pad}⟧')`, 'P, Q = zp.shape', 'print(P, Q)'],
+    run: (p, P, S) => { const z = S[2].z, zp = P.pad === 'symmetric' ? IP.padSym(z) : (() => { const o = IP.fimg(2 * z.w, 2 * z.h); for (let y = 0; y < z.h; y++) for (let x = 0; x < z.w; x++) o.f[y * o.w + x] = z.f[y * z.w + x]; return o; })();
+      return { img: S[0].img, z, zp, pad: P.pad, view: H8.minmax(zp) }; }, show: s => s.view, plain: true, out: s => [`${s.zp.h} ${s.zp.w}`],
+    does: ['ต่อภาพให้เป็น 2M × 2N (Gonzalez หัวข้อ 4.7) กัน wraparound <code>mode=\'symmetric\'</code> สะท้อนภาพเหมือนกระจก ทุกขอบต่อกันพอดีจึงไม่มีขอบปลอม', 'Extends the picture to 2M × 2N (Gonzalez section 4.7) against wraparound. <code>mode=\'symmetric\'</code> mirrors it, so every border joins smoothly and there is no false edge'],
+    change: (s) => [s.pad === 'symmetric' ? 'ภาพกว้างและสูงเป็นสองเท่า ได้สี่ชุดที่สะท้อนกัน มุมที่สว่างอยู่ชิดกันและมุมที่มืดอยู่ชิดกัน ไม่มีรอยต่อ' : 'ภาพเดิมอยู่มุมซ้ายบน ที่เหลือเป็นศูนย์ (ดำ) ขอบภาพจริงจึงเป็นหน้าผาสูงจาก ln f ≈ 4–5 ลงเป็น 0 ซึ่ง γH จะขยายในบล็อก 5', s.pad === 'symmetric' ? 'The picture doubles in width and height: four mirrored copies, bright corners against bright corners and dark against dark, with no seams' : 'The picture sits top-left and the rest is zero (black): the real border is a cliff from ln f ≈ 4–5 down to 0, which γH will boost in block 5'],
+    use: ['ตัวกรองที่ตัดหรือกดความถี่ต่ำ (ความถี่สูง, HFE, homomorphic) ควร pad แบบสะท้อน ตัวกรองความถี่ต่ำ pad ด้วยศูนย์ได้ (หน้า 8.3) แต่ขอบภาพจะมืดลงเล็กน้อย', 'Filters that cut or press down the low frequencies (highpass, HFE, homomorphic) should pad by mirroring; a lowpass can pad with zeros (page 8.3), at the cost of slightly darker borders'] },
+  { t: ['DFT และเลื่อนจุดศูนย์กลาง', 'DFT and centring'],
+    code: () => ['Z = np.fft.fftshift(np.fft.fft2(zp))         # F(0, 0) moves to (P // 2, Q // 2)', 'print(Z.shape, round(abs(Z[P // 2, Q // 2])))'],
+    run: (p, P, S) => { const s = S[3], F = isPaper(s.img) ? H8.logSpec(s.img, s.pad === 'symmetric' ? 'symmetric' : true).F : IP.fftshift(IP.fft2(s.zp)); return { img: s.img, F, M: s.z.h, N: s.z.w, P: s.zp.h, Q: s.zp.w, view: IP.specView(F) }; },
+    show: s => s.view, plain: true, out: s => { const i = (s.P >> 1) * s.Q + (s.Q >> 1); return [`(${s.P}, ${s.Q}) ${Math.round(Math.hypot(s.F.re[i], s.F.im[i]))}`]; },
+    does: ['<code>np.fft.fft2</code> หา DFT สองมิติของ zp (ขนาด P × Q) แล้ว <code>np.fft.fftshift</code> เลื่อนความถี่ศูนย์มาไว้กลาง (หน้า 8.2) ค่าที่จุดศูนย์กลางคือผลรวมของ zp ทั้งภาพ', '<code>np.fft.fft2</code> takes the 2-D DFT of zp (P × Q), and <code>np.fft.fftshift</code> moves the zero frequency to the centre (page 8.2). The value at the centre is the sum of all of zp'],
+    change: () => ['ภาพแสดง log(1 + |Z|) ของ spectrum: จุดสว่างมากตรงกลางคือแสงและพื้น (ความถี่ต่ำ) เส้นแนวนอนและแนวตั้งที่พาดผ่านกลางมาจากเส้นบรรทัดและขอบของตัวหนังสือ', 'Shown as log(1 + |Z|): the very bright centre is the light and the background (low frequencies); the horizontal and vertical streaks through it come from the ruled lines and the strokes'],
+    use: ['ทุกตัวกรองในโดเมนความถี่ใช้ spectrum ที่เลื่อนแล้ว เพราะ H(u, v) สร้างจากระยะถึงจุดศูนย์กลาง', 'Every frequency-domain filter uses the centred spectrum, since H(u, v) is built from the distance to the centre'] },
+  { t: ['สร้าง H ของ homomorphic', 'Build the homomorphic H'], params: [{ k: 'gL', label: ['γL (ความถี่ต่ำ)', 'γL (low frequencies)'], min: 0.05, max: 1, step: 0.05, v: HM.gL, fmt: v => n2(v) }, { k: 'gH', label: ['γH (ความถี่สูง)', 'γH (high frequencies)'], min: 1, max: 3, step: 0.25, v: HM.gH, fmt: v => n2(v) }, { k: 'c', label: ['c (ความชัน)', 'c (steepness)'], min: 0.5, max: 4, step: 0.5, v: HM.c, fmt: v => n2(v) }, { k: 'D0', label: ['D₀', 'D₀'], min: 5, max: 60, step: 5, v: HM.D0 }],
+    code: P => ["u, v = np.meshgrid(np.arange(P) - P // 2, np.arange(Q) - Q // 2, indexing='ij')", 'D2 = u**2 + v**2                              # D(u, v)²', `gL, gH, c, D0 = ⟦${py(P.gL)}⟧, ⟦${py(P.gH)}⟧, ⟦${py(P.c)}⟧, ⟦${P.D0}⟧`, `H = (gH - gL) * (1 - np.exp(-c * D2 / D0**2)) + gL   # ${t('สมการ 4-147', 'eq. 4-147')}`, 'print(round(H.min(), 4), round(H.max(), 4))'],
+    run: (p, P, S) => { const s = S[4], Hm = IP.Hhomo(s.P, s.Q, P.gL, P.gH, P.c, P.D0), v = IP.img(s.Q, s.P); let mn = Infinity, mx = -Infinity; for (let i = 0; i < Hm.f.length; i++) { const h = Hm.f[i]; if (h < mn) mn = h; if (h > mx) mx = h; v.d[i] = IP.rint(255 * h / P.gH); }
+      return { ...s, H: Hm, hmin: mn, hmax: mx, view: v }; }, show: s => s.view, plain: true, out: s => [`${py(Math.round(s.hmin * 1e4) / 1e4)} ${py(Math.round(s.hmax * 1e4) / 1e4)}`],
+    does: ['สร้าง H ขนาดเท่า spectrum จากระยะ D(u, v) ถึงจุดศูนย์กลาง (Gonzalez สมการ 4-147): กลางภาพ (ความถี่ต่ำ = แสง) มีค่า γL < 1 ไกลออกไป (ความถี่สูง = การสะท้อน) ขึ้นไปหา γH > 1 โดย c คุมความชันและ D₀ คุมว่าเปลี่ยนที่ระยะเท่าไร', 'Builds H, as large as the spectrum, from the distance D(u, v) to the centre (Gonzalez eq. 4-147): the middle (low frequencies = light) is γL < 1, and further out (high frequencies = reflectance) it rises to γH > 1; c sets the steepness and D₀ where the change happens'],
+    change: (s, p, P) => [`ภาพของ H (แสดงเป็น 255 · H / γH): จุดมืดเล็ก ๆ ตรงกลางคือ γL = ${n2(P.gL)} รอบนอกสว่างคือ γH = ${n2(P.gH)} D₀ = ${P.D0} เล็กมากเมื่อเทียบกับ P × Q จึงกดเฉพาะความถี่ที่ต่ำจริง ๆ`, `The picture of H (shown as 255 · H / γH): the small dark spot in the middle is γL = ${n2(P.gL)}, the bright surround is γH = ${n2(P.gH)}. D₀ = ${P.D0} is small next to P × Q, so only the very lowest frequencies are pressed down`],
+    use: ['γL เล็กลง = แสงเรียบขึ้น γH ใหญ่ขึ้น = ตัวหนังสือเข้มขึ้น (และ noise ชัดขึ้น) เริ่มจาก γL 0.25–0.5, γH 1.5–2, c 1 แล้วปรับ D₀ ตามขนาดของบริเวณที่แสงเปลี่ยน', 'Smaller γL = flatter light, larger γH = darker strokes (and more visible noise). Start from γL 0.25–0.5, γH 1.5–2, c 1, then set D₀ for how fast the light changes'] },
+  { t: ['คูณ H, DFT ย้อนกลับ, exp และยืด', 'Multiply by H, transform back, exp and stretch'],
+    code: () => ['s = np.real(np.fft.ifft2(np.fft.ifftshift(H * Z)))[:M, :N]', 'g = np.expm1(s)                               # e^s − 1: undo ln(1 + f)', 'out = np.uint8(np.round(255 * (g - g.min()) / (g.max() - g.min())))'],
+    run: (p, P, S) => { const s = S[5], sp = IP.applyH({ M: s.M, N: s.N, P: s.P, Q: s.Q, F: s.F }, s.H), g = IP.fimg(sp.w, sp.h, Float64Array.from(sp.f, v => Math.expm1(v))); return { img: H8.minmax(g), g, src: s.img }; },
+    nums: s => isPaper(s.src) ? [{ k: ['อัตราส่วนแสงบนกระดาษ', 'paper light ratio'], a: R0, b: H8.ratio(s.g), f: 2 }] : [],
+    does: ['คูณ spectrum ด้วย H เลื่อนกลับด้วย <code>ifftshift</code> หา DFT ย้อนกลับ เก็บส่วนจริง ตัดมุมซ้ายบน M × N (ส่วนที่เป็นภาพจริง) แล้ว <code>np.expm1</code> ย้อน ln(1 + f) สุดท้ายยืดค่าให้เต็ม 0–255', 'Multiplies the spectrum by H, shifts back with <code>ifftshift</code>, takes the inverse DFT and its real part, crops the top-left M × N (the real picture), undoes ln(1 + f) with <code>np.expm1</code>, and finally stretches to the full 0–255'],
+    change: (s) => [isPaper(s.src) ? `แสงทั่วแผ่นเรียบขึ้นมาก อัตราส่วนแสงระหว่างมุมสว่างกับมุมมืดลดจาก ${n2(R0)} เหลือ ${n2(H8.ratio(s.g))} ตัวหนังสือและเส้นบรรทัดเข้มขึ้นเพราะ γH ขยายความถี่สูง` : 'แสงที่เปลี่ยนช้า ๆ ทั่วภาพเรียบลง รายละเอียดชัดขึ้น', isPaper(s.src) ? `The light across the sheet is much flatter: the ratio between the bright and dark corners falls from ${n2(R0)} to ${n2(H8.ratio(s.g))}. Strokes and ruled lines are darker, because γH boosts the high frequencies` : 'Slowly changing light flattens out and the detail stands out'],
+    use: ['ผลลัพธ์ใช้ต่อกับ threshold, การนับวัตถุ หรือ OCR ได้ดีกว่าภาพเดิม และใช้กับภาพถ่ายที่มีเงาหรือขอบมืด (vignetting) ได้', 'The result suits thresholding, counting or OCR much better than the original, and the same works for photos with shadows or dark corners (vignetting)'] },
+  { t: ['Otsu อีกครั้ง', 'Otsu again'],
+    code: () => ['T1, bw1 = cv.threshold(out, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(T0, T1)'],
+    run: (p) => { const o = H8.otsu(p.img); return { img: p.img, bw: o.bw, T: o.T, src: p.src }; }, show: s => s.bw, plain: true,
+    out: (s, p, P, S) => [`${S[1].T0}.0 ${s.T}.0`],
+    nums: (s, p, P, S) => isPaper(s.src) ? [{ k: ['กระดาษที่ดำผิด (%)', 'paper wrongly black (%)'], a: 100 * H8.score(S[1].bw0).fake, b: 100 * H8.score(s.bw).fake, f: 2 }, { k: ['หมึกที่หาเจอ (%)', 'ink found (%)'], a: 100 * H8.score(S[1].bw0).found, b: 100 * H8.score(s.bw).found, f: 1 }] : [],
+    does: ['ใช้ Otsu แบบเดียวกับบล็อก 1 แต่กับภาพที่แก้แสงแล้ว ได้ threshold ค่าเดียวที่ใช้ได้ทั้งแผ่น', 'Runs the same Otsu as block 1, now on the picture with the light evened out: one threshold now works for the whole sheet'],
+    change: (s, p, P, S) => [isPaper(s.src) ? `แถบดำทางขวาหายไป กระดาษที่ดำผิดลดจาก ${pc(H8.score(S[1].bw0).fake)} % เหลือ ${pc(H8.score(s.bw).fake)} % และหมึกยังอยู่ครบ` : 'เทียบกับผลของบล็อก 1: ส่วนที่มืดเพราะแสงไม่ควรดำทั้งแถบอีก', isPaper(s.src) ? `The black band on the right is gone: paper wrongly black falls from ${pc(H8.score(S[1].bw0).fake)} % to ${pc(H8.score(s.bw).fake)} %, with all of the ink kept` : 'Compare with block 1: areas dark only because of the light should no longer turn black as a band'],
+    use: ['ถ้ายังมีจุดดำปลอมเล็ก ๆ ใช้ opening ของบทที่ 10 ลบได้ หรือปรับ γL, D₀ ในบล็อก 5', 'Small false black specks that remain can be removed with an opening (chapter 10), or by adjusting γL and D₀ in block 5'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(img, 'paper.png'), (bw0, f'Otsu, T = {T0:.0f}'), (out, 'homomorphic'), (bw1, f'Otsu, T = {T1:.0f}')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid([S[0].img, S[1].bw0, S[6].img, S[7].bw]) }), plain: true,
+    does: ['วางภาพเดิม ผล Otsu ของภาพเดิม ผล homomorphic และผล Otsu หลังแก้แสง เป็นตาราง 2 × 2 เพื่อเทียบกัน', 'Lays out the original, Otsu on the original, the homomorphic result and Otsu after the correction as a 2 × 2 grid to compare'],
+    change: () => ['แถวบนคือก่อนแก้แสง แถวล่างคือหลังแก้ เห็นชัดว่า threshold ค่าเดียวใช้ได้ทั้งแผ่นหลัง homomorphic filtering', 'Top row before the correction, bottom row after: after homomorphic filtering one threshold works for the whole sheet'],
+    use: ['ใส่ <code>vmin=0, vmax=255</code> เสมอเมื่อเทียบภาพ uint8 หลายภาพ matplotlib จะได้ไม่ยืดแต่ละภาพเอง', 'Always pass <code>vmin=0, vmax=255</code> when comparing several uint8 pictures, so matplotlib does not stretch each one on its own'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

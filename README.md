@@ -16,6 +16,7 @@ Interactive Thai/English teaching site for an image processing course: every pic
 | 5 Thresholding | `ch5_1_global_threshold` · `ch5_2_otsu` วิธีวนซ้ำและ Otsu · `ch5_3_adaptive` adaptive threshold |
 | 6 Convolution, noise, smoothing | `ch6_1_convolution` convolution ทีละขั้น · `ch6_2_noise` noise และ PSNR · `ch6_3_average_gaussian` ค่าเฉลี่ยและ Gaussian · `ch6_4_median_bilateral` median และ bilateral |
 | 7 Sharpening, edges | `ch7_1_derivatives` อนุพันธ์ของภาพ · `ch7_2_laplacian` Laplacian และกับดัก uint8 · `ch7_3_unsharp` unsharp masking และ high-boost · `ch7_4_gradient_canny` Sobel และ Canny |
+| 8 Frequency domain | `ch8_1_frequency` ความถี่ของภาพ · `ch8_2_dft2` DFT สองมิติ ขนาดและเฟส · `ch8_3_lowpass` ตัวกรองความถี่ต่ำ · `ch8_4_highpass` ความถี่สูงและ homomorphic |
 
 บทอื่นจะเพิ่มทีละบท (แผนที่การเรียนใน `index.html` แสดงเป็น "ตามแผน")
 

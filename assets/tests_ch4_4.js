@@ -24,7 +24,7 @@
   T('4.4 no bin after clipping exceeds clip + batch + 1', Math.max(...t76.after) <= t76.clip + t76.batch + 1 ? 'yes' : 'no', 'yes');
   T('4.4 clipped table is far less steep than the free one (tile 7, 6)', C.maxSlope(t76.lut) * 4 < C.maxSlope(t76.lutFree) ? 'yes' : 'no', 'yes');
   T('4.4 steepest step ≤ round((clip + batch + 1)·255/area)', C.maxSlope(t76.lut) <= Math.round((t76.clip + t76.batch + 1) * 255 / t76.area) + 1 ? 'yes' : 'no', 'yes');
-  T('4.4 clipLimit 40 on 40 × 28 tiles clips nothing here: same as no limit', IP.clahe(im, 40, 8, 8).out.d.every((v, i) => v === IP.clahe(im, 0, 8, 8).out.d[i]) ? 'yes' : 'no', 'yes');
+  T('4.4 clipLimit 40 on 40 × 28 tiles clips nothing here: same as no limit', (() => { const ref = IP.clahe(im, 0, 8, 8).out.d; return IP.clahe(im, 40, 8, 8).out.d.every((v, i) => v === ref[i]); })() ? 'yes' : 'no', 'yes');
   const bm = C.blend(res, 320, 220, 40); T('4.4 the blend at a tile centre (140, 70) equals tile (3, 2)\'s table at v = 40', (() => { const b = C.blend(res, 320, 220, 40, 320); return b.d[70 * 320 + 140] - res.luts[2 * 8 + 3][40]; })(), 0, 0);
   T('4.4 the blend equals IP.clahe\'s output for a pixel whose value is 40', (() => { const b = C.blend(res, 320, 220, 0, 320); let n = 0, ok = 0; for (let i = 0; i < im.d.length; i++) if (im.d[i] === 40) { n++; const bb = C.blend(res, 320, 220, 40, 320); if (bb.d[i] === res.out.d[i]) ok++; break; } return n ? ok : 1; })(), 1, 0);
   T('4.4 the blend surface is 80 × 55 and varies across the picture', bm.w * 100 + bm.h + (Math.max(...bm.d) - Math.min(...bm.d) > 20 ? 0.5 : 0), 8055.5, 0);

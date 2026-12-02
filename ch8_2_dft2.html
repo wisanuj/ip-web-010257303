@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="8.2 — The 2-D DFT: magnitude, phase and properties">8.2 — 2-D DFT: ขนาด เฟส และสมบัติ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=14">
+<script src="assets/stops.js?v=14"></script><script src="assets/shell.js?v=14"></script>
+<script src="assets/ip.js?v=14"></script><script src="assets/lesson.js?v=14"></script><script src="assets/ip3d.js?v=14"></script><script src="assets/ipw.js?v=14"></script><script src="assets/ch8_2.js?v=14"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">2-D DFT: ขนาด เฟส และสมบัติ <span class="en">The 2-D DFT: magnitude, phase and properties</span></h1>
+<h1 data-l="en">The 2-D DFT <span class="en">Magnitude, phase and properties</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 252" role="img" aria-label="a white rectangle on black, its Fourier spectrum shown with a log scale, a bright cross of stripes through the centre, and its phase angle, a fine pattern; under them the polar form F equals the magnitude times e to the j phi">
+      <g id="fig82"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+        <text x="70" y="22" fill="var(--ink)">f(x, y)</text><text x="220" y="22" fill="var(--accent)">|F(u, v)|</text><text x="370" y="22" fill="var(--accent2)">φ(u, v)</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="700" text-anchor="middle" fill="var(--muted)">
+        <text x="145" y="83">DFT</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" text-anchor="middle" fill="var(--muted)">
+        <text x="70" y="164" data-l="th">ภาพ: สี่เหลี่ยมขาว</text><text x="70" y="164" data-l="en">picture: a white box</text>
+        <text x="220" y="164" data-l="th">ขนาด: ลายคลื่นใด</text><text x="220" y="185" data-l="th">มีมากเท่าไร</text>
+        <text x="220" y="164" data-l="en">magnitude: how much</text><text x="220" y="185" data-l="en">of each wave</text>
+        <text x="370" y="164" data-l="th">เฟส: ลายคลื่น</text><text x="370" y="185" data-l="th">วางอยู่ตรงไหน</text>
+        <text x="370" y="164" data-l="en">phase: where</text><text x="370" y="185" data-l="en">each wave sits</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600" text-anchor="middle" fill="var(--ink)">
+        <text x="220" y="214">F(u, v) = |F(u, v)| · e<tspan font-size="10" dy="-6">jφ(u, v)</tspan></text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" text-anchor="middle" fill="var(--muted)">
+        <text x="220" y="240" data-l="th">np.abs(F) คือขนาด np.angle(F) คือเฟส</text><text x="220" y="240" data-l="en">np.abs(F) is the magnitude, np.angle(F) the phase</text></g>
+    </svg>
+    <figcaption data-l="th">สี่เหลี่ยมขาว 12 × 24 พิกเซลบนพื้นดำ 128 × 128 กับ DFT สองมิติของมัน ค่า F(u, v) แต่ละตัวเป็นจำนวนเชิงซ้อน แยกเป็นขนาด |F| (แสดงด้วย log หลัง fftshift: ตารางของแถบสว่าง สว่างที่สุดตามกากบาทผ่านจุดกลาง) และเฟส φ (ลายละเอียดที่ดูไม่ออก แต่เก็บตำแหน่งของขอบไว้ทั้งหมด)</figcaption>
+    <figcaption data-l="en">A white 12 × 24 rectangle on a black 128 × 128 ground and its 2-D DFT. Each F(u, v) is a complex number, split into the magnitude |F| (shown with a log after fftshift: a grid of bright bands, brightest along the cross through the centre) and the phase φ (a fine pattern you cannot read, yet it holds where every edge is).</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 8.1 ดูลายคลื่นทีละลาย หน้านี้ใช้ DFT (Discrete Fourier Transform) สองมิติกับภาพทั้งภาพ: ภาพ M × N ได้ F(u, v) ขนาด M × N เท่ากัน แต่ละค่าบอกว่าภาพมีลายคลื่นความถี่ (u, v) มากเท่าไร (ขนาด) และลายนั้นวางอยู่ตรงไหน (เฟส)</p>
+    <p class="sub" data-l="th">ข้อ 1 คิด DFT ของภาพ 2 × 2 ด้วยมือ แถวก่อนแล้วคอลัมน์ แล้วดูว่าทำไม spectrum ต้องแสดงด้วย log และ fftshift ข้อ 2 เลื่อน หมุน และเปลี่ยนขนาดวัตถุแล้วดู spectrum ข้อ 3 สลับเฟสของสองภาพ ท้ายหน้ามีโปรแกรม Python ทีละช่วง</p>
+    <p class="sub" data-l="en">Page 8.1 looked at one wave at a time. This page applies the 2-D DFT (Discrete Fourier Transform) to a whole picture: an M × N picture gives an F(u, v) of the same M × N size, each value saying how much of the wave with frequency (u, v) the picture holds (the magnitude) and where that wave sits (the phase).</p>
+    <p class="sub" data-l="en">Problem 1 works out the DFT of a 2 × 2 picture by hand, rows first and then columns, and shows why a spectrum is displayed with a log and fftshift. Problem 2 moves, turns and resizes an object and watches its spectrum. Problem 3 swaps the phases of two pictures. The whole Python program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>DFT สองมิติ</b> (Gonzalez 4e สมการ 4-67): \(F(u, v) = \sum_{x=0}^{M-1} \sum_{y=0}^{N-1} f(x, y)\, e^{-j2\pi (ux/M + vy/N)}\) และการแปลงกลับ (สมการ 4-68) มี \(\tfrac{1}{MN}\) นำหน้า ใน NumPy คือ <code>np.fft.fft2</code> และ <code>np.fft.ifft2</code></li>
+  <li><b>แยกทำทีละแกนได้ (separable)</b>: ทำ DFT หนึ่งมิติทุกแถว แล้วทำทุกคอลัมน์ของผล ได้ผลเท่ากับสูตรสองมิติ FFT (Fast Fourier Transform) ก็คำนวณแบบนี้</li>
+  <li><b>F(0, 0) = ผลรวมของทุกพิกเซล</b> = MN × ค่าเฉลี่ย (ค่า DC) ใหญ่กว่าค่าอื่นมาก จึงแสดง spectrum ด้วย \(s = c\log(1 + |F|)\) (สมการ 3-4 ในบทที่ 4) และ <code>np.fft.fftshift</code> ย้าย F(0, 0) จากมุมไปไว้กลางภาพที่ (M/2, N/2) ให้ความถี่ต่ำอยู่ตรงกลาง (Gonzalez หัวข้อ 4.6)</li>
+  <li><b>ขนาดและเฟส</b>: \(F(u, v) = |F(u, v)|\,e^{j\phi(u, v)}\), <code>np.abs(F)</code> คือ spectrum (ขนาด) <code>np.angle(F)</code> คือเฟส</li>
+  <li><b>สมบัติ</b> (Gonzalez 4.6): เลื่อนวัตถุแล้ว |F| ไม่เปลี่ยน เปลี่ยนแค่เฟส \(f(x - x_0, y - y_0) \Leftrightarrow F(u, v)\,e^{-j2\pi(ux_0/M + vy_0/N)}\); หมุนวัตถุแล้ว spectrum หมุนตามเท่ากัน; วัตถุกว้างขึ้น spectrum แคบลง (สี่เหลี่ยมกว้าง W มีค่าศูนย์ทุก N/W คอลัมน์)</li>
+  <li><b>เฟสเก็บโครงสร้าง</b>: เอาขนาดของภาพหนึ่งกับเฟสของอีกภาพ ภาพที่ได้เหมือนเจ้าของเฟส</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The 2-D DFT</b> (Gonzalez 4e, eq. 4-67): \(F(u, v) = \sum_{x=0}^{M-1} \sum_{y=0}^{N-1} f(x, y)\, e^{-j2\pi (ux/M + vy/N)}\); the inverse (eq. 4-68) has \(\tfrac{1}{MN}\) in front. In NumPy: <code>np.fft.fft2</code> and <code>np.fft.ifft2</code>.</li>
+  <li><b>Separable</b>: a 1-D DFT of every row, then of every column of the result, gives the same as the 2-D formula. The FFT (Fast Fourier Transform) computes it this way.</li>
+  <li><b>F(0, 0) = the sum of all pixels</b> = MN × the mean (the DC term), far larger than the rest, so a spectrum is shown with \(s = c\log(1 + |F|)\) (eq. 3-4, chapter 4), and <code>np.fft.fftshift</code> moves F(0, 0) from the corner to the centre (M/2, N/2) so that low frequencies sit in the middle (Gonzalez section 4.6).</li>
+  <li><b>Magnitude and phase</b>: \(F(u, v) = |F(u, v)|\,e^{j\phi(u, v)}\); <code>np.abs(F)</code> is the spectrum (the magnitude), <code>np.angle(F)</code> the phase.</li>
+  <li><b>Properties</b> (Gonzalez 4.6): moving an object leaves |F| unchanged and changes only the phase, \(f(x - x_0, y - y_0) \Leftrightarrow F(u, v)\,e^{-j2\pi(ux_0/M + vy_0/N)}\); turning it turns the spectrum by the same angle; a wider object gives a narrower spectrum (a rectangle W wide has zeros every N/W columns).</li>
+  <li><b>The phase holds the structure</b>: the magnitude of one picture with the phase of another looks like the owner of the phase.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>DFT 2 × 2 และการแสดง spectrum</a><a href="#ex2"><b>2</b>เลื่อน หมุน เปลี่ยนขนาด</a><a href="#ex3"><b>3</b>เฟสเก็บโครงสร้าง</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A 2 × 2 DFT and showing a spectrum</a><a href="#ex2"><b>2</b>Move, turn, resize</a><a href="#ex3"><b>3</b>The phase holds the structure</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">DFT 2 × 2 ด้วยมือ และการแสดง spectrum</h2><h2 data-l="en">A 2 × 2 DFT by hand, and how to show a spectrum</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.5 (สมการ 4-67) และ 4.6 (spectrum, การย้ายจุดกลาง) · ชี้ที่ spectrum เพื่ออ่านค่า</div><div class="src" data-l="en">Gonzalez 4e sections 4.5 (eq. 4-67) and 4.6 (the spectrum, centring) · point at the spectrum to read its values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: a 2 by 2 picture and the 2-point DFT of rows and then columns, with the question about its four DFT values"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div class="readout" id="hv1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ภาพ ขวา: spectrum ของมัน เลือก "2 × 2 ตั้งค่าเอง" แล้วเลื่อนค่าทั้งสี่ช่องเพื่อดู F ทุกตัว (กรอบน้ำเงิน = บวก กรอบแดง = ลบ) หรือเลือกภาพจริงแล้วสลับการแสดงแบบ linear / log และ fftshift ชี้ที่ spectrum เพื่ออ่าน (u, v) และ |F|</div>
+      <div class="simnote" data-l="en">Left: the picture; right: its spectrum. Pick "2 × 2, set it yourself" and move the four values to see every F (blue frame = positive, red = negative), or pick a real picture and switch between linear / log and with / without fftshift. Point at the spectrum to read (u, v) and |F|.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพ 2 × 2: f(0, 0) = 10, f(0, 1) = 20, f(1, 0) = 30, f(1, 1) = 40 (x คือแถว y คือคอลัมน์) หา F(0, 0), F(0, 1), F(1, 0) และ F(1, 1) ด้วยสมการ 4-67 โดยทำทีละแถวแล้วทีละคอลัมน์</div>
+        <div data-l="en">A 2 × 2 picture: f(0, 0) = 10, f(0, 1) = 20, f(1, 0) = 30, f(1, 1) = 40 (x is the row, y the column). Find F(0, 0), F(0, 1), F(1, 0) and F(1, 1) with eq. 4-67, working row by row and then column by column.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch8/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: the board spectrum shown linearly (almost black), with a log but not shifted, and with a log and fftshift"></figure>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">เลื่อน หมุน และเปลี่ยนขนาดวัตถุ</h2><h2 data-l="en">Moving, turning and resizing an object</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.6 (translation, rotation) และตัวอย่าง spectrum ของสี่เหลี่ยม · เลื่อนค่าแล้วดู spectrum</div><div class="src" data-l="en">Gonzalez 4e section 4.6 (translation, rotation) and the spectrum of a rectangle · move the values and watch the spectrum</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: a rectangle 16 pixels wide, moved, turned and widened, each with its spectrum, and the question about the first zero"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div class="readout" id="hv2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: สี่เหลี่ยมขาวบนพื้นดำ 128 × 128 ขวา: spectrum แบบ log หลัง fftshift (จุดกลางคือ F(0, 0) ที่แถว 64 คอลัมน์ 64) เส้นประชมพูคือแถวกลางของ spectrum ที่ใช้หาศูนย์</div>
+      <div class="simnote" data-l="en">Left: a white rectangle on a black 128 × 128 ground; right: its log spectrum after fftshift (the centre is F(0, 0), at row 64, column 64). The dashed pink line is the middle row of the spectrum, where the zeros are found.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">สี่เหลี่ยมขาวกว้าง W = 16 สูง 32 พิกเซลอยู่กลางภาพ 128 × 128 (ก) บนแถวกลางของ spectrum หลัง fftshift ค่า |F| ลดลงถึงศูนย์ครั้งแรกห่างจากจุดกลางกี่คอลัมน์ (ข) ถ้าเลื่อนสี่เหลี่ยมไปทางขวา 20 พิกเซล |F| จะเป็นอย่างไร</div>
+        <div data-l="en">A white rectangle W = 16 pixels wide and 32 high sits in the middle of a 128 × 128 picture. (a) Along the middle row of the spectrum after fftshift, how many columns from the centre does |F| first fall to zero? (b) If the rectangle moves 20 pixels to the right, what happens to |F|?</div></div>
+      <div id="ask2"></div><div id="ask2b" style="margin-top:8px"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">เฟสเก็บโครงสร้างของภาพ</h2><h2 data-l="en">The phase holds the structure</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.6 (spectrum และ phase angle, ตัวอย่างการสร้างภาพจากเฟสหรือขนาดอย่างเดียว) · เลือกวิธีผสม</div><div class="src" data-l="en">Gonzalez 4e section 4.6 (the spectrum and the phase angle; pictures rebuilt from phase or magnitude alone) · pick how to mix</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the board, the parts picture and the board rebuilt from its phase alone, with the question about mixing magnitude and phase"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">A คือภาพแผงวงจร B คือภาพชิ้นงาน (ขนาด 320 × 220 เท่ากัน) ภาพใหญ่คือผลของ DFT ย้อนกลับจากขนาดและเฟสที่เลือก ค่า r คือสหสัมพันธ์ (ใกล้ 1 = เหมือนมาก ใกล้ 0 = ไม่เหมือน)</div>
+      <div class="simnote" data-l="en">A is the circuit board, B the parts picture (both 320 × 220). The large picture is the inverse DFT of the magnitude and phase you pick. r is the correlation (near 1 = very alike, near 0 = not alike).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">นำขนาด |F| ของภาพแผงวงจร (A) มารวมกับเฟส φ ของภาพชิ้นงาน (B) แล้วแปลงกลับ: \(g = \operatorname{Re}\{\mathcal{F}^{-1}[\,|F_A|\,e^{j\phi_B}\,]\}\) ภาพ g จะดูเหมือนภาพใด</div>
+        <div data-l="en">Take the magnitude |F| of the circuit board (A) with the phase φ of the parts picture (B) and transform back: \(g = \operatorname{Re}\{\mathcal{F}^{-1}[\,|F_A|\,e^{j\phi_B}\,]\}\). Which picture does g look like?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจร หา DFT สองมิติด้วย <code>np.fft.fft2</code> ย้ายจุดกลางด้วย <code>np.fft.fftshift</code> แสดงขนาดแบบ log และแสดงเฟส ตรวจว่าการเลื่อนภาพไม่เปลี่ยนขนาด สลับเฟสกับภาพชิ้นงาน (<code>parts.png</code> ดาวน์โหลดได้ในข้อ 3) แล้วแปลงกลับด้วย <code>np.fft.ifft2</code></p>
+  <p class="sub" data-l="en">The program reads the circuit board, takes its 2-D DFT with <code>np.fft.fft2</code>, moves the centre with <code>np.fft.fftshift</code>, shows the magnitude with a log and the phase, checks that moving the picture leaves the magnitude unchanged, swaps the phase with the parts picture (<code>parts.png</code>, downloadable in problem 3) and transforms back with <code>np.fft.ifft2</code>.</p>
+  <figure class="slide q wide"><img src="slides/ch8/s15.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 15: the NumPy code for magnitude, phase, a shift check and the phase swap, with cv.dft for comparison"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ตอนนี้อ่าน spectrum ได้แล้ว: กลางภาพคือความถี่ต่ำ (บริเวณเรียบ) ขอบนอกคือความถี่สูง (ขอบและรายละเอียด) <a href="ch8_3_lowpass.html">หน้า 8.3</a> คูณ spectrum ด้วยตัวกรอง H(u, v) ที่เก็บเฉพาะความถี่ต่ำ ได้ภาพที่เรียบลง และเห็นว่า kernel ของบทที่ 6 ก็คือตัวกรองแบบเดียวกันในโดเมนความถี่</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>You can now read a spectrum: the centre holds the low frequencies (smooth areas), the outside the high ones (edges and detail). <a href="ch8_3_lowpass.html">Page 8.3</a> multiplies the spectrum by a filter H(u, v) that keeps only the low frequencies, which smooths the picture, and shows that chapter 6's kernels are the same kind of filter seen in the frequency domain.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), D = CH8.dft;
+const sgn = v => String(v).replace('-', '−'), fmt = (v, d = 0) => (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+
+/* ---------- side-by-side pictures on one canvas: panels [{ im, lab, col, cells }]; side by side when wide, stacked when narrow.
+   cells: a tiny picture drawn as numbered squares (2 × 2) instead of pixels. Returns the boxes for pointing ---------- */
+const panes = (c, W, H, P, big) => { const CC = C(), n = P.length, wide = W >= 520; c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); const boxes = [];
+  const slots = big ? (wide ? [{ x: 0, y: 0, w: W * 0.34, h: H / 2 }, { x: 0, y: H / 2, w: W * 0.34, h: H / 2 }, { x: W * 0.34, y: 0, w: W * 0.66, h: H }] : [{ x: 0, y: 0, w: W / 2, h: H * 0.36 }, { x: W / 2, y: 0, w: W / 2, h: H * 0.36 }, { x: 0, y: H * 0.36, w: W, h: H * 0.64 }])
+    : P.map((_, i) => wide ? { x: i * W / n, y: 0, w: W / n, h: H } : { x: 0, y: i * H / n, w: W, h: H / n });
+  P.forEach((p, i) => { const s = slots[i], im = p.im; if (!im) return; const B = IPW.fit(im.w, im.h, s.x + 8, s.y + 26, s.w - 16, s.h - 32); boxes.push(B);
+    c.fillStyle = p.col || CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p.lab, s.x + s.w / 2, s.y + 14);
+    if (p.cells) { const q = Math.min(B.w, B.h) / im.h; p.cells.forEach((row, r) => row.forEach((v, k) => { const x = B.x + k * q, y = B.y + r * q;
+        if (p.signed) { c.fillStyle = CC.panel; c.fillRect(x + 2, y + 2, q - 4, q - 4); c.strokeStyle = v > 0 ? CC.accent : v < 0 ? CC.bad : CC.muted; c.lineWidth = 3; c.strokeRect(x + 3.5, y + 3.5, q - 7, q - 7); c.fillStyle = CC.ink; }
+        else { const g = Math.max(0, Math.min(255, v)); c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(x + 2, y + 2, q - 4, q - 4); c.fillStyle = g < 128 ? '#fff' : '#111'; }
+        c.font = IPW.mono(Math.max(12, Math.min(22, q / 4))); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sgn(Math.round(v * 1e6) / 1e6 + 0), x + q / 2, y + q / 2);
+        c.fillStyle = CC.muted; c.font = IPW.mono(10); c.fillText(`(${r}, ${k})`, x + q / 2, y + q - 12); })); return; }
+    c.imageSmoothingEnabled = B.k < 1.5; c.drawImage(IPW.canvasOf(im), B.x, B.y, B.w, B.h); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(B.x - 0.5, B.y - 0.5, B.w + 1, B.h + 1);
+    if (p.after) p.after(c, B); });
+  return boxes; };
+/* where a pointer is on a panel: { i, r, c } */
+const pointAt = (cv, boxes, e, ims) => { const R = cv.getBoundingClientRect(), x = e.clientX - R.left, y = e.clientY - R.top;
+  for (let i = 0; i < boxes.length; i++) { const B = boxes[i], im = ims[i]; if (!B || !im) continue; const c = Math.floor((x - B.x) / B.k), r = Math.floor((y - B.y) / B.k); if (r >= 0 && c >= 0 && r < im.h && c < im.w) return { i, r, c }; } return null; };
+
+/* ---------- the intro figure: the rectangle, its log spectrum and its phase, made by the same code as problem 2 ---------- */
+(() => { const R = D.rect({ W: 12, H: 24 }), s = D.spec(R), ims = [R, IP.specView(s.A), IP.phaseView(s.ph)], xs = [12, 162, 312];
+  el('fig82').innerHTML = ims.map((im, i) => `<image href="${IPW.canvasOf(im).toDataURL()}" x="${xs[i]}" y="32" width="116" height="116" style="image-rendering:pixelated"/><rect x="${xs[i]}" y="32" width="116" height="116" fill="none" stroke="var(--line)"/>`).join('') +
+    `<path d="M133 90 L157 90" stroke="var(--muted)" stroke-width="1.6" fill="none"/><path d="M157 90 L151 86 L151 94 Z" fill="var(--muted)"/>` +
+    `<text x="295" y="95" font-family="IBM Plex Sans Thai, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="var(--muted)">+</text>`; })();
+
+/* ================= 1: a 2 × 2 by hand, and showing a spectrum ================= */
+const S1 = { pic: 'board', log: true, shift: true, f: [[50, 80], [20, 60]], step: 0, hov: null }; let B1 = [], I1 = [];
+const pics1 = { board: () => D.board(), parts: () => D.parts(), rect: () => D.rect({ W: 16, H: 32 }) };
+const c1 = IPW.stage(el('cv1'), { aspect: w => S1.pic === 't22' ? (w >= 520 ? 0.5 : 1.05) : (w >= 520 ? 0.42 : 1.0), maxH: 460, minH: 240, draw: (c, W, H) => { const CC = C();
+  if (S1.pic === 't22') { const h = D.byHand(S1.f); I1 = []; B1 = panes(c, W, H, [{ im: { w: 2, h: 2 }, lab: 'f(x, y)', cells: S1.f }, { im: { w: 2, h: 2 }, lab: 'F(u, v)', col: CC.accent, cells: h.F, signed: true }]); return; }
+  const im = pics1[S1.pic](), v = D.view(im, S1.log, S1.shift); I1 = [im, v];
+  B1 = panes(c, W, H, [{ im, lab: t('ภาพ f(x, y)', 'picture f(x, y)') }, { im: v, lab: `|F(u, v)| · ${S1.log ? 'log' : 'linear'} · ${S1.shift ? 'fftshift' : t('ไม่ shift', 'no shift')}`, col: CC.accent,
+    after: (cx, B) => { if (S1.hov && S1.hov.i === 1) { const k = B.k; cx.strokeStyle = CC.accent2; cx.lineWidth = 2; cx.strokeRect(B.x + S1.hov.c * k - 3, B.y + S1.hov.r * k - 3, Math.max(4, k) + 6, Math.max(4, k) + 6); }
+      if (S1.shift) { cx.strokeStyle = CC.accent2; cx.globalAlpha = 0.6; cx.lineWidth = 1.2; const x = B.x + ((im.w >> 1) + 0.5) * B.k, y = B.y + ((im.h >> 1) + 0.5) * B.k; cx.beginPath(); cx.arc(x, y, 7, 0, 7); cx.stroke(); cx.globalAlpha = 1; } } }]); } });
+el('cv1').addEventListener('mousemove', e => { if (S1.pic === 't22') return; const p = pointAt(el('cv1'), B1, e, I1); S1.hov = p && p.i === 1 ? p : null; hov1(); c1.redraw(); });
+el('cv1').addEventListener('mouseleave', () => { S1.hov = null; hov1(); c1.redraw(); });
+const uv = (r, c, im, shift) => shift ? [r - (im.h >> 1), c - (im.w >> 1)] : [r > im.h / 2 ? r - im.h : r, c > im.w / 2 ? c - im.w : c];
+const hov1 = () => { const h = S1.hov; if (!h || S1.pic === 't22') { el('hv1').innerHTML = S1.pic === 't22' ? '' : t('ชี้ที่ spectrum เพื่ออ่านค่า', 'Point at the spectrum to read it'); el('hv1').style.display = S1.pic === 't22' ? 'none' : ''; return; } el('hv1').style.display = '';
+  const im = pics1[S1.pic](), s = D.spec(im), A = S1.shift ? s.A : s.A0, a = A.f[h.r * im.w + h.c], [u, v] = uv(h.r, h.c, im, S1.shift), sv = I1[1].d[h.r * im.w + h.c];
+  el('hv1').innerHTML = `${t('แถว', 'row')} ${h.r} ${t('คอลัมน์', 'column')} ${h.c} → (u, v) = (${sgn(u)}, ${sgn(v)}) · |F| = <b>${fmt(a)}</b> · ${t('ค่าที่แสดง', 'shown as')} <b>${sv}</b>`; };
+const read1 = () => { if (S1.pic === 't22') { const h = D.byHand(S1.f); el('ro1').innerHTML = `${t('แถว', 'rows')}: [${S1.f[0].join(', ')}] → [${h.rows[0].map(sgn).join(', ')}], [${S1.f[1].join(', ')}] → [${h.rows[1].map(sgn).join(', ')}] · ${t('แล้วคอลัมน์', 'then columns')} → F = [[${h.F[0].map(sgn).join(', ')}], [${h.F[1].map(sgn).join(', ')}]]`; return; }
+  const im = pics1[S1.pic](), s = D.spec(im), dc = s.A.f[(im.h >> 1) * im.w + (im.w >> 1)], pk = D.peakOff(im);
+  el('ro1').innerHTML = `${im.w} × ${im.h} · F(0, 0) = <b>${fmt(dc)}</b> (${t('ผลรวมพิกเซล', 'sum of pixels')} ${fmt(D.sum(im))}) · ${t('ค่าที่ใหญ่รองลงมา', 'next largest')} |F| = ${fmt(pk.a)} (${t('เล็กกว่า', 'smaller by')} ${(dc / pk.a).toFixed(1)}×) · ${t('จุดที่สว่างกว่าดำในภาพที่แสดง', 'shown brighter than black')}: <b>${D.litShare(im, S1.log).toFixed(1)} %</b>`; };
+const code1 = IPW.code(el('code1'), () => S1.pic === 't22' ? [`f = np.array([[⟦${S1.f[0][0]}⟧, ⟦${S1.f[0][1]}⟧], [⟦${S1.f[1][0]}⟧, ⟦${S1.f[1][1]}⟧]], np.float64)`, `F = np.fft.fft2(f)`, `print(F.real)   # ${JSON.stringify(D.byHand(S1.f).F).replace(/-/g, '−')}`]
+  : [`F = np.fft.fft2(img)                   # ${t('ภาพ', 'picture')} ${pics1[S1.pic]().w} × ${pics1[S1.pic]().h}`, S1.shift ? 'Fs = np.fft.fftshift(F)                # F(0, 0) → (M/2, N/2)' : `Fs = F                                 # ${t('ไม่ shift: F(0, 0) อยู่มุมบนซ้าย', 'no shift: F(0, 0) at the top left')}`, 'A = np.abs(Fs)',
+    S1.log ? 'view = np.round(255 * np.log1p(A) / np.log1p(A).max()).astype(np.uint8)   # c·log(1 + |F|)' : 'view = np.round(255 * A / A.max()).astype(np.uint8)   # linear', "plt.imshow(view, cmap='gray')"]);
+const up1 = () => { c1.redraw(); read1(); hov1(); code1(); ctlSh(); };
+const ctl1 = el('ctl1');
+const rp1 = ui.radio(ctl1, [{ id: 'p1-t22', label: t('2 × 2 ตั้งค่าเอง', '2 × 2, set it yourself') }, { id: 'p1-board', label: t('แผงวงจร', 'circuit board'), on: true }, { id: 'p1-parts', label: t('ชิ้นงาน', 'parts') }, { id: 'p1-rect', label: t('สี่เหลี่ยม', 'rectangle') }], id => { S1.pic = id.slice(3); S1.hov = null; up1(); });
+const rl1 = ui.radio(ctl1, [{ id: 'p1-log', label: 'log', on: true }, { id: 'p1-lin', label: 'linear' }], id => { S1.log = id === 'p1-log'; up1(); });
+const rs1 = ui.radio(ctl1, [{ id: 'p1-sh', label: 'fftshift', on: true }, { id: 'p1-nosh', label: t('ไม่ shift', 'no shift') }], id => { S1.shift = id === 'p1-sh'; up1(); });
+const sl1 = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([r, k]) => ui.slider(ctl1, { id: `p1-f${r}${k}`, label: `f(${r}, ${k})`, min: 0, max: 255, step: 5, value: S1.f[r][k], fmt: v => String(v), oninput: v => { S1.f[r][k] = v; up1(); } }));
+const ctlSh = () => { const tt = S1.pic === 't22'; sl1.forEach(s => { s.block.style.display = tt ? '' : 'none'; }); [rl1, rs1].forEach(r => { Object.values(r.btns)[0].parentElement.style.display = tt ? 'none' : ''; }); };
+wrapCols(ctl1); up1();
+LS.ask(el('ask1'), { fields: [{ label: 'F(0, 0) =', ok: x => x === 100, w: 3.6 }, { label: 'F(0, 1) =', ok: x => x === -20, w: 3.6 }, { label: 'F(1, 0) =', ok: x => x === -40, w: 3.6 }, { label: 'F(1, 1) =', ok: x => x === 0, w: 3.6 }],
+  check: v => v[1] === -40 && v[2] === -20 ? t('สลับกัน: u คือแถว (ลงล่าง) v คือคอลัมน์ F(0, 1) ใช้ความต่างระหว่างคอลัมน์', 'Swapped: u runs down the rows, v along the columns; F(0, 1) takes the difference between columns')
+    : v[1] === 20 || v[2] === 40 ? t('ระวังเครื่องหมาย: e^{−jπ} = −1 คูณค่าที่ y = 1 (หรือ x = 1)', 'Mind the sign: e^{−jπ} = −1 multiplies the values at y = 1 (or x = 1)') : v[0] === 25 ? t('นั่นคือค่าเฉลี่ย F(0, 0) คือผลรวม (ไม่มี 1/MN ในการแปลงไป)', 'That is the mean; F(0, 0) is the sum (the forward transform has no 1/MN)') : null });
+const set1 = (o) => { Object.assign(S1, o); rp1.set('p1-' + S1.pic); rl1.set(S1.log ? 'p1-log' : 'p1-lin'); rs1.set(S1.shift ? 'p1-sh' : 'p1-nosh'); sl1.forEach((s, i) => s.set(S1.f[i >> 1][i & 1])); S1.hov = null; up1(); };
+const put1 = k => k <= 3 ? set1({ pic: 't22', f: D.T22.map(r => r.slice()) }) : set1({ pic: 'board', log: k !== 5, shift: k !== 7 });
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) set1({ pic: 'board', log: true, shift: true, f: [[50, 80], [20, 60]] }); }, steps: [
+  { why: t('<b>DFT สองจุดของแต่ละแถว</b>: เมื่อ M = 2 ค่า \\(e^{-j2\\pi u x/2}\\) เป็น +1 หรือ −1 เท่านั้น DFT ของ [a, b] จึงเป็น [a + b, a − b]', '<b>A two-point DFT of each row</b>: with 2 points, \\(e^{-j2\\pi u x/2}\\) is only +1 or −1, so the DFT of [a, b] is [a + b, a − b]'), tex: '\\text{row } 0: [10, 20] \\to [30,\\, -10] \\qquad \\text{row } 1: [30, 40] \\to [70,\\, -10]' },
+  { why: t('<b>แล้วทำทีละคอลัมน์</b> ของผลจากแถว (DFT สองมิติแยกทำทีละแกนได้)', '<b>Then each column</b> of the row results (the 2-D DFT is separable)'), tex: '\\begin{aligned} F(0,0) &= 30 + 70 = 100 \\\\ F(1,0) &= 30 - 70 = -40 \\\\ F(0,1) &= -10 + (-10) = -20 \\\\ F(1,1) &= -10 - (-10) = 0 \\end{aligned}' },
+  { why: t('<b>ความหมาย</b>: F(0, 0) คือผลรวม = 4 × ค่าเฉลี่ย 25; F(0, 1) = คอลัมน์ซ้าย − ขวา (ความต่างตามแนวนอน); F(1, 0) = แถวบน − ล่าง; F(1, 1) = ลายหมากรุก ซึ่งภาพนี้ไม่มีเลย (เป็นแค่ความลาดในสองทิศรวมกัน) จึงเป็น 0', '<b>What they mean</b>: F(0, 0) is the sum = 4 × the mean 25; F(0, 1) = left column − right (the change across); F(1, 0) = top row − bottom; F(1, 1) = a checkerboard, which this picture does not contain (it is just two slopes added), so 0') },
+  { why: t(`<b>ภาพจริง</b>: แผงวงจร 320 × 220 = 70,400 พิกเซล ค่าเฉลี่ย 93.35 ได้ F(0, 0) = ${fmt(D.sum(D.board()))} ซึ่งเท่ากับผลรวมทุกพิกเซลพอดี`, `<b>A real picture</b>: the 320 × 220 board has 70,400 pixels with mean 93.35, so F(0, 0) = ${fmt(D.sum(D.board()))}, exactly the sum of all its pixels`), tex: '\\begin{aligned} F(0, 0) &= \\sum_x \\sum_y f(x, y) = MN\\,\\bar f \\\\ &= 70{,}400 \\times 93.35 = 6{,}571{,}733 \\end{aligned}' },
+  { why: t(`<b>แสดงแบบ linear</b>: ค่าที่ใหญ่รองลงมาคือ ${fmt(D.peakOff(D.board()).a)} เล็กกว่า F(0, 0) ถึง ${(D.sum(D.board()) / D.peakOff(D.board()).a).toFixed(1)} เท่า จึงได้แค่ระดับ 9 จาก 255 ภาพที่แสดงสว่างกว่าดำเพียง ${D.litShare(D.board(), false).toFixed(1)} % ของพิกเซล`, `<b>A linear display</b>: the next largest value, ${fmt(D.peakOff(D.board()).a)}, is ${(D.sum(D.board()) / D.peakOff(D.board()).a).toFixed(1)} times smaller than F(0, 0), so it shows as level 9 of 255, and only ${D.litShare(D.board(), false).toFixed(1)} % of the pixels show brighter than black`) },
+  { why: t('<b>แสดงแบบ log</b> (การแปลง log ของบทที่ 4) บีบค่าที่ต่างกันเป็นล้านเท่าให้อยู่ใน 0–255: |F| ครึ่งหนึ่งของทั้งหมดเกิน 1,501 ซึ่งแสดงเป็นระดับ 119 ตอนนี้เห็นกากบาทสว่างจากขอบตั้งและขอบนอนของชิ้นส่วน', '<b>A log display</b> (chapter 4\'s log transform) squeezes values a million times apart into 0–255: half of all |F| exceed 1,501, which shows as level 119. Now the bright cross from the parts\' vertical and horizontal edges shows'), tex: 's = c\\,\\log(1 + |F|), \\quad c = \\frac{255}{\\log(1 + 6{,}571{,}733)} = 16.24' },
+  { why: t('<b>ไม่ใช้ fftshift</b>: F(0, 0) และความถี่ต่ำอยู่ที่มุมบนซ้าย และเพราะ DFT เป็นคาบ ความถี่ต่ำที่ติดลบไปโผล่อีกสามมุม <code>np.fft.fftshift</code> สลับสี่ส่วนให้ F(0, 0) มาอยู่ที่แถว 110 คอลัมน์ 160 = (M/2, N/2)', '<b>Without fftshift</b>: F(0, 0) and the low frequencies sit at the top-left corner, and because the DFT is periodic the negative low frequencies show up in the other three corners. <code>np.fft.fftshift</code> swaps the four quarters so that F(0, 0) lands on row 110, column 160 = (M/2, N/2)') }],
+  answer: t('F(0, 0) = <b>100</b>, F(0, 1) = <b>−20</b>, F(1, 0) = <b>−40</b>, F(1, 1) = <b>0</b>', 'F(0, 0) = <b>100</b>, F(0, 1) = <b>−20</b>, F(1, 0) = <b>−40</b>, F(1, 1) = <b>0</b>') });
+
+/* ================= 2: move, turn, resize ================= */
+const S2 = { W: 24, H: 40, dx: 0, dy: 0, ang: 0, step: 0, marks: false, hov: null }; let B2 = [], I2 = [], R2 = null, R2c = null;
+const calc2 = () => { R2 = D.rect(S2); R2c = D.rect({ W: S2.W, H: S2.H, ang: S2.ang }); c2.redraw(); read2(); hov2(); code2(); };
+const c2 = IPW.stage(el('cv2'), { aspect: w => w >= 520 ? 0.5 : 1.0, maxH: 460, minH: 260, draw: (c, W, H) => { if (!R2) return; const CC = C(), v = IP.specView(D.spec(R2).A); I2 = [R2, v];
+  B2 = panes(c, W, H, [{ im: R2, lab: `${S2.W} × ${S2.H}${S2.dx || S2.dy ? ` · ${t('เลื่อน', 'moved')} (${sgn(S2.dx)}, ${sgn(S2.dy)})` : ''}${S2.ang ? ` · ${S2.ang}°` : ''}` },
+    { im: v, lab: t('|F| (log, fftshift)', '|F| (log, fftshift)'), col: CC.accent, after: (cx, B) => { const k = B.k, ym = B.y + 64.5 * k; cx.strokeStyle = CC.accent2; cx.setLineDash([5, 4]); cx.lineWidth = 1.2; cx.globalAlpha = 0.7; cx.beginPath(); cx.moveTo(B.x, ym); cx.lineTo(B.x + B.w, ym); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
+      if (S2.marks && !S2.ang) for (let j = 1; 64 + j * 128 / S2.W < 128; j++) [1, -1].forEach(sg => { const x = B.x + (64 + sg * j * 128 / S2.W + 0.5) * k; cx.strokeStyle = CC.good; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, ym - 9); cx.lineTo(x, ym + 9); cx.stroke(); });
+      if (S2.hov && S2.hov.i === 1) { cx.strokeStyle = CC.accent2; cx.lineWidth = 2; cx.strokeRect(B.x + S2.hov.c * k - 2, B.y + S2.hov.r * k - 2, k + 4, k + 4); } } }]); } });
+el('cv2').addEventListener('mousemove', e => { const p = pointAt(el('cv2'), B2, e, I2); S2.hov = p && p.i === 1 ? p : null; hov2(); c2.redraw(); });
+el('cv2').addEventListener('mouseleave', () => { S2.hov = null; hov2(); c2.redraw(); });
+const hov2 = () => { const h = S2.hov; if (!h) { el('hv2').innerHTML = t('ชี้ที่ spectrum เพื่ออ่าน |F|', 'Point at the spectrum to read |F|'); return; } const a = D.spec(R2).A.f[h.r * 128 + h.c];
+  el('hv2').innerHTML = `${t('แถว', 'row')} ${h.r} ${t('คอลัมน์', 'column')} ${h.c} → (u, v) = (${sgn(h.r - 64)}, ${sgn(h.c - 64)}) · |F| = <b>${fmt(a, a < 10 ? 2 : 0)}</b>`; };
+const read2 = () => { const s = D.spec(R2), dc = s.A.f[64 * 128 + 64], z = D.firstZero(R2), md = D.magDiff(R2, R2c);
+  el('ro2').innerHTML = `|F(0, 0)| = ${t('ผลรวม', 'sum')} = <b>${fmt(dc)}</b> · ${t('แถวกลาง: |F| ต่ำสุดครั้งแรกขวาของจุดกลางที่คอลัมน์', 'middle row: first low of |F| right of the centre at column')} <b>${z ? z.col : '—'}</b>${z ? ` (${t('ห่าง', 'distance')} ${z.d}${z.exact ? ', |F| = 0' : ''})` : ''}<br>` +
+    `${t('|F| ต่างจากสี่เหลี่ยมเดียวกันที่อยู่กลางภาพมากสุด', 'largest change of |F| from the same rectangle in the middle')} <b>${md < 1e-6 ? '0' : fmt(md, 1)}</b>${md > 1e-6 && (S2.dx || S2.dy) ? t(' (ชนขอบภาพ)', ' (it touches the border)') : ''} · ${t('เฟสที่', 'phase at')} (u, v) = (0, 1): <b>${sgn(D.phaseAt(R2, 0, 1).toFixed(1))}°</b>`; };
+const code2 = IPW.code(el('code2'), () => ['img = np.zeros((128, 128), np.uint8)', `cy, cx = 64 + ⟦${S2.dy}⟧, 64 + ⟦${S2.dx}⟧`, `img[cy - ⟦${S2.H}⟧ // 2 : cy + ${S2.H} // 2, cx - ⟦${S2.W}⟧ // 2 : cx + ${S2.W} // 2] = 255`,
+  ...(S2.ang ? [`img = cv.warpAffine(img, cv.getRotationMatrix2D((cx, cy), ⟦${S2.ang}⟧, 1), (128, 128))   # ${t('≈ หน้าเว็บสุ่มขอบ 4 × 4', '≈ the page samples edges 4 × 4')}`] : []),
+  'A = np.abs(np.fft.fftshift(np.fft.fft2(img)))', `print(A[64, 64])   # ${R2 ? fmt(D.spec(R2).A.f[64 * 128 + 64]) : ''}`, 'print(np.round(A[64, 64:80]))   # ' + t('แถวกลาง ขวาของจุดกลาง', 'middle row, right of the centre')]);
+const ctl2 = el('ctl2');
+const sW = ui.slider(ctl2, { id: 'p2-W', label: t('กว้าง W', 'width W'), min: 4, max: 64, step: 2, value: S2.W, fmt: v => v + ' px', oninput: v => { S2.W = v; calc2(); } });
+const sH = ui.slider(ctl2, { id: 'p2-H', label: t('สูง', 'height'), min: 4, max: 64, step: 2, value: S2.H, fmt: v => v + ' px', oninput: v => { S2.H = v; calc2(); } });
+const sX = ui.slider(ctl2, { id: 'p2-dx', label: t('เลื่อนตามแนวนอน', 'move across'), min: -30, max: 30, step: 1, value: S2.dx, fmt: v => sgn(v) + ' px', oninput: v => { S2.dx = v; calc2(); } });
+const sY = ui.slider(ctl2, { id: 'p2-dy', label: t('เลื่อนตามแนวตั้ง', 'move down'), min: -30, max: 30, step: 1, value: S2.dy, fmt: v => sgn(v) + ' px', oninput: v => { S2.dy = v; calc2(); } });
+const sA = ui.slider(ctl2, { id: 'p2-ang', label: t('หมุน', 'turn'), min: 0, max: 90, step: 5, value: S2.ang, fmt: v => v + '°', oninput: v => { S2.ang = v; calc2(); } });
+calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('(ก) ระยะถึงศูนย์แรก =', '(a) distance to the first zero ='), ok: x => x === 8, w: 3.6 }],
+  check: v => v[0] === 72 ? t('นั่นคือหมายเลขคอลัมน์ ระยะจากจุดกลางคือ 72 − 64', 'That is the column number; the distance from the centre is 72 − 64') : v[0] === 16 || v[0] === 4 ? t('ศูนย์อยู่ทุก N/W คอลัมน์ โดย N = 128 คือความกว้างของภาพ W คือความกว้างของสี่เหลี่ยม', 'The zeros come every N/W columns, with N = 128 the picture\'s width and W the rectangle\'s') : null });
+const EX2 = [t('ถูก: การเลื่อนเปลี่ยนแค่เฟส', 'Right: moving changes only the phase'), t('spectrum ไม่ได้บอกตำแหน่งในภาพ จุดกลางยังเป็น F(0, 0) เสมอ', 'The spectrum does not say where things are; its centre is always F(0, 0)'), t('ผลรวมของพิกเซลไม่เปลี่ยน |F| จึงไม่จางลง', 'The sum of the pixels is the same, so |F| does not fade')];
+LS.choose(el('ask2b'), { options: [t('ไม่เปลี่ยนเลย', 'does not change at all'), t('เลื่อนไปทางขวา 20 คอลัมน์', 'moves 20 columns to the right'), t('จางลงทั้งภาพ', 'fades everywhere')], answer: 0,
+  onPick: i => { el('ask2b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX2[i]); } });
+el('ask2b').querySelector('.asklab').textContent = t('(ข) |F| หลังเลื่อน:', '(b) |F| after the move:');
+const set2 = o => { Object.assign(S2, o); sW.set(S2.W); sH.set(S2.H); sX.set(S2.dx); sY.set(S2.dy); sA.set(S2.ang); calc2(); };
+const put2 = k => set2({ W: 16, H: 32, dx: k === 4 ? 20 : 0, dy: k === 4 ? -10 : 0, ang: k === 5 ? 30 : 0, marks: k >= 2 && k <= 4 });
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) set2({ W: 24, H: 40, dx: 0, dy: 0, ang: 0, marks: false }); }, steps: [
+  { why: t('<b>แถวกลางของ spectrum</b> (u = 0) คือ DFT ของผลรวมแต่ละคอลัมน์: คอลัมน์ในสี่เหลี่ยมรวมได้ 255 × 32 ส่วนนอกเป็น 0 ได้ DFT ของกล่องกว้าง W', '<b>The middle row of the spectrum</b> (u = 0) is the DFT of the column sums: columns inside the rectangle add up to 255 × 32, the rest to 0, so it is the DFT of a box W wide'), tex: '|F(0, v)| = 255 \\cdot 32 \\cdot \\left| \\frac{\\sin(\\pi v W / N)}{\\sin(\\pi v / N)} \\right|' },
+  { why: t('<b>ศูนย์</b> เกิดเมื่อ vW/N เป็นจำนวนเต็ม (ยกเว้น v = 0) คือทุก N/W คอลัมน์ (ขีดเขียวบนเส้นประ)', '<b>Zeros</b> come where vW/N is a whole number (except v = 0), that is every N/W columns (the green ticks on the dashed line)'), tex: 'v = \\frac{N}{W} = \\frac{128}{16} = 8 \\;\\Rightarrow\\; \\text{column } 64 + 8 = 72' },
+  { why: t('<b>กว้างกลับกัน</b>: ด้านสูง 32 พิกเซลให้ศูนย์ทุก 128/32 = 4 แถว spectrum จึงยืดตามแนวนอนและหดตามแนวตั้ง วัตถุกว้างขึ้น spectrum แคบลง (ลองเลื่อน W)', '<b>Width works backwards</b>: the 32-pixel height gives zeros every 128/32 = 4 rows, so the spectrum stretches across and shrinks down. A wider object gives a narrower spectrum (try W)') },
+  { why: t(`<b>เลื่อนสี่เหลี่ยม</b> ไปขวา 20 ขึ้น 10: |F| ต่างจากเดิมมากสุดแค่ ${D.magDiff(D.rect({ W: 16, H: 32 }), D.rect({ W: 16, H: 32, dx: 20, dy: -10 })).toExponential(0)} (ปัดเศษของเครื่อง) คือไม่เปลี่ยน แต่เฟสที่ (0, 1) เปลี่ยนจาก ${sgn(D.phaseAt(D.rect({ W: 16, H: 32 }), 0, 1).toFixed(1))}° เป็น ${sgn(D.phaseAt(D.rect({ W: 16, H: 32, dx: 20, dy: -10 }), 0, 1).toFixed(1))}° เพราะตัวคูณมีขนาด 1`, `<b>Move the rectangle</b> 20 right and 10 up: |F| changes by at most ${D.magDiff(D.rect({ W: 16, H: 32 }), D.rect({ W: 16, H: 32, dx: 20, dy: -10 })).toExponential(0)} (machine rounding), that is not at all, while the phase at (0, 1) goes from ${sgn(D.phaseAt(D.rect({ W: 16, H: 32 }), 0, 1).toFixed(1))}° to ${sgn(D.phaseAt(D.rect({ W: 16, H: 32, dx: 20, dy: -10 }), 0, 1).toFixed(1))}°, because the factor has size 1`), tex: '\\begin{aligned} &f(x - x_0, y - y_0) \\\\ &\\;\\Leftrightarrow\\; F(u, v)\\, e^{-j2\\pi (u x_0/M + v y_0/N)} \\\\ &\\left|e^{-j2\\pi(\\cdot)}\\right| = 1 \\end{aligned}' },
+  { why: t('<b>หมุนสี่เหลี่ยม 30°</b>: กากบาทใน spectrum หมุนไป 30° เท่ากัน (ทิศของขอบในภาพตั้งฉากกับแถบใน spectrum เสมอ) การตรวจชิ้นงานที่วางเอียงจึงดูทิศได้จาก spectrum', '<b>Turn the rectangle 30°</b>: the cross in the spectrum turns by the same 30° (each band in the spectrum is perpendicular to the edges that make it), so the tilt of a part can be read from its spectrum') }],
+  answer: t('(ก) ศูนย์แรกห่างจากจุดกลาง <b>8</b> คอลัมน์ (คอลัมน์ 72 = 128/16) (ข) |F| <b>ไม่เปลี่ยน</b> เปลี่ยนแค่เฟส', '(a) The first zero is <b>8</b> columns from the centre (column 72 = 128/16). (b) |F| <b>does not change</b>; only the phase does') });
+
+/* ================= 3: the phase holds the structure ================= */
+const S3 = { mode: 'mA', step: 0 }; const A3 = D.board(), B3 = D.parts(); let G3v = null, R3 = {};
+const calc3 = () => { const g = D.mix(A3, B3, S3.mode); G3v = D.show(g, S3.mode); R3 = { a: D.corr(G3v, A3), b: D.corr(G3v, B3) }; c3.redraw(); read3(); code3(); };
+const NAMES3 = { mAphB: t('ขนาดของ A กับเฟสของ B', 'magnitude of A, phase of B'), mBphA: t('ขนาดของ B กับเฟสของ A', 'magnitude of B, phase of A'), phA: t('เฟสของ A อย่างเดียว (|F| = 1)', 'phase of A only (|F| = 1)'), mA: t('ขนาดของ A อย่างเดียว (เฟส = 0)', 'magnitude of A only (phase = 0)') };
+const c3 = IPW.stage(el('cv3'), { aspect: w => w >= 520 ? 0.5 : 1.05, maxH: 480, minH: 280, draw: (c, W, H) => { if (!G3v) return; const CC = C();
+  panes(c, W, H, [{ im: A3, lab: t('A: แผงวงจร', 'A: circuit board') }, { im: B3, lab: t('B: ชิ้นงาน', 'B: parts') }, { im: G3v, lab: NAMES3[S3.mode], col: CC.accent2 }], true); } });
+const read3 = () => { el('ro3').innerHTML = `${NAMES3[S3.mode]} · r ${t('กับ', 'with')} A = <b>${sgn(R3.a.toFixed(2))}</b> · r ${t('กับ', 'with')} B = <b>${sgn(R3.b.toFixed(2))}</b>`; };
+const code3 = IPW.code(el('code3'), () => { const m = S3.mode, L = ['FA = np.fft.fft2(imgA)', 'FB = np.fft.fft2(imgB)        # ' + t('ขนาดเท่ากัน 220 × 320', 'same size, 220 × 320')];
+  L.push(m === 'mAphB' ? 'Z = np.abs(FA) * np.exp(1j * np.angle(FB))' : m === 'mBphA' ? 'Z = np.abs(FB) * np.exp(1j * np.angle(FA))' : m === 'phA' ? 'Z = np.exp(1j * np.angle(FA))          # |F| = 1' : 'Z = np.abs(FA)                         # ' + t('เฟส = 0', 'phase = 0'));
+  L.push('g = np.real(np.fft.ifft2(Z))', m === 'phA' || m === 'mA' ? 'out = np.uint8(np.round(cv.normalize(g, None, 0, 255, cv.NORM_MINMAX)))' : 'out = np.uint8(np.clip(np.round(g), 0, 255))'); return L; });
+const ctl3 = el('ctl3');
+const rm3 = ui.radio(ctl3, [{ id: 'p3-mA', label: t('ขนาดของ A อย่างเดียว', 'magnitude of A only'), on: true }, { id: 'p3-phA', label: t('เฟสของ A อย่างเดียว', 'phase of A only') }, { id: 'p3-mAphB', label: t('ขนาด A + เฟส B', 'magnitude A + phase B') }, { id: 'p3-mBphA', label: t('ขนาด B + เฟส A', 'magnitude B + phase A') }], id => { S3.mode = id.slice(3); calc3(); });
+ui.buttons(ctl3, [{ id: 'p3-save', label: t('ดาวน์โหลดภาพชิ้นงาน (parts.png)', 'Download the parts picture (parts.png)'), onclick: () => IPW.save(B3, 'parts.png') }]);
+wrapCols(ctl3); calc3();
+const EX3 = [t('ขนาดบอกแค่ว่ามีลายคลื่นใดมากน้อย ไม่ได้บอกว่าขอบอยู่ตรงไหน', 'The magnitude says only how much of each wave there is, not where the edges are'), t('ถูก: เฟสกำหนดตำแหน่งของลายคลื่นทุกลาย ขอบจึงไปอยู่ตามภาพ B', 'Right: the phase places every wave, so the edges land where B has them'), t('ภาพที่ได้มีโครงสร้างชัด เหมือนภาพหนึ่งในสองภาพมาก', 'The result has clear structure, very like one of the two pictures')];
+LS.choose(el('ask3'), { options: [t('เหมือนแผงวงจร A (เจ้าของขนาด)', 'like the board A (the magnitude\'s owner)'), t('เหมือนภาพชิ้นงาน B (เจ้าของเฟส)', 'like the parts B (the phase\'s owner)'), t('เป็น noise ไม่เหมือนภาพใด', 'noise, like neither')], answer: 1,
+  onPick: i => { el('ask3').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX3[i]); } });
+const corrOf = m => { const v = D.show(D.mix(A3, B3, m), m); return [sgn(D.corr(v, A3).toFixed(2)), sgn(D.corr(v, B3).toFixed(2))]; };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) { S3.mode = ['mAphB', 'mBphA', 'phA', 'mA'][k - 1]; rm3.set('p3-' + S3.mode); calc3(); } else if (was) { S3.mode = 'mA'; rm3.set('p3-mA'); calc3(); } }, steps: () => { const a = corrOf('mAphB'), b = corrOf('mBphA'), p = corrOf('phA'), m = corrOf('mA'); return [
+  { why: t(`<b>ขนาดของ A กับเฟสของ B</b>: ภาพที่ได้คือชิ้นงาน B (r กับ B = ${a[1]}, กับ A = ${a[0]}) ส่วนที่มาจาก A คือความคมและเนื้อภาพ ไม่ใช่รูปร่าง`, `<b>The magnitude of A with the phase of B</b>: the result is the parts picture B (r with B = ${a[1]}, with A = ${a[0]}). What comes from A is the texture and contrast, not the shapes`), tex: 'g = \\operatorname{Re}\\left\\{ \\mathcal{F}^{-1}\\left[ |F_A(u, v)|\\, e^{j\\phi_B(u, v)} \\right] \\right\\}' },
+  { why: t(`<b>สลับกัน</b> (ขนาดของ B กับเฟสของ A): ได้แผงวงจร A (r = ${b[0]}) ภาพเหมือนเจ้าของเฟสทุกครั้ง`, `<b>The other way round</b> (magnitude of B, phase of A): the board A comes back (r = ${b[0]}). The result always looks like the owner of the phase`) },
+  { why: t(`<b>เฟสอย่างเดียว</b> (ให้ |F| = 1 ทุกความถี่): ยังเห็นขอบและโครงร่างของแผงวงจรครบ (r = ${p[0]}) เพราะเฟสบอกว่าลายคลื่นทุกลายวางตรงไหน ขอบคือที่ที่ลายคลื่นจำนวนมากมีเฟสตรงกัน`, `<b>Phase alone</b> (|F| = 1 at every frequency): the board's edges and outlines are all still there (r = ${p[0]}), because the phase places every wave, and an edge is where many waves line up in phase`) },
+  { why: t(`<b>ขนาดอย่างเดียว</b> (เฟส = 0): ไม่เหลือโครงสร้างเลย (r = ${m[0]}) ทุกลายคลื่นเริ่มที่ (0, 0) พร้อมกัน ได้แค่จุดสว่างที่มุมภาพ นี่คือเหตุผลที่ตัวกรองในหน้า 8.3–8.4 คูณ H(u, v) ที่เป็นจำนวนจริง: เปลี่ยนขนาดแต่ไม่แตะเฟส ขอบจึงอยู่ที่เดิม`, `<b>Magnitude alone</b> (phase = 0): no structure is left (r = ${m[0]}); every wave starts at (0, 0) together, giving a bright spot in the corners. This is why the filters of pages 8.3–8.4 multiply by a real H(u, v): they change the magnitude but leave the phase, so the edges stay where they were`) }]; },
+  answer: t('เหมือน<b>ภาพชิ้นงาน B</b> ซึ่งเป็นเจ้าของเฟส: เฟสเก็บโครงสร้างของภาพ', 'Like <b>the parts picture B</b>, the owner of the phase: the phase holds the structure') });
+
+/* ================= the program, block by block ================= */
+IPW.prog(el('prog1'), { file: 'board.png', input: () => D.board(), start: 2, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'M, N = img.shape', 'print(M, N, img.dtype)'],
+    run: p => ({ img: p.img }), out: s => [`${s.img.h} ${s.img.w} uint8`],
+    does: ['อ่านภาพเป็นภาพเทา M แถว N คอลัมน์ DFT ใช้กับภาพเทาทีละช่อง ภาพสีต้องแยกทำทีละช่องสีหรือเปลี่ยนเป็นเทาก่อน', 'Reads the picture in gray, M rows and N columns. The DFT works on one channel at a time: a colour picture is done channel by channel, or turned gray first'],
+    change: () => ['ภาพตั้งต้น ยังไม่เปลี่ยน', 'The starting picture, unchanged'],
+    use: ['ถ้าภาพใหญ่ การย่อก่อนช่วยให้ DFT เร็วขึ้นมาก (เวลาโตเร็วกว่าจำนวนพิกเซล)', 'For a large picture, shrinking it first makes the DFT much faster (the time grows faster than the pixel count)'] },
+  { t: ['DFT สองมิติ', 'The 2-D DFT'],
+    code: () => ['F = np.fft.fft2(img)                       # complex128, M × N', 'print(F.dtype, F.shape)', 'print(round(F[0, 0].real), img.sum())       # F(0, 0) = ' + t('ผลรวมทุกพิกเซล', 'the sum of all pixels'), '# OpenCV: cv.dft(np.float32(img), flags=cv.DFT_COMPLEX_OUTPUT) ' + t('ได้ค่าเดียวกันในสองช่อง (จริง, จินตภาพ)', 'gives the same numbers in two channels (real, imaginary)')],
+    run: p => ({ img: p.img, sp: D.spec(p.img) }), show: s => D.view(s.img, true, false), plain: true,
+    out: s => [`complex128 (${s.img.h}, ${s.img.w})`, `${Math.round(s.sp.F.re[0])} ${D.sum(s.img)}`],
+    does: ['<code>np.fft.fft2</code> หา F(u, v) ทุกค่าด้วย FFT (ทำ DFT ทุกแถวแล้วทุกคอลัมน์) ผลเป็นจำนวนเชิงซ้อนขนาดเท่าภาพ F[0, 0] คือผลรวมของทุกพิกเซล <code>cv.dft</code> ของ OpenCV ให้ค่าเดียวกันแต่เก็บเป็นสองช่อง float32', '<code>np.fft.fft2</code> finds every F(u, v) with an FFT (a DFT of every row, then every column). The result is complex and as large as the picture; F[0, 0] is the sum of all pixels. OpenCV\'s <code>cv.dft</code> gives the same values, stored as two float32 channels'],
+    change: () => ['ภาพขวาคือ log ของ |F| ก่อน shift: ความถี่ต่ำ (ค่าใหญ่) อยู่ที่มุมทั้งสี่ ตรงกลางคือความถี่สูงสุด', 'On the right is log |F| before the shift: the low frequencies (large values) sit in the four corners, the highest frequencies in the middle'],
+    use: ['ทุกงานในโดเมนความถี่เริ่มที่บรรทัดนี้ หน้า 8.3–8.4 เติม s=(P, Q) เพื่อ pad ภาพก่อน', 'Every frequency-domain job starts with this line; pages 8.3–8.4 add s=(P, Q) to pad the picture first'] },
+  { t: ['ย้ายจุดกลางด้วย fftshift', 'Centre it with fftshift'], params: [{ k: 'sh', label: ['fftshift', 'fftshift'], choices: [[1, 'ใช้ fftshift', 'use fftshift'], [0, 'ไม่ใช้', 'leave it']], v: 1 }],
+    code: P => [P.sh ? 'Fs = np.fft.fftshift(F)                    # F(0, 0) → (M/2, N/2)' : 'Fs = F                                     # ' + t('ไม่ shift', 'no shift'), 'print(np.unravel_index(np.abs(Fs).argmax(), Fs.shape))'],
+    run: (p, P, S) => ({ img: p.img, sp: p.sp, sh: P.sh }), show: s => D.view(s.img, true, !!s.sh), plain: true,
+    out: s => [s.sh ? `(${s.img.h >> 1}, ${s.img.w >> 1})` : '(0, 0)'],
+    does: ['<code>np.fft.fftshift</code> สลับสี่ส่วนของ F ให้ F(0, 0) มาอยู่ที่ (M/2, N/2) ความถี่ต่ำอยู่กลาง ความถี่สูงอยู่ขอบนอก (เท่ากับคูณภาพด้วย (−1)^(x+y) ก่อน DFT ตาม Gonzalez)', '<code>np.fft.fftshift</code> swaps the four quarters of F so that F(0, 0) lands at (M/2, N/2): low frequencies in the middle, high ones outside (the same as multiplying the picture by (−1)^(x+y) before the DFT, as Gonzalez does)'],
+    change: (s) => [s.sh ? 'มุมทั้งสี่มารวมกันที่กลางภาพ เห็นกากบาทสว่างผ่านจุดกลางจากขอบตั้งและขอบนอนของชิ้นส่วน' : 'ยังไม่ shift: ความถี่ต่ำกระจายอยู่สี่มุม อ่านยาก', s.sh ? 'The four corners meet in the middle; a bright cross through the centre comes from the parts\' vertical and horizontal edges' : 'Not shifted: the low frequencies are spread over the four corners, hard to read'],
+    use: ['ใช้ทุกครั้งที่จะแสดง spectrum หรือสร้างตัวกรอง H ที่วัดระยะจากจุดกลาง และต้องใช้ <code>np.fft.ifftshift</code> ก่อนแปลงกลับ', 'Use it whenever you show a spectrum or build a filter H measured from the centre, and undo it with <code>np.fft.ifftshift</code> before transforming back'] },
+  { t: ['แสดงขนาดด้วย log', 'Show the magnitude with a log'], params: [{ k: 'lg', label: ['การแสดง', 'display'], choices: [[1, 'log: c·log(1 + |F|)', 'log: c·log(1 + |F|)'], [0, 'linear: |F| ตรง ๆ', 'linear: |F| as it is']], v: 1 }],
+    code: P => ['A = np.abs(Fs)', P.lg ? 'view = np.round(255 * np.log1p(A) / np.log1p(A).max()).astype(np.uint8)' : 'view = np.round(255 * A / A.max()).astype(np.uint8)', 'print(A.max(), (view > 0).mean() * 100)   # ' + t('ค่าสูงสุด, % ที่สว่างกว่าดำ', 'the largest value, % brighter than black')],
+    run: (p, P) => ({ img: p.img, sp: p.sp, sh: p.sh, lg: P.lg }), show: s => D.view(s.img, !!s.lg, !!s.sh), plain: true,
+    out: s => [`${fmt(D.spec(s.img).A.f.reduce((a, b) => Math.max(a, b), 0), 1).replace(/,/g, '')} ${D.litShare(s.img, !!s.lg).toFixed(1)}`],
+    nums: s => [{ k: ['พิกเซลที่สว่างกว่าดำ (%)', 'pixels brighter than black (%)'], a: D.litShare(s.img, false), b: D.litShare(s.img, !!s.lg), f: 1 }],
+    does: ['<code>np.abs</code> ให้ขนาด |F| ค่าใหญ่สุดคือ F(0, 0) ซึ่งใหญ่กว่าค่าอื่นหลายสิบถึงล้านเท่า การแปลง log (บทที่ 4) บีบช่วงค่าให้เห็นรายละเอียด', '<code>np.abs</code> gives the magnitude |F|. Its largest value is F(0, 0), tens to millions of times larger than the rest; the log transform (chapter 4) squeezes the range so the detail shows'],
+    change: s => [s.lg ? 'เห็นโครงสร้างทั้ง spectrum: กลางสว่าง (ความถี่ต่ำมีมาก) จางลงออกไปขอบ และกากบาทจากขอบตั้งและนอน' : 'แบบ linear ภาพเกือบดำทั้งหมด เห็นแค่จุดกลาง', s.lg ? 'The whole spectrum shows: bright in the middle (plenty of low frequencies), fading outwards, with the cross from vertical and horizontal edges' : 'Linear: the picture is almost all black, only the centre shows'],
+    use: ['ใช้แสดง spectrum เสมอ แต่การกรองจริงต้องใช้ค่า F เดิม ไม่ใช่ภาพ log ที่ปัดเป็น uint8', 'Always for showing a spectrum, but filtering must use the original F, never the rounded uint8 log picture'] },
+  { t: ['เฟส', 'The phase'],
+    code: () => ['ph = np.angle(Fs)                          # radians, −π … π', 'print(ph.min(), ph.max())', 'view_ph = np.round((ph + np.pi) * 255 / (2 * np.pi)).astype(np.uint8)'],
+    run: p => ({ img: p.img, sp: p.sp, sh: p.sh }), show: s => IP.phaseView(s.sh ? D.spec(s.img).ph : IP.cangle(D.spec(s.img).F)), plain: true,
+    out: s => { const ph = D.spec(s.img).ph.f; let mn = 9, mx = -9; for (const v of ph) { mn = Math.min(mn, v); mx = Math.max(mx, v); } return [`${mn.toFixed(4)} ${mx.toFixed(4)}`]; },
+    does: ['<code>np.angle</code> ให้มุมเฟส φ(u, v) = atan2(ส่วนจินตภาพ, ส่วนจริง) ในช่วง −π ถึง π', '<code>np.angle</code> gives the phase angle φ(u, v) = atan2(imaginary, real), from −π to π'],
+    change: () => ['ภาพเฟสดูเหมือน noise อ่านด้วยตาไม่ออก แต่ข้อ 3 แสดงว่าโครงสร้างของภาพอยู่ในนี้', 'The phase picture looks like noise and cannot be read by eye, yet problem 3 shows the picture\'s structure lives here'],
+    use: ['ตัวกรองในหน้า 8.3–8.4 ต้องไม่เปลี่ยนเฟส (H เป็นจำนวนจริงและสมมาตร) ไม่อย่างนั้นขอบจะย้ายที่', 'The filters of pages 8.3–8.4 must leave the phase alone (H real and symmetric), or the edges would move'] },
+  { t: ['เลื่อนภาพแล้วดูขนาด', 'Move the picture, check the magnitude'], params: [{ k: 'dx', label: ['เลื่อนตามแนวนอน (dx)', 'shift across (dx)'], min: -80, max: 80, step: 5, v: 40 }, { k: 'dy', label: ['เลื่อนตามแนวตั้ง (dy)', 'shift down (dy)'], min: -60, max: 60, step: 5, v: 20 }],
+    code: P => [`moved = np.roll(img, (⟦${P.dy}⟧, ⟦${P.dx}⟧), axis=(0, 1))   # ${t('เลื่อนแบบวนรอบ', 'a circular shift')}`, 'Fm = np.fft.fft2(moved)', 'print(np.allclose(np.abs(Fm), np.abs(F)))', 'print(np.degrees(np.angle(Fm[0, 1] / F[0, 1])))   # ' + t('เฟสที่ (0, 1) เปลี่ยนไป', 'phase change at (0, 1)')],
+    run: (p, P, S) => { const m = IP.roll(IP.toF(S[1].img), P.dy, P.dx), mi = IP.roundU8(m), F0 = D.spec(S[1].img).F, Fm = IP.fft2(mi), A0 = IP.cabs(F0), Am = IP.cabs(Fm); let md = 0; for (let i = 0; i < A0.f.length; i++) md = Math.max(md, Math.abs(A0.f[i] - Am.f[i]));
+      const r0 = F0.re[1], i0 = F0.im[1], r1 = Fm.re[1], i1 = Fm.im[1], ang = Math.atan2(i1 * r0 - r1 * i0, r1 * r0 + i1 * i0) * 180 / Math.PI; return { img: mi, md, ang }; },
+    out: s => [s.md < 1e-3 ? 'True' : 'False', s.ang.toFixed(4)], nums: s => [{ k: ['|F| ต่างกันมากสุด', 'largest change of |F|'], a: 0, b: s.md, f: 6 }, { k: ['เฟสที่ (0, 1) เปลี่ยน (องศา)', 'phase change at (0, 1) (°)'], a: 0, b: s.ang, f: 2 }], plain: true,
+    does: ['<code>np.roll</code> เลื่อนภาพแบบวนรอบ (ส่วนที่หลุดขอบขวาไปโผล่ซ้าย) ตรงกับสมบัติการเลื่อนของ DFT พอดี แล้วเทียบขนาดของ spectrum ด้วย <code>np.allclose</code>', '<code>np.roll</code> shifts the picture circularly (what leaves on the right comes back on the left), which is exactly the DFT\'s translation property; then <code>np.allclose</code> compares the magnitudes'],
+    change: (s, p, P) => [`ภาพเลื่อนไป (${P.dx}, ${P.dy}) แต่ |F| ต่างจากเดิมแค่ระดับปัดเศษ ส่วนเฟสที่ (0, 1) หมุนไป ${s.ang.toFixed(2)}° = −360° × dx/N (ห่อให้อยู่ใน ±180°)`, `The picture moved by (${P.dx}, ${P.dy}), yet |F| differs only by rounding; the phase at (0, 1) turned by ${s.ang.toFixed(2)}° = −360° × dx/N (wrapped into ±180°)`],
+    use: ['spectrum ไม่ขึ้นกับตำแหน่งของวัตถุ จึงใช้เทียบลวดลายหรือเนื้อผิวของชิ้นงานที่วางไม่ตรงตำแหน่งได้', 'The spectrum does not depend on where an object is, so it can compare the texture or pattern of parts that are not placed exactly'] },
+  { t: ['สลับเฟสกับอีกภาพ', 'Swap the phase with another picture'], params: [{ k: 'm', label: ['ผสมแบบ', 'mix'], choices: [['mAphB', '|F| ของ img + เฟสของ img2', '|F| of img + phase of img2'], ['mBphA', '|F| ของ img2 + เฟสของ img', '|F| of img2 + phase of img']], v: 'mAphB' }],
+    code: P => ["img2 = cv.resize(cv.imread('parts.png', cv.IMREAD_GRAYSCALE), (N, M))", 'F2 = np.fft.fft2(img2)', P.m === 'mAphB' ? 'Z = np.abs(F) * np.exp(1j * np.angle(F2))' : 'Z = np.abs(F2) * np.exp(1j * np.angle(F))', 'mix = np.uint8(np.clip(np.round(np.real(np.fft.ifft2(Z))), 0, 255))'],
+    run: (p, P, S) => { const a = S[1].img, b = a.w === 320 && a.h === 220 ? D.parts() : IP.resize(D.parts(), a.w, a.h, 'linear'), g = D.show(D.mix(a, b, P.m), P.m); return { img: g, b, ca: D.corr(g, a), cb: D.corr(g, b) }; },
+    nums: s => [{ k: ['r กับ img (แผงวงจร)', 'r with img (board)'], a: 1, b: s.ca, f: 2 }, { k: ['r กับ img2 (ชิ้นงาน)', 'r with img2 (parts)'], a: null, b: s.cb, f: 2 }], plain: true,
+    does: ['สร้างจำนวนเชิงซ้อนใหม่จากขนาดของภาพหนึ่ง (<code>np.abs</code>) กับเฟสของอีกภาพ (<code>np.exp(1j * np.angle(…))</code>) แล้วแปลงกลับ ภาพทั้งสองต้องขนาดเท่ากัน จึง <code>cv.resize</code> ภาพที่สองก่อน', 'Builds new complex numbers from the magnitude of one picture (<code>np.abs</code>) and the phase of the other (<code>np.exp(1j * np.angle(…))</code>), then transforms back. Both pictures must be the same size, hence the <code>cv.resize</code> of the second'],
+    change: (s, p, P) => [P.m === 'mAphB' ? `ได้ภาพชิ้นงาน (r กับ parts = ${s.cb.toFixed(2)}) แม้ขนาดของ spectrum มาจากแผงวงจร` : `ได้แผงวงจร (r = ${s.ca.toFixed(2)}) แม้ขนาดมาจากภาพชิ้นงาน`, P.m === 'mAphB' ? `The parts picture appears (r with parts = ${s.cb.toFixed(2)}), although the spectrum's magnitude is the board's` : `The board appears (r = ${s.ca.toFixed(2)}), although the magnitude is the parts picture's`],
+    use: ['ข้อสรุปสำหรับการกรอง: เปลี่ยนเฉพาะขนาดของ F (คูณด้วย H จริง) ไม่แตะเฟส ภาพจะยังมีรูปร่างเดิม', 'The lesson for filtering: change only the magnitude of F (multiply by a real H) and leave the phase, and the picture keeps its shapes'] },
+  { t: ['แปลงกลับและแสดงผล', 'Transform back and show'],
+    code: () => ['back = np.real(np.fft.ifft2(F))', 'print(np.abs(back - img).max())            # ' + t('≈ 1e-12: ได้ภาพเดิม', '≈ 1e-12: the picture comes back'), 'plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(img, 'img'), (view, 'log |F|'), (view_ph, 'phase'), (mix, 'mix')]):", "    plt.subplot(1, 4, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => { const back = IP.creal(IP.ifft2(D.spec(S[1].img).F)); let e = 0; for (let i = 0; i < back.f.length; i++) e = Math.max(e, Math.abs(back.f[i] - S[1].img.d[i]));
+      return { img: IP.montage([S[1].img, D.view(S[1].img, !!S[4].lg, !!S[3].sh), IP.phaseView(D.spec(S[1].img).ph), S[7].img], 8), e }; }, plain: true,
+    out: s => [s.e.toExponential(1).replace('e-', 'e-')],
+    does: ['<code>np.fft.ifft2</code> แปลงกลับ (มี 1/MN) ได้ภาพเดิมโดยมีส่วนจินตภาพเหลือแค่ระดับปัดเศษ จึงเก็บแค่ <code>np.real</code> แล้วแสดงทุกขั้นด้วย matplotlib', '<code>np.fft.ifft2</code> transforms back (with the 1/MN) and returns the picture, with an imaginary part left only at rounding level, so <code>np.real</code> keeps the real part; matplotlib shows every stage'],
+    change: () => ['ภาพเดิม spectrum แบบ log เฟส และภาพที่สลับเฟส เรียงกันแบบที่ matplotlib แสดง', 'The picture, its log spectrum, its phase and the phase-swapped picture, side by side as matplotlib shows them'],
+    use: ['ตรวจทุกครั้งที่เขียนโปรแกรมโดเมนความถี่: ไม่แก้อะไรแล้วแปลงกลับต้องได้ภาพเดิม', 'A check for every frequency-domain program: changing nothing and transforming back must return the picture'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

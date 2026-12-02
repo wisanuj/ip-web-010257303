@@ -201,4 +201,40 @@ ALL.push(T => {
   T('Canny hysteresis: the faint half of an edge is kept when it touches the strong half', (() => { const e = IP.Canny(hy, 150, 500).edges; let n = 0; for (let y = 12; y < 20; y++) if (e.d[y * 40 + 9]) n++; return n; })(), 8, 0);
   T('… and a faint 0 | 60 edge alone (no strong pixel anywhere) is dropped', (() => { const f = IP.img(16, 6); for (let y = 0; y < 6; y++) for (let x = 8; x < 16; x++) f.d[y * 16 + x] = 60; const e = IP.Canny(f, 150, 500); return e.weak.d.filter(Boolean).length + ' ' + e.edges.d.filter(Boolean).length; })(), '6 0');
 });
+/* chapter 8: the DFT (as np.fft), shifts, spectra and frequency-domain filters */
+ALL.push(T => {
+  const IP = global.IP, naive = x => { const N = x.length, R = new Float64Array(N), I = new Float64Array(N); for (let k = 0; k < N; k++) for (let n = 0; n < N; n++) { const a = -2 * Math.PI * k * n / N; R[k] += x[n] * Math.cos(a); I[k] += x[n] * Math.sin(a); } return { R, I }; };
+  [2, 3, 6, 8, 12, 17, 22, 64, 97, 220, 509].forEach(N => { const x = Array.from({ length: N }, (_, i) => 50 * Math.sin(1.3 * i) + (i % 7) * 3), f = IP.fft(x), r = naive(x); let e = 0;
+    for (let k = 0; k < N; k++) e = Math.max(e, Math.abs(f.re[k] - r.R[k]), Math.abs(f.im[k] - r.I[k])); T(`fft of length ${N} equals the direct DFT sum`, e, 0, 1e-8);
+    const b = IP.ifft(f.re, f.im); let e2 = 0; for (let k = 0; k < N; k++) e2 = Math.max(e2, Math.abs(b.re[k] - x[k]), Math.abs(b.im[k])); T(`ifft(fft(x)) = x, length ${N}`, e2, 0, 1e-9); });
+  const f4 = IP.fft([100, 140, 100, 60]); T('4-point DFT of 100, 140, 100, 60: F(0), F(1), F(2), F(3)', [f4.re[0], f4.re[1], f4.im[1], f4.re[2], f4.im[3]].map(v => Math.round(v * 1e6) / 1e6 + 0).join(','), '400,0,-80,0,80');
+  const Z2 = IP.fft2(IP.fromRows([[10, 20], [30, 40]])); T('2 × 2 DFT of [[10, 20], [30, 40]]', [Z2.re[0], Z2.re[1], Z2.re[2], Z2.re[3]].map(v => Math.round(v)).join(','), '100,-20,-40,0');
+  const B = IP.synth.board(), FB = IP.fft2(B); let sum = 0; B.d.forEach(v => { sum += v; }); T('F(0, 0) of the board = the sum of its pixels', FB.re[0], sum, 1e-6); T('… and its imaginary part is 0', FB.im[0], 0, 1e-6);
+  let e1 = 0, e2 = 0; FB.re.forEach((v, i) => { e1 += v * v + FB.im[i] * FB.im[i]; }); B.d.forEach(v => { e2 += v * v; }); T('Parseval: Σ|F|² / MN = Σ f²', e1 / (B.w * B.h) / e2, 1, 1e-12);
+  const z = IP.fimg(5, 3, Float64Array.from({ length: 15 }, (_, i) => i)); T('fftshift of a 3 × 5 grid (as np.fft.fftshift)', Array.from(IP.fftshift(z).f).join(','), '13,14,10,11,12,3,4,0,1,2,8,9,5,6,7');
+  T('ifftshift undoes fftshift on odd sizes', Array.from(IP.ifftshift(IP.fftshift(z)).f).join(','), Array.from(z.f).join(','));
+  /* a grating 128 × 128 with 8 cycles across: two dots of A·MN/2 beside the centre (64, 64) after fftshift, DC = mean·MN */
+  const gr = IP.fimg(128, 128); for (let r = 0; r < 128; r++) for (let c = 0; c < 128; c++) gr.f[r * 128 + c] = 128 + 50 * Math.cos(2 * Math.PI * 8 * c / 128);
+  const GS = IP.cabs(IP.fftshift(IP.fft2(gr))), at = (r, c) => GS.f[r * 128 + c];
+  T('grating: |F| at row 64, column 72', at(64, 72), 409600, 1e-6); T('grating: |F| at row 64, column 56', at(64, 56), 409600, 1e-6); T('grating: DC at (64, 64)', at(64, 64), 2097152, 1e-6);
+  T('grating: nothing elsewhere (row 64, column 70)', at(64, 70), 0, 1e-6);
+  /* a circular shift changes only the phase */
+  const sh = IP.roll(IP.toF(B), 17, -40), A1 = IP.cabs(FB), A2 = IP.cabs(IP.fft2(sh)); let dm = 0; A1.f.forEach((v, i) => { dm = Math.max(dm, Math.abs(v - A2.f[i])); }); T('translation: |F| unchanged by a circular shift', dm, 0, 1e-6);
+  /* transfer functions at D = D0 */
+  T('ideal lowpass at D = D0 is 1', IP.HLP.ideal(30, 30), 1, 0); T('Butterworth n = 2 at D = D0 is 0.5', IP.HLP.butter(30, 30, 2), 0.5, 1e-12); T('Gaussian at D = D0 is e^(−1/2)', IP.HLP.gauss(30, 30), Math.exp(-0.5), 1e-12);
+  T('ideal highpass at the centre is 0', IP.Hfilter(8, 8, 'ideal', 2, 2, true).f[4 * 8 + 4], 0, 0); T('D(u, v) at a corner of a 640 × 440 grid', IP.Dgrid(440, 640).f[0], Math.hypot(220, 320), 1e-9);
+  T('homomorphic H at the centre = γL, far away → γH', [IP.Hhomo(64, 64, 0.25, 2, 1, 15).f[32 * 64 + 32], IP.Hhomo(64, 64, 0.25, 2, 1, 15).f[0]].map(v => v.toFixed(3)).join(','), '0.250,2.000');
+  /* H = 1 gives the picture back, padded with zeros or mirrored */
+  [true, 'symmetric', false].forEach(pd => { const S = IP.spectrum(B, pd), g = IP.applyH(S, IP.fimg(S.Q, S.P, new Float64Array(S.P * S.Q).fill(1))); let e = 0; g.f.forEach((v, i) => { e = Math.max(e, Math.abs(v - B.d[i])); }); T(`H = 1 returns the picture (pad ${pd})`, e, 0, 1e-8); });
+  T('padded size of the 320 × 220 board: P × Q', (() => { const S = IP.spectrum(B); return S.P + ' x ' + S.Q; })(), '440 x 640');
+  /* the convolution theorem: an unpadded product equals filter2D with a wrapped border, even for a kernel that is not symmetric */
+  const K = [[1, 2, 3], [4, 5, 6], [7, 8, 9]].map(r => r.map(v => v / 45)), S0 = IP.spectrum(B, false), HK = IP.kernelH(K, S0.P, S0.Q), G = IP.cimg(S0.Q, S0.P);
+  for (let i = 0; i < G.re.length; i++) { G.re[i] = S0.F.re[i] * HK.re[i] - S0.F.im[i] * HK.im[i]; G.im[i] = S0.F.re[i] * HK.im[i] + S0.F.im[i] * HK.re[i]; }
+  const gc = IP.ifft2(IP.ifftshift(G)), sp = IP.filterF(B, K, 'wrap'); let ec = 0; sp.forEach((v, i) => { ec = Math.max(ec, Math.abs(gc.re[i] - v)); }); T('convolution theorem: H·F (no padding) = cv.filter2D with BORDER_WRAP', ec, 0, 1e-8);
+  /* a 1 × 3 box: H(u) = (1 + 2cos(2πu/N))/3, so 0 at a period of 3 pixels and −1/3 at a period of 2 */
+  const bx = IP.fft([1 / 3, 1 / 3, 0, 0, 0, 1 / 3]); T('1 × 3 box: H at u = N/3 (period 3 pixels) is 0', bx.re[2], 0, 1e-12); T('1 × 3 box: H at u = N/2 (period 2 pixels) is −1/3', bx.re[3], -1 / 3, 1e-12);
+  T('specView: the largest value shows as 255', Math.max(...IP.specView(IP.fftshift(FB)).d), 255, 0);
+  T('phaseView: −π → 0, 0 → 128, π → 255', Array.from(IP.phaseView(IP.fimg(3, 1, Float64Array.from([-Math.PI, 0, Math.PI]))).d).join(','), '0,128,255');
+  T('roundU8 rounds half to even and clips', Array.from(IP.roundU8(IP.fimg(4, 1, Float64Array.from([-3, 2.5, 3.5, 300]))).d).join(','), '0,2,4,255');
+});
 })(typeof window !== 'undefined' ? window : globalThis);

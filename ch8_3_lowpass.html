@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="8.3 — Lowpass filtering in the frequency domain">8.3 — ตัวกรองความถี่ต่ำในโดเมนความถี่</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=14">
+<script src="assets/stops.js?v=14"></script><script src="assets/shell.js?v=14"></script>
+<script src="assets/ip.js?v=14"></script><script src="assets/lesson.js?v=14"></script><script src="assets/ip3d.js?v=14"></script><script src="assets/ipw.js?v=14"></script><script src="assets/ch8_3.js?v=14"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">ตัวกรองความถี่ต่ำในโดเมนความถี่ <span class="en">Lowpass filtering in the frequency domain</span></h1>
+<h1 data-l="en">Lowpass filtering in the frequency domain <span class="en">Blurring by multiplying</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 266" role="img" aria-label="the five steps of filtering in the frequency domain in a row of boxes, and under them the radial cross-sections of the ideal, Butterworth and Gaussian lowpass transfer functions with the same cutoff D0">
+      <g id="fig83"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ink)">
+        <text x="39" y="20" data-l="th">เติมศูนย์</text><text x="39" y="20" data-l="en">pad</text>
+        <text x="129" y="20">DFT</text>
+        <text x="219" y="20" data-l="th">คูณ H(u, v)</text><text x="219" y="20" data-l="en">× H(u, v)</text>
+        <text x="309" y="20">IDFT</text>
+        <text x="399" y="20" data-l="th">ตัดเหลือ</text><text x="399" y="20" data-l="en">crop</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="10" text-anchor="middle" fill="var(--muted)">
+        <text x="39" y="38">2M × 2N</text>
+        <text x="129" y="38" data-l="th">เลื่อนศูนย์กลาง</text><text x="129" y="38" data-l="en">centre it</text>
+        <text x="219" y="38" data-l="th">เก็บความถี่ต่ำ</text><text x="219" y="38" data-l="en">keep the lows</text>
+        <text x="309" y="38" data-l="th">เอาส่วนจริง</text><text x="309" y="38" data-l="en">real part</text>
+        <text x="399" y="38">M × N</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-weight="700" text-anchor="start">
+        <text x="44" y="66" fill="var(--ink)">H(D)</text>
+        <text x="306" y="92" fill="var(--accent2)" data-l="th">ideal (ILPF)</text><text x="306" y="92" fill="var(--accent2)" data-l="en">ideal (ILPF)</text>
+        <text x="306" y="111" fill="var(--accent)">Butterworth n = 2</text>
+        <text x="306" y="130" fill="var(--good)">Gaussian</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--muted)">
+        <text x="38" y="78" text-anchor="end">1</text><text x="38" y="225" text-anchor="end">0</text>
+        <text x="198" y="240" text-anchor="middle">D₀</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="10.5" fill="var(--muted)" text-anchor="end">
+        <text x="430" y="239" data-l="th">D = ระยะจากศูนย์กลาง</text><text x="430" y="239" data-l="en">D = distance from the centre</text>
+        <text x="430" y="259" data-l="th">ideal ตัดทันที, Gaussian ค่อย ๆ ลด</text><text x="430" y="259" data-l="en">ideal cuts at once, Gaussian fades</text></g>
+    </svg>
+    <figcaption data-l="th">บน: ห้าขั้นของการกรองในโดเมนความถี่ ล่าง: ตัวกรองความถี่ต่ำสามแบบที่ D₀ เดียวกัน ตามระยะ D จากศูนย์กลางของ spectrum แบบ ideal ผ่านทุกอย่างใน D₀ แล้วตัดทิ้งทันที Butterworth และ Gaussian ลดลงอย่างนุ่มนวล ความต่างนี้ทำให้ ideal เกิดระลอกข้างขอบ (ringing)</figcaption>
+    <figcaption data-l="en">Top: the five steps of filtering in the frequency domain. Bottom: three lowpass filters with the same D₀, against the distance D from the centre of the spectrum. The ideal filter passes everything inside D₀ and cuts the rest at once; Butterworth and Gaussian fall off gently. That difference makes the ideal filter ripple beside edges (ringing).</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 8.1–8.2 แยกภาพเป็นลายคลื่นหลายความถี่ หน้านี้ใช้สิ่งนั้นทำให้ภาพเรียบ: คูณ spectrum ด้วยตัวกรอง H(u, v) ที่เก็บความถี่ต่ำใกล้ศูนย์กลาง (บริเวณเรียบและรูปร่างใหญ่) และกดความถี่สูง (ขอบ รายละเอียด และ noise) แล้วแปลงกลับ ผลคือภาพเบลอแบบบทที่ 6 เพราะ convolution ในโดเมนพื้นที่ (spatial domain) คือการคูณในโดเมนความถี่</p>
+    <p class="sub" data-l="th">ข้อ 1 ทำความรู้จักห้าขั้นและตัวกรองความถี่ต่ำ (LPF: lowpass filter) สามแบบ ข้อ 2 เทียบทั้งสามบนภาพแผงวงจรและดูว่า ringing มาจากไหน ข้อ 3 มอง kernel ของบทที่ 6 เป็นความถี่ (convolution theorem) ท้ายหน้ามีโปรแกรม NumPy + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Pages 8.1–8.2 took pictures apart into waves of many frequencies. This page uses that to smooth: multiply the spectrum by a filter H(u, v) that keeps the low frequencies near the centre (flat areas and large shapes) and suppresses the high ones (edges, detail and noise), then transform back. The result is the blur of chapter 6, because convolution in the spatial domain is multiplication in the frequency domain.</p>
+    <p class="sub" data-l="en">Problem 1 meets the five steps and three lowpass filters (LPF: lowpass filter). Problem 2 compares all three on the circuit board and looks at where ringing comes from. Problem 3 sees chapter 6's kernels as frequencies (the convolution theorem). The whole NumPy + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>ห้าขั้น</b> (Gonzalez 4e หัวข้อ 4.7): เติมศูนย์ให้เป็น \(P = 2M,\ Q = 2N\) (สมการ 4-102, 4-103) → DFT (Discrete Fourier Transform) แล้วเลื่อน F(0, 0) ไปกลาง → คูณ \(H(u, v)\) ทีละตำแหน่ง → \(g = \operatorname{Real}\{\mathcal{F}^{-1}[H\,F]\}\) (สมการ 4-104) → ตัดเหลือ M × N</li>
+  <li><b>ระยะจากศูนย์กลาง</b> \(D(u, v) = \sqrt{(u - P/2)^2 + (v - Q/2)^2}\) (สมการ 4-112) และตัวกรองสามแบบ: ideal (ILPF) \(H = 1\) เมื่อ \(D \le D_0\) มิฉะนั้น 0 (4-111) · Gaussian (GLPF) \(H = e^{-D^2/2D_0^2}\) (4-116) · Butterworth (BLPF) \(H = 1/[1 + (D/D_0)^{2n}]\) (4-117)</li>
+  <li><b>ringing</b>: kernel ในโดเมนพื้นที่ของ ideal มีลอนลบ ขอบทุกเส้นจึงมีระลอกข้าง ๆ Gaussian ไม่มีลอนลบจึงไม่ ring Butterworth n = 1–2 แทบไม่ ring แต่ n สูงจะคล้าย ideal</li>
+  <li><b>convolution theorem</b> \((f \star h)(x, y) \Leftrightarrow (F\,H)(u, v)\) (สมการ 4-95): kernel ทุกตัวในบทที่ 6 มีผลตอบสนองความถี่ box มีช่วงติดลบ (ลายกลับขาวดำ) Gaussian ไม่มี การคูณ DFT โดยไม่เติมศูนย์คือ convolution แบบวนรอบ (เท่ากับ <code>cv.BORDER_WRAP</code>)</li>
+  <li><b>ใช้เมื่อไร</b>: kernel เล็กกรองในโดเมนพื้นที่เร็วกว่า (<code>cv.GaussianBlur</code>) โดเมนความถี่คุ้มเมื่อ kernel ใหญ่มาก หรือเมื่อต้องออกแบบตัวกรองเป็นความถี่โดยตรง (เช่น notch ในบทที่ 9)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Five steps</b> (Gonzalez 4e section 4.7): pad with zeros to \(P = 2M,\ Q = 2N\) (eqs. 4-102, 4-103) → DFT (Discrete Fourier Transform) and move F(0, 0) to the centre → multiply by \(H(u, v)\) element by element → \(g = \operatorname{Real}\{\mathcal{F}^{-1}[H\,F]\}\) (eq. 4-104) → crop back to M × N.</li>
+  <li><b>Distance from the centre</b> \(D(u, v) = \sqrt{(u - P/2)^2 + (v - Q/2)^2}\) (eq. 4-112) and three filters: ideal (ILPF) \(H = 1\) when \(D \le D_0\), else 0 (4-111) · Gaussian (GLPF) \(H = e^{-D^2/2D_0^2}\) (4-116) · Butterworth (BLPF) \(H = 1/[1 + (D/D_0)^{2n}]\) (4-117).</li>
+  <li><b>Ringing</b>: the ideal filter's spatial kernel has negative lobes, so every edge gets ripples beside it. The Gaussian has none and does not ring; Butterworth of order 1–2 hardly rings, high orders behave like the ideal filter.</li>
+  <li><b>The convolution theorem</b> \((f \star h)(x, y) \Leftrightarrow (F\,H)(u, v)\) (eq. 4-95): every kernel of chapter 6 has a frequency response. A box goes negative (stripes flip bright for dark), a Gaussian never does. Multiplying DFTs without padding is circular convolution (the same as <code>cv.BORDER_WRAP</code>).</li>
+  <li><b>When to use it</b>: small kernels are faster in the spatial domain (<code>cv.GaussianBlur</code>); the frequency domain pays off for very large kernels, or when a filter is designed directly as frequencies (such as the notch filters of chapter 9).</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ห้าขั้นและ H ที่ D₀</a><a href="#ex2"><b>2</b>สามแบบบนภาพจริงและ ringing</a><a href="#ex3"><b>3</b>convolution theorem</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Five steps and H at D₀</a><a href="#ex2"><b>2</b>Three filters on a real picture, ringing</a><a href="#ex3"><b>3</b>The convolution theorem</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ห้าขั้นของการกรอง และค่า H ที่ D = D₀</h2><h2 data-l="en">The five steps, and H at D = D₀</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.7–4.8 สมการ 4-102 ถึง 4-104, 4-111, 4-112, 4-116, 4-117 · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Gonzalez 4e sections 4.7–4.8, eqs. 4-102 to 4-104, 4-111, 4-112, 4-116, 4-117 · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: the five steps of filtering in pictures: padded board, spectrum, H, H times F, and the result, with the question about P and Q"></figure>
+  <figure class="slide q wide"><img src="slides/ch8/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: the ideal, Butterworth and Gaussian lowpass filters against D and their formulas, with the question about H at D0"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div class="c3"><canvas id="cv1b" class="grab"></canvas><div class="vcap" data-l="th">H(u, v) เป็นพื้นผิว: วงประคือ D₀ วงสีส้มคือระยะ D ที่เลือก</div><div class="vcap" data-l="en">H(u, v) as a surface: the dashed circle is D₀, the orange ring the chosen distance D</div></div>
+        <div><canvas id="cv1p"></canvas><div class="vcap" data-l="th">ภาคตัดตามรัศมี H(D) ของทั้งสามแบบ</div><div class="vcap" data-l="en">radial cross-sections H(D) of all three</div></div></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ระยะ D นับเป็นช่องของ spectrum ที่เติมศูนย์แล้ว (P × Q = 440 × 640 สำหรับภาพ 220 × 320) พื้นผิวแสดง D ถึง ±150 ช่องรอบศูนย์กลาง ตัวกรองที่เลือกเป็นเส้นหนาในกราฟ</div>
+      <div class="simnote" data-l="en">D is counted in steps of the padded spectrum (P × Q = 440 × 640 for a 220 × 320 picture). The surface shows D out to ±150 steps around the centre; the chosen filter is the thick line in the plot.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพแผงวงจรขนาด M × N = 220 × 320 จะกรองในโดเมนความถี่แบบ Gonzalez (เติมศูนย์) (ก) spectrum ที่ใช้มีขนาด P × Q เท่าไร (ข) ที่ระยะ D = D₀ พอดี ค่า H ของ ideal, Butterworth (n = 2) และ Gaussian เป็นเท่าไร (Gaussian ตอบทศนิยม 3 ตำแหน่ง)</div>
+        <div data-l="en">The 220 × 320 (M × N) circuit board is to be filtered in the frequency domain the Gonzalez way (with padding). (a) How big, P × Q, is the spectrum used? (b) Exactly at D = D₀, what is H for the ideal, the Butterworth (n = 2) and the Gaussian filter (Gaussian to 3 decimal places)?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ideal, Butterworth และ Gaussian บนภาพจริง: ringing</h2><h2 data-l="en">Ideal, Butterworth and Gaussian on a real picture: ringing</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.8 สมการ 4-113, 4-114 และรูป 4.41–4.47 (ภาพชุดใหม่) · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 4.8, eqs. 4-113, 4-114 and figs. 4.41–4.47 (new pictures) · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: the board after ideal, Butterworth and Gaussian lowpass filters at D0 = 30 and a row profile with ringing beside the chip"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพแผงวงจร (ซ้าย) และผลหลังกรอง (ขวา) เส้นชมพูคือแถว 58 ที่ตัดขอบขวาของชิป U1 ล่าง: ค่าในแถวนั้น และแถวกลางของ kernel ในโดเมนพื้นที่ h = IDFT ของ H (ยอด = 1 ส่วนที่ติดลบเป็นสีแดง) เมื่อไม่เติมศูนย์ spectrum เล็กลงครึ่งหนึ่ง หน้านี้จึงใช้ D₀/2 ให้เบลอเท่ากัน</div>
+      <div class="simnote" data-l="en">Top: the circuit board (left) and the filtered result (right); the pink line is row 58 across the right edge of chip U1. Bottom: that row's values, and the middle row of the spatial kernel h = IDFT of H (peak = 1, negative parts in red). Without padding the spectrum is half as big, so the page uses D₀/2 there for the same blur.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กรองภาพแผงวงจรด้วยตัวกรองความถี่ต่ำสามแบบที่ D₀ = 30 เท่ากัน แบบใดทำให้เกิดระลอกขึ้นลงซ้ำ ๆ ข้างขอบของชิป (ringing) ชัดที่สุด</div>
+        <div data-l="en">Filter the circuit board with the three lowpass filters at the same D₀ = 30. Which one makes ripples repeat beside the chip's edges (ringing) the most?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">convolution theorem: kernel ของบทที่ 6 เป็นความถี่</h2><h2 data-l="en">The convolution theorem: chapter 6's kernels as frequencies</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.6 สมการ 4-94, 4-95 และหัวข้อ 4.7 (การเติมศูนย์) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 4.6, eqs. 4-94 and 4-95, and section 4.7 (padding) · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch8/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: the frequency responses of the 1 by 3 box and the 1 2 1 kernel, and stripes of period 6, 3 and 2 before and after the box"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <canvas id="cv3p"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ลายแท่งแนวตั้ง 128 + 100·cos(2πx/p) (ซ้าย) และหลังกรองด้วย kernel ที่เลือกตามแนวนอน (ขวา) ล่าง: H(f) ของ kernel ทั้งสาม (ที่เลือกเป็นเส้นหนา) จุดคือความถี่ของลายแท่ง f = 1/p และแถวกลางก่อน (เทา) และหลังกรอง (น้ำเงิน)</div>
+      <div class="simnote" data-l="en">Top: vertical stripes 128 + 100·cos(2πx/p) (left) and the same after the chosen kernel across x (right). Bottom: H(f) of all three kernels (the chosen one thick), the dot at the stripes' frequency f = 1/p, and the middle row before (gray) and after (blue).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กรองลายแท่ง 128 + 100·cos(2πx/p) ด้วยค่าเฉลี่ย 1 × 3 ตามแนวนอน (kernel [1 1 1]/3 ของบทที่ 6) ลายจะเหลือแอมพลิจูด 100·H(f) เมื่อ f = 1/p หาค่า H เมื่อลายมีคาบ p = 3 พิกเซล และ p = 2 พิกเซล (ทศนิยม 3 ตำแหน่ง)</div>
+        <div data-l="en">Stripes 128 + 100·cos(2πx/p) are filtered across x by a 1 × 3 box (chapter 6's kernel [1 1 1]/3). They come out with amplitude 100·H(f), where f = 1/p. Find H for stripes with a period of p = 3 pixels and of p = 2 pixels (3 decimal places).</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม NumPy + OpenCV ทีละช่วง</h2><h2 data-l="en">The NumPy + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้ทำห้าขั้นของ Gonzalez ด้วย NumPy: อ่านภาพ เติมศูนย์และหา DFT สร้างตาราง D(u, v) สร้างตัวกรอง H คูณ แปลงกลับและตัดขนาด แล้วเทียบผลกับ <code>cv.GaussianBlur</code> ที่ σ ตรงกัน ภาพ spectrum แสดงด้วย log(1 + |F|) ส่วน H แสดงเป็นความสว่าง 0–255</p>
+  <p class="sub" data-l="en">The program does Gonzalez's five steps with NumPy: read the picture, pad it and take its DFT, build the D(u, v) table, build the filter H, multiply, transform back and crop, then compare with <code>cv.GaussianBlur</code> at the matching σ. Spectra are shown as log(1 + |F|); H is shown as brightness 0–255.</p>
+  <figure class="slide q wide"><img src="slides/ch8/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: the NumPy code for a Gaussian lowpass filter in five steps and the matching GaussianBlur sigma"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ตัวกรองความถี่ต่ำเก็บส่วนเรียบและทิ้งขอบ <a href="ch8_4_highpass.html">หน้า 8.4</a> ทำตรงข้าม: ตัวกรองความถี่สูง H = 1 − H<sub>LP</sub> เก็บแต่ขอบ ใช้ทำภาพให้คม (high-frequency emphasis เทียบกับ unsharp masking ของหน้า 7.3) และ homomorphic filtering ที่แก้แสงไม่สม่ำเสมอก่อน threshold</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>A lowpass filter keeps the smooth parts and drops the edges. <a href="ch8_4_highpass.html">Page 8.4</a> does the opposite: a highpass filter H = 1 − H<sub>LP</sub> keeps only the edges. It sharpens (high-frequency emphasis, next to page 7.3's unsharp masking) and, as homomorphic filtering, evens out uneven light before thresholding.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), L = CH8.lp, GL = G3.ok();
+const BD = L.board(), sgn = v => String(v).replace('-', '−'), f3 = v => LS.d(v, 3).replace('-', '−');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const narrow = (cam, W, H, base = 0.85) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+/* one heavy computation per frame at most, however fast a slider moves */
+const later = (() => { const q = new Map(); return (key, f) => { if (q.has(key)) { q.set(key, f); return; } q.set(key, f); requestAnimationFrame(() => { const g = q.get(key); q.delete(key); g(); }); }; })();
+const TN = ty => t(L.NAME[ty][0], L.NAME[ty][1]);
+const COL = (CC, ty) => ({ ideal: CC.accent2, butter: CC.accent, gauss: CC.good }[ty]);
+
+/* ---------- a framed plot area: background, grid lines at yt, labels; returns X(), Y() ---------- */
+const panel = (c, b, o) => { const CC = C(), X = x => b.x0 + (x - o.xr[0]) / (o.xr[1] - o.xr[0]) * (b.x1 - b.x0), Y = y => b.y1 - (y - o.yr[0]) / (o.yr[1] - o.yr[0]) * (b.y1 - b.y0);
+  c.fillStyle = CC.panel2; c.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(b.x0 + 0.5, b.y0 + 0.5, b.x1 - b.x0 - 1, b.y1 - b.y0 - 1);
+  c.font = IPW.mono(10); c.fillStyle = CC.muted; c.textAlign = 'right'; c.textBaseline = 'middle';
+  (o.yt || []).forEach(v => { const y = Math.round(Y(v)) + 0.5; c.strokeStyle = v === 0 ? CC.muted : CC.line; c.beginPath(); c.moveTo(b.x0, y); c.lineTo(b.x1, y); c.stroke(); c.fillText(o.yf ? o.yf(v) : sgn(v), b.x0 - 4, y); });
+  c.textBaseline = 'top'; (o.xt || []).forEach(v => { c.textAlign = v === o.xr[0] ? 'left' : v === o.xr[1] ? 'right' : 'center'; c.fillText(o.xf ? o.xf(v) : sgn(v), X(v), b.y1 + 3); });
+  if (o.title) { c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = CC.muted; c.fillText(o.title, b.x0, b.y0 - 3); }
+  return { X, Y }; };
+const poly = (c, pts, col, w = 2, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.setLineDash([]); };
+const clipTo = (c, b, f) => { c.save(); c.beginPath(); c.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); c.clip(); f(); c.restore(); };
+
+/* ---------- the intro figure, drawn from the same transfer functions ---------- */
+(() => { const x0 = 44, x1 = 430, y1 = 222, y0 = 74, D0 = 40, X = d => x0 + d / 100 * (x1 - x0), Y = h => y1 - h * (y1 - y0); let s = '';
+  for (let i = 0; i < 5; i++) { const x = i * 90; s += `<rect x="${x + 1}" y="3" width="76" height="46" rx="7" fill="var(--panel2)" stroke="var(--line)"/>`; if (i < 4) s += `<path d="M ${x + 81} 22 l 7 4 l -7 4 z" fill="var(--muted)"/>`; }
+  s += `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="var(--muted)"/><line x1="${x0}" y1="${y0 - 6}" x2="${x0}" y2="${y1}" stroke="var(--muted)"/>`;
+  s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="var(--line)" stroke-dasharray="2 3"/><line x1="${X(D0)}" y1="${y0 - 4}" x2="${X(D0)}" y2="${y1}" stroke="var(--muted)" stroke-dasharray="4 3"/>`;
+  const curve = (f, col, w) => `<polyline fill="none" stroke="${col}" stroke-width="${w}" points="${Array.from({ length: 401 }, (_, i) => { const d = i / 4; return `${X(d).toFixed(1)},${Y(f(d)).toFixed(1)}`; }).join(' ')}"/>`;
+  s += curve(d => L.H('ideal', d, D0), 'var(--accent2)', 2.4) + curve(d => L.H('butter', d, D0, 2), 'var(--accent)', 2.2) + curve(d => L.H('gauss', d, D0), 'var(--good)', 2.2);
+  [92, 111, 130].forEach((y, i) => { s += `<line x1="282" y1="${y - 4}" x2="300" y2="${y - 4}" stroke="${['var(--accent2)', 'var(--accent)', 'var(--good)'][i]}" stroke-width="2.4"/>`; });
+  el('fig83').innerHTML = s; })();
+
+/* ================= 1: the five steps and H at D = D0 ================= */
+const S1 = { type: 'gauss', D0: 60, n: 2, D: 20, step: 0, cam: { az: -38, el: 30, dist: 3.9, tgt: [0, 0, 0.22], fov: 30 } }; const M1 = { key: '' }, R1 = 150;
+const Hs = (ty, d) => L.H(ty, d, S1.D0, S1.n);
+const b1 = GL ? IPW.stage(el('cv1b'), { aspect: 0.85, maxH: 330, minH: 220, draw: (c, W, H, st) => { const CC = C(), dark = IPW.dark(), key = `${S1.type}|${S1.D0}|${S1.n}|${dark}|${CC.accent2}`;
+  if (M1.key !== key) { M1.key = key; G3.free(M1.surf); G3.free(M1.floor); const lo = dark ? [0.24, 0.3, 0.4] : [0.78, 0.84, 0.9], hi = IPW.rgb(COL(CC, S1.type));
+    M1.surf = G3.surf((u, v) => { const x = 2 * u - 1, y = 2 * v - 1; return [x, y, 0.8 * Hs(S1.type, Math.hypot(x, y) * R1)]; }, 120, 120, (u, v) => { const h = Hs(S1.type, Math.hypot(2 * u - 1, 2 * v - 1) * R1); return lo.map((a, k) => a + (hi[k] - a) * Math.sqrt(h)); });
+    M1.floor = G3.plane(-1.02, 1.02, -1.02, 1.02, -0.004, dark ? [0.2, 0.25, 0.32] : [0.9, 0.92, 0.95]); }
+  const pj = IPW.gl(c, st, [{ m: M1.floor }, { m: M1.surf }], narrow(S1.cam, W, H));
+  const ring = (r, z, col, w, dash) => { if (r > R1) return; for (let i = 0; i < 72; i++) { const a = i / 72 * 2 * Math.PI, b = (i + 1) / 72 * 2 * Math.PI, k = r / R1; IPW.seg(c, pj, [k * Math.cos(a), k * Math.sin(a), z], [k * Math.cos(b), k * Math.sin(b), z], col, w, dash); } };
+  ring(S1.D0, 0.002, CC.ink, 1.3, [4, 4]); ring(S1.D, 0.8 * Hs(S1.type, S1.D) + 0.012, CC.warn, 2.6);
+  IPW.chip(c, 6, 6, `H(u, v) · ${TN(S1.type)} · D₀ = ${S1.D0}${S1.type === 'butter' ? ` · n = ${S1.n}` : ''}`); } }) : null;
+if (GL) G3.orbit(el('cv1b'), S1.cam, () => b1.redraw()); else el('cv1b').parentElement.style.display = 'none';
+const p1 = IPW.stage(el('cv1p'), { aspect: w => w >= 300 ? 0.78 : 0.95, maxH: 330, minH: 220, draw: (c, W, H) => { const CC = C(), b = { x0: 34, y0: 22, x1: W - 10, y1: H - 54 };
+  const { X, Y } = panel(c, b, { xr: [0, 150], yr: [0, 1.05], yt: [0, 0.5, 1], xt: [0, 50, 100, 150], title: 'H(D)' });
+  clipTo(c, b, () => { L.TYPES.forEach(ty => { const on = ty === S1.type, pts = []; for (let i = 0; i <= 600; i++) { const d = i / 4; pts.push([X(d), Y(Hs(ty, d))]); } poly(c, pts, COL(CC, ty), on ? 3 : 1.4); });
+    c.strokeStyle = CC.ink; c.setLineDash([4, 3]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(S1.D0), b.y0); c.lineTo(X(S1.D0), b.y1); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = CC.warn; c.lineWidth = 2; c.beginPath(); c.moveTo(X(S1.D), b.y0); c.lineTo(X(S1.D), b.y1); c.stroke();
+    L.TYPES.forEach(ty => { c.fillStyle = COL(CC, ty); c.beginPath(); c.arc(X(S1.D), Y(Hs(ty, S1.D)), ty === S1.type ? 5 : 3.5, 0, 7); c.fill(); }); });
+  c.font = IPW.font(11, 600); c.fillStyle = CC.ink; c.textAlign = 'center'; c.textBaseline = 'bottom'; if (Math.abs(X(S1.D0) - X(S1.D)) > 30 || S1.D === S1.D0) c.fillText('D₀', X(S1.D0), b.y0 - 2);
+  c.fillStyle = CC.warn; if (S1.D !== S1.D0) c.fillText('D', X(S1.D), b.y0 - 2);
+  c.textBaseline = 'top'; c.textAlign = 'right'; c.fillStyle = CC.muted; c.font = IPW.font(10.5, 400); c.fillText('D', b.x1, b.y1 + 15);
+  let lx = b.x0; c.font = IPW.font(11, 600); c.textAlign = 'left'; L.TYPES.forEach(ty => { const s = { ideal: 'ideal', butter: `Butterworth n = ${S1.n}`, gauss: 'Gaussian' }[ty], w = c.measureText(s).width + 26;
+    if (lx + w > W - 4) return; c.strokeStyle = COL(CC, ty); c.lineWidth = ty === S1.type ? 3 : 1.6; c.beginPath(); c.moveTo(lx, H - 9); c.lineTo(lx + 16, H - 9); c.stroke(); c.fillStyle = CC.ink; c.textBaseline = 'middle'; c.fillText(s, lx + 20, H - 9); lx += w; }); } });
+const up1 = () => { b1 && b1.redraw(); p1.redraw(); read1(); code1(); };
+const read1 = () => { const v = ty => f3(Hs(ty, S1.D));
+  el('ro1').innerHTML = `P × Q = 440 × 640 · ${t('ศูนย์กลาง', 'centre')} (220, 320) · D = <b>${S1.D}</b>, D₀ = <b>${S1.D0}</b>${S1.type === 'butter' ? ` · n = ${S1.n}` : ''}<br>H<sub>ideal</sub> = <b>${v('ideal')}</b> · H<sub>Butterworth</sub> = <b>${v('butter')}</b> · H<sub>Gaussian</sub> = <b>${v('gauss')}</b>`; };
+const code1 = IPW.code(el('code1'), () => ['M, N = img.shape                 # 220, 320', 'P, Q = 2 * M, 2 * N               # Gonzalez (4-102), (4-103)', 'V, U = np.meshgrid(np.arange(Q) - Q // 2, np.arange(P) - P // 2)', 'D = np.sqrt(U**2 + V**2)          # (4-112)',
+  `D0, n = ⟦${S1.D0}⟧, ⟦${S1.n}⟧`, { ideal: 'H = (D <= D0).astype(float)       # (4-111)', butter: 'H = 1 / (1 + (D / D0) ** (2 * n))  # (4-117)', gauss: 'H = np.exp(-D**2 / (2 * D0**2))   # (4-116)' }[S1.type]]);
+const ctl1 = el('ctl1');
+const rt1 = ui.radio(ctl1, [{ id: 'p1-gauss', label: 'Gaussian', on: true }, { id: 'p1-butter', label: 'Butterworth' }, { id: 'p1-ideal', label: 'ideal' }], id => { S1.type = id.slice(3); up1(); });
+const sd01 = ui.slider(ctl1, { id: 'sd01', label: 'D₀', min: 10, max: 100, step: 1, value: S1.D0, fmt: v => String(v), oninput: v => { S1.D0 = v; up1(); } });
+const sn1 = ui.slider(ctl1, { id: 'sn1', label: t('n (ลำดับของ Butterworth)', 'n (Butterworth order)'), min: 1, max: 10, step: 1, value: S1.n, fmt: v => String(v), oninput: v => { S1.n = v; up1(); } });
+const sD1 = ui.slider(ctl1, { id: 'sD1', label: t('ระยะ D ที่อ่านค่า', 'distance D to read'), min: 0, max: 150, step: 1, value: S1.D, fmt: v => String(v), oninput: v => { S1.D = v; up1(); } });
+wrapCols(ctl1); up1();
+LS.ask(el('ask1'), { fields: [{ label: 'P =', ok: x => x === 440, w: 3.6 }, { label: 'Q =', ok: x => x === 640, w: 3.6 }, { label: 'H<sub>ideal</sub> =', ok: x => x === 1, w: 3.6 }, { label: 'H<sub>Butterworth</sub> =', ok: x => Math.abs(x - 0.5) < 0.0005, w: 3.6 }, { label: 'H<sub>Gaussian</sub> =', ok: x => Math.abs(x - 0.607) < 0.0015, w: 3.6 }],
+  check: v => v[0] === 220 || v[1] === 320 ? t('นั่นคือขนาดภาพเดิม Gonzalez เติมศูนย์เป็นสองเท่า P = 2M, Q = 2N', 'That is the picture\'s own size; Gonzalez pads to twice it, P = 2M, Q = 2N') : v[0] === 640 && v[1] === 440 ? t('P คู่กับ M (จำนวนแถว = 220) Q คู่กับ N (จำนวนคอลัมน์ = 320)', 'P goes with M (rows, 220), Q with N (columns, 320)')
+    : v[2] === 0 ? t('ideal ใช้ D ≤ D₀ จุดบนวงกลมพอดีจึงยังผ่าน', 'The ideal filter uses D ≤ D₀, so a point right on the circle still passes') : Math.abs(v[4] - 0.368) < 0.002 ? t('เลขชี้กำลังคือ −D²/(2D₀²) ที่ D = D₀ จึงเป็น −1/2 ไม่ใช่ −1', 'The exponent is −D²/(2D₀²): at D = D₀ that is −1/2, not −1') : Math.abs(v[4] - 0.5) < 0.002 ? t('0.5 คือของ Butterworth Gaussian ที่ D₀ คือ e^(−1/2)', '0.5 belongs to Butterworth; the Gaussian at D₀ is e^(−1/2)') : null });
+const put1 = k => { const st = [[40, 0, 'gauss'], [40, 40, 'gauss'], [40, 40, 'ideal'], [40, 40, 'butter'], [40, 40, 'gauss'], [40, 40, 'gauss']][k - 1]; S1.D0 = st[0]; sd01.set(S1.D0); S1.D = st[1]; sD1.set(S1.D); S1.type = st[2]; rt1.set('p1-' + S1.type); S1.n = 2; sn1.set(2); G3.home(S1.cam); up1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.type = 'gauss'; rt1.set('p1-gauss'); S1.D0 = 60; sd01.set(60); S1.n = 2; sn1.set(2); S1.D = 20; sD1.set(20); up1(); } }, steps: [
+  { why: t('<b>เติมศูนย์</b> (สมการ 4-100 ถึง 4-103): ภาพ M × N กับตัวกรองขนาดเท่ากันต้องใช้ P ≥ 2M − 1 จึงจะไม่เกิด wraparound Gonzalez เลือกเลขคู่ <code>np.fft.fft2(img, s=(P, Q))</code> เติมศูนย์ด้านล่างและด้านขวาให้เอง', '<b>Pad</b> (eqs. 4-100 to 4-103): a picture M × N and a filter of the same size need P ≥ 2M − 1 to avoid wraparound; Gonzalez picks the even sizes. <code>np.fft.fft2(img, s=(P, Q))</code> adds the zeros at the bottom and right'),
+    tex: 'P = 2M = 2 \\times 220 = 440, \\qquad Q = 2N = 2 \\times 320 = 640' },
+  { why: t('<b>เลื่อน F(0, 0) ไปกลาง</b> (<code>np.fft.fftshift</code>) ที่ (P/2, Q/2) = (220, 320) แล้ววัดระยะ D (สมการ 4-112) เช่นจุด (u, v) = (244, 352) อยู่ห่าง 24 แถว 32 คอลัมน์ (ภาพจำลอง: วงสีส้มที่ D = 40)', '<b>Move F(0, 0) to the centre</b> (<code>np.fft.fftshift</code>), at (P/2, Q/2) = (220, 320), and measure D from there (eq. 4-112). The point (u, v) = (244, 352), for example, is 24 rows and 32 columns away (simulation: the orange ring at D = 40)'),
+    tex: '\\begin{aligned} D(244, 352) &= \\sqrt{(244 - 220)^2 + (352 - 320)^2} \\\\ &= \\sqrt{24^2 + 32^2} = 40 \\end{aligned}' },
+  { why: t('<b>ideal</b> (สมการ 4-111) ผ่านทุกความถี่ที่ D ≤ D₀ เต็มที่ จุดบนวงกลมพอดีจึงได้ 1 แต่เลยไปนิดเดียวได้ 0 (ภาพจำลอง: ทรงกระบอกที่ขอบตั้งฉาก)', '<b>Ideal</b> (eq. 4-111) passes every frequency with D ≤ D₀ in full, so a point right on the circle gets 1, and one a hair further out gets 0 (simulation: a cylinder with a vertical wall)'),
+    tex: 'H_{\\text{ideal}}(D_0) = 1 \\quad (D \\le D_0), \\qquad H_{\\text{ideal}}(D_0 + \\varepsilon) = 0' },
+  { why: t('<b>Butterworth</b> (สมการ 4-117) ที่ D = D₀ ได้ (D/D₀)²ⁿ = 1 ไม่ว่า n เท่าไร D₀ จึงเป็นจุดที่เหลือครึ่งหนึ่งเสมอ n ยิ่งสูงยิ่งชันเข้าใกล้ ideal', '<b>Butterworth</b> (eq. 4-117): at D = D₀, (D/D₀)²ⁿ = 1 whatever n is, so D₀ is always the half-way point. The higher n, the steeper the fall, closer to the ideal filter'),
+    tex: 'H_{\\text{B}}(D_0) = \\frac{1}{1 + (D_0/D_0)^{2n}} = \\frac{1}{1 + 1} = 0.5' },
+  { why: t('<b>Gaussian</b> (สมการ 4-116) D₀ ทำหน้าที่เป็น σ ของระฆังในโดเมนความถี่ ที่ D = D₀ เหลือ e^(−1/2) และไม่เคยเป็นศูนย์', '<b>Gaussian</b> (eq. 4-116): D₀ plays the part of σ for the bell in the frequency domain; at D = D₀ it is e^(−1/2), and it never reaches zero'),
+    tex: 'H_{\\text{G}}(D_0) = e^{-D_0^2 / 2D_0^2} = e^{-1/2} = 0.607' },
+  { why: t('<b>ขั้นที่เหลือ</b>: คูณ G = H·F ทีละตำแหน่ง แปลงกลับ เอาส่วนจริง (สมการ 4-104) แล้วตัดเหลือ M × N ด้วย <code>[:M, :N]</code> ข้อ 2 ใช้ทั้งสามแบบกับภาพจริง และโปรแกรมท้ายหน้าทำครบทุกขั้น', '<b>The remaining steps</b>: multiply G = H·F element by element, transform back, keep the real part (eq. 4-104) and crop to M × N with <code>[:M, :N]</code>. Problem 2 uses all three on a real picture; the program at the end does every step'),
+    tex: 'g(x, y) = \\operatorname{Real}\\{\\mathcal{F}^{-1}[H(u, v)\\,F(u, v)]\\}' }],
+  answer: t('(ก) P × Q = <b>440 × 640</b> · (ข) ideal <b>1</b>, Butterworth <b>0.5</b>, Gaussian <b>0.607</b>', '(a) P × Q = <b>440 × 640</b> · (b) ideal <b>1</b>, Butterworth <b>0.5</b>, Gaussian <b>0.607</b>') });
+
+/* ================= 2: three filters on the board, ringing, padding ================= */
+const S2 = { type: 'gauss', D0: 60, n: 2, pad: true, step: 0 }; let V2 = {};
+const B0 = L.borders(BD);
+const calc2 = () => later('c2', () => { const g = L.filter(S2.type, S2.D0, S2.n, S2.pad), out = IP.roundU8(g), kr = L.kernelRow(S2.type, S2.D0, S2.n); let lobe = 0; for (const v of kr) if (v < lobe) lobe = v;
+  V2 = { out, kr, lobe, psnr: IP.psnr(BD, out), alpha: L.power(S2.D0, S2.pad), bd: L.borders(out), row: L.row(out) }; w2.redraw(); p2.redraw(); read2(); code2(); });
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.69, maxH: 340, sideLoupe: true, get: () => V2.out ? { a: BD, b: V2.out, la: t('ภาพเดิม', 'original'), lb: `${TN(S2.type)} D₀ = ${S2.D0}` } : null,
+  overlay: (c, B) => { const y = B.y + (L.EDGE.row + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 2; c.globalAlpha = 0.85; c.beginPath(); c.moveTo(B.x + L.EDGE.x0 * B.k, y); c.lineTo(B.x + L.EDGE.x1 * B.k, y); c.stroke(); c.globalAlpha = 1; } });
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.52 : 0.95, maxH: 380, minH: 260, draw: (c, W, H) => { if (!V2.out) return; const CC = C(), mid = Math.round(H * 0.54);
+  const bA = { x0: 34, y0: 20, x1: W - 8, y1: mid - 18 }, A = panel(c, bA, { xr: [L.EDGE.x0, L.EDGE.x1 - 1], yr: [20, 140], yt: [40, 80, 120], xt: [80, 100, 120, 140], title: t('แถว 58: เดิม (เทา) และหลังกรอง (สี)', 'row 58: original (gray) and filtered (colour)') });
+  const orig = L.row(BD); clipTo(c, bA, () => { poly(c, orig.map((v, i) => [A.X(L.EDGE.x0 + i), A.Y(v)]), CC.muted, 1.4); poly(c, V2.row.map((v, i) => [A.X(L.EDGE.x0 + i), A.Y(v)]), COL(CC, S2.type), 2.4); });
+  const bB = { x0: 34, y0: mid + 18, x1: W - 8, y1: H - 18 }, R = 40, q = V2.kr.length >> 1, B = panel(c, bB, { xr: [-R, R], yr: [-0.25, 1.05], yt: [0, 0.5, 1], xt: [-40, -20, 0, 20, 40], title: t('h(x, 0) = IDFT ของ H (ยอด = 1)', 'h(x, 0) = IDFT of H (peak = 1)') });
+  clipTo(c, bB, () => { for (let x = -R; x <= R; x++) { const v = V2.kr[q + x]; if (v < 0) { c.fillStyle = CC.bad; c.globalAlpha = 0.55; c.fillRect(B.X(x - 0.5), B.Y(0), B.X(x + 0.5) - B.X(x - 0.5), B.Y(v) - B.Y(0)); c.globalAlpha = 1; } }
+    const pts = []; for (let x = -R; x <= R; x += 0.25) { const i = Math.floor(x), fr = x - i, a = V2.kr[q + i], b = V2.kr[q + Math.min(i + 1, R)]; pts.push([B.X(x), B.Y(a + (b - a) * fr)]); } poly(c, pts, COL(CC, S2.type), 2.2); }); } });
+const read2 = () => { const bd = V2.bd;
+  el('ro2').innerHTML = `${t('กำลังภายใน D₀', 'power inside D₀')} α = <b>${V2.alpha.toFixed(2)} %</b> · PSNR ${t('เทียบภาพเดิม', 'against the original')} = <b>${V2.psnr.toFixed(2)} dB</b> · ${t('ลอนลบลึกสุดของ h', 'deepest negative lobe of h')} = <b>${V2.lobe > -0.0005 ? '0' : (100 * V2.lobe).toFixed(1).replace('-', '−')} %</b>${V2.lobe < -0.05 ? ` <span class="pill warn">ringing</span>` : ''}<br>${t('ค่าเฉลี่ย 3 แถวบนสุด / ล่างสุด', 'mean of the top / bottom 3 rows')}: ${bd.top.toFixed(1)} / ${bd.bottom.toFixed(1)} (${t('ภาพเดิม', 'original')} ${B0.top.toFixed(1)} / ${B0.bottom.toFixed(1)}) · ${S2.pad ? t('เติมศูนย์ 2M × 2N', 'zero-padded to 2M × 2N') : t('ไม่เติมศูนย์ (D₀/2 บน 220 × 320)', 'no padding (D₀/2 on 220 × 320)')}`; };
+const code2 = IPW.code(el('code2'), () => [S2.pad ? 'P, Q = 2 * M, 2 * N' : `P, Q = M, N                  # ${t('ไม่เติมศูนย์', 'no padding')}`, 'F = np.fft.fftshift(np.fft.fft2(img, s=(P, Q)))', `D0 = ⟦${S2.pad ? S2.D0 : S2.D0 / 2}⟧`,
+  { ideal: 'H = (D <= D0).astype(float)', butter: `H = 1 / (1 + (D / D0) ** (2 * ⟦${S2.n}⟧))`, gauss: 'H = np.exp(-D**2 / (2 * D0**2))' }[S2.type], 'g = np.real(np.fft.ifft2(np.fft.ifftshift(H * F)))[:M, :N]', `out = np.uint8(np.clip(np.round(g), 0, 255))   # PSNR ${V2.psnr ? V2.psnr.toFixed(2) : ''} dB`]);
+const ctl2 = el('ctl2');
+const rt2 = ui.radio(ctl2, [{ id: 'p2-gauss', label: 'Gaussian', on: true }, { id: 'p2-butter', label: 'Butterworth' }, { id: 'p2-ideal', label: 'ideal' }], id => { S2.type = id.slice(3); calc2(); });
+const sd02 = ui.slider(ctl2, { id: 'sd02', label: 'D₀', min: 6, max: 120, step: 2, value: S2.D0, fmt: v => String(v), oninput: v => { S2.D0 = v; calc2(); } });
+const sn2 = ui.slider(ctl2, { id: 'sn2', label: t('n (Butterworth)', 'n (Butterworth)'), min: 1, max: 10, step: 1, value: S2.n, fmt: v => String(v), oninput: v => { S2.n = v; calc2(); } });
+const rp2 = ui.radio(ctl2, [{ id: 'p2-pad', label: t('เติมศูนย์ 2M × 2N', 'pad 2M × 2N'), on: true }, { id: 'p2-nopad', label: t('ไม่เติม (wraparound)', 'no padding (wraparound)') }], id => { S2.pad = id === 'p2-pad'; calc2(); });
+wrapCols(ctl2); calc2();
+const EX2 = [t('ถูก: ideal ตัดความถี่ทันทีที่ D₀ kernel ในโดเมนพื้นที่จึงมีลอนบวกลบซ้อนกันไป ขอบทุกเส้นถูกลอกเป็นระลอก', 'Right: the ideal filter cuts at D₀ at once, so its spatial kernel has lobes of plus and minus one after another, and every edge is copied as ripples'),
+  t('Butterworth n = 2 มีลอนลบเล็กมาก (ราว −1.4 % ของยอด) ระลอกแทบมองไม่เห็น ลองเลือก n = 10 จะเห็นว่าเริ่มเหมือน ideal', 'Butterworth n = 2 has a tiny negative lobe (about −1.4 % of the peak), so its ripples are barely visible; try n = 10 and it starts to look like the ideal filter'),
+  t('Gaussian ในโดเมนความถี่คือ Gaussian ในโดเมนพื้นที่ ไม่มีค่าติดลบเลย จึงไม่มี ringing', 'A Gaussian in the frequency domain is a Gaussian in the spatial domain, never negative, so it cannot ring')];
+LS.choose(el('ask2'), { options: [t('ideal (ILPF)', 'ideal (ILPF)'), 'Butterworth n = 2 (BLPF)', 'Gaussian (GLPF)'], answer: 0, onPick: i => { el('ask2').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX2[i]); } });
+const put2 = k => { const st = [['ideal', 30, 2, true], ['ideal', 30, 2, true], ['gauss', 30, 2, true], ['butter', 30, 2, true], ['gauss', 10, 2, true], ['gauss', 10, 2, false]][k - 1];
+  [S2.type, S2.D0, S2.n, S2.pad] = st; rt2.set('p2-' + S2.type); sd02.set(S2.D0); sn2.set(S2.n); rp2.set(S2.pad ? 'p2-pad' : 'p2-nopad'); calc2(); };
+const P2 = { a30: L.power(30), a10: L.power(10), lo: L.lobe('ideal', 30), b1: L.lobe('butter', 30, 1), b2: L.lobe('butter', 30, 2), b10: L.lobe('butter', 30, 10) };
+const pc = v => (100 * v).toFixed(1).replace('-', '−');
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.type = 'gauss'; rt2.set('p2-gauss'); S2.D0 = 60; sd02.set(60); S2.n = 2; sn2.set(2); S2.pad = true; rp2.set('p2-pad'); calc2(); } }, steps: () => [
+  { why: t(`<b>ideal D₀ = 30</b>: วงกลมรัศมี 30 เก็บกำลังของ spectrum ไว้ถึง ${P2.a30.toFixed(2)} % (สมการ 4-114) แต่ภาพเบลอชัดเจน ส่วนที่ทิ้งไปไม่ถึง 3.4 % คือขอบและรายละเอียด และในแถว 58 ข้างขอบชิปมีค่าพุ่งเกินถึง 115 แล้วลดกลับที่ 108 มีระลอกซ้ำ ๆ`, `<b>Ideal, D₀ = 30</b>: a circle of radius 30 keeps ${P2.a30.toFixed(2)} % of the spectrum's power (eq. 4-114), yet the picture is clearly blurred: the less than 3.4 % thrown away is the edges and detail. In row 58, beside the chip's edge, the value shoots past to 115 and settles back to 108, with ripples repeating`),
+    tex: '\\alpha = 100\\,\\frac{\\sum_{D \\le D_0} |F(u, v)|^2}{\\sum_{u, v} |F(u, v)|^2} = ' + P2.a30.toFixed(2) + '\\,\\%' },
+  { why: t(`<b>ทำไมจึงเป็นระลอก</b>: ตาม convolution theorem การคูณ H คือ convolution กับ h = IDFT ของ H แถวกลางของ h ของ ideal เป็นลอนขึ้นลงคล้าย sinc (Gonzalez รูป 4.42) ลอนลบลึกสุด ${pc(P2.lo)} % ของยอด ขอบทุกเส้นจึงถูกคูณลอกไปเป็นระลอกข้าง ๆ (ดูกราฟล่าง)`, `<b>Why ripples</b>: by the convolution theorem, multiplying by H is convolving with h = IDFT of H. The middle row of the ideal filter's h rises and falls like a sinc (Gonzalez fig. 4.42); its deepest negative lobe is ${pc(P2.lo)} % of the peak, so every edge is copied out as ripples beside it (lower plot)`) },
+  { why: t('<b>Gaussian D₀ = 30</b>: Gaussian ในโดเมนความถี่คือ Gaussian ในโดเมนพื้นที่ h ไม่ติดลบเลย จึงไม่มีระลอก ขอบเบลอเรียบ และ PSNR สูงกว่า (24.90 dB เทียบกับ 24.19 dB ของ ideal)', '<b>Gaussian, D₀ = 30</b>: a Gaussian in frequency is a Gaussian in space; h never goes negative, so there are no ripples, the edge blurs smoothly and the PSNR is higher (24.90 dB against the ideal filter\'s 24.19 dB)') },
+  { why: t(`<b>Butterworth</b> อยู่ระหว่างกลาง ลอนลบของ h: n = 1 ${pc(P2.b1)} %, n = 2 ${pc(P2.b2)} %, n = 10 ${pc(P2.b10)} % ยิ่ง n สูงยิ่งตัดคมเหมือน ideal และยิ่ง ring Gonzalez นิยม n = 2 เป็นจุดสมดุล (ลองเลื่อน n)`, `<b>Butterworth</b> sits in between. The negative lobe of h: n = 1 ${pc(P2.b1)} %, n = 2 ${pc(P2.b2)} %, n = 10 ${pc(P2.b10)} %. The higher n, the sharper the cut, the more like the ideal filter and the more ringing; Gonzalez favours n = 2 as the balance (move n)`) },
+  { why: t('<b>การเติมศูนย์</b> (GLPF D₀ = 10, เบลอมาก): ศูนย์ที่เติมไว้รอบภาพถูกเฉลี่ยเข้ามา ขอบภาพจึงมืดลง 3 แถวบนสุดจาก 101.7 เหลือ 58.0 แถวล่างจาก 88.7 เหลือ 50.9', '<b>Padding</b> (GLPF D₀ = 10, a strong blur): the zeros added around the picture are averaged in, so its border darkens: the top 3 rows fall from 101.7 to 58.0, the bottom ones from 88.7 to 50.9') },
+  { why: t('<b>ไม่เติมศูนย์</b>: DFT ถือว่าภาพวนซ้ำเป็นคาบ แถวบนสุดจึงถูกเฉลี่ยกับแถวล่างสุดของภาพ (wraparound) 101.7 → 96.6 และ 88.7 → 94.5 ขอบบนกับล่างดึงเข้าหากัน Gonzalez เลือกเติมศูนย์เพราะความผิดอยู่แค่ขอบภาพและควบคุมได้ จะลดขอบมืดได้อีกด้วยการเติมแบบสะท้อน (<code>np.pad(img, ((0, M), (0, N)), mode=\'symmetric\')</code>)', '<b>No padding</b>: the DFT treats the picture as repeating, so the top rows are averaged with the bottom rows (wraparound): 101.7 → 96.6 and 88.7 → 94.5, top and bottom pulled towards each other. Gonzalez pads because the error then stays at the border and is under control; mirrored padding (<code>np.pad(img, ((0, M), (0, N)), mode=\'symmetric\')</code>) removes the dark border too') }],
+  answer: t('<b>ideal (ILPF)</b>: kernel ของมันมีลอนลบ (ราว −13.5 % ของยอด) Butterworth n = 2 แทบไม่ ring และ Gaussian ไม่ ring เลย', '<b>Ideal (ILPF)</b>: its kernel has negative lobes (about −13.5 % of the peak); Butterworth n = 2 hardly rings and the Gaussian never does') });
+
+/* ================= 3: the convolution theorem on stripes ================= */
+const S3 = { name: 'box3', pi: L.PERIODS.indexOf(6), step: 0 }; let V3 = {};
+const per = () => L.PERIODS[S3.pi];
+const calc3 = () => { const p = per(), F = L.stripes(p), G = L.blur(F, S3.name); V3 = { p, F, G, a: IP.roundU8(F), b: IP.roundU8(G), H: L.Hf(S3.name, 1 / p), gain: L.gain(p, S3.name) }; w3.redraw(); p3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.36, maxH: 220, sideLoupe: true, get: () => V3.a ? { a: V3.a, b: V3.b, la: t('ลายแท่ง', 'stripes'), lb: t(L.KER[S3.name].th, L.KER[S3.name].en) } : null });
+const p3 = IPW.stage(el('cv3p'), { aspect: w => w >= 520 ? 0.56 : 0.98, maxH: 380, minH: 270, draw: (c, W, H) => { if (!V3.G) return; const CC = C(), mid = Math.round(H * 0.58);
+  const bA = { x0: 38, y0: 20, x1: W - 10, y1: mid - 44 }, A = panel(c, bA, { xr: [0, 0.5], yr: [-0.4, 1.05], yt: [-1 / 3, 0, 0.5, 1], yf: v => Math.abs(v + 1 / 3) < 1e-9 ? '−⅓' : sgn(v), xt: [0, 0.125, 0.25, 1 / 3, 0.5], xf: f => f ? `p ${LS.d(1 / f, 2)}` : 'p ∞', title: t('H(f): f = 1/p รอบต่อพิกเซล', 'H(f): f = 1/p cycles per pixel') });
+  clipTo(c, bA, () => { Object.keys(L.KER).forEach(nm => { const on = nm === S3.name, pts = []; for (let i = 0; i <= 200; i++) { const f = i / 400; pts.push([A.X(f), A.Y(L.Hf(nm, f))]); } poly(c, pts, { box3: CC.accent2, box5: CC.purple, gauss5: CC.good }[nm], on ? 3 : 1.3); });
+    const f = 1 / V3.p; c.fillStyle = CC.ink; c.beginPath(); c.arc(A.X(f), A.Y(V3.H), 5.5, 0, 7); c.fill(); c.strokeStyle = CC.ink; c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(A.X(f), A.Y(0)); c.lineTo(A.X(f), A.Y(V3.H)); c.stroke(); c.setLineDash([]); });
+  let lx = bA.x0; c.font = IPW.font(11, 600); c.textAlign = 'left'; c.textBaseline = 'middle'; Object.keys(L.KER).forEach(nm => { const s = { box3: '1 × 3', box5: '1 × 5', gauss5: '[1 4 6 4 1]/16' }[nm], w = c.measureText(s).width + 26; if (lx + w > W - 4) return;
+    c.strokeStyle = { box3: CC.accent2, box5: CC.purple, gauss5: CC.good }[nm]; c.lineWidth = nm === S3.name ? 3 : 1.5; c.beginPath(); c.moveTo(lx, mid - 13); c.lineTo(lx + 16, mid - 13); c.stroke(); c.fillStyle = CC.ink; c.fillText(s, lx + 20, mid - 13); lx += w; });
+  const nx = 60, bB = { x0: 38, y0: mid + 20, x1: W - 10, y1: H - 18 }, B = panel(c, bB, { xr: [0, nx - 1], yr: [0, 255], yt: [28, 128, 228], xt: [0, 20, 40, 59], title: t('แถวกลาง x = 0–59: ก่อน (เทา) หลัง (น้ำเงิน)', 'middle row x = 0–59: before (gray), after (blue)') }), y = L.SH >> 1;
+  clipTo(c, bB, () => { poly(c, Array.from({ length: nx }, (_, x) => [B.X(x), B.Y(V3.F.f[y * L.SW + x])]), CC.muted, 1.4); poly(c, Array.from({ length: nx }, (_, x) => [B.X(x), B.Y(V3.G.f[y * L.SW + x])]), CC.accent, 2.4); }); } });
+const read3 = () => { const p = V3.p, h = V3.H, say = Math.abs(h) < 1e-9 ? t('ลายหายหมด', 'the stripes vanish') : h < 0 ? t(`เหลือ ${LS.d(100 * -h, 1)} % และกลับขาวเป็นดำ`, `${LS.d(100 * -h, 1)} % left, bright and dark swapped`) : t(`เหลือ ${LS.d(100 * h, 1)} %`, `${LS.d(100 * h, 1)} % left`);
+  el('ro3').innerHTML = `p = <b>${LS.d(p, 2)}</b> ${t('พิกเซล', 'pixels')} · f = 1/p = ${f3(1 / p)} · H(f) = <b>${f3(h)}</b> · ${t('วัดจากภาพ', 'measured on the picture')} ${f3(V3.gain)} · ${say}`; };
+const code3 = IPW.code(el('code3'), () => [`x = np.arange(120)`, `stripes = 128 + 100 * np.cos(2 * np.pi * x / ⟦${LS.d(per(), 2)}⟧) * np.ones((40, 1))`, `k = np.array([[${{ box3: '1, 1, 1', box5: '1, 1, 1, 1, 1', gauss5: '1, 4, 6, 4, 1' }[S3.name]}]]) / ${{ box3: 3, box5: 5, gauss5: 16 }[S3.name]}`,
+  `out = cv.filter2D(stripes, cv.CV_64F, k)`, `f = 1 / ${LS.d(per(), 2)}`, `${{ box3: 'H = (1 + 2 * np.cos(2 * np.pi * f)) / 3', box5: 'H = (1 + 2 * np.cos(2 * np.pi * f) + 2 * np.cos(4 * np.pi * f)) / 5', gauss5: 'H = np.cos(np.pi * f) ** 4' }[S3.name]}   # ⟦${f3(V3.H ?? 0)}⟧`]);
+const ctl3 = el('ctl3');
+const rk3 = ui.radio(ctl3, [{ id: 'p3-box3', label: t('ค่าเฉลี่ย 1 × 3', 'box 1 × 3'), on: true }, { id: 'p3-box5', label: t('ค่าเฉลี่ย 1 × 5', 'box 1 × 5') }, { id: 'p3-gauss5', label: 'Gaussian [1 4 6 4 1]/16' }], id => { S3.name = id.slice(3); calc3(); });
+const sp3 = ui.slider(ctl3, { id: 'sp3', label: t('คาบของลายแท่ง p (พิกเซล)', 'stripe period p (pixels)'), min: 0, max: L.PERIODS.length - 1, step: 1, value: S3.pi, fmt: v => LS.d(L.PERIODS[v], 2), oninput: v => { S3.pi = v; calc3(); } });
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('H (p = 3) =', 'H (p = 3) ='), ok: x => Math.abs(x) < 0.0005, w: 4 }, { label: t('H (p = 2) =', 'H (p = 2) ='), ok: x => Math.abs(x + 1 / 3) < 0.0015, w: 4 }],
+  check: v => Math.abs(v[1] - 1 / 3) < 0.002 ? t('ดูเครื่องหมาย: cos 180° = −1 ทำให้ 1 + 2cos(π) = −1', 'Mind the sign: cos 180° = −1, so 1 + 2cos(π) = −1') : Math.abs(v[0] - 1) < 0.002 || Math.abs(v[1] - 1) < 0.002 ? t('H = 1 คือผ่านทั้งหมด ซึ่งเป็นเฉพาะ f = 0 (พื้นเรียบ)', 'H = 1 means passing everything, which only happens at f = 0 (a flat area)') : null });
+const put3 = k => { const st = [['box3', 6], ['box3', 3], ['box3', 2], ['box5', 3], ['gauss5', 2], ['gauss5', 4]][k - 1]; S3.name = st[0]; rk3.set('p3-' + S3.name); S3.pi = L.PERIODS.indexOf(st[1]); sp3.set(S3.pi); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.name = 'box3'; rk3.set('p3-box3'); S3.pi = L.PERIODS.indexOf(6); sp3.set(S3.pi); calc3(); } }, steps: [
+  { why: t('<b>convolution theorem</b> (สมการ 4-95): กรองด้วย kernel h = คูณแต่ละความถี่ด้วย H ลายคลื่นความถี่ f จึงออกมาเป็นลายเดิมคูณ H(f) สำหรับ kernel สมมาตรอย่าง [1 1 1]/3 H เป็นจำนวนจริง (ภาพจำลอง: p = 6 เหลือ 2/3)', '<b>The convolution theorem</b> (eq. 4-95): filtering with a kernel h multiplies each frequency by H, so a wave of frequency f comes out as the same wave times H(f). For a symmetric kernel such as [1 1 1]/3, H is real (simulation: p = 6 keeps 2/3)'),
+    tex: 'H(f) = \\tfrac13\\big(e^{j2\\pi f} + 1 + e^{-j2\\pi f}\\big) = \\frac{1 + 2\\cos 2\\pi f}{3}' },
+  { why: t('<b>p = 3</b> (f = 1/3): หน้าต่าง 3 พิกเซลครอบลายครบหนึ่งคาบพอดี ค่าเฉลี่ยจึงเท่ากับ 128 เสมอ ลายหายหมด', '<b>p = 3</b> (f = 1/3): the 3-pixel window holds exactly one whole period, so its mean is always 128 and the stripes vanish'),
+    tex: 'H(\\tfrac13) = \\frac{1 + 2\\cos 120^\\circ}{3} = \\frac{1 + 2(-0.5)}{3} = 0' },
+  { why: t('<b>p = 2</b> (f = 1/2): หน้าต่างครอบมืดสองสว่างหนึ่ง หรือสว่างสองมืดหนึ่ง ผลจึงกลับข้าง: ลายเหลือหนึ่งในสามและขาวกลายเป็นดำ (ภาพจำลอง: 228 → 94.7, 28 → 161.3)', '<b>p = 2</b> (f = 1/2): the window holds two dark and one bright, or two bright and one dark, so the result flips: a third of the stripes is left, bright turned dark (simulation: 228 → 94.7, 28 → 161.3)'),
+    tex: 'H(\\tfrac12) = \\frac{1 + 2\\cos 180^\\circ}{3} = \\frac{1 - 2}{3} = -\\tfrac13 \\approx -0.333' },
+  { why: t('<b>box 1 × 5</b>: H ศูนย์ที่ p = 5 และ 2.5 และติดลบระหว่างนั้น (p = 3 ได้ −0.2: กลับลาย) box ในโดเมนพื้นที่เป็นลอนคล้าย sinc ในโดเมนความถี่ เหมือนที่ ideal LPF (box ในโดเมนความถี่) เป็นลอนในโดเมนพื้นที่ในข้อ 2', '<b>The 1 × 5 box</b>: H is zero at p = 5 and 2.5 and negative in between (p = 3 gives −0.2: flipped stripes). A box in space is a sinc-like ripple in frequency, just as the ideal LPF (a box in frequency) is a ripple in space in problem 2') },
+  { why: t('<b>Gaussian [1 4 6 4 1]/16</b>: H(f) = cos⁴(πf) ไม่ติดลบเลย ลดลงเรียบ ๆ จนเป็น 0 ที่ p = 2 จึงไม่เคยกลับลาย Gaussian ในโดเมนพื้นที่คือ Gaussian ในโดเมนความถี่ นี่คือเหตุผลที่ GaussianBlur ดูเป็นธรรมชาติกว่า box', '<b>Gaussian [1 4 6 4 1]/16</b>: H(f) = cos⁴(πf), never negative, falling smoothly to 0 at p = 2, so it never flips stripes. A Gaussian in space is a Gaussian in frequency, which is why GaussianBlur looks more natural than a box'),
+    tex: 'H(f) = \\frac{6 + 8\\cos 2\\pi f + 2\\cos 4\\pi f}{16} = \\cos^4(\\pi f) \\ge 0' },
+  { why: t('<b>ในสองมิติ</b>: การคูณ DFT โดยไม่เติมศูนย์คือ convolution แบบวนรอบ (สมการ 4-94) ให้ผลเท่ากับ <code>cv.filter2D(img, -1, k, borderType=cv.BORDER_WRAP)</code> ทุกพิกเซล (ชุดทดสอบของหน้าเว็บตรวจไว้) การเติมศูนย์ทำให้ขอบนอกภาพเป็นศูนย์แทน (ดูสวิตช์ในข้อ 2) kernel เล็กคำนวณในโดเมนพื้นที่เร็วกว่า โดเมนความถี่คุ้มเมื่อ kernel ใหญ่ เพราะเวลาไม่ขึ้นกับขนาด kernel', '<b>In 2-D</b>: multiplying DFTs without padding is circular convolution (eq. 4-94), equal pixel for pixel to <code>cv.filter2D(img, -1, k, borderType=cv.BORDER_WRAP)</code> (checked by the site\'s tests). Padding makes the outside of the picture zero instead (the switch in problem 2). Small kernels are faster in the spatial domain; the frequency domain pays off for large kernels, since its time does not depend on the kernel size') }],
+  answer: t('H(p = 3) = <b>0</b> (ลายหาย) · H(p = 2) = <b>−0.333</b> (เหลือหนึ่งในสามและกลับขาวดำ)', 'H(p = 3) = <b>0</b> (the stripes vanish) · H(p = 2) = <b>−0.333</b> (a third left, bright and dark swapped)') });
+
+/* ================= the program, block by block ================= */
+const SPC = new Map(); const specOf = (im, pad) => { if (im === BD) return L.spec(pad); const k = pad ? 1 : 0; let e = SPC.get(im); if (!e) { e = {}; SPC.clear(); SPC.set(im, e); } return e[k] || (e[k] = IP.spectrum(im, pad)); };
+const toU8 = (F, k) => { const o = IP.img(F.w, F.h); for (let i = 0; i < F.f.length; i++) o.d[i] = Math.max(0, Math.min(255, IP.rint(k * F.f[i]))); return o; };
+const fit = (im, w, h) => im.w === w && im.h === h ? im : IP.resize(im, w, h, 'area');
+const HC = { ideal: 'H = (D <= D0).astype(float)            # Gonzalez (4-111)', butter: 'H = 1 / (1 + (D / D0) ** (2 * n))       # (4-117)', gauss: 'H = np.exp(-D**2 / (2 * D0**2))         # (4-116)' };
+IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 5, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'M, N = img.shape', 'print(M, N)'],
+    run: p => ({ img: p.img }), plain: true, out: s => [`${s.img.h} ${s.img.w}`],
+    does: ['อ่านภาพเป็นภาพเทา <code>img.shape</code> ให้ (จำนวนแถว, จำนวนคอลัมน์) = (M, N) ตามสัญลักษณ์ของ Gonzalez', 'Reads the picture in gray; <code>img.shape</code> gives (rows, columns) = (M, N) in Gonzalez\'s notation'],
+    change: () => ['ภาพตั้งต้น ยังไม่มีอะไรเปลี่ยน', 'The input picture; nothing has changed yet'],
+    use: ['ทุกโปรแกรมกรองในโดเมนความถี่เริ่มจากรู้ขนาด M × N เพื่อคำนวณขนาดที่ต้องเติม', 'Every frequency-domain filter starts from M × N, to work out the padded size'] },
+  { t: ['เติมศูนย์และหา DFT', 'Pad and take the DFT'], params: [{ k: 'pad', label: ['ขนาดของ spectrum', 'spectrum size'], choices: [[1, 'P, Q = 2M, 2N (เติมศูนย์)', 'P, Q = 2M, 2N (zero-padded)'], [0, 'P, Q = M, N (ไม่เติม)', 'P, Q = M, N (no padding)']], v: 1 }],
+    code: P => [P.pad ? 'P, Q = 2 * M, 2 * N                        # Gonzalez (4-102), (4-103)' : `P, Q = M, N                                # ${t('ไม่เติมศูนย์: wraparound', 'no padding: wraparound')}`, 'F = np.fft.fftshift(np.fft.fft2(img, s=(⟦P⟧, ⟦Q⟧)))   # F(0, 0) → (P/2, Q/2)', 'print(F.shape, F[P // 2, Q // 2].real)'],
+    run: (p, P) => { const Sx = specOf(p.img, !!P.pad); return { img: p.img, Sx, view: IP.specView(Sx.F) }; }, show: s => s.view, plain: true,
+    out: s => [`(${s.Sx.P}, ${s.Sx.Q}) ${s.Sx.F.re[(s.Sx.P >> 1) * s.Sx.Q + (s.Sx.Q >> 1)].toFixed(1)}`],
+    does: ['<code>np.fft.fft2(img, s=(P, Q))</code> เติมศูนย์ด้านล่างและขวาจนเป็น P × Q แล้วหา DFT ส่วน <code>np.fft.fftshift</code> ย้าย F(0, 0) ไปไว้กลาง (P/2, Q/2) ค่าตรงนั้นคือผลรวมของทุกพิกเซล', '<code>np.fft.fft2(img, s=(P, Q))</code> pads zeros at the bottom and right up to P × Q and takes the DFT; <code>np.fft.fftshift</code> moves F(0, 0) to the centre (P/2, Q/2). The value there is the sum of all the pixels'],
+    change: (s, p, P) => [`ภาพกลายเป็น spectrum ขนาด ${s.Sx.Q} × ${s.Sx.P} (แสดงด้วย log) จุดสว่างกลางภาพคือ F(0, 0)${P.pad ? ' เส้นแนวนอนและแนวตั้งผ่านกลางมาจากขอบของภาพกับศูนย์ที่เติม' : ''}`, `The picture becomes a ${s.Sx.Q} × ${s.Sx.P} spectrum (shown with a log); the bright centre is F(0, 0)${P.pad ? '. The horizontal and vertical streaks through it come from the picture\'s edge against the added zeros' : ''}`],
+    use: ['เปลี่ยนเป็นไม่เติมศูนย์เพื่อดู wraparound ในบล็อก 6 OpenCV มี <code>cv.dft</code> และ <code>cv.getOptimalDFTSize</code> ที่ทำหน้าที่เดียวกัน', 'Switch padding off to see wraparound in block 6. OpenCV\'s <code>cv.dft</code> and <code>cv.getOptimalDFTSize</code> do the same job'] },
+  { t: ['ตารางระยะ D(u, v)', 'The distance table D(u, v)'],
+    code: () => ['u = np.arange(P) - P // 2', 'v = np.arange(Q) - Q // 2', 'V, U = np.meshgrid(v, u)', 'D = np.sqrt(U**2 + V**2)                   # Gonzalez (4-112)', 'print(round(D.max(), 2))'],
+    run: p => { const Dg = IP.Dgrid(p.Sx.P, p.Sx.Q); let mx = 0; for (const v of Dg.f) if (v > mx) mx = v; return { ...p, D: Dg, dmax: mx, view: toU8(Dg, 255 / mx) }; }, show: s => s.view, plain: true, out: s => [LS.d(Math.round(s.dmax * 100) / 100, 2)],
+    does: ['สร้างตาราง P × Q ที่เก็บระยะของทุกตำแหน่ง (u, v) จากศูนย์กลาง <code>np.meshgrid</code> กระจายแกน u และ v เป็นตารางสองมิติ ตัวกรองแบบวงกลมทุกตัวใช้ตารางนี้', 'Builds a P × Q table of the distance of every (u, v) from the centre; <code>np.meshgrid</code> spreads the u and v axes into 2-D tables. Every circular filter uses this table'],
+    change: (s) => [`ภาพเป็นกรวยกลับหัว: มืดที่กลาง (D = 0) สว่างที่มุม (D = ${s.dmax.toFixed(2)})`, `An upside-down cone: dark at the centre (D = 0), bright at the corners (D = ${s.dmax.toFixed(2)})`],
+    use: ['ตัวกรองที่ไม่สมมาตรรอบศูนย์ (เช่น notch ในบทที่ 9) ใช้ระยะจากจุดอื่นแทนจุดกลาง', 'Filters that are not centred (such as the notch filters of chapter 9) measure the distance from other points instead'] },
+  { t: ['สร้างตัวกรอง H', 'Build the filter H'], params: [{ k: 'ty', label: ['ชนิด', 'type'], choices: [['gauss', 'Gaussian'], ['butter', 'Butterworth'], ['ideal', 'ideal']], v: 'gauss' }, { k: 'D0', label: ['D₀', 'D₀'], min: 5, max: 150, step: 1, v: 40 }, { k: 'n', label: ['n (Butterworth)', 'n (Butterworth)'], min: 1, max: 10, step: 1, v: 2 }],
+    code: P => [`D0, n = ⟦${P.D0}⟧, ⟦${P.n}⟧`, HC[P.ty], 'alpha = 100 * (np.abs(F[D <= D0])**2).sum() / (np.abs(F)**2).sum()', 'print(round(alpha, 2))                    # % ' + t('ของกำลังที่อยู่ใน D₀', 'of the power inside D₀')],
+    run: (p, P) => { const Hf = IP.Hfilter(p.Sx.P, p.Sx.Q, P.ty, P.D0, P.n); return { ...p, H: Hf, alpha: IP.powerIn(p.Sx, P.D0), view: toU8(Hf, 255) }; }, show: s => s.view, plain: true, out: s => [s.alpha.toFixed(2)],
+    nums: s => [{ k: ['กำลังภายใน D₀ (%)', 'power inside D₀ (%)'], a: null, b: s.alpha, f: 2 }],
+    does: ['สร้าง H(u, v) ขนาดเดียวกับ spectrum จากตาราง D ค่า 1 คือผ่าน 0 คือทิ้ง แล้ววัดว่ากำลังของ spectrum อยู่ในวงกลม D₀ กี่เปอร์เซ็นต์ (Gonzalez สมการ 4-114)', 'Builds H(u, v), the same size as the spectrum, from the D table: 1 passes, 0 removes. Then measures what percentage of the spectrum\'s power lies inside the circle D₀ (Gonzalez eq. 4-114)'],
+    change: (s, p, P) => [{ ideal: `วงกลมขาวขอบคมรัศมี ${P.D0}`, butter: `วงขาวที่ขอบไล่ระดับ (n = ${P.n} ยิ่งสูงยิ่งคม)`, gauss: `ระฆังขาวที่จางออกอย่างนุ่มนวล (D₀ = ${P.D0} คือ σ ของระฆัง)` }[P.ty] + ` กำลัง ${s.alpha.toFixed(2)} % อยู่ในวง D₀`, { ideal: `A sharp-edged white disc of radius ${P.D0}`, butter: `A white disc with a graded edge (the higher n = ${P.n}, the sharper)`, gauss: `A white bell fading out gently (D₀ = ${P.D0} is the bell's σ)` }[P.ty] + `; ${s.alpha.toFixed(2)} % of the power lies inside D₀`],
+    use: ['เลือก Gaussian เมื่อไม่อยากให้เกิด ringing D₀ เล็กเบลอมาก D₀ ใหญ่เบลอน้อย', 'Pick the Gaussian when ringing is not acceptable; a small D₀ blurs a lot, a large one a little'] },
+  { t: ['คูณ G = H · F', 'Multiply G = H · F'],
+    code: () => ['G = H * F                                   # ' + t('คูณทีละตำแหน่ง', 'element by element'), 'kept = 100 * (np.abs(G)**2).sum() / (np.abs(F)**2).sum()', 'print(round(kept, 2))'],
+    run: p => { const G = IP.cimg(p.Sx.Q, p.Sx.P); let a = 0, b = 0; for (let i = 0; i < G.re.length; i++) { const h = p.H.f[i]; G.re[i] = p.Sx.F.re[i] * h; G.im[i] = p.Sx.F.im[i] * h; const q = p.Sx.F.re[i] ** 2 + p.Sx.F.im[i] ** 2; a += q * h * h; b += q; }
+      return { ...p, G, kept: 100 * a / b, view: IP.specView(G) }; }, show: s => s.view, plain: true, out: s => [s.kept.toFixed(2)],
+    does: ['คูณ spectrum กับตัวกรองทีละตำแหน่ง (ไม่ใช่การคูณเมทริกซ์) ความถี่ที่ H = 0 หายไป ความถี่ที่ H = 1 ผ่านไปเหมือนเดิม เฟสไม่เปลี่ยนเพราะ H เป็นจำนวนจริง', 'Multiplies the spectrum by the filter element by element (not a matrix product): frequencies where H = 0 disappear, those where H = 1 pass unchanged; the phase stays, since H is real'],
+    change: (s) => [`spectrum เหลือแต่บริเวณกลาง ส่วนนอกมืดลง กำลังที่เหลือ ${s.kept.toFixed(2)} % ของเดิม`, `Only the middle of the spectrum is left; the outside darkens. ${s.kept.toFixed(2)} % of the power remains`],
+    use: ['บรรทัดนี้คือหัวใจของการกรองในโดเมนความถี่ เปลี่ยน H ก็ได้ตัวกรองแบบอื่นทันที (ความถี่สูง หน้า 8.4, notch บทที่ 9)', 'This line is the heart of frequency-domain filtering: change H and you have another filter at once (highpass on page 8.4, notch in chapter 9)'] },
+  { t: ['แปลงกลับและตัดขนาด', 'Transform back and crop'],
+    code: () => ['g = np.real(np.fft.ifft2(np.fft.ifftshift(G)))[:M, :N]   # Gonzalez (4-104)', 'out = np.uint8(np.clip(np.round(g), 0, 255))', 'print(out.shape, round(cv.PSNR(img, out), 2))'],
+    run: p => { const g = IP.applyH(p.Sx, p.H), out = IP.roundU8(g); return { img: out, src: p.img, g, Sx: p.Sx, psnr: IP.psnr(p.img, out) }; },
+    out: s => [`(${s.img.h}, ${s.img.w}) ${s.psnr.toFixed(2)}`], nums: s => [{ k: ['PSNR เทียบภาพเดิม (dB)', 'PSNR against the input (dB)'], a: null, b: s.psnr, f: 2 }],
+    does: ['<code>np.fft.ifftshift</code> ย้ายศูนย์กลางกลับ <code>np.fft.ifft2</code> แปลงกลับ <code>np.real</code> ทิ้งส่วนจินตภาพที่เหลือจากการปัดเศษ (เล็กมาก) แล้วตัด <code>[:M, :N]</code> ให้เหลือขนาดเดิมก่อนแปลงเป็น uint8', '<code>np.fft.ifftshift</code> moves the centre back, <code>np.fft.ifft2</code> transforms back, <code>np.real</code> drops the tiny imaginary part left by rounding, and <code>[:M, :N]</code> crops to the original size before the change to uint8'],
+    change: (s) => [`ภาพเบลอตามตัวกรองที่เลือก PSNR เทียบภาพเดิม ${s.psnr.toFixed(2)} dB${s.Sx.P === 2 * s.img.h ? ' ขอบภาพมืดลงเล็กน้อยเพราะศูนย์ที่เติม' : ' ไม่เติมศูนย์: ขอบบนกับล่าง ซ้ายกับขวา ผสมกัน (wraparound)'}`, `The picture is blurred by the chosen filter, PSNR ${s.psnr.toFixed(2)} dB against the input${s.Sx.P === 2 * s.img.h ? '; the border darkens a little from the added zeros' : '; no padding: top and bottom, left and right mix (wraparound)'}`],
+    use: ['ลืมตัด [:M, :N] จะได้ภาพขนาด P × Q ที่มีส่วนเงามืดของศูนย์ติดมา ลืม np.round ก่อน uint8 จะได้ค่าที่ถูกปัดลงทั้งหมด', 'Forget the [:M, :N] crop and you get a P × Q picture with the dark shadow of the zeros; forget np.round before uint8 and every value is cut down'] },
+  { t: ['เทียบกับ cv.GaussianBlur', 'Compare with cv.GaussianBlur'],
+    code: (P, A) => ['sx, sy = Q / (2 * np.pi * D0), P / (2 * np.pi * D0)    # ' + t('σ ที่ตรงกับ GLPF', 'the σ that matches a GLPF'), 'ref = cv.GaussianBlur(img, (0, 0), sigmaX=sx, sigmaY=sy)', 'diff = cv.absdiff(out, ref)', 'print(round(sx, 3), round(sy, 3), round(cv.PSNR(out, ref), 2))'],
+    run: (p, P, S, A) => { const Sx = p.Sx, s = L.sigmaOf(A[3].D0, Sx.P, Sx.Q), ref = L.gaussXY(p.src, s.sx, s.sy), diff = IP.absdiff(p.img, ref); return { ...p, ref, diff, sx: s.sx, sy: s.sy, all: IP.psnr(p.img, ref), inside: L.psnrIn(p.img, ref), ty: A[3].ty }; },
+    show: s => s.diff, plain: true, out: s => [`≈ ${s.sx.toFixed(3)} ${s.sy.toFixed(3)} ${s.all.toFixed(2)}`], nums: s => [{ k: ['PSNR ทั้งภาพ (dB)', 'PSNR, whole picture (dB)'], a: null, b: s.all, f: 2 }, { k: ['PSNR ด้านใน (เว้นขอบ 20 px)', 'PSNR inside (20 px border left out)'], a: null, b: s.inside, f: 1 }],
+    does: ['GLPF ที่ D₀ บนตาราง P × Q คือ Gaussian ในโดเมนพื้นที่ที่มี σ = Q/(2πD₀) ตามแนวนอนและ P/(2πD₀) ตามแนวตั้ง บล็อกนี้กรองแบบนั้นด้วย <code>cv.GaussianBlur</code> แล้วดูความต่างด้วย <code>cv.absdiff</code> (ค่าบนหน้าเว็บคำนวณแบบทศนิยม อาจต่างจาก OpenCV จริงได้ 1 ระดับบางพิกเซล)', 'A GLPF with D₀ on a P × Q grid is a spatial Gaussian with σ = Q/(2πD₀) across and P/(2πD₀) down. This block filters that way with <code>cv.GaussianBlur</code> and looks at the difference with <code>cv.absdiff</code> (the page computes in floating point, so single pixels may differ from real OpenCV by 1)'],
+    change: (s) => [s.ty === 'gauss' ? `ภาพความต่างดำเกือบทั้งหมด (ด้านใน PSNR ${s.inside.toFixed(1)} dB: แทบเหมือนกันทุกพิกเซล) เหลือกรอบสว่างที่ขอบ เพราะโดเมนความถี่เติมศูนย์ ส่วน GaussianBlur สะท้อนขอบ (BORDER_REFLECT_101)` : `ตัวกรองที่เลือกไม่ใช่ Gaussian ความต่างจึงเห็นทั่วภาพตามขอบวัตถุ (ด้านใน PSNR ${s.inside.toFixed(1)} dB) เลือก Gaussian ในบล็อก 4 เพื่อดูว่าสองวิธีให้ผลเดียวกัน`,
+      s.ty === 'gauss' ? `The difference is black almost everywhere (inside, PSNR ${s.inside.toFixed(1)} dB: practically every pixel the same), with a bright frame at the border, because the frequency domain padded zeros while GaussianBlur reflects the edge (BORDER_REFLECT_101)` : `The chosen filter is not a Gaussian, so differences appear all over, along the objects' edges (inside, PSNR ${s.inside.toFixed(1)} dB). Pick Gaussian in block 4 to see both ways give the same result`],
+    use: ['ผลเหมือนกัน เลือกวิธีที่เร็วกว่า: kernel เล็กใช้ GaussianBlur (σ ใหญ่มาก หรือกรองหลายแบบกับภาพเดียว โดเมนความถี่คุ้มกว่า)', 'Same result, so pick the faster way: small kernels with GaussianBlur (very large σ, or many filters on one picture, favour the frequency domain)'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(13, 3.5))', "for i, (im, name) in enumerate([(img, 'img'), (np.log1p(np.abs(F)), 'log(1 + |F|)'), (H, 'H'), (out, 'out')]):", "    plt.subplot(1, 4, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => { const w = S[1].img.w, h = S[1].img.h; return { ...p, mont: IP.montage([S[1].img, fit(S[2].view, w, h), fit(S[4].view, w, h), S[6].img], 10) }; }, show: s => s.mont, plain: true,
+    does: ['วางภาพเดิม spectrum (log) ตัวกรอง H และผลลัพธ์เรียงกัน matplotlib ย่อ spectrum และ H ที่ใหญ่กว่าให้พอดีช่องเอง', 'Puts the picture, its spectrum (log), the filter H and the result side by side; matplotlib shrinks the larger spectrum and H to fit their panels'],
+    change: () => ['ภาพทั้งสี่ขั้นเรียงกันแบบที่ matplotlib แสดง', 'All four stages side by side, as matplotlib shows them'],
+    use: ['ใส่ spectrum ของผลลัพธ์ (log ของ |G|) เพิ่มอีกช่อง เพื่อดูว่าความถี่ใดถูกตัดทิ้ง', 'Add a panel with the result\'s spectrum (log of |G|) to see which frequencies were removed'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>
