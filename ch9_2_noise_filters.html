@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="9.2 — Restoring noise only: mean, order-statistic and adaptive filters">9.2 — กรองเมื่อมีแต่สัญญาณรบกวน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=15">
+<script src="assets/stops.js?v=15"></script><script src="assets/shell.js?v=15"></script>
+<script src="assets/ip.js?v=15"></script><script src="assets/lesson.js?v=15"></script><script src="assets/ip3d.js?v=15"></script><script src="assets/ipw.js?v=15"></script><script src="assets/ch9_2.js?v=15"></script>
+<style>
+  .wlist { font-family: 'IBM Plex Mono', monospace; font-size: 13px; overflow-wrap: anywhere; }
+  .wlist .nz { color: var(--warn); font-weight: 700; } .wlist .md { color: var(--accent); font-weight: 700; } .wlist .cut { opacity: .45; text-decoration: line-through; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">กรองเมื่อมีแต่สัญญาณรบกวน <span class="en">Restoring noise only: mean, order-statistic and adaptive filters</span></h1>
+<h1 data-l="en">Restoring noise only: mean, order-statistic and adaptive filters <span class="en">Pick the filter that fits the noise</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="a 3 by 3 window of eight pixels of 100 and one salt pixel of 255, and what six filters give for it on a number line from 95 to 160: the arithmetic mean 117.2, the geometric mean 111.0, the harmonic mean 107.2, the contraharmonic mean with Q −1.5 104.6, the median 100 and the contraharmonic mean with the wrong sign, Q +1.5, 152.3">
+      <g id="fig92"></g>
+    </svg>
+    <figcaption data-l="th">หน้าต่าง 3 × 3 ที่มีจุด salt (255) หนึ่งจุดท่ามกลางค่า 100 แปดค่า และค่าที่ตัวกรองหกแบบให้ บนเส้นจำนวน 95 ถึง 160: ยิ่งใกล้เส้นประ (ค่าจริง 100) ยิ่งดี contraharmonic ที่ Q ติดลบกด salt ได้ แต่ถ้าใส่เครื่องหมายผิด (Q บวก) ผลแย่กว่าไม่กรองเลย</figcaption>
+    <figcaption data-l="en">A 3 × 3 window with one salt pixel (255) among eight 100s, and what six filters give for it on a number line from 95 to 160: the closer to the dashed line (the true 100) the better. The contraharmonic mean with a negative Q suppresses salt, but with the wrong sign (Q positive) it does worse than no filter at all.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">ในแบบจำลองของ<a href="ch9_1_degradation.html">หน้า 9.1</a> g = h ⋆ f + η ถ้าภาพไม่เบลอ (h เป็นพิกเซลเดียว H = 1) จะเหลือ g = f + η การฟื้นฟูภาพจึงเป็นการเลือกตัวกรองในโดเมนพื้นที่ให้<b>ตรงกับชนิดของ noise</b> บทที่ 6 มี box, Gaussian และ median แล้ว หน้านี้คือตัวกรองอื่น ๆ ใน Gonzalez หัวข้อ 5.3 ซึ่งแต่ละตัวเหมาะกับ noise คนละแบบ</p>
+    <p class="sub" data-l="th">ข้อ 1 ค่าเฉลี่ยสี่แบบ (เลขคณิต เรขาคณิต ฮาร์มอนิก contraharmonic) กับ salt หรือ pepper อย่างเดียว ข้อ 2 ตัวกรองแบบเรียงลำดับ (median, max, min, midpoint, alpha-trimmed) กับ noise ผสม ข้อ 3 ตัวกรองที่ปรับตัวตามบริเวณ: adaptive local noise reduction และ adaptive median ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">In the model of <a href="ch9_1_degradation.html">page 9.1</a>, g = h ⋆ f + η. If the picture is not blurred (h is a single pixel, H = 1), what is left is g = f + η, and restoration becomes choosing a spatial filter that <b>fits the kind of noise</b>. Chapter 6 already had the box, Gaussian and median filters; this page has the others of Gonzalez section 5.3, each suited to a different noise.</p>
+    <p class="sub" data-l="en">Problem 1 tries four means (arithmetic, geometric, harmonic, contraharmonic) on salt-only or pepper-only noise. Problem 2 tries the order-statistic filters (median, max, min, midpoint, alpha-trimmed) on mixed noise. Problem 3 looks at filters that adapt to the neighbourhood: adaptive local noise reduction and the adaptive median. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>ค่าเฉลี่ย</b> บนหน้าต่าง \(S_{xy}\) ขนาด \(m \times n\) (Gonzalez 4e หัวข้อ 5.3): เลขคณิต \(\frac{1}{mn}\sum g\), เรขาคณิต \(\left(\prod g\right)^{1/mn}\), ฮาร์มอนิก \(mn / \sum \frac{1}{g}\) (ดีกับ salt และ Gaussian แต่แย่กับ pepper)</li>
+  <li><b>contraharmonic</b> \(\hat f = \sum g^{Q+1} / \sum g^{Q}\) คือค่าเฉลี่ยถ่วงน้ำหนักด้วย \(g^{Q}\): \(Q > 0\) ลบ pepper, \(Q < 0\) ลบ salt, \(Q = 0\) คือค่าเฉลี่ยเลขคณิต, \(Q = -1\) คือฮาร์มอนิก ใส่เครื่องหมายผิดแล้วผลแย่ลงมาก</li>
+  <li><b>ตัวกรองแบบเรียงลำดับ</b>: median, max (ลบ pepper), min (ลบ salt), midpoint \(\tfrac12(\max + \min)\) (ดีกับ Gaussian หรือ uniform), alpha-trimmed: ตัด \(d/2\) ค่าที่น้อยที่สุดและ \(d/2\) ค่าที่มากที่สุดทิ้ง แล้วเฉลี่ยที่เหลือ (ดีกับ noise ผสม)</li>
+  <li><b>adaptive local noise reduction</b>: \(\hat f = g - \frac{\sigma_\eta^2}{\sigma_L^2}(g - m_L)\) อัตราส่วนไม่เกิน 1 ที่เรียบได้ค่าเฉลี่ย ที่ขอบ (\(\sigma_L^2 \gg \sigma_\eta^2\)) เก็บ g ไว้ \(\sigma_\eta^2\) ประมาณจากบริเวณเรียบของภาพ (หน้า 9.1)</li>
+  <li><b>adaptive median</b>: ขั้น A ถ้า \(z_{min} < z_{med} < z_{max}\) ไปขั้น B ถ้าไม่ ขยายหน้าต่างจนถึง \(S_{max}\) ขั้น B ถ้า \(z_{min} < z_{xy} < z_{max}\) ตอบ \(z_{xy}\) ไม่เช่นนั้นตอบ \(z_{med}\): แทนเฉพาะพิกเซลที่เป็น noise และขยายหน้าต่างเฉพาะที่จำเป็น</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Means</b> over the window \(S_{xy}\) of \(m \times n\) pixels (Gonzalez 4e section 5.3): arithmetic \(\frac{1}{mn}\sum g\), geometric \(\left(\prod g\right)^{1/mn}\), harmonic \(mn / \sum \frac{1}{g}\) (good for salt and Gaussian noise, bad for pepper).</li>
+  <li><b>Contraharmonic</b> \(\hat f = \sum g^{Q+1} / \sum g^{Q}\) is a mean weighted by \(g^{Q}\): \(Q > 0\) removes pepper, \(Q < 0\) removes salt, \(Q = 0\) is the arithmetic mean, \(Q = -1\) the harmonic one. The wrong sign makes things much worse.</li>
+  <li><b>Order-statistic filters</b>: median, max (removes pepper), min (removes salt), midpoint \(\tfrac12(\max + \min)\) (good for Gaussian or uniform noise), alpha-trimmed: drop the \(d/2\) lowest and \(d/2\) highest values and average the rest (good for mixed noise).</li>
+  <li><b>Adaptive local noise reduction</b>: \(\hat f = g - \frac{\sigma_\eta^2}{\sigma_L^2}(g - m_L)\) with the ratio capped at 1. In flat areas it gives the local mean; at edges (\(\sigma_L^2 \gg \sigma_\eta^2\)) it keeps g. \(\sigma_\eta^2\) is estimated from a flat patch of the picture (page 9.1).</li>
+  <li><b>Adaptive median</b>: level A: if \(z_{min} < z_{med} < z_{max}\) go to level B, otherwise grow the window up to \(S_{max}\). Level B: if \(z_{min} < z_{xy} < z_{max}\) output \(z_{xy}\), otherwise \(z_{med}\). Only noisy pixels are replaced, and the window grows only where it has to.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ค่าเฉลี่ยสี่แบบ</a><a href="#ex2"><b>2</b>ตัวกรองแบบเรียงลำดับ</a><a href="#ex3"><b>3</b>ตัวกรองที่ปรับตัว</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Four means</a><a href="#ex2"><b>2</b>Order-statistic filters</a><a href="#ex3"><b>3</b>Adaptive filters</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ค่าเฉลี่ยสี่แบบกับ salt หรือ pepper</h2><h2 data-l="en">Four means against salt or pepper</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.3 · ลากเส้นแบ่งเพื่อเทียบ คลิกที่ภาพเพื่อดูหน้าต่างรอบพิกเซลนั้น</div><div class="src" data-l="en">Gonzalez 4e section 5.3 · drag the divider to compare, click the picture to see the window around a pixel</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: a window with one salt pixel, the four mean filters, and the board with salt noise before and after contraharmonic filters"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1w"></canvas>
+      <canvas id="cv1b"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ซ้ายของเส้นแบ่งคือแผงวงจรที่มี noise ขวาคือผลของตัวกรองที่เลือก กรอบเหลืองคือหน้าต่างที่แสดงด้านล่าง ล่าง: ค่าในหน้าต่าง (สีส้มคือ 0 หรือ 255) และค่าที่ค่าเฉลี่ยทั้งสี่แบบให้ที่พิกเซลกลาง เส้นประคือค่าของภาพก่อนมี noise</div>
+      <div class="simnote" data-l="en">Top: left of the divider the noisy board, right the chosen filter's result; the yellow box is the window shown below. Bottom: the values in the window (orange = 0 or 255) and what the four means give at the centre pixel; the dashed line is the value before the noise.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">หน้าต่าง 3 × 3 มีค่า 100 แปดพิกเซล และพิกเซลกลางถูก salt ทับเป็น 255 หาค่าเฉลี่ยเลขคณิต ค่าเฉลี่ยฮาร์มอนิก และค่าเฉลี่ย contraharmonic ที่ \(Q = -1.5\) ของหน้าต่างนี้ (ทศนิยม 2 ตำแหน่ง) ค่าจริงของพิกเซลกลางคือ 100</div>
+        <div data-l="en">A 3 × 3 window holds eight pixels of 100, and its centre pixel has been hit by salt: 255. Find the window's arithmetic mean, harmonic mean and contraharmonic mean with \(Q = -1.5\) (two decimal places). The centre pixel's true value is 100.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ตัวกรองแบบเรียงลำดับกับ noise ผสม</h2><h2 data-l="en">Order-statistic filters against mixed noise</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.3 · Gaussian + salt &amp; pepper บนแผงวงจร · คลิกที่ภาพเพื่อดูหน้าต่างที่เรียงแล้ว</div><div class="src" data-l="en">Gonzalez 4e section 5.3 · Gaussian + salt &amp; pepper on the board · click the picture to see a sorted window</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: a sorted window, the midpoint and alpha-trimmed formulas, and a PSNR table of filters on mixed noise"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพที่มี noise ผสม | ผลของตัวกรองที่เลือก ล่าง: ค่าในหน้าต่างเรียงจากน้อยไปมาก (แท่งจาง = ค่าที่ alpha-trimmed ตัดทิ้ง แท่งฟ้า = median เส้นประชมพู = ค่าที่ตัวกรองที่เลือกให้) และ PSNR ของตัวกรองทุกตัวบนภาพนี้ (คำนวณทีละตัว)</div>
+      <div class="simnote" data-l="en">Top: the picture with mixed noise | the chosen filter's result. Bottom: the window's values sorted from low to high (faded bars = values alpha-trimmed drops, blue bar = the median, dashed pink line = what the chosen filter gives) and the PSNR of every filter on this picture (computed one by one).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">หน้าต่าง 3 × 3 ของภาพที่มี noise ผสม (Gaussian และ salt &amp; pepper) มีค่า 100, 0, 98, 255, 102, 95, 104, 92, 108 หาค่า median และค่า alpha-trimmed mean ที่ \(d = 2\) (ทศนิยม 2 ตำแหน่ง) แล้วเดาว่าบนแผงวงจรทั้งภาพที่มี Gaussian σ 10 และ salt &amp; pepper 0.1 ตัวกรอง 5 × 5 ตัวใดให้ PSNR สูงสุด</div>
+        <div data-l="en">A 3 × 3 window of a picture with mixed noise (Gaussian plus salt &amp; pepper) holds 100, 0, 98, 255, 102, 95, 104, 92, 108. Find its median and its alpha-trimmed mean with \(d = 2\) (two decimal places). Then guess which 5 × 5 filter gives the highest PSNR on the whole board with Gaussian σ 10 and salt &amp; pepper 0.1.</div></div>
+      <div id="ask2"></div><div id="ask2b" style="margin-top:8px"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ตัวกรองที่ปรับตัวตามบริเวณ</h2><h2 data-l="en">Filters that adapt to the neighbourhood</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.3 (adaptive filters) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 5.3 (adaptive filters) · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the adaptive local noise reduction filter with its formula, flat and edge cases, and the board before and after"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <canvas id="cv3p"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">adaptive local: บนคือภาพที่มี Gaussian noise | ผลลัพธ์ ล่างคือแถว 60 (เส้นชมพู) ของภาพเดิม box และ adaptive local · adaptive median: บนคือภาพที่มี salt &amp; pepper | ผลลัพธ์ หรือแผนที่ขนาดหน้าต่างที่แต่ละพิกเซลต้องใช้ (เทา = 3 × 3, ฟ้า = 5 × 5, ส้ม = 7 × 7, แดง = 9 ขึ้นไป, ม่วงแดง = เกิน S<sub>max</sub>) ล่างคือ PSNR</div>
+      <div class="simnote" data-l="en">Adaptive local: top, the picture with Gaussian noise | the result; bottom, row 60 (the pink line) of the original, the box filter and the adaptive filter. Adaptive median: top, the picture with salt &amp; pepper | the result, or a map of the window each pixel needed (gray = 3 × 3, blue = 5 × 5, orange = 7 × 7, red = 9 and up, magenta = past S<sub>max</sub>); bottom, the PSNR.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">(ก) adaptive local noise reduction: พิกเซลหนึ่งมีค่า g = 120 หน้าต่างรอบมันมีค่าเฉลี่ย \(m_L = 100\) และความแปรปรวน \(\sigma_L^2 = 400\) ส่วน noise มีความแปรปรวน \(\sigma_\eta^2 = 100\) หา \(\hat f\) (ข) adaptive median ที่ \(S_{max} = 5\): หน้าต่าง 5 × 5 ข้างล่างมีพิกเซลกลาง \(z_{xy} = 125\) ผลลัพธ์คือเท่าไร และตัดสินที่หน้าต่างขนาดเท่าไร</div>
+        <div data-l="en">(a) Adaptive local noise reduction: a pixel has g = 120; the window around it has a mean \(m_L = 100\) and a variance \(\sigma_L^2 = 400\); the noise has a variance \(\sigma_\eta^2 = 100\). Find \(\hat f\). (b) Adaptive median with \(S_{max} = 5\): the 5 × 5 window below has the centre pixel \(z_{xy} = 125\). What is the output, and at which window size is it decided?</div>
+        <div class="wlist" id="aw5"></div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch9/s15.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 15: the adaptive median filter: a 5 by 5 window, levels A and B, and the board with dense salt and pepper noise after median and adaptive median filters"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้ใส่ noise ผสม (Gaussian แล้วตามด้วย salt &amp; pepper) ให้แผงวงจร (<code>board.png</code>) แล้วลองตัวกรองของหน้านี้ทีละกลุ่ม: ค่าเฉลี่ยสี่แบบ ตัวกรองแบบเรียงลำดับ และปิดท้ายด้วยสองขั้นที่ปรับตัว: adaptive median ลบ salt &amp; pepper ก่อน แล้ว adaptive local ลด Gaussian noise ที่เหลือ หน้าต่างทุกขนาดสร้างด้วย <code>sliding_window_view</code> ของ NumPy (ไม่ได้คัดลอกข้อมูล) ขอบภาพสะท้อนแบบ <code>mode='reflect'</code> ซึ่งตรงกับ BORDER_REFLECT_101 ของ OpenCV ตัวเลขสุ่มของ NumPy ต่างจากของหน้าเว็บ ค่า PSNR จึงต่างกันเล็กน้อย</p>
+  <p class="sub" data-l="en">The program adds mixed noise (Gaussian, then salt &amp; pepper) to the circuit board (<code>board.png</code>) and tries this page's filters group by group: four means, the order-statistic filters, and finally two adaptive stages: the adaptive median removes the salt &amp; pepper first, then adaptive local noise reduction smooths the Gaussian noise that is left. Every window is made with NumPy's <code>sliding_window_view</code> (no data is copied), with the border mirrored by <code>mode='reflect'</code>, which is OpenCV's BORDER_REFLECT_101. NumPy's random numbers differ from the page's, so its PSNR values differ a little.</p>
+  <figure class="slide q wide"><img src="slides/ch9/s16.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 16: the NumPy code for sliding windows, the contraharmonic and alpha-trimmed means and the adaptive median"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>noise ในหน้านี้กระจายแบบสุ่มทุกพิกเซล จึงกรองได้ในโดเมนพื้นที่ <a href="ch9_3_periodic_notch.html">หน้า 9.3</a> เป็น noise อีกแบบ: ลายรบกวนเป็นคาบ (เช่น สัญญาณไฟฟ้ารบกวนสายสัญญาณกล้อง) ซึ่งในโดเมนพื้นที่ปนอยู่ทั่วภาพ แต่บน spectrum กลายเป็นจุดสว่างไม่กี่จุด ลบด้วย notch filter ได้เกือบหมดโดยไม่แตะรายละเอียดของภาพ</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>The noise on this page is random at every pixel, so spatial filters suit it. <a href="ch9_3_periodic_notch.html">Page 9.3</a> has another kind: periodic interference (electrical noise on a camera cable, for instance), spread over the whole picture in the spatial domain but only a few bright spikes on the spectrum, which a notch filter removes almost completely without touching the picture's detail.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), N = CH9.nf, IPR = IP.REST;
+const f1 = v => LS.u(v, 1), f2 = v => LS.u(v, 2), dB = im => f2(N.psnr(im));
+const BD = N.board(), W0 = BD.w;
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const nm = k => t(N.NAMES[k][0], N.NAMES[k][1]);
+const isNz = v => v === 0 || v === 255;
+const show = (el2, on) => { if (el2) el2.style.display = on ? '' : 'none'; };
+/* a window as a grid of cells with its numbers; o = { q, x, y, hi: [[r, c]], box: k (outline the inner k × k), dim } */
+const gridDraw = (c, rows, o) => { const CC = C(), n = rows.length, q = o.q, x0 = o.x, y0 = o.y;
+  rows.forEach((r, j) => r.forEach((v, i) => { const x = x0 + i * q, y = y0 + j * q; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(x, y, q - 1, q - 1);
+    if (isNz(v)) { c.strokeStyle = CC.warn; c.lineWidth = 2; c.strokeRect(x + 1.5, y + 1.5, q - 4, q - 4); }
+    if (q >= 15) { c.fillStyle = v < 128 ? '#fff' : '#111'; c.font = IPW.mono(q >= 24 ? 11 : 9); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), x + (q - 1) / 2, y + (q - 1) / 2 + 0.5); } }));
+  const h = n >> 1; c.strokeStyle = CC.accent; c.lineWidth = 2.5; c.strokeRect(x0 + h * q - 1.5, y0 + h * q - 1.5, q + 2, q + 2);
+  if (o.box && o.box < n) { const a = (n - o.box) >> 1; c.strokeStyle = CC.accent2; c.lineWidth = 2; c.setLineDash([5, 3]); c.strokeRect(x0 + a * q - 2, y0 + a * q - 2, o.box * q + 3, o.box * q + 3); c.setLineDash([]); } };
+
+/* ---------- the intro figure: one salt pixel and what six filters make of it ---------- */
+(() => { const S = N.SALT, q = 24, gx = 14, gy = 28, X = v => 214 + (v - 95) / 65 * 206, mono = 'font-family="IBM Plex Mono, monospace"', sans = 'font-family="IBM Plex Sans Thai, sans-serif"';
+  let s = '';
+  S.forEach((r, j) => r.forEach((v, i) => { const x = gx + i * q, y = gy + j * q, salt = v === 255; s += `<rect x="${x}" y="${y}" width="${q - 1}" height="${q - 1}" fill="rgb(${salt ? 250 : 175},${salt ? 250 : 175},${salt ? 250 : 175})" stroke="${salt ? 'var(--warn)' : 'var(--line)'}" stroke-width="${salt ? 2.5 : 1}"/>`;
+    s += `<text x="${x + (q - 1) / 2}" y="${y + q / 2 + 3.5}" font-size="10" text-anchor="middle" ${mono} font-weight="600" fill="#111">${v}</text>`; }));
+  s += `<text x="${gx + 3 * q + 14}" y="${gy + 22}" font-size="12" font-weight="700" ${sans} fill="var(--ink)" data-l="th">salt (255) หนึ่งจุดในหน้าต่าง 3 × 3</text>`;
+  s += `<text x="${gx + 3 * q + 14}" y="${gy + 22}" font-size="12" font-weight="700" ${sans} fill="var(--ink)" data-l="en">one salt pixel (255) in a 3 × 3 window</text>`;
+  s += `<text x="${gx + 3 * q + 14}" y="${gy + 42}" font-size="11.5" ${sans} fill="var(--muted)" data-l="th">ค่าจริงของพิกเซลกลางคือ 100</text>`;
+  s += `<text x="${gx + 3 * q + 14}" y="${gy + 42}" font-size="11.5" ${sans} fill="var(--muted)" data-l="en">the centre pixel's true value is 100</text>`;
+  const rows = [['arith', {}, 'ค่าเฉลี่ยเลขคณิต', 'arithmetic mean', 'var(--muted)'], ['geo', {}, 'ค่าเฉลี่ยเรขาคณิต', 'geometric mean', 'var(--muted)'], ['harm', {}, 'ค่าเฉลี่ยฮาร์มอนิก', 'harmonic mean', 'var(--accent)'],
+    ['contra', { Q: -1.5 }, 'contraharmonic Q = −1.5', 'contraharmonic Q = −1.5', 'var(--accent)'], ['median', {}, 'median', 'median', 'var(--good)'], ['contra', { Q: 1.5 }, 'contraharmonic Q = +1.5', 'contraharmonic Q = +1.5', 'var(--bad)']];
+  const y0 = 128, dy = 20;
+  s += `<rect x="208" y="${y0 - 14}" width="218" height="${rows.length * dy + 8}" fill="var(--panel2)" stroke="var(--line)"/>`;
+  [100, 120, 140, 160].forEach(v => { s += `<line x1="${X(v)}" y1="${y0 - 14}" x2="${X(v)}" y2="${y0 - 6 + rows.length * dy}" stroke="${v === 100 ? 'var(--ink)' : 'var(--line)'}" stroke-dasharray="${v === 100 ? '5 4' : '2 3'}"/>`;
+    s += `<text x="${X(v)}" y="${y0 + rows.length * dy + 10}" font-size="10.5" text-anchor="middle" ${mono} fill="var(--muted)">${v}</text>`; });
+  s += `<text x="${X(100) + 4}" y="${y0 - 19}" font-size="11" ${sans} font-weight="600" fill="var(--ink)" data-l="th">ค่าจริง 100</text><text x="${X(100) + 4}" y="${y0 - 19}" font-size="11" ${sans} font-weight="600" fill="var(--ink)" data-l="en">true value 100</text>`;
+  rows.forEach(([k, o, th, en, col], i) => { const v = IPR[k](S.flat(), o), y = y0 + i * dy;
+    s += `<text x="14" y="${y + 4}" font-size="11.5" ${sans} font-weight="600" fill="var(--ink)" data-l="th">${th}</text><text x="14" y="${y + 4}" font-size="11.5" ${sans} font-weight="600" fill="var(--ink)" data-l="en">${en}</text>`;
+    s += `<line x1="${X(100)}" y1="${y}" x2="${X(v)}" y2="${y}" stroke="${col}" stroke-width="2" opacity=".55"/><circle cx="${X(v)}" cy="${y}" r="5" fill="${col}"/>`;
+    s += `<text x="${X(v) + (v > 140 ? -9 : 9)}" y="${y + 4}" font-size="10.5" ${mono} font-weight="700" text-anchor="${v > 140 ? 'end' : 'start'}" fill="${col}">${v.toFixed(1)}</text>`; });
+  el('fig92').innerHTML = s; })();
+
+/* ================= 1: four means ================= */
+const MEANS = ['arith', 'geo', 'harm', 'contra'];
+const S1 = { noise: 'pepper', amount: 0.1, f: 'geo', Q: 0.5, k: 3, src: 'board', pr: 44, pc: 70, step: 0 }; let V1 = {};
+const calc1 = () => { const noisy = N.noisy(S1.noise, S1.amount), out = N.apply(noisy, S1.f, S1.k, S1.f === 'contra' ? { Q: S1.Q } : {}); V1 = { noisy, out }; w1.redraw(); b1.redraw(); read1(); code1(); };
+const win1 = () => S1.src === 'salt' ? N.SALT : S1.src === 'pep' ? N.PEP : IP.window(V1.noisy, S1.pr, S1.pc, S1.k, 'reflect101');
+const true1 = () => S1.src === 'board' ? BD.d[S1.pr * W0 + S1.pc] : 100;
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V1.out ? { a: V1.noisy, b: V1.out, la: S1.noise === 'salt' ? 'salt' : 'pepper', lb: nm(S1.f) + (S1.f === 'contra' ? ` Q ${LS.u(S1.Q, 1)}` : '') } : null,
+  pick: q => { S1.src = 'board'; S1.pr = q.r; S1.pc = q.c; b1.redraw(); read1(); w1.redraw(); },
+  overlay: (c, B) => { if (S1.src !== 'board') return; const h = S1.k >> 1; c.strokeStyle = '#f5b700'; c.lineWidth = 2.5; c.strokeRect(B.x + (S1.pc - h) * B.k - 1, B.y + (S1.pr - h) * B.k - 1, S1.k * B.k + 2, S1.k * B.k + 2); } });
+const b1 = IPW.stage(el('cv1b'), { aspect: w => w >= 520 ? 0.36 : (22 + S1.k * Math.floor(Math.min(26, 160 / S1.k)) + 12 + 4 * 34 + 20) / w, maxH: 360, minH: 170, draw: (c, W, H) => { if (!V1.noisy) return; const CC = C(), rows = win1(), n = rows.length, flat = rows.flat();
+  const wide = W >= 520, q = wide ? Math.floor(Math.min(H - 34, 190) / n) : Math.floor(Math.min(26, 160 / n));
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top';
+  c.fillText(S1.src === 'board' ? `${t('หน้าต่าง', 'window')} ${n} × ${n} ${t('รอบ', 'at')} (${S1.pr}, ${S1.pc})` : t('หน้าต่างของโจทย์', 'the problem\'s window'), 6, 4);
+  gridDraw(c, rows, { q, x: 6, y: 22 });
+  const x0 = wide ? 6 + n * q + 16 : 6, x1 = W - 8, top = wide ? 22 : 22 + n * q + 12, rh = Math.min(34, (H - top - 18) / 4), X = v => x0 + Math.max(0, Math.min(255, v)) / 255 * (x1 - x0), tv = true1();
+  c.strokeStyle = CC.ink; c.setLineDash([5, 4]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(tv), top); c.lineTo(X(tv), top + 4 * rh); c.stroke(); c.setLineDash([]);
+  MEANS.forEach((k, i) => { const v = IPR[k](flat, { Q: S1.Q }), y = top + i * rh, on = k === S1.f, bh = Math.max(5, Math.min(12, rh - 22));
+    c.fillStyle = CC.panel2; c.fillRect(x0, y + 18, x1 - x0, bh); c.fillStyle = on ? CC.accent : CC.muted; c.globalAlpha = on ? 1 : 0.55; c.fillRect(x0, y + 18, X(v) - x0, bh); c.globalAlpha = 1;
+    c.fillStyle = on ? CC.accent : CC.ink; c.font = IPW.font(11.5, on ? 700 : 500); c.textAlign = 'left'; c.textBaseline = 'top';
+    c.fillText(`${nm(k)}${k === 'contra' ? ` (Q ${LS.u(S1.Q, 1)})` : ''} = ${f2(v)}`, x0, y + 1); });
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; [0, 255].forEach(v => c.fillText(String(v), X(v), top + 4 * rh + 2));
+  c.fillStyle = CC.ink; c.font = IPW.font(11, 600); c.textAlign = 'left'; c.fillText(`${t('ค่าเดิม', 'true')} ${tv}`, Math.min(X(tv) + 4, x1 - 60), top + 4 * rh + 2); } });
+const read1 = () => { if (!V1.out) return; el('ro1').innerHTML = `${S1.noise === 'salt' ? t('salt เท่านั้น', 'salt only') : t('pepper เท่านั้น', 'pepper only')} ${S1.amount.toFixed(2)} · ${nm(S1.f)}${S1.f === 'contra' ? ` Q = <b>${LS.u(S1.Q, 1)}</b>` : ''} ${S1.k} × ${S1.k} · PSNR (peak signal-to-noise ratio) ${t('ภาพที่มี noise', 'noisy')} <b>${dB(V1.noisy)}</b> → <b>${dB(V1.out)}</b> dB`; };
+const py1 = () => N.py(S1.f).replace('Q + 1', `⟦${LS.d(S1.Q, 1)}⟧ + 1`).replace('**Q)', `**⟦${LS.d(S1.Q, 1)}⟧)`);
+const code1 = IPW.code(el('code1'), () => [`k = ⟦${S1.k}⟧`, `pad = np.pad(noisy.astype(np.float64), k // 2, mode='reflect')`, `w = np.lib.stride_tricks.sliding_window_view(pad, (k, k))   # (M, N, k, k)`,
+  ...(S1.f === 'arith' ? [] : [`with np.errstate(divide='ignore', invalid='ignore'):   # 0 ** ${t('ค่าลบ', 'a negative power')}`]), `${S1.f === 'arith' ? '' : '    '}out = ${py1()}`,
+  `out = np.uint8(np.clip(np.round(out), 0, 255))`, `print(cv.PSNR(img, noisy), cv.PSNR(img, out))   # ${V1.out ? `${dB(V1.noisy)} ${dB(V1.out)}` : ''}`]);
+const ctl1 = el('ctl1');
+const rn1 = ui.radio(ctl1, [{ id: 'p1-salt', label: t('salt (255) เท่านั้น', 'salt (255) only') }, { id: 'p1-pepper', label: t('pepper (0) เท่านั้น', 'pepper (0) only'), on: true }], id => { S1.noise = id.slice(3); if (S1.src !== 'board') S1.src = 'board'; calc1(); });
+const sa1 = ui.slider(ctl1, { id: 's1am', label: t('ปริมาณ noise', 'noise amount'), min: 0.02, max: 0.3, step: 0.01, value: S1.amount, fmt: v => v.toFixed(2), oninput: v => { S1.amount = v; later('c1', calc1); } });
+const rf1 = ui.radio(ctl1, MEANS.map(k => ({ id: 'p1-' + k, label: nm(k), on: k === S1.f })), id => { S1.f = id.slice(3); calc1(); });
+const sq1 = ui.slider(ctl1, { id: 's1Q', label: t('Q (contraharmonic)', 'Q (contraharmonic)'), min: -3, max: 3, step: 0.5, value: S1.Q, fmt: v => LS.u(v, 1), oninput: v => { S1.Q = v; b1.redraw(); if (S1.f === 'contra') later('c1', calc1); else code1(); } });
+const rk1 = ui.radio(ctl1, [3, 5, 7].map(k => ({ id: 'p1-k' + k, label: `${k} × ${k}`, on: k === S1.k })), id => { S1.k = +id.slice(4); if (S1.src !== 'board') S1.src = 'board'; calc1(); });
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('เลขคณิต =', 'arithmetic ='), ok: x => Math.abs(x - 117.22) < 0.06, w: 4.6 }, { label: t('ฮาร์มอนิก =', 'harmonic ='), ok: x => Math.abs(x - 107.24) < 0.06, w: 4.6 }, { label: 'contraharmonic =', ok: x => Math.abs(x - 104.62) < 0.06, w: 4.6 }],
+  check: v => Math.abs(v[0] - 100) < 0.5 ? t('ค่าเฉลี่ยเลขคณิตบวกทั้งเก้าค่า รวม 255 ด้วย', 'The arithmetic mean adds all nine values, the 255 included') : Math.abs(v[1] - 110.96) < 0.1 ? t('110.96 คือค่าเฉลี่ยเรขาคณิต ฮาร์มอนิกใช้ส่วนกลับ 9 / Σ(1/g)', '110.96 is the geometric mean; the harmonic one uses reciprocals, 9 / Σ(1/g)') : Math.abs(v[2] - 152.28) < 0.1 ? t('152.28 คือ Q = +1.5 ที่ Q = −1.5 เลขชี้กำลังเป็น −0.5 และ −1.5', '152.28 is Q = +1.5; with Q = −1.5 the powers are −0.5 and −1.5') : null });
+const put1 = k => { const P = [null, ['salt', 'arith', 0.5], ['salt', 'harm', 0.5], ['salt', 'contra', -1.5], ['salt', 'contra', 1.5], ['pep', 'contra', 1.5], ['board', 'contra', -1.5]][k];
+  S1.src = P[0]; S1.noise = P[0] === 'pep' ? 'pepper' : 'salt'; rn1.set('p1-' + S1.noise); S1.f = P[1]; rf1.set('p1-' + S1.f); S1.Q = P[2]; sq1.set(S1.Q); S1.k = 3; rk1.set('p1-k3'); S1.amount = 0.1; sa1.set(0.1);
+  if (k === 6) { S1.pr = 44; S1.pc = 70; } calc1(); };
+const Q1 = (() => { const s = N.noisy('salt', 0.1), p = N.noisy('pepper', 0.1), ps = im => f2(N.psnr(im)); return { sn: ps(s), sm: ps(N.apply(s, 'contra', 3, { Q: -1.5 })), sp: ps(N.apply(s, 'contra', 3, { Q: 1.5 })), sh: ps(N.apply(s, 'harm', 3)), sa: ps(N.apply(s, 'arith', 3)), smed: ps(N.median(s, 3)),
+  pn: ps(p), pp: ps(N.apply(p, 'contra', 3, { Q: 1.5 })), pg: ps(N.apply(p, 'geo', 3)) }; })();
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { Object.assign(S1, { noise: 'pepper', amount: 0.1, f: 'geo', Q: 0.5, k: 3, src: 'board', pr: 44, pc: 70 }); rn1.set('p1-pepper'); sa1.set(0.1); rf1.set('p1-geo'); sq1.set(0.5); rk1.set('p1-k3'); calc1(); } }, steps: [
+  { why: t('<b>ค่าเฉลี่ยเลขคณิต</b> บวกทั้งเก้าค่าแล้วหารด้วย 9 ค่า 255 ดึงผลขึ้นไป 17 ระดับ (คือ box filter ของบทที่ 6)', '<b>The arithmetic mean</b> adds all nine values and divides by 9: the 255 pulls the result up by 17 levels (it is the box filter of chapter 6)'), tex: '\\begin{aligned} \\hat f &= \\frac{1}{9}\\sum g = \\frac{8(100) + 255}{9} \\\\ &= \\frac{1055}{9} = 117.22 \\end{aligned}' },
+  { why: t('<b>เรขาคณิตและฮาร์มอนิก</b>: เรขาคณิตคูณกันแล้วถอดรากที่ 9 ฮาร์มอนิกบวกส่วนกลับ ส่วนกลับของ 255 เล็กมาก พิกเซล salt จึงแทบไม่มีผลต่อค่าเฉลี่ยฮาร์มอนิก', '<b>Geometric and harmonic</b>: the geometric mean multiplies and takes the 9th root; the harmonic mean adds reciprocals. The reciprocal of 255 is tiny, so the salt pixel hardly counts in the harmonic mean'), tex: '\\begin{aligned} \\Big(\\prod g\\Big)^{1/9} &= (100^8 \\cdot 255)^{1/9} = 110.96 \\\\ \\frac{9}{\\sum 1/g} &= \\frac{9}{8/100 + 1/255} = 107.24 \\end{aligned}' },
+  { why: t('<b>contraharmonic</b> คือค่าเฉลี่ยที่ถ่วงน้ำหนักแต่ละค่าด้วย g<sup>Q</sup> เมื่อ Q = −1.5 น้ำหนักของ 255 เหลือ (255/100)<sup>−1.5</sup> = 0.25 ของค่าอื่น ผลจึงใกล้ 100 ที่สุดในสี่แบบ', '<b>The contraharmonic mean</b> weights each value by g<sup>Q</sup>. With Q = −1.5 the 255 gets (255/100)<sup>−1.5</sup> = 0.25 of the weight of the others, so the result is the closest to 100 of the four'), tex: '\\begin{aligned} \\hat f &= \\frac{\\sum g^{Q+1}}{\\sum g^{Q}} = \\frac{8(100^{-0.5}) + 255^{-0.5}}{8(100^{-1.5}) + 255^{-1.5}} \\\\ &= \\frac{0.8 + 0.0626}{0.008 + 0.000246} = 104.62 \\end{aligned}' },
+  { why: t(`<b>เครื่องหมายผิด</b>: Q = +1.5 ให้น้ำหนักของ 255 มากกว่าค่าอื่น 2.55<sup>1.5</sup> = 4.07 เท่า ผลกลายเป็น 152.28 บนภาพทั้งภาพ PSNR ตกเหลือ ${Q1.sp} dB แย่กว่าภาพที่ไม่กรองเลย (${Q1.sn} dB)`, `<b>The wrong sign</b>: Q = +1.5 gives the 255 2.55<sup>1.5</sup> = 4.07 times the weight of the others, and the result becomes 152.28. On the whole picture the PSNR drops to ${Q1.sp} dB, worse than not filtering at all (${Q1.sn} dB)`), tex: '\\hat f_{Q = +1.5} = \\frac{8(100^{2.5}) + 255^{2.5}}{8(100^{1.5}) + 255^{1.5}} = 152.28' },
+  { why: t(`<b>ถ้าเป็น pepper (0)</b>: ค่าเฉลี่ยเรขาคณิตและฮาร์มอนิกได้ 0 ทันที (ผลคูณเป็น 0, ส่วนกลับเป็นอนันต์) contraharmonic ที่ Q = +1.5 ให้ 0 มีน้ำหนักเป็นศูนย์ ได้ 100 พอดี ส่วน Q = −1.5 กลายเป็น ∞/∞ (NumPy ได้ nan ซึ่ง <code>np.nan_to_num</code> ทำเป็น 0) ดังนั้นต้องรู้ชนิดของ noise ก่อน: histogram ที่มียอดที่ 255 คือ salt ยอดที่ 0 คือ pepper`, `<b>If it is pepper (0)</b>: the geometric and harmonic means give 0 at once (the product is 0, a reciprocal is infinite). The contraharmonic mean with Q = +1.5 gives the 0 zero weight and returns exactly 100, while Q = −1.5 becomes ∞/∞ (NumPy gives nan, which <code>np.nan_to_num</code> turns into 0). So find the kind of noise first: a histogram spike at 255 is salt, at 0 pepper`), tex: '\\hat f_{Q = +1.5} = \\frac{8(100^{2.5}) + 0}{8(100^{1.5}) + 0} = 100' },
+  { why: t(`<b>บนแผงวงจร</b> salt 0.1, หน้าต่าง 3 × 3: ภาพที่มี noise ${Q1.sn} dB, เลขคณิต ${Q1.sa}, ฮาร์มอนิก ${Q1.sh}, contraharmonic Q −1.5 <b>${Q1.sm}</b> dB (กับ pepper 0.1: Q +1.5 ได้ ${Q1.pp} dB แต่เรขาคณิตได้แค่ ${Q1.pg} dB) median ${Q1.smed} dB ทำได้ดีพอกันโดยไม่ต้องรู้เครื่องหมาย ตราบที่ noise ยังน้อยกว่าครึ่งหน้าต่าง (ข้อ 3)`, `<b>On the board</b> with salt 0.1 and a 3 × 3 window: noisy ${Q1.sn} dB, arithmetic ${Q1.sa}, harmonic ${Q1.sh}, contraharmonic Q −1.5 <b>${Q1.sm}</b> dB (with pepper 0.1, Q +1.5 gives ${Q1.pp} dB but the geometric mean only ${Q1.pg} dB). The median, ${Q1.smed} dB, does as well without knowing any sign, as long as the noise fills less than half the window (problem 3)`) }],
+  answer: t('เลขคณิต <b>117.22</b> · ฮาร์มอนิก <b>107.24</b> · contraharmonic Q = −1.5 <b>104.62</b> (ใกล้ค่าจริง 100 ที่สุด)', 'arithmetic <b>117.22</b> · harmonic <b>107.24</b> · contraharmonic Q = −1.5 <b>104.62</b> (the closest to the true 100)') });
+
+/* ================= 2: order-statistic filters ================= */
+const ORD = ['median', 'alpha', 'mid', 'max', 'min', 'arith', 'geo'];
+const S2 = { sig: 10, amount: 0.1, f: 'median', k: 5, d: 6, src: 'board', pr: 100, pc: 160, step: 0 }; let V2 = {};
+const TB = { key: '', ps: {}, todo: [], timer: 0 };
+const table2 = () => { const key = `${S2.sig}|${S2.amount}|${S2.k}|${S2.d}`; if (key === TB.key) return; TB.key = key; TB.ps = {}; TB.todo = ORD.slice(); clearTimeout(TB.timer);
+  const tick = () => { if (!TB.todo.length || TB.key !== key) return; const f = TB.todo.shift(); TB.ps[f] = N.psnr(N.apply(V2.noisy, f, S2.k, f === 'alpha' ? { d: S2.d } : {})); p2.redraw(); if (TB.todo.length) TB.timer = setTimeout(tick, 0); else read2(); };
+  TB.timer = setTimeout(tick, 30); };
+const calc2 = () => { const noisy = N.noisy('mix', S2.amount, S2.sig), out = N.apply(noisy, S2.f, S2.k, S2.f === 'alpha' ? { d: S2.d } : {}); V2 = { noisy, out }; w2.redraw(); p2.redraw(); read2(); code2(); table2(); };
+const win2 = () => S2.src === 'hand' ? N.SORTW.flat() : IP.window(V2.noisy, S2.pr, S2.pc, S2.k, 'reflect101').flat();
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V2.out ? { a: V2.noisy, b: V2.out, la: t('noise ผสม', 'mixed noise'), lb: nm(S2.f) + (S2.f === 'alpha' ? ` d ${S2.d}` : '') + ` ${S2.k} × ${S2.k}` } : null,
+  pick: q => { S2.src = 'board'; S2.pr = q.r; S2.pc = q.c; p2.redraw(); read2(); w2.redraw(); },
+  overlay: (c, B) => { if (S2.src !== 'board') return; const h = S2.k >> 1; c.strokeStyle = '#f5b700'; c.lineWidth = 2.5; c.strokeRect(B.x + (S2.pc - h) * B.k - 1, B.y + (S2.pr - h) * B.k - 1, S2.k * B.k + 2, S2.k * B.k + 2); } });
+const fval2 = (w, f) => IPR[f](w, { d: Math.min(S2.d, w.length - 1) });
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.62 : 0.95, maxH: 380, minH: 300, draw: (c, W, H) => { if (!V2.noisy) return; const CC = C(), w = win2(), n = w.length, so = w.slice().sort((a, b) => a - b);
+  const nar = W < 520, hT = Math.round((H - 20) * 0.46) + (nar ? 10 : 0), x0 = 34, x1 = W - 8, y0 = nar ? 38 : 22, y1 = hT, bw = (x1 - x0) / n, Y = v => y1 - v / 255 * (y1 - y0), d = Math.min(S2.d, n - 1), lo = d >> 1, hi = n - (d - lo), mi = n >> 1;
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top';
+  c.fillText(S2.src === 'hand' ? t('หน้าต่างของโจทย์ เรียงแล้ว', 'the problem\'s window, sorted') : `${t('หน้าต่าง', 'window')} ${S2.k} × ${S2.k} ${t('รอบ', 'at')} (${S2.pr}, ${S2.pc}) ${t('เรียงแล้ว', 'sorted')}`, x0, 3);
+  c.strokeStyle = CC.line; c.beginPath(); c.moveTo(x0, y1 + 0.5); c.lineTo(x1, y1 + 0.5); c.stroke();
+  so.forEach((v, i) => { const cut = S2.f === 'alpha' && (i < lo || i >= hi), isMed = i === mi, h = Math.max(2, y1 - Y(v));
+    c.fillStyle = isMed ? CC.accent : isNz(v) ? CC.warn : CC.muted; c.globalAlpha = cut ? 0.22 : isMed || isNz(v) ? 1 : 0.6; c.fillRect(x0 + i * bw + bw * 0.12, y1 - h, Math.max(1, bw * 0.76), h); c.globalAlpha = 1;
+    if (n <= 9) { c.fillStyle = cut ? CC.muted : CC.ink; c.font = IPW.mono(11); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(String(v), x0 + (i + 0.5) * bw, y1 - h - 2); } });
+  const fv = fval2(w, S2.f); c.strokeStyle = CC.accent2; c.lineWidth = 1.6; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(x0, Y(fv)); c.lineTo(x1, Y(fv)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = CC.accent2; c.font = IPW.font(11.5, 700); c.textAlign = nar ? 'left' : 'right'; c.textBaseline = 'top'; c.fillText(`${nm(S2.f)}${S2.f === 'alpha' ? ` d ${d}` : ''} = ${f2(fv)}`, nar ? x0 : x1, nar ? 19 : 3);
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText('255', x0 - 4, Y(255)); c.fillText('0', x0 - 4, y1);
+  /* the PSNR of every filter */
+  c.font = IPW.font(11.5, 700); const lw = Math.max(...ORD.map(f => c.measureText(nm(f) + (f === 'alpha' ? ` d ${S2.d}` : '')).width));
+  const top = hT + 26, rh = Math.min(24, (H - top - 6) / ORD.length), bx0 = 4 + lw + 10, bx1 = x1 - 46, mx = 32;
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(`PSNR ${S2.k} × ${S2.k} (dB) · ${t('ภาพที่มี noise', 'noisy')} ${dB(V2.noisy)}`, 4, top - 3);
+  let best = null; ORD.forEach(f => { if (TB.ps[f] != null && (!best || TB.ps[f] > TB.ps[best])) best = f; });
+  ORD.forEach((f, i) => { const y = top + i * rh, v = TB.ps[f], on = f === S2.f;
+    c.fillStyle = on ? CC.accent : CC.ink; c.font = IPW.font(11.5, on ? 700 : 500); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(nm(f) + (f === 'alpha' ? ` d ${S2.d}` : ''), 4, y + rh / 2);
+    c.fillStyle = CC.panel2; c.fillRect(bx0, y + 4, bx1 - bx0, rh - 8);
+    if (v == null) { c.fillStyle = CC.muted; c.font = IPW.mono(10.5); c.fillText('…', bx0 + 4, y + rh / 2); return; }
+    c.fillStyle = f === best ? CC.good : on ? CC.accent : CC.muted; c.globalAlpha = f === best || on ? 1 : 0.6; c.fillRect(bx0, y + 4, Math.max(2, (bx1 - bx0) * Math.min(1, v / mx)), rh - 8); c.globalAlpha = 1;
+    c.fillStyle = f === best ? CC.good : CC.ink; c.font = IPW.mono(11); c.textAlign = 'left'; c.fillText(f2(v), bx1 + 4, y + rh / 2); }); } });
+const read2 = () => { if (!V2.out) return; const w = win2(), so = w.slice().sort((a, b) => a - b);
+  el('ro2').innerHTML = `<div class="wlist">${t('เรียงแล้ว', 'sorted')}: ${so.map((v, i) => { const d = Math.min(S2.d, so.length - 1), lo = d >> 1, hi = so.length - (d - lo), cls = i === so.length >> 1 ? 'md' : isNz(v) ? 'nz' : ''; return `<span class="${cls}${S2.f === 'alpha' && (i < lo || i >= hi) ? ' cut' : ''}">${v}</span>`; }).join(' ')}</div>` +
+    `Gaussian σ ${S2.sig} + salt &amp; pepper ${S2.amount.toFixed(2)} · ${nm(S2.f)}${S2.f === 'alpha' ? ` d = <b>${S2.d}</b>` : ''} ${S2.k} × ${S2.k} · PSNR <b>${dB(V2.noisy)}</b> → <b>${dB(V2.out)}</b> dB`; };
+const code2 = IPW.code(el('code2'), () => [`k = ⟦${S2.k}⟧`, `w = np.lib.stride_tricks.sliding_window_view(np.pad(noisy.astype(np.float64), k // 2, mode='reflect'), (k, k))`,
+  ...(S2.f === 'alpha' ? [`d = ⟦${S2.d}⟧                                    # ${t('ตัดทิ้งข้างละ', 'drop')} d // 2`] : []), ...(S2.f === 'geo' ? [`with np.errstate(divide='ignore'):`] : []), `${S2.f === 'geo' ? '    ' : ''}out = ${N.py(S2.f)}`,
+  `out = np.uint8(np.clip(np.round(out), 0, 255))`, `print(cv.PSNR(img, out))   # ${V2.out ? dB(V2.out) : ''}`]);
+const ctl2 = el('ctl2');
+const ss2 = ui.slider(ctl2, { id: 's2sig', label: t('Gaussian σ', 'Gaussian σ'), min: 0, max: 25, step: 1, value: S2.sig, fmt: v => String(v), oninput: v => { S2.sig = v; later('c2', calc2); } });
+const sa2 = ui.slider(ctl2, { id: 's2am', label: t('salt & pepper', 'salt & pepper'), min: 0, max: 0.25, step: 0.01, value: S2.amount, fmt: v => v.toFixed(2), oninput: v => { S2.amount = v; later('c2', calc2); } });
+const rf2 = ui.radio(ctl2, ORD.map(k => ({ id: 'p2-' + k, label: nm(k), on: k === S2.f })), id => { S2.f = id.slice(3); calc2(); });
+const rk2 = ui.radio(ctl2, [3, 5].map(k => ({ id: 'p2-k' + k, label: `${k} × ${k}`, on: k === S2.k })), id => { S2.k = +id.slice(4); if (S2.d > S2.k * S2.k - 1) { S2.d = S2.k * S2.k - 1; } sd2.el.max = S2.k * S2.k - 1; sd2.set(S2.d); if (S2.src === 'hand' && S2.k !== 3) S2.src = 'board'; calc2(); });
+const sd2 = ui.slider(ctl2, { id: 's2d', label: t('d (alpha-trimmed)', 'd (alpha-trimmed)'), min: 0, max: 24, step: 2, value: S2.d, fmt: v => String(v), oninput: v => { S2.d = v; p2.redraw(); read2(); if (S2.f === 'alpha') later('c2', calc2); else { code2(); table2(); } } });
+wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: 'median =', ok: x => Math.abs(x - 100) < 0.01, w: 4 }, { label: t('alpha-trimmed (d = 2) =', 'alpha-trimmed (d = 2) ='), ok: x => Math.abs(x - 99.86) < 0.02, w: 4.6 }],
+  check: v => Math.abs(v[0] - 102) < 0.01 ? t('median คือตัวที่ 5 หลังเรียง ไม่ใช่ตัวที่ 5 ของหน้าต่างเดิม', 'The median is the 5th value after sorting, not the 5th of the window as written') : Math.abs(v[1] - 106) < 0.05 ? t('106 คือค่าเฉลี่ยของทั้งเก้าค่า d = 2 ตัดค่าที่น้อยที่สุดและมากที่สุดทิ้งก่อน', '106 is the mean of all nine; d = 2 first drops the lowest and the highest value') : null });
+const PS2 = (() => { const mix = N.noisy('mix', 0.1, 10), p = (f, k, d) => f2(N.psnr(N.apply(mix, f, k, { d }))); return { n: f2(N.psnr(mix)), ar: p('arith', 5), ge: p('geo', 5), me: p('median', 5), mi: p('mid', 5), a6: p('alpha', 5, 6), a14: p('alpha', 5, 14), a36: p('alpha', 3, 6) }; })();
+LS.choose(el('ask2b'), { options: [nm('arith'), nm('geo'), 'median', t('alpha-trimmed (เลือก d ให้ดี)', 'alpha-trimmed (with a good d)')], answer: 3,
+  onPick: i => { el('ask2b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + [t(`ค่าเฉลี่ยเลขคณิตได้ ${PS2.ar} dB: salt & pepper ยังดึงค่าเฉลี่ยไปมาก`, `the arithmetic mean gives ${PS2.ar} dB: the salt & pepper still drags the mean`), t(`ค่าเฉลี่ยเรขาคณิตได้แค่ ${PS2.ge} dB: pepper ทุกจุดทำให้ทั้งหน้าต่างเป็น 0`, `the geometric mean gives only ${PS2.ge} dB: every pepper pixel turns its whole window to 0`), t(`median ได้ ${PS2.me} dB ใกล้มาก แต่ไม่เฉลี่ยค่าที่เหลือจึงยังมี Gaussian noise`, `the median gives ${PS2.me} dB, very close, but it does not average what is left, so Gaussian noise remains`), t(`alpha-trimmed d 14 ได้ ${PS2.a14} dB`, `alpha-trimmed with d 14 gives ${PS2.a14} dB`)][i]); } });
+const put2 = k => { const hand = k <= 4; S2.src = hand ? 'hand' : 'board'; S2.k = hand ? 3 : 5; rk2.set('p2-k' + S2.k); sd2.el.max = S2.k * S2.k - 1;
+  S2.f = ['median', 'median', 'median', 'alpha', 'mid', 'alpha'][k]; rf2.set('p2-' + S2.f); S2.d = k === 3 ? 2 : k === 5 ? 14 : 6; sd2.set(S2.d); S2.sig = 10; ss2.set(10); S2.amount = 0.1; sa2.set(0.1); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { Object.assign(S2, { sig: 10, amount: 0.1, f: 'median', k: 5, d: 6, src: 'board', pr: 100, pc: 160 }); ss2.set(10); sa2.set(0.1); rf2.set('p2-median'); rk2.set('p2-k5'); sd2.el.max = 24; sd2.set(6); calc2(); } }, steps: [
+  { why: t('<b>เรียงค่าในหน้าต่าง</b>จากน้อยไปมาก ตัวกรองแบบเรียงลำดับทุกตัวเริ่มจากขั้นนี้ ค่า noise (0 และ 255) ไปอยู่ปลายทั้งสองข้าง', '<b>Sort the window</b> from low to high: every order-statistic filter starts here. The noise values (0 and 255) go to the two ends'), tex: '0,\\; 92,\\; 95,\\; 98,\\; \\mathbf{100},\\; 102,\\; 104,\\; 108,\\; 255' },
+  { why: t('<b>median</b> คือตัวที่ 5 ของ 9 ตัว ไม่สนใจว่าค่าปลายใหญ่หรือเล็กแค่ไหน ส่วนค่าเฉลี่ยเลขคณิตถูก 255 ดึงขึ้นไป (0 ดึงลงไม่พอจะหักล้าง)', '<b>The median</b> is the 5th of the 9 values and ignores how large or small the ends are; the arithmetic mean is pulled up by the 255 (the 0 does not pull down enough to cancel it)'), tex: '\\operatorname{median} = 100, \\qquad \\bar g = \\frac{954}{9} = 106.0' },
+  { why: t('<b>alpha-trimmed mean</b>: ตัด d/2 = 1 ค่าที่น้อยที่สุด (0) และ 1 ค่าที่มากที่สุด (255) ทิ้ง แล้วเฉลี่ยเจ็ดค่าที่เหลือ ได้ทั้งข้อดีของ median (ทิ้งค่าผิดปกติ) และของค่าเฉลี่ย (เฉลี่ย Gaussian noise) d = 0 คือค่าเฉลี่ยเลขคณิต d = mn − 1 คือ median', '<b>The alpha-trimmed mean</b> drops the d/2 = 1 lowest value (0) and the 1 highest (255) and averages the seven left. It has the median\'s strength (it throws out the outliers) and the mean\'s (it averages the Gaussian noise). d = 0 is the arithmetic mean, d = mn − 1 the median'), tex: '\\hat f = \\frac{92 + 95 + 98 + 100 + 102 + 104 + 108}{7} = \\frac{699}{7} = 99.86' },
+  { why: t('<b>max, min, midpoint</b>: max = 255 และ min = 0 ของหน้าต่างนี้ใช้ไม่ได้เลย max ใช้ลบ pepper อย่างเดียว min ลบ salt อย่างเดียว midpoint (255 + 0)/2 = 127.5 เหมาะกับ noise แบบ Gaussian หรือ uniform ที่ไม่มีค่ากระโดด เพราะใช้แค่สองค่าปลาย', '<b>Max, min, midpoint</b>: this window\'s max 255 and min 0 are useless. The max removes pepper only, the min salt only; the midpoint (255 + 0)/2 = 127.5 suits Gaussian or uniform noise without impulses, since it uses only the two ends'), tex: '\\max = 255, \\quad \\min = 0, \\quad \\tfrac12(\\max + \\min) = 127.5' },
+  { why: t(`<b>บนแผงวงจร</b> Gaussian σ 10 + salt & pepper 0.1 (ภาพที่มี noise ${PS2.n} dB) ตัวกรอง 5 × 5: midpoint ${PS2.mi} dB (แย่สุดเพราะใช้ค่าปลาย), เรขาคณิต ${PS2.ge}, เลขคณิต ${PS2.ar}, median ${PS2.me}, alpha-trimmed d 6 (ค่าในตัวอย่างของ Gonzalez) ${PS2.a6} ส่วน d 14 ได้ <b>${PS2.a14}</b> dB สูงสุด ลองหน้าต่าง 3 × 3 ด้วย: alpha-trimmed d 6 ได้ ${PS2.a36} dB ดีกว่าทุกตัวที่ 5 × 5 เพราะหน้าต่างเล็กเก็บรายละเอียดของลายวงจรได้มากกว่า`, `<b>On the board</b> with Gaussian σ 10 + salt & pepper 0.1 (noisy ${PS2.n} dB), 5 × 5 filters: midpoint ${PS2.mi} dB (the worst, since it uses the ends), geometric ${PS2.ge}, arithmetic ${PS2.ar}, median ${PS2.me}, alpha-trimmed with d 6 (the value in Gonzalez's example) ${PS2.a6}, and with d 14 <b>${PS2.a14}</b> dB, the best. Try a 3 × 3 window too: alpha-trimmed with d 6 gives ${PS2.a36} dB, better than every 5 × 5 filter, because the small window keeps more of the traces' detail`) }],
+  answer: t('median = <b>100</b> · alpha-trimmed (d = 2) = <b>99.86</b> · บนภาพทั้งภาพ alpha-trimmed ชนะ (d 14: 26.86 dB) median ตามมาติด ๆ (26.61 dB)', 'median = <b>100</b> · alpha-trimmed (d = 2) = <b>99.86</b> · on the whole picture alpha-trimmed wins (d 14: 26.86 dB), just ahead of the median (26.61 dB)') });
+
+/* ================= 3: adaptive filters ================= */
+el('aw5').innerHTML = N.AW5.map((r, j) => r.map((v, i) => { const inner = j >= 1 && j <= 3 && i >= 1 && i <= 3, cen = i === 2 && j === 2; return `<span class="${cen ? 'md' : isNz(v) ? 'nz' : ''}" style="${inner ? 'text-decoration:underline' : ''}">${String(v).padStart(3, '\u2007')}</span>`; }).join(' ')).join('<br>') +
+  `<div class="simnote" style="margin:4px 0 0" data-l="th">ขีดเส้นใต้ = หน้าต่าง 3 × 3 ด้านใน สีส้ม = 0 หรือ 255</div><div class="simnote" style="margin:4px 0 0" data-l="en">underlined = the inner 3 × 3 window; orange = 0 or 255</div>`;
+const S3 = { mode: 'amed', sig: 10, varN: 50, kL: 7, amount: 0.4, Smax: 5, view: 'size', hand: 0, step: 0 }; let V3 = {};
+const calc3 = () => { if (S3.mode === 'local') { const noisy = N.noisy('gauss', 0, S3.sig), out = N.local(noisy, S3.kL, S3.varN), box = N.apply(noisy, 'arith', S3.kL); V3 = { noisy, out, box }; }
+  else { const noisy = N.noisy('sp', S3.amount), r = N.amed(noisy, S3.Smax); V3 = { noisy, out: r.out, size: r.size, map: N.sizeView(r.out, r.size, S3.Smax), m3: N.median(noisy, 3), mS: N.median(noisy, S3.Smax), cnt: N.sizeCount(r.size, S3.Smax) }; }
+  w3.redraw(); p3.redraw(); read3(); code3(); vis3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V3.out ? (S3.mode === 'local' ? { a: V3.noisy, b: V3.out, la: `Gaussian σ ${S3.sig}`, lb: 'adaptive local' } : { a: V3.noisy, b: S3.view === 'size' ? V3.map : V3.out, la: 'salt & pepper', lb: S3.view === 'size' ? t('ขนาดหน้าต่าง', 'window size') : 'adaptive median' }) : null,
+  overlay: (c, B) => { if (S3.mode !== 'local') return; const y = B.y + (N.ROW + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 1.5; c.globalAlpha = 0.7; c.beginPath(); c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); c.stroke(); c.globalAlpha = 1; } });
+const p3 = IPW.stage(el('cv3p'), { aspect: w => w >= 520 ? 0.4 : 0.66, maxH: 250, minH: 190, draw: (c, W, H) => { const CC = C();
+  if (S3.hand) { const st = N.amedSteps(N.AW5, 5), k = S3.hand, rows = k === 3 ? N.AW3 : N.AW5, nar = W < 520, q = Math.floor(Math.min(28, nar ? (H - 30 - 3 * 17) / 5 : (H - 30) / 5)), sx = 6 + 5 * q + 18;
+    c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(`${t('หน้าต่าง', 'window')} ${k} × ${k}`, 6, 3);
+    gridDraw(c, N.AW5, { q, x: 6, y: 22, box: k === 3 ? 3 : 0 });
+    const L = st.seen.find(s => s.k === k), so = rows.flat().sort((a, b) => a - b), n = so.length, bw = Math.min(16, (W - sx - 8) / n), Y0 = 40, Y1 = nar ? 22 + 5 * q : H - 66, Y = v => Y1 - v / 255 * (Y1 - Y0);
+    so.forEach((v, i) => { const h = Math.max(2, Y1 - Y(v)), isMed = i === n >> 1; c.fillStyle = isMed ? CC.accent : isNz(v) ? CC.warn : CC.muted; c.globalAlpha = isMed || isNz(v) ? 1 : 0.6; c.fillRect(sx + i * bw + 1, Y1 - h, Math.max(1, bw - 2), h); c.globalAlpha = 1; });
+    c.strokeStyle = CC.line; c.beginPath(); c.moveTo(sx, Y1 + 0.5); c.lineTo(sx + n * bw, Y1 + 0.5); c.stroke();
+    c.fillStyle = CC.ink; c.font = IPW.font(11.5, 700); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(t('ค่าในหน้าต่าง เรียงแล้ว', 'the window\'s values, sorted'), sx, 22);
+    const lines = [`z_min = ${L.mn}, z_med = ${L.med}, z_max = ${L.mx}`, L.A ? t(`ขั้น A ผ่าน: ${L.mn} < ${L.med} < ${L.mx}`, `level A passes: ${L.mn} < ${L.med} < ${L.mx}`) : t(`ขั้น A ไม่ผ่าน: z_med = z_min → ขยายเป็น 5 × 5`, `level A fails: z_med = z_min → grow to 5 × 5`),
+      L.A ? t(`ขั้น B: ${L.mn} < z_xy = ${st.z} < ${L.mx} → ตอบ ${st.out}`, `level B: ${L.mn} < z_xy = ${st.z} < ${L.mx} → output ${st.out}`) : ''];
+    c.font = IPW.font(11.5, 600); lines.forEach((s, i) => { c.fillStyle = i === 1 ? (L.A ? CC.good : CC.bad) : i === 2 ? CC.accent : CC.ink; c.fillText(s, nar ? 6 : sx, Y1 + 6 + i * 17); }); return; }
+  if (!V3.out) return;
+  if (S3.mode === 'local') { const x0 = 34, x1 = W - 8, y0 = 22, y1 = H - 8, n = W0, X = i => x0 + i / (n - 1) * (x1 - x0), Y = v => y1 - Math.max(0, Math.min(255, v)) / 255 * (y1 - y0);
+    c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.strokeStyle = CC.line; c.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+    c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 255].forEach(v => c.fillText(String(v), x0 - 4, Y(v)));
+    const ser = [[N.row(BD), CC.muted, 2.2, t('f แถว 60', 'f, row 60')], [N.row(V3.box), CC.warn, 1.4, `box ${S3.kL} × ${S3.kL}`], [N.row(V3.out), CC.accent2, 1.6, 'adaptive local']];
+    let lx = x1 - 4; c.font = IPW.font(11, 700); c.textAlign = 'right'; c.textBaseline = 'bottom';
+    ser.forEach(([v, col, lw]) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); v.forEach((a, i) => { if (i) c.lineTo(X(i), Y(a)); else c.moveTo(X(i), Y(a)); }); c.stroke(); });
+    [...ser].reverse().forEach(([, col, , lab]) => { c.fillStyle = col; c.fillText(lab, lx, y0 - 3); lx -= c.measureText(lab).width + 12; }); return; }
+  const bars = [[t('ภาพที่มี noise', 'noisy'), V3.noisy, CC.muted], ['median 3 × 3', V3.m3, CC.muted], [`median ${S3.Smax} × ${S3.Smax}`, V3.mS, CC.muted], ['adaptive median', V3.out, CC.accent]];
+  c.font = IPW.font(11.5, 700); const lw = Math.max(...bars.map(b => c.measureText(b[0]).width)) + 14;
+  const top = 22, rh = Math.min(30, (H - top - 40) / bars.length), bx0 = lw, bx1 = W - 52, mx = 34;
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('PSNR (dB)', 4, 3);
+  bars.forEach(([lab, im, col], i) => { const y = top + i * rh, v = N.psnr(im); c.fillStyle = CC.ink; c.font = IPW.font(11.5, col === CC.accent ? 700 : 500); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(lab, 4, y + rh / 2);
+    c.fillStyle = CC.panel2; c.fillRect(bx0, y + 4, bx1 - bx0, rh - 8); c.fillStyle = col; c.fillRect(bx0, y + 4, Math.max(2, (bx1 - bx0) * Math.min(1, v / mx)), rh - 8);
+    c.fillStyle = CC.ink; c.font = IPW.mono(11); c.fillText(f2(v), bx1 + 4, y + rh / 2); });
+  const tot = V3.size.length, cnt = V3.cnt, keys = Object.keys(cnt).sort((a, b) => (a === 'none') - (b === 'none') || a - b);
+  c.fillStyle = CC.ink; c.font = IPW.font(11, 600); c.textAlign = 'left'; c.textBaseline = 'top';
+  let tx = 4, ty = top + bars.length * rh + 6; [t('ขนาดหน้าต่างที่ใช้:', 'window used:'), ...keys.map(k => `${k === 'none' ? t('เกิน', 'past') + ' S_max' : k + ' × ' + k} ${LS.u(100 * cnt[k] / tot, 2)} %`)].forEach(s => { const w = c.measureText(s).width; if (tx > 4 && tx + w > W - 4) { tx = 4; ty += 15; } c.fillText(s, tx, ty); tx += w + 10; }); } });
+const read3 = () => { if (!V3.out) return; if (S3.mode === 'local') el('ro3').innerHTML = `Gaussian σ ${S3.sig} · σ²η = <b>${S3.varN}</b> · ${S3.kL} × ${S3.kL} · PSNR ${t('ภาพที่มี noise', 'noisy')} <b>${dB(V3.noisy)}</b> · box <b>${dB(V3.box)}</b> · adaptive local <b>${dB(V3.out)}</b> dB`;
+  else el('ro3').innerHTML = `salt &amp; pepper ${S3.amount.toFixed(2)} · S<sub>max</sub> = <b>${S3.Smax}</b> · PSNR ${t('ภาพที่มี noise', 'noisy')} <b>${dB(V3.noisy)}</b> · median 3 × 3 <b>${dB(V3.m3)}</b> · median ${S3.Smax} × ${S3.Smax} <b>${dB(V3.mS)}</b> · adaptive median <b>${dB(V3.out)}</b> dB`; };
+const code3 = IPW.code(el('code3'), () => S3.mode === 'local' ? [`k, var_n = ⟦${S3.kL}⟧, ⟦${S3.varN}⟧          # σ²η ${t('จากบริเวณเรียบ (หน้า 9.1)', 'from a flat patch (page 9.1)')}`, `w = np.lib.stride_tricks.sliding_window_view(np.pad(noisy.astype(np.float64), k // 2, mode='reflect'), (k, k))`,
+  `mL, vL = w.mean(axis=(2, 3)), w.var(axis=(2, 3))`, `ratio = np.minimum(1.0, var_n / np.maximum(vL, 1e-12))   # ${t('ไม่เกิน 1', 'capped at 1')}`, `out = np.uint8(np.clip(np.round(noisy - ratio * (noisy - mL)), 0, 255))`, `print(cv.PSNR(img, out))   # ${V3.out ? dB(V3.out) : ''}`]
+  : [`am = adaptive_median(noisy, smax=⟦${S3.Smax}⟧)   # ${t('ฟังก์ชันในบล็อก 5 ของโปรแกรมท้ายหน้า', 'the function in block 5 of the program below')}`, `m3 = cv.medianBlur(noisy, 3)`, `print(cv.PSNR(img, m3), cv.PSNR(img, am))   # ${V3.m3 ? dB(V3.m3) + ' ' + dB(V3.out) : ''}`]);
+const ctl3 = el('ctl3');
+const rm3 = ui.radio(ctl3, [{ id: 'p3-local', label: t('adaptive local (Gaussian noise)', 'adaptive local (Gaussian noise)') }, { id: 'p3-amed', label: t('adaptive median (salt & pepper)', 'adaptive median (salt & pepper)'), on: true }], id => { S3.mode = id.slice(3); S3.hand = 0; calc3(); });
+const sg3 = ui.slider(ctl3, { id: 's3sig', label: 'Gaussian σ', min: 2, max: 25, step: 1, value: S3.sig, fmt: v => String(v), oninput: v => { S3.sig = v; S3.hand = 0; later('c3', calc3); } });
+const sv3 = ui.slider(ctl3, { id: 's3vn', label: t('σ²η ที่ประมาณไว้', 'estimated σ²η'), min: 0, max: 400, step: 10, value: S3.varN, fmt: v => String(v), oninput: v => { S3.varN = v; S3.hand = 0; later('c3', calc3); } });
+const rk3 = ui.radio(ctl3, [5, 7].map(k => ({ id: 'p3-k' + k, label: `${k} × ${k}`, on: k === S3.kL })), id => { S3.kL = +id.slice(4); S3.hand = 0; calc3(); });
+const sa3 = ui.slider(ctl3, { id: 's3am', label: t('ปริมาณ salt & pepper', 'salt & pepper amount'), min: 0.05, max: 0.5, step: 0.05, value: S3.amount, fmt: v => v.toFixed(2), oninput: v => { S3.amount = +v.toFixed(2); S3.hand = 0; later('c3', calc3); } });
+const rs3 = ui.radio(ctl3, [5, 7, 9, 11].map(k => ({ id: 'p3-s' + k, label: `S_max ${k}`, on: k === S3.Smax })), id => { S3.Smax = +id.slice(4); S3.hand = 0; calc3(); });
+const rv3 = ui.radio(ctl3, [{ id: 'p3-out', label: t('ผลลัพธ์', 'result') }, { id: 'p3-size', label: t('แผนที่ขนาดหน้าต่าง', 'window-size map'), on: true }], id => { S3.view = id.slice(3); w3.redraw(); });
+const vis3 = () => { const L = S3.mode === 'local', tg = r => r.btns[Object.keys(r.btns)[0]].parentElement; show(sg3.block, L); show(sv3.block, L); show(tg(rk3), L); show(sa3.block, !L); show(tg(rs3), !L); show(tg(rv3), !L); };
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('(ก) ผลลัพธ์ =', '(a) output ='), ok: x => Math.abs(x - 115) < 0.01, w: 4 }, { label: t('(ข) ผลลัพธ์ =', '(b) output ='), ok: x => x === 125, w: 4 }, { label: t('ที่หน้าต่าง', 'at window'), ok: x => x === 5, w: 3 }],
+  check: v => Math.abs(v[0] - 100) < 0.01 ? t('100 คือค่าเฉลี่ยของหน้าต่าง อัตราส่วน σ²η/σ²L = 0.25 ไม่ใช่ 1', '100 is the window mean; the ratio σ²η/σ²L is 0.25, not 1') : Math.abs(v[0] - 105) < 0.01 ? t('ใช้ g − ratio·(g − m_L) ไม่ใช่ m_L + ratio·(g − m_L)', 'Use g − ratio·(g − m_L), not m_L + ratio·(g − m_L)') : v[1] === 0 ? t('0 คือ median 3 × 3 แต่ขั้น A ไม่ผ่านที่ 3 × 3', '0 is the 3 × 3 median, but level A fails at 3 × 3') : v[1] === 121 ? t('121 คือ z_med ของ 5 × 5 แต่ขั้น B ผ่าน จึงเก็บ z_xy', '121 is the 5 × 5 z_med, but level B passes, so z_xy is kept') : null });
+const PS3 = (() => { const g = N.noisy('gauss', 0, 10), sp = N.noisy('sp', 0.25), am = N.amed(sp, 7), c = N.sizeCount(am.size, 7); let n = 0, k = 0; sp.d.forEach((v, i) => { if (v === BD.d[i]) { n++; if (am.out.d[i] === v) k++; } });
+  return { gn: dB(g), gb: dB(N.apply(g, 'arith', 5)), gl: dB(N.local(g, 5, 100)), sn: dB(sp), m3: dB(N.median(sp, 3)), m7: dB(N.median(sp, 7)), am: dB(am.out), c5: c[5] || 0, c7: c[7] || 0, kept: LS.u(100 * k / n, 1) }; })();
+const put3 = k => { if (k <= 2) { S3.mode = 'local'; rm3.set('p3-local'); S3.sig = 10; sg3.set(10); S3.varN = 100; sv3.set(100); S3.kL = 5; rk3.set('p3-k5'); S3.hand = 0; }
+  else { S3.mode = 'amed'; rm3.set('p3-amed'); S3.amount = 0.25; sa3.set(0.25); S3.Smax = k === 5 ? 7 : 5; rs3.set('p3-s' + S3.Smax); S3.view = k === 5 ? 'size' : 'out'; rv3.set('p3-' + S3.view); S3.hand = k === 3 ? 3 : k === 4 ? 5 : 0; }
+  calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { Object.assign(S3, { mode: 'amed', sig: 10, varN: 50, kL: 7, amount: 0.4, Smax: 5, view: 'size', hand: 0 }); rm3.set('p3-amed'); sg3.set(10); sv3.set(50); rk3.set('p3-k7'); sa3.set(0.4); rs3.set('p3-s5'); rv3.set('p3-size'); calc3(); } }, steps: [
+  { why: t('<b>(ก) adaptive local</b>: อัตราส่วน σ²η/σ²L บอกว่าความแปรปรวนในหน้าต่างเป็น noise กี่ส่วน ที่นี่ 100/400 = 0.25 แปลว่าส่วนใหญ่เป็นรายละเอียดจริง ตัวกรองจึงดึง g เข้าหาค่าเฉลี่ยแค่หนึ่งในสี่', '<b>(a) Adaptive local</b>: the ratio σ²η/σ²L says how much of the window\'s variance is noise. Here 100/400 = 0.25: most of it is real detail, so the filter pulls g only a quarter of the way to the mean'), tex: '\\hat f = g - \\frac{\\sigma_\\eta^2}{\\sigma_L^2}(g - m_L) = 120 - \\frac{100}{400}(120 - 100) = 115' },
+  { why: t(`<b>ที่เรียบ</b> σ²L ≈ σ²η อัตราส่วน → 1 ได้ค่าเฉลี่ยของหน้าต่าง (ลด noise เต็มที่) <b>ที่ขอบ</b> σ²L ≫ σ²η อัตราส่วน → 0 เก็บ g ไว้ (ขอบไม่เบลอ) บนแผงวงจร Gaussian σ 10, 5 × 5, σ²η = 100: ภาพที่มี noise ${PS3.gn} dB, box ${PS3.gb} dB (แย่ลงเพราะลบลายวงจร), adaptive local <b>${PS3.gl}</b> dB ดูเส้นแถว 60: box ทำให้ขอบลาด adaptive ยังชัน σ²η ประมาณได้จากบริเวณเรียบของภาพ (หน้า 9.1) ถ้าประมาณน้อยไป ตัวกรองแทบไม่ทำอะไร ถ้ามากไปจะเบลอเหมือน box`, `<b>In flat areas</b> σ²L ≈ σ²η, the ratio → 1 and the output is the window mean (full noise reduction). <b>At edges</b> σ²L ≫ σ²η, the ratio → 0 and g is kept (edges stay sharp). On the board with Gaussian σ 10, 5 × 5, σ²η = 100: noisy ${PS3.gn} dB, box ${PS3.gb} dB (worse: it erases the traces), adaptive local <b>${PS3.gl}</b> dB. See row 60: the box makes the edges slope, the adaptive filter keeps them steep. σ²η is estimated from a flat patch (page 9.1): too small and the filter does almost nothing, too large and it blurs like the box`), tex: '\\sigma_L^2 \\approx \\sigma_\\eta^2 \\Rightarrow \\hat f \\approx m_L, \\qquad \\sigma_L^2 \\gg \\sigma_\\eta^2 \\Rightarrow \\hat f \\approx g' },
+  { why: t('<b>(ข) ขั้น A ที่ 3 × 3</b>: หน้าต่างด้านในมี pepper 6 จุดจาก 9 เรียงแล้ว 0 0 0 0 0 0 125 255 255 ตัวกลาง (ตัวที่ 5) เป็น 0 ซึ่งเท่ากับ z<sub>min</sub>: median เองเป็น noise (median ธรรมดาจะตอบ 0) ขั้น A ไม่ผ่าน จึงขยายหน้าต่าง', '<b>(b) Level A at 3 × 3</b>: the inner window has 6 pepper pixels out of 9; sorted, 0 0 0 0 0 0 125 255 255. The middle one (the 5th) is 0, equal to z<sub>min</sub>: the median itself is noise (a plain median would answer 0). Level A fails, so the window grows'), tex: 'z_{min} = 0 = z_{med} < z_{max} = 255 \\;\\Rightarrow\\; \\text{grow to } 5 \\times 5' },
+  { why: t('<b>ขั้น A ที่ 5 × 5</b>: 25 ค่ามี 0 แปดค่า 255 สามค่า z<sub>med</sub> (ตัวที่ 13) = 121 อยู่ระหว่าง 0 กับ 255 จริง ขั้น A ผ่าน <b>ขั้น B</b>: z<sub>xy</sub> = 125 ก็อยู่ระหว่าง 0 กับ 255 แปลว่าพิกเซลนี้ไม่ใช่ noise จึงตอบค่าเดิม 125 (median 5 × 5 ธรรมดาจะเปลี่ยนเป็น 121)', '<b>Level A at 5 × 5</b>: of 25 values eight are 0 and three 255; z<sub>med</sub> (the 13th) = 121 lies strictly between 0 and 255, so level A passes. <b>Level B</b>: z<sub>xy</sub> = 125 is also strictly between 0 and 255, so this pixel is not noise and keeps its own value, 125 (a plain 5 × 5 median would change it to 121)'), tex: '\\begin{aligned} &0 < z_{med} = 121 < 255 \\;(\\text{A passes}) \\\\ &0 < z_{xy} = 125 < 255 \\;\\Rightarrow\\; \\text{output } z_{xy} = 125 \\end{aligned}' },
+  { why: t(`<b>บนแผงวงจร</b> salt & pepper 0.25: ภาพที่มี noise ${PS3.sn} dB, median 3 × 3 ${PS3.m3} dB (ยังเหลือจุด), median 7 × 7 ${PS3.m7} dB (เบลอ), adaptive median S<sub>max</sub> 7 <b>${PS3.am}</b> dB แผนที่ขนาดหน้าต่าง: มีแค่ ${PS3.c5} พิกเซลที่ต้องใช้ 5 × 5 และ ${PS3.c7} พิกเซลที่ต้องใช้ 7 × 7 ส่วนที่เหลือตัดสินที่ 3 × 3 ข้อได้เปรียบส่วนใหญ่มาจากขั้น B: พิกเซลที่ noise ไม่ได้ทับ ${PS3.kept} % ออกมาเท่าเดิมพอดี ลองเพิ่ม noise เป็น 0.4–0.5 แล้วดูหน้าต่างที่ใหญ่ขึ้น`, `<b>On the board</b> with salt & pepper 0.25: noisy ${PS3.sn} dB, 3 × 3 median ${PS3.m3} dB (dots remain), 7 × 7 median ${PS3.m7} dB (blurred), adaptive median with S<sub>max</sub> 7 <b>${PS3.am}</b> dB. The window-size map: only ${PS3.c5} pixels needed 5 × 5 and ${PS3.c7} needed 7 × 7; the rest were decided at 3 × 3. Most of the gain comes from level B: ${PS3.kept} % of the pixels the noise missed come out exactly as they were. Raise the noise to 0.4–0.5 and watch the bigger windows appear`) }],
+  answer: t('(ก) ผลลัพธ์ <b>115</b> · (ข) ผลลัพธ์ <b>125</b> (เก็บค่าเดิม) ตัดสินที่หน้าต่าง <b>5 × 5</b>', '(a) output <b>115</b> · (b) output <b>125</b> (its own value), decided at the <b>5 × 5</b> window') });
+
+/* ================= the program, block by block ================= */
+const isBoard = im => im === BD;
+const noisyOf = (im, sig, am) => isBoard(im) ? N.noisy('mix', am, sig) : IP.noise.sp(IP.noise.gauss(im, sig, N.SEED.gauss), am, N.SEED.mixS);
+const ps = (a, b) => IP.psnr(a, b);
+const grid4 = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * w + x]; }); return o; };
+IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 4, blocks: [
+  { t: ['อ่านภาพและใส่ noise ผสม', 'Read the picture and add mixed noise'], params: [{ k: 'sig', label: ['Gaussian σ', 'Gaussian σ'], min: 0, max: 25, step: 1, v: 10 }, { k: 'am', label: ['ปริมาณ salt & pepper', 'salt & pepper amount'], min: 0, max: 0.3, step: 0.01, v: 0.1, fmt: v => v.toFixed(2) }],
+    code: P => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'M, N = img.shape', 'rng = np.random.default_rng(0)',
+      `noisy = np.uint8(np.clip(np.round(img + rng.normal(0, ⟦${P.sig}⟧, img.shape)), 0, 255))`, `hit = rng.random(img.shape) < ⟦${P.am.toFixed(2)}⟧          # ${t('พิกเซลที่ถูก salt หรือ pepper', 'pixels hit by salt or pepper')}`,
+      'noisy[hit] = np.where(rng.random(hit.sum()) < 0.5, 255, 0)', 'print(M, N, round(cv.PSNR(img, noisy), 2))'],
+    run: (p, P) => { const noisy = noisyOf(p.img, P.sig, P.am); return { img: noisy, clean: p.img, noisy }; },
+    out: s => [`${s.clean.h} ${s.clean.w} ${f2(ps(s.clean, s.noisy)).replace('−', '-')}`], nums: s => [{ k: ['PSNR เทียบภาพเดิม (dB)', 'PSNR against the original (dB)'], a: null, b: ps(s.clean, s.noisy), f: 2 }],
+    does: ['อ่านภาพเทา แล้วใส่ noise สองชนิดซ้อนกัน: Gaussian (บวกค่าสุ่มทุกพิกเซล) แล้วสุ่มพิกเซลส่วนหนึ่งให้เป็น 255 (salt) หรือ 0 (pepper) อย่างละครึ่ง', 'Reads the picture in gray and adds two noises on top of each other: Gaussian (a random value added to every pixel), then a share of the pixels set to 255 (salt) or 0 (pepper), half each'],
+    change: (s) => [`ภาพมีทั้งเม็ดละเอียดทั่วภาพ (Gaussian) และจุดขาวจุดดำ (salt & pepper) PSNR เหลือ ${f2(ps(s.clean, s.noisy))} dB ค่าต่ำสุดและสูงสุดกลายเป็น 0 และ 255`, `The picture now has fine grain everywhere (Gaussian) and white and black dots (salt & pepper); the PSNR is down to ${f2(ps(s.clean, s.noisy))} dB, and the minimum and maximum have become 0 and 255`],
+    use: ['ภาพจากกล้องจริงมักมี noise หลายแบบปนกัน: noise ของเซนเซอร์ (Gaussian) กับพิกเซลเสียหรือบิตผิดในการส่งข้อมูล (impulse) จึงต้องเลือกตัวกรองให้เหมาะกับทั้งสองแบบ', 'Real camera pictures often carry several noises at once: sensor noise (Gaussian) and dead pixels or bit errors in transmission (impulses), so the filter must suit both'] },
+  { t: ['สร้างหน้าต่าง k × k ทุกพิกเซล', 'Make a k × k window at every pixel'], params: [{ k: 'k', label: ['ขนาดหน้าต่าง k', 'window size k'], choices: [[3, '3 × 3', '3 × 3'], [5, '5 × 5', '5 × 5'], [7, '7 × 7', '7 × 7']], v: 5 }],
+    code: P => [`k = ⟦${P.k}⟧`, `pad = np.pad(noisy.astype(np.float64), k // 2, mode='reflect')     # BORDER_REFLECT_101`, 'w = np.lib.stride_tricks.sliding_window_view(pad, (k, k))', 'print(w.shape)'],
+    run: (p, P) => ({ ...p, k: P.k }), plain: true, out: s => [`(${s.clean.h}, ${s.clean.w}, ${s.k}, ${s.k})`],
+    does: ['<code>np.pad</code> เติมขอบ k // 2 พิกเซลแบบสะท้อน แล้ว <code>sliding_window_view</code> ให้มุมมองขนาด (M, N, k, k): w[x, y] คือหน้าต่าง k × k รอบพิกเซล (x, y) โดยไม่คัดลอกข้อมูล ตัวกรองทุกตัวในหน้านี้เป็นสูตรบนแกน (2, 3) ของ w', '<code>np.pad</code> adds a mirrored border of k // 2 pixels, and <code>sliding_window_view</code> gives a view of shape (M, N, k, k): w[x, y] is the k × k window around pixel (x, y), with no data copied. Every filter on this page is a formula over axes (2, 3) of w'],
+    change: () => ['ภาพยังไม่เปลี่ยน บล็อกนี้แค่เตรียมหน้าต่างให้บล็อกถัดไป', 'The picture does not change: this block only prepares the windows for the next ones'],
+    use: ['วิธีนี้เขียนตัวกรองที่ OpenCV ไม่มีให้ (เรขาคณิต contraharmonic alpha-trimmed) ได้ในบรรทัดเดียว แต่ใช้หน่วยความจำมากเมื่อสั่งคำนวณ (M · N · k² ค่า) ภาพใหญ่ให้ทำทีละแถบ', 'This writes filters OpenCV does not have (geometric, contraharmonic, alpha-trimmed) in one line, but computing on it uses a lot of memory (M · N · k² values): process large pictures in strips'] },
+  { t: ['ค่าเฉลี่ยสี่แบบ', 'Four means'], params: [{ k: 'show', label: ['ภาพที่แสดง', 'picture shown'], choices: [['arith', 'เลขคณิต', 'arithmetic'], ['geo', 'เรขาคณิต', 'geometric'], ['harm', 'ฮาร์มอนิก', 'harmonic'], ['contra', 'contraharmonic', 'contraharmonic']], v: 'arith' }, { k: 'Q', label: ['Q (contraharmonic)', 'Q (contraharmonic)'], min: -3, max: 3, step: 0.5, v: 1.5, fmt: v => LS.u(v, 1) }],
+    code: P => ["with np.errstate(divide='ignore', invalid='ignore'):", '    arith = w.mean(axis=(2, 3))', '    geo = np.exp(np.log(w).mean(axis=(2, 3)))               # ' + t('มี 0 ตัวเดียวได้ 0', 'one 0 gives 0'), '    harm = k * k / (1 / w).sum(axis=(2, 3))',
+      `    Q = ⟦${LS.d(P.Q, 1)}⟧`, '    contra = np.nan_to_num((w**(Q + 1)).sum(axis=(2, 3)) / (w**Q).sum(axis=(2, 3)))', 'u8 = lambda x: np.uint8(np.clip(np.round(x), 0, 255))', 'print([round(cv.PSNR(img, u8(x)), 2) for x in (arith, geo, harm, contra)])'],
+    run: (p, P) => { const m = {}; MEANS.forEach(f => { m[f] = N.apply(p.noisy, f, p.k, f === 'contra' ? { Q: P.Q } : {}); }); return { ...p, img: p.noisy, means: m, which: P.show }; }, show: s => s.means[s.which],
+    out: s => ['[' + MEANS.map(f => f2(ps(s.clean, s.means[f])).replace('−', '-')).join(', ') + ']'],
+    nums: s => [{ k: ['PSNR เทียบภาพเดิม (dB)', 'PSNR against the original (dB)'], a: ps(s.clean, s.noisy), b: ps(s.clean, s.means[s.which]), f: 2 }],
+    does: ['คำนวณค่าเฉลี่ยสี่แบบจากหน้าต่างทุกพิกเซลพร้อมกัน <code>np.errstate</code> ปิดคำเตือนเมื่อ log(0) หรือ 0 ยกกำลังติดลบ และ <code>np.nan_to_num</code> เปลี่ยน nan (0/0) เป็น 0', 'Computes the four means from every pixel\'s window at once; <code>np.errstate</code> silences the warnings for log(0) and 0 to a negative power, and <code>np.nan_to_num</code> turns nan (0/0) into 0'],
+    change: (s) => [{ arith: 'ค่าเฉลี่ยเลขคณิตลด Gaussian noise ได้ แต่ salt และ pepper กลายเป็นจุดเทาขนาด k × k', geo: 'ค่าเฉลี่ยเรขาคณิตเปลี่ยนทุกหน้าต่างที่มี pepper เป็นสี่เหลี่ยมดำ เพราะผลคูณเป็น 0', harm: 'ค่าเฉลี่ยฮาร์มอนิกก็เช่นกัน: pepper ทำให้ทั้งหน้าต่างดำ แต่จุด salt หายไป', contra: 'contraharmonic เลือกได้แค่ทางเดียว: Q บวกลบ pepper แต่ salt ใหญ่ขึ้น Q ลบลบ salt แต่ pepper ใหญ่ขึ้น noise ผสมจึงต้องใช้ตัวกรองแบบเรียงลำดับ' }[s.which], { arith: 'The arithmetic mean reduces the Gaussian noise, but salt and pepper become k × k gray squares', geo: 'The geometric mean turns every window with a pepper pixel into a black square, since the product is 0', harm: 'The harmonic mean likewise: pepper blackens whole windows, though the salt dots disappear', contra: 'The contraharmonic mean can only go one way: a positive Q removes pepper but grows the salt, a negative Q removes salt but grows the pepper. Mixed noise needs an order-statistic filter' }[s.which]],
+    use: ['ค่าเฉลี่ยเหล่านี้เหมาะเมื่อรู้ว่า noise มีแบบเดียว: Gaussian ใช้เลขคณิตหรือเรขาคณิต, salt อย่างเดียวใช้ฮาร์มอนิกหรือ contraharmonic Q ลบ, pepper อย่างเดียวใช้ contraharmonic Q บวก', 'These means suit a single kind of noise: Gaussian, the arithmetic or geometric mean; salt only, the harmonic mean or a contraharmonic with negative Q; pepper only, a contraharmonic with positive Q'] },
+  { t: ['median และ alpha-trimmed', 'Median and alpha-trimmed'], params: [{ k: 'd', label: ['d (จำนวนที่ตัดทิ้งรวม)', 'd (values dropped in all)'], min: 0, max: 24, step: 2, v: 6 }],
+    code: P => ['med = np.median(w, axis=(2, 3))', `d = ⟦${P.d}⟧`, 's = np.sort(w.reshape(M, N, -1), axis=2)', 'alpha = s[:, :, d // 2 : k * k - d // 2].mean(axis=2)       # ' + t('ตัดข้างละ d // 2', 'drop d // 2 at each end'), 'print(round(cv.PSNR(img, u8(med)), 2), round(cv.PSNR(img, u8(alpha)), 2))'],
+    run: (p, P) => { const d = Math.min(P.d, p.k * p.k - 1 - ((p.k * p.k - 1) % 2)); return { ...p, img: p.noisy, med: N.apply(p.noisy, 'median', p.k), alpha: N.apply(p.noisy, 'alpha', p.k, { d }), d }; }, show: s => s.alpha,
+    out: s => [`${f2(ps(s.clean, s.med)).replace('−', '-')} ${f2(ps(s.clean, s.alpha)).replace('−', '-')}`],
+    nums: s => [{ k: ['PSNR median (dB)', 'PSNR median (dB)'], a: ps(s.clean, s.noisy), b: ps(s.clean, s.med), f: 2 }, { k: [`PSNR alpha-trimmed d ${s.d} (dB)`, `PSNR alpha-trimmed d ${s.d} (dB)`], a: ps(s.clean, s.noisy), b: ps(s.clean, s.alpha), f: 2 }],
+    does: ['<code>np.median</code> หาค่ากลางของทุกหน้าต่าง ส่วน alpha-trimmed เรียงค่าในหน้าต่าง (<code>np.sort</code> บนแกนที่ 3) ตัด d // 2 ค่าแรกและท้ายทิ้ง แล้วเฉลี่ยที่เหลือ', '<code>np.median</code> takes every window\'s middle value; alpha-trimmed sorts each window (<code>np.sort</code> along the third axis), drops the first and last d // 2 values and averages the rest'],
+    change: (s) => [`ภาพที่แสดงคือ alpha-trimmed d ${s.d}: จุดขาวจุดดำหายเกือบหมด และเม็ด Gaussian เรียบลงกว่า median เพราะค่าที่เหลือถูกเฉลี่ย`, `Shown: alpha-trimmed with d ${s.d}. The white and black dots are almost all gone, and the Gaussian grain is smoother than after the median, because the values that are left get averaged`],
+    use: ['noise ผสมเลือก d ให้มากกว่าจำนวน impulse ในหน้าต่างเล็กน้อย (ราว 2 × ปริมาณ × k²) ถ้ามีแต่ salt & pepper ใช้ median หรือ adaptive median (บล็อก 5) ได้เลย', 'For mixed noise, choose d a little above the number of impulses in a window (about 2 × amount × k²). With salt & pepper only, use the median or the adaptive median (block 5)'] },
+  { t: ['adaptive median', 'Adaptive median'], params: [{ k: 'smax', label: ['S_max', 'S_max'], choices: [[5, '5', '5'], [7, '7', '7'], [9, '9', '9']], v: 7 }],
+    code: P => ['def adaptive_median(img, smax):', '    out = img.copy(); done = np.zeros(img.shape, bool)', '    for s in range(3, smax + 1, 2):', "        ws = np.lib.stride_tricks.sliding_window_view(np.pad(img, s // 2, mode='reflect'), (s, s))",
+      '        lo, hi, me = ws.min(axis=(2, 3)), ws.max(axis=(2, 3)), np.median(ws, axis=(2, 3))', '        A = (lo < me) & (me < hi) & ~done               # ' + t('ขั้น A ผ่านที่ขนาดนี้', 'level A passes at this size'), '        B = (lo < img) & (img < hi)                     # ' + t('ขั้น B', 'level B'),
+      '        out[A] = np.where(B, img, me)[A]; done |= A', '    out[~done] = me[~done]                              # ' + t('เกิน S_max: ตอบ z_med', 'past S_max: z_med'), '    return out', '', `am = adaptive_median(noisy, ⟦${P.smax}⟧)`, 'print(round(cv.PSNR(img, am), 2))'],
+    run: (p, P) => { const r = N.amed(p.noisy, P.smax); return { ...p, img: r.out, am: r.out, size: r.size, smax: P.smax }; },
+    out: s => [f2(ps(s.clean, s.am)).replace('−', '-')], nums: s => { const c = N.sizeCount(s.size, s.smax), n = s.size.length; return [{ k: ['PSNR (dB)', 'PSNR (dB)'], a: ps(s.clean, s.noisy), b: ps(s.clean, s.am), f: 2 }, { k: ['ตัดสินที่ 3 × 3 (%)', 'decided at 3 × 3 (%)'], a: null, b: 100 * (c[3] || 0) / n, f: 2 }]; },
+    does: ['ทำขั้น A และ B ของ Gonzalez กับหน้าต่างทุกขนาดจาก 3 ถึง S<sub>max</sub> พร้อมกันทั้งภาพ: <code>A</code> คือพิกเซลที่ขั้น A ผ่านเป็นครั้งแรกที่ขนาดนี้ <code>B</code> บอกว่าพิกเซลเองไม่ใช่ค่าปลาย ถ้าใช่เก็บ z<sub>xy</sub> ไม่ใช่ใช้ z<sub>med</sub> พิกเซลที่ไม่ผ่านขั้น A เลยได้ z<sub>med</sub> ของหน้าต่างใหญ่สุด', 'Runs Gonzalez\'s levels A and B with every window size from 3 to S<sub>max</sub>, on the whole picture at once: <code>A</code> marks the pixels whose level A passes for the first time at this size; <code>B</code> says the pixel itself is not an extreme, in which case z<sub>xy</sub> is kept, otherwise z<sub>med</sub> is used. Pixels that never pass level A get the z<sub>med</sub> of the biggest window'],
+    change: (s) => [`จุดขาวจุดดำหายเกือบหมด ลายวงจรคมกว่า median เพราะพิกเซลที่ไม่ใช่ noise ไม่ถูกแตะ แต่เม็ด Gaussian ยังอยู่ (adaptive median ไม่เฉลี่ย) PSNR ${f2(ps(s.clean, s.noisy))} → ${f2(ps(s.clean, s.am))} dB`, `The white and black dots are almost all gone and the traces are sharper than after a median, because pixels that are not noise are left alone; but the Gaussian grain stays (the adaptive median does not average). PSNR ${f2(ps(s.clean, s.noisy))} → ${f2(ps(s.clean, s.am))} dB`],
+    use: ['ตัวกรองหลักสำหรับ salt & pepper ที่หนาแน่น (เช่น ภาพจากสายสัญญาณที่มีบิตผิด หรือพิกเซลเสียของเซนเซอร์) เพิ่ม S<sub>max</sub> เมื่อ noise หนาแน่นมาก', 'The main filter for dense salt & pepper (pictures from a link with bit errors, a sensor\'s dead pixels); raise S<sub>max</sub> when the noise is very dense'] },
+  { t: ['adaptive local ลด Gaussian ที่เหลือ', 'Adaptive local on the Gaussian noise left'], params: [{ k: 'vn', label: ['σ²η ที่ประมาณไว้', 'estimated σ²η'], min: 0, max: 400, step: 10, v: 100 }, { k: 'kl', label: ['ขนาดหน้าต่าง', 'window size'], choices: [[5, '5 × 5', '5 × 5'], [7, '7 × 7', '7 × 7']], v: 5 }],
+    code: P => [`var_n, kl = ⟦${P.vn}⟧, ⟦${P.kl}⟧                     # σ²η = σ² ${t('ของ Gaussian (หน้า 9.1)', 'of the Gaussian part (page 9.1)')}`, "wa = np.lib.stride_tricks.sliding_window_view(np.pad(am.astype(np.float64), kl // 2, mode='reflect'), (kl, kl))",
+      'mL, vL = wa.mean(axis=(2, 3)), wa.var(axis=(2, 3))', 'ratio = np.minimum(1.0, var_n / np.maximum(vL, 1e-12))', 'loc = u8(am - ratio * (am - mL))', 'print(round(cv.PSNR(img, loc), 2))'],
+    run: (p, P) => { const loc = N.local(p.am, P.kl, P.vn); return { ...p, img: loc, loc }; },
+    out: s => [f2(ps(s.clean, s.loc)).replace('−', '-')], nums: s => [{ k: ['PSNR (dB)', 'PSNR (dB)'], a: ps(s.clean, s.am), b: ps(s.clean, s.loc), f: 2 }],
+    does: ['หาค่าเฉลี่ย m<sub>L</sub> และความแปรปรวน σ²<sub>L</sub> ของทุกหน้าต่าง แล้วดึงแต่ละพิกเซลเข้าหาค่าเฉลี่ยตามอัตราส่วน σ²η / σ²<sub>L</sub> (ไม่เกิน 1): ที่เรียบดึงเต็มที่ ที่ขอบแทบไม่ดึง', 'Finds the mean m<sub>L</sub> and variance σ²<sub>L</sub> of every window, then pulls each pixel towards the mean by the ratio σ²η / σ²<sub>L</sub> (at most 1): all the way in flat areas, hardly at all at edges'],
+    change: (s) => [`เม็ด Gaussian ในพื้นที่เรียบหายไป ขอบลายวงจรและตัวหนังสือยังคม PSNR ${f2(ps(s.clean, s.am))} → ${f2(ps(s.clean, s.loc))} dB: สองขั้นนี้ดีกว่าตัวกรองใดตัวเดียวในบล็อก 3–4`, `The Gaussian grain in the flat areas is gone while the edges of the traces and letters stay sharp: PSNR ${f2(ps(s.clean, s.am))} → ${f2(ps(s.clean, s.loc))} dB. The two stages beat every single filter of blocks 3–4`],
+    use: ['ต่อท้ายตัวกรองอื่นเมื่อต้องการลด noise โดยรักษาขอบ σ²η ต้องประมาณจากบริเวณเรียบของภาพจริง (หน้า 9.1) ไม่ใช่เดา', 'Put it after another filter when noise must go but edges must stay. Estimate σ²η from a flat patch of the real picture (page 9.1), do not guess it'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: P => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(noisy, 'noisy'), (u8(alpha), f'alpha-trimmed d = {d}'), (am, 'adaptive median'), (loc, '+ adaptive local')]):",
+      "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(f'{name}  {cv.PSNR(img, im):.2f} dB'); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid4([S[1].noisy, S[4].alpha, S[5].am, S[6].loc]) }), plain: true,
+    does: ['วางภาพที่มี noise, alpha-trimmed, adaptive median และ adaptive median ตามด้วย adaptive local เป็นตาราง 2 × 2 พร้อม PSNR ในหัวภาพ', 'Lays out the noisy picture, alpha-trimmed, the adaptive median, and the adaptive median followed by adaptive local, as a 2 × 2 grid with the PSNR in each title'],
+    change: () => ['ซ้ายบนคือภาพที่มี noise ขวาล่างคือผลสองขั้นที่ดีที่สุด เทียบกันจะเห็นว่าจุด impulse หายหมดและพื้นเรียบโดยขอบไม่เบลอ', 'Top left the noisy picture, bottom right the best two-stage result: the impulses are gone and the background is smooth without blurred edges'],
+    use: ['ใส่ <code>vmin=0, vmax=255</code> เสมอเมื่อเทียบภาพ uint8 หลายภาพ และพิมพ์ PSNR กำกับ เพราะตาอาจหลอกได้ว่าภาพที่เรียบกว่าคือภาพที่ถูกกว่า', 'Always pass <code>vmin=0, vmax=255</code> when comparing several uint8 pictures, and print the PSNR with them: the eye can be fooled into taking the smoother picture for the more correct one'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

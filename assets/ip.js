@@ -495,10 +495,165 @@ IP.freqFilter = (im, H, pad = true) => IP.applyH(IP.spectrum(im, pad), H);
 /* the share of the power (|F|²) inside radius D0 in percent (Gonzalez eq. 4-114), from a centred spectrum */
 IP.powerIn = (S, D0) => { const G = IP.Dgrid(S.P, S.Q); let a = 0, t = 0; for (let i = 0; i < G.f.length; i++) { const p = S.F.re[i] * S.F.re[i] + S.F.im[i] * S.F.im[i]; t += p; if (G.f[i] <= D0) a += p; } return 100 * a / t; };
 /* the frequency response of a small spatial kernel on a P × Q grid: the kernel turned half a turn (filter2D correlates) with its centre at (0, 0), wrapping round; DFT; fftshift.
-   Real for a symmetric kernel. Filtering with it equals cv.filter2D(img, -1, K, borderType=cv.BORDER_WRAP) without padding (circular) */
+   Real for a symmetric kernel. Filtering with it without padding is circular: cv.filter2D on the picture wrapped by cv.copyMakeBorder(…, cv.BORDER_WRAP), cropped back (filter2D itself does not accept BORDER_WRAP) */
 IP.kernelH = (K, P, Q) => { const kh = K.length, kw = K[0].length, Z = IP.fimg(Q, P);
   for (let j = 0; j < kh; j++) for (let i = 0; i < kw; i++) { const y = (((kh >> 1) - j) % P + P) % P, x = (((kw >> 1) - i) % Q + Q) % Q; Z.f[y * Q + x] += K[j][i]; }
   return IP.fftshift(IP.fft2(Z, P, Q)); };
+
+/* ---------- chapter 9: image restoration ----------
+   The degradation model g = h ⋆ f + η (Gonzalez 4e eqs. 5-1, 5-2). A blur is made here by circular convolution (the DFT product with no
+   padding, what np.fft gives), so that without noise a restoring filter can undo it exactly; noise is added as floats.
+   Spectra are centred like chapter 8 (fftshift), u down the rows, v across. */
+IP.psf = {
+  /* motion blur L pixels long (L odd; an even L becomes L + 1) at θ degrees from the x axis, counter-clockwise as seen on the screen:
+     h[c − round(k·sin θ), c + round(k·cos θ)] += 1 for k = −c … c, then h / h.sum() (np.round: ties to even) */
+  motion: (L, deg = 0) => { L = Math.max(1, Math.round(L)); if (L % 2 === 0) L++; const c = L >> 1, t = deg * (Math.PI / 180), s = Math.sin(t), co = Math.cos(t);
+    const K = Array.from({ length: L }, () => new Array(L).fill(0)); for (let k = -c; k <= c; k++) K[c - IP.rint(k * s)][c + IP.rint(k * co)] += 1;
+    return K.map(r => r.map(v => v / L)); },
+  /* out of focus: a disc of radius R, h = 1 where x² + y² ≤ R², then h / h.sum() */
+  disk: R => { R = Math.max(0, Math.round(R)); const n = 2 * R + 1, K = Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => (x - R) * (x - R) + (y - R) * (y - R) <= R * R ? 1 : 0));
+    const s = K.flat().reduce((a, b) => a + b, 0); return K.map(r => r.map(v => v / s)); } };
+/* psf2otf, centred: the kernel placed with its centre at (0, 0) and wrapped round (not flipped: a convolution), DFT, fftshift.
+   Python: H = np.zeros((P, Q)); H[:kh, :kw] = h; H = np.roll(H, (-(kh // 2), -(kw // 2)), axis=(0, 1)); np.fft.fftshift(np.fft.fft2(H)) */
+IP.otf = (K, P, Q) => { const kh = K.length, kw = K[0].length, Z = IP.fimg(Q, P);
+  for (let j = 0; j < kh; j++) for (let i = 0; i < kw; i++) { const y = ((j - (kh >> 1)) % P + P) % P, x = ((i - (kw >> 1)) % Q + Q) % Q; Z.f[y * Q + x] += K[j][i]; }
+  return IP.fftshift(IP.fft2(Z, P, Q)); };
+/* element-by-element complex arithmetic on pictures { w, h, re, im } */
+IP.cmul = (A, B) => { const o = IP.cimg(A.w, A.h); for (let i = 0; i < A.re.length; i++) { const ar = A.re[i], ai = A.im[i], br = B.re[i], bi = B.im[i]; o.re[i] = ar * br - ai * bi; o.im[i] = ar * bi + ai * br; } return o; };
+IP.cabs2 = Z => Float64Array.from(Z.re, (r, i) => r * r + Z.im[i] * Z.im[i]);
+/* the centred spectrum of a picture without padding (the circular model of this chapter) and a filtered picture back from it:
+   g = np.real(np.fft.ifft2(np.fft.ifftshift(W * F))) — W real (float picture) or complex */
+IP.specC = im => IP.fftshift(IP.fft2(im));
+IP.cfilter = (F, W) => { const G = W.re ? IP.cmul(F, W) : IP.cimg(F.w, F.h, Float64Array.from(F.re, (v, i) => v * W.f[i]), Float64Array.from(F.im, (v, i) => v * W.f[i])); return IP.creal(IP.ifft2(IP.ifftshift(G))); };
+/* g = h ⋆ f (circular), as floats; the same as cv.filter2D on the picture wrapped by cv.copyMakeBorder(…, cv.BORDER_WRAP) and cropped back
+   (cv.filter2D itself does not accept BORDER_WRAP); symmetric kernels need no flip */
+IP.blurC = (im, K) => IP.cfilter(IP.specC(im), IP.otf(K, im.h, im.w));
+/* float picture + Gaussian noise N(0, σ²), seeded (NumPy's default_rng gives other numbers with the same statistics) */
+IP.gaussF = (F, sigma, seed = 11) => { const rnd = IP.rng(seed), o = IP.fimg(F.w, F.h); const A = F.f || F.d; for (let i = 0; i < A.length; i++) o.f[i] = A[i] + (sigma ? sigma * IP.gauss(rnd) : 0); return o; };
+IP.degrade = (im, K, sigma = 0, seed = 11) => IP.gaussF(IP.blurC(im, K), sigma, seed);
+/* restoring filters W(u, v) to multiply G by (Gonzalez 4e 5.7–5.9), complex, centred like H:
+   inverse 1/H where |H| > eps (else 0), optionally limited by a Butterworth lowpass of radius D0 and order n (Gonzalez's example 5.11 uses n = 10);
+   Wiener conj(H) / (|H|² + K) (eq. 5-85); constrained least squares conj(H) / (|H|² + γ|P|²) with P the DFT of the Laplacian [[0, −1, 0], [−1, 4, −1], [0, −1, 0]] (eq. 5-89) */
+IP.Winv = (H, eps = 0, D0 = 0, n = 10) => { const o = IP.cimg(H.w, H.h), D = D0 > 0 ? IP.Dgrid(H.h, H.w).f : null, e2 = eps * eps;
+  for (let i = 0; i < H.re.length; i++) { const r = H.re[i], m = H.im[i], a = r * r + m * m; if (a <= e2 || a === 0) continue; const b = D ? 1 / (1 + Math.pow(D[i] / D0, 2 * n)) : 1; o.re[i] = b * r / a; o.im[i] = -b * m / a; } return o; };
+IP.Wwiener = (H, K) => { const o = IP.cimg(H.w, H.h); for (let i = 0; i < H.re.length; i++) { const r = H.re[i], m = H.im[i], a = r * r + m * m + K; if (a === 0) continue; o.re[i] = r / a; o.im[i] = -m / a; } return o; };
+IP.LAPP = [[0, -1, 0], [-1, 4, -1], [0, -1, 0]];
+IP.Wcls = (H, gamma) => { const L = IP.cabs2(IP.otf(IP.LAPP, H.h, H.w)), o = IP.cimg(H.w, H.h);
+  for (let i = 0; i < H.re.length; i++) { const r = H.re[i], m = H.im[i], a = r * r + m * m + gamma * L[i]; if (a === 0) continue; o.re[i] = r / a; o.im[i] = -m / a; } return o; };
+/* notch filters (Gonzalez 4e 4.10): a product of highpass filters moved to each notch centre (u_k, v_k) and to its mirror (−u_k, −v_k), both measured
+   from the centre of the P × Q spectrum; ideal 0 inside D0, Butterworth 1/(1 + (D0/D_k)^2n), Gaussian 1 − e^(−D_k²/2D0²). pass = true gives 1 − H (notch pass) */
+IP.Hnotch = (P, Q, pts, D0, type = 'butter', n = 4, pass = false) => { const G = IP.fimg(Q, P), cu = P >> 1, cv = Q >> 1;
+  for (let u = 0; u < P; u++) for (let v = 0; v < Q; v++) { let h = 1;
+    for (const [uk, vk] of pts) for (const s of [1, -1]) { const D = Math.hypot(u - cu - s * uk, v - cv - s * vk);
+      h *= type === 'ideal' ? (D <= D0 ? 0 : 1) : type === 'gauss' ? 1 - Math.exp(-D * D / (2 * D0 * D0)) : (D === 0 ? 0 : 1 / (1 + Math.pow(D0 / D, 2 * n))); }
+    G.f[u * Q + v] = pass ? 1 - h : h; } return G; };
+/* a sinusoidal interference pattern A·sin(2π(u0·x/M + v0·y/N) + φ), x the row, y the column (Gonzalez's notation): after fftshift its two spikes
+   sit at (⌊M/2⌋ ± u0, ⌊N/2⌋ ± v0), each of size A·M·N/2 */
+IP.sineF = (w, h, A, u0, v0, ph = 0) => { const o = IP.fimg(w, h); for (let x = 0; x < h; x++) for (let y = 0; y < w; y++) o.f[x * w + y] = A * Math.sin(2 * Math.PI * (u0 * x / h + v0 * y / w) + ph); return o; };
+/* noise-only restoration in the spatial domain (Gonzalez 4e 5.3) on k × k windows with the default border (reflect101, np.pad(img, r, mode='reflect')).
+   Python: w = np.lib.stride_tricks.sliding_window_view(np.pad(img.astype(np.float64), r, mode='reflect'), (k, k)); then a formula over axis=(2, 3).
+   Results are floats (round with IP.roundU8). Geometric and harmonic means give 0 where the window holds a 0; the contraharmonic mean
+   Σg^(Q+1) / Σg^Q is NaN (0 here, np.nan_to_num) where Q < 0 meets a 0. */
+IP.REST = {
+  arith: w => w.reduce((a, b) => a + b, 0) / w.length,
+  geo: w => Math.exp(w.reduce((a, b) => a + Math.log(b), 0) / w.length),
+  harm: w => w.length / w.reduce((a, b) => a + 1 / b, 0),
+  contra: (w, o) => { const Q = o.Q === undefined ? 1.5 : o.Q; let a = 0, b = 0; for (const v of w) { a += Math.pow(v, Q + 1); b += Math.pow(v, Q); } const r = a / b; return Number.isNaN(r) ? 0 : r; },
+  median: w => { const s = Float64Array.from(w).sort(); return s[s.length >> 1]; },
+  max: w => Math.max(...w), min: w => Math.min(...w),
+  mid: w => (Math.max(...w) + Math.min(...w)) / 2,
+  alpha: (w, o) => { const s = Float64Array.from(w).sort(), d = o.d || 0, h = d >> 1; let a = 0; for (let i = h; i < s.length - (d - h); i++) a += s[i]; return a / (s.length - d); } };
+IP.restore = (im, k, type, o = {}) => { const r = k >> 1, B = IP.BORDER.reflect101, W = im.w, H = im.h, out = IP.fimg(W, H), f = IP.REST[type], w = new Array(k * k);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let n = 0; for (let j = -r; j <= r; j++) { const yy = B(y + j, H); for (let i = -r; i <= r; i++) w[n++] = im.d[yy * W + B(x + i, W)]; } out.f[y * W + x] = f(w, o); }
+  return out; };
+/* the adaptive local noise-reduction filter (Gonzalez 4e eq. 5-32): f̂ = g − (σ²η / σ²L)(g − m_L), the ratio capped at 1;
+   Python: ratio = np.minimum(1.0, var_n / np.maximum(w.var(axis=(2, 3)), 1e-12)) */
+IP.adaptLocal = (im, k, varN) => { const r = k >> 1, B = IP.BORDER.reflect101, W = im.w, H = im.h, out = IP.fimg(W, H), n = k * k, w = new Float64Array(n);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let q = 0, m = 0; for (let j = -r; j <= r; j++) { const yy = B(y + j, H); for (let i = -r; i <= r; i++) { const v = im.d[yy * W + B(x + i, W)]; w[q++] = v; m += v; } }
+    m /= n; let s = 0; for (let i = 0; i < n; i++) s += (w[i] - m) * (w[i] - m); const vL = s / n, g = im.d[y * W + x], ratio = Math.min(1, varN / Math.max(vL, 1e-12)); out.f[y * W + x] = g - ratio * (g - m); }
+  return out; };
+/* the adaptive median filter (Gonzalez 4e 5.3): level A: if z_min < z_med < z_max go to level B, else grow the window (3, 5, … S_max) and repeat;
+   past S_max output z_med. Level B: if z_min < z_xy < z_max output z_xy, else z_med. Returns { out, size } (size: the window that decided, S_max + 2 if none) */
+IP.adaptMedian = (im, Smax = 7) => { const W = im.w, H = im.h, B = IP.BORDER.reflect101, out = IP.img(W, H), size = new Uint8Array(W * H), buf = new Float64Array(Smax * Smax);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const z = im.d[y * W + x]; let res = -1, med = 0;
+    for (let k = 3; k <= Smax; k += 2) { const r = k >> 1; let n = 0; for (let j = -r; j <= r; j++) { const yy = B(y + j, H); for (let i = -r; i <= r; i++) buf[n++] = im.d[yy * W + B(x + i, W)]; }
+      const s = buf.subarray(0, n).sort(), mn = s[0], mx = s[n - 1]; med = s[n >> 1];
+      if (mn < med && med < mx) { res = mn < z && z < mx ? z : med; size[y * W + x] = k; break; } }
+    if (res < 0) { res = med; size[y * W + x] = Smax + 2; } out.d[y * W + x] = res; }
+  return { out, size }; };
+/* cv.inpaint(src, mask, inpaintRadius, cv.INPAINT_TELEA | cv.INPAINT_NS) for an 8-bit gray picture, following OpenCV's photo/src/inpaint.cpp:
+   the damaged pixels (mask ≠ 0) are filled from the outside in, in the order of the fast marching method (distance T from the boundary, ties first in
+   first out), each from the known pixels within the radius. Telea weights them by direction · distance⁻³ · level (1 / (1 + |ΔT|)) and adds the
+   image gradient term; NS by distance and the alignment with the isophotes. float32 like OpenCV (Math.fround), so a value may still differ by 1.
+   Returns { out, order (filled pixels in fill order), T (distance of each filled pixel) } */
+IP.inpaint = (im, mask, radius = 3, method = 'telea') => {
+  const KNOWN = 0, BAND = 1, INSIDE = 2, CHANGE = 3, rows = im.h, cols = im.w, er = rows + 2, ec = cols + 2, R = Math.min(100, Math.max(1, IP.rint(radius)));
+  const out = IP.img(cols, rows, Uint8ClampedArray.from(im.d)), O = out.d, f = new Uint8Array(er * ec), t = new Float32Array(er * ec).fill(1e6), fr = Math.fround;
+  let any = false; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (mask.d[y * cols + x]) { f[(y + 1) * ec + x + 1] = INSIDE; any = true; }
+  const order = [], Tm = new Float32Array(rows * cols); if (!any) return { out, order, T: Tm };
+  const heap = () => { const h = []; let seq = 0; const lt = (a, b) => a.t < b.t || (a.t === b.t && a.s < b.s);
+    return { get size() { return h.length; },
+      push(tv, p) { const e = { t: tv, s: seq++, p }; let i = h.length; h.push(e); while (i > 0) { const q = (i - 1) >> 1; if (!lt(e, h[q])) break; h[i] = h[q]; i = q; } h[i] = e; },
+      pop() { const top = h[0], last = h.pop(), L = h.length; if (L) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= L) break; if (c + 1 < L && lt(h[c + 1], h[c])) c++; if (!lt(h[c], last)) break; h[i] = h[c]; i = c; } h[i] = last; } return top.p; } }; };
+  /* the band: pixels 4-adjacent to the mask, not in it, not on the padded border; T = 0, in raster order */
+  const band = new Uint8Array(er * ec), Hp = heap();
+  for (let y = 1; y < er - 1; y++) for (let x = 1; x < ec - 1; x++) { const p = y * ec + x; if (f[p] === INSIDE) continue; if (f[p - ec] === INSIDE || f[p + ec] === INSIDE || f[p - 1] === INSIDE || f[p + 1] === INSIDE) band[p] = 1; }
+  for (let p = 0; p < er * ec; p++) if (band[p]) { Hp.push(0, p); t[p] = 0; }
+  const sol = (a1, k1, a2, k2) => { if (k1 && k2) { const m = Math.min(a1, a2), d = a1 - a2; return Math.abs(d) >= 1 ? 1 + m : (a1 + a2 + Math.sqrt(2 - d * d)) * 0.5; } if (k1) return 1 + a1; if (k2) return 1 + a2; return 1 + Math.min(a1, a2); };
+  const solve4 = (p, F) => { const u = p - ec, d = p + ec, l = p - 1, r = p + 1, K = q => F[q] !== INSIDE;
+    return fr(Math.min(sol(t[u], K(u), t[l], K(l)), sol(t[d], K(d), t[l], K(l)), sol(t[u], K(u), t[r], K(r)), sol(t[d], K(d), t[r], K(r)))); };
+  const nbr = p => [p - ec, p - 1, p + ec, p + 1];
+  if (method === 'telea') {
+    /* first pass: the distance outside the mask, within R (Chebyshev) of it, made negative */
+    const A = new Uint8Array(er * ec), B2 = new Uint8Array(er * ec), ring = new Uint8Array(er * ec);
+    for (let y = 0; y < er; y++) for (let x = 0; x < ec; x++) { let m = 0; for (let i = Math.max(0, x - R); i <= Math.min(ec - 1, x + R) && !m; i++) if (f[y * ec + i] === INSIDE) m = 1; A[y * ec + x] = m; }
+    for (let y = 0; y < er; y++) for (let x = 0; x < ec; x++) { let m = 0; for (let j = Math.max(0, y - R); j <= Math.min(er - 1, y + R) && !m; j++) if (A[j * ec + x]) m = 1; B2[y * ec + x] = m; }
+    for (let y = 1; y < er - 1; y++) for (let x = 1; x < ec - 1; x++) { const p = y * ec + x; if (B2[p] && f[p] !== INSIDE && !band[p]) ring[p] = INSIDE; }
+    const Oq = heap(); for (let p = 0; p < er * ec; p++) if (band[p]) Oq.push(0, p);
+    while (Oq.size) { const p = Oq.pop(); ring[p] = CHANGE;
+      for (const q of nbr(p)) { const i = (q / ec) | 0, j = q % ec; if (i <= 0 || j <= 0 || i > er || j > ec) continue;
+        if (ring[q] === INSIDE) { t[q] = solve4(q, ring); ring[q] = BAND; Oq.push(t[q], q); } } }
+    for (let p = 0; p < er * ec; p++) if (ring[p] === CHANGE) t[p] = -t[p];
+  }
+  const thr = fr(0.01), small = fr(1e-6), hw = [], dst = new Float32Array((2 * R + 1) * (2 * R + 1)), D = 2 * R + 1;
+  for (let dk = -R; dk <= R; dk++) { let h = 0; while ((h + 1) * (h + 1) + dk * dk <= R * R) h++; hw.push(h);
+    for (let dl = -R; dl <= R; dl++) { const L = dk * dk + dl * dl; dst[(dk + R) * D + dl + R] = method === 'telea' ? (L ? fr(1 / fr(L * fr(Math.sqrt(L)))) : 0) : fr(1 / (L * L + 1)); } }
+  const Ov = (r, c) => O[r * cols + c];
+  while (Hp.size) { const p0 = Hp.pop(); f[p0] = KNOWN;
+    for (const q of nbr(p0)) { const i = (q / ec) | 0, j = q % ec; if (i <= 0 || j <= 0 || i > er - 1 || j > ec - 1 || f[q] !== INSIDE) continue;
+      const T = solve4(q, f); t[q] = T; let v;
+      const kb = Math.max(i - R, 1), ke = Math.min(i + R, er - 2);
+      if (method === 'telea') {
+        let gx = 0, gy = 0;
+        if (f[q + 1] !== INSIDE) gx = f[q - 1] !== INSIDE ? fr(fr(t[q + 1] - t[q - 1]) * 0.5) : fr(t[q + 1] - t[q]); else if (f[q - 1] !== INSIDE) gx = fr(t[q] - t[q - 1]);
+        if (f[q + ec] !== INSIDE) gy = f[q - ec] !== INSIDE ? fr(fr(t[q + ec] - t[q - ec]) * 0.5) : fr(t[q + ec] - t[q]); else if (f[q - ec] !== INSIDE) gy = fr(t[q] - t[q - ec]);
+        let Ia = 0, Jx = 0, Jy = 0, s = fr(1e-20);
+        for (let k = kb; k <= ke; k++) { const km = k - 1 + (k === 1 ? 1 : 0), kp = k - 1 - (k === er - 2 ? 1 : 0), h = hw[k - i + R], lb = Math.max(j - h, 1), le = Math.min(j + h, ec - 2); if (lb > le) continue;
+          const ry = i - k, ryg = fr(ry * gy);
+          for (let l = lb; l <= le; l++) { const p2 = k * ec + l; if (f[p2] === INSIDE) continue;
+            const lev = fr(1 / (1 + Math.abs(t[p2] - T))); let dir = fr(fr((j - l) * gx) + ryg); if (Math.abs(dir) <= thr) dir = small;
+            const w = fr(Math.abs(fr(fr(dst[(k - i + R) * D + l - j + R] * lev) * dir)));
+            const lm = l - 1 + (l === 1 ? 1 : 0), lp = l - 1 - (l === ec - 2 ? 1 : 0); let ix = 0, iy = 0;
+            if (f[p2 + 1] !== INSIDE) ix = f[p2 - 1] !== INSIDE ? 2 * (Ov(km, lp + 1) - Ov(km, lm - 1)) : Ov(km, lp + 1) - Ov(km, lm); else if (f[p2 - 1] !== INSIDE) ix = Ov(km, lp) - Ov(km, lm - 1);
+            if (f[p2 + ec] !== INSIDE) iy = f[p2 - ec] !== INSIDE ? 2 * (Ov(kp + 1, lm) - Ov(km - 1, lm)) : Ov(kp + 1, lm) - Ov(km, lm); else if (f[p2 - ec] !== INSIDE) iy = Ov(kp, lm) - Ov(km - 1, lm);
+            Ia = fr(Ia + fr(w * Ov(k - 1, l - 1))); Jx = fr(Jx - fr(w * fr(ix * (j - l)))); Jy = fr(Jy - fr(w * fr(iy * ry))); s = fr(s + w); } }
+        const sat = fr(fr(Ia / s) + fr(fr(Jx + Jy) / fr(fr(Math.sqrt(fr(fr(Jx * Jx) + fr(Jy * Jy)))) + fr(1e-20))));
+        v = IP.rint(sat + 0.5);
+      } else {
+        let Ia = 0, s = fr(1e-20);
+        for (let k = kb; k <= ke; k++) { const km = k - 1 + (k === 1 ? 1 : 0), kp = k - 1 - (k === er - 2 ? 1 : 0), h = hw[k - i + R], lb = Math.max(j - h, 1), le = Math.min(j + h, ec - 2); if (lb > le) continue;
+          const ry = i - k;
+          for (let l = lb; l <= le; l++) { const p2 = k * ec + l; if (f[p2] === INSIDE) continue;
+            const lm = l - 1 + (l === 1 ? 1 : 0), lp = l - 1 - (l === ec - 2 ? 1 : 0); let gx = 0, gy = 0;
+            if (f[p2 + ec] !== INSIDE) gx = f[p2 - ec] !== INSIDE ? Math.abs(Ov(kp + 1, lm) - Ov(kp, lm)) + Math.abs(Ov(kp, lm) - Ov(km - 1, lm)) : 2 * Math.abs(Ov(kp + 1, lm) - Ov(kp, lm)); else if (f[p2 - ec] !== INSIDE) gx = 2 * Math.abs(Ov(kp, lm) - Ov(km - 1, lm));
+            if (f[p2 + 1] !== INSIDE) gy = f[p2 - 1] !== INSIDE ? Math.abs(Ov(km, lp + 1) - Ov(km, lm)) + Math.abs(Ov(km, lm) - Ov(km, lm - 1)) : 2 * Math.abs(Ov(km, lp + 1) - Ov(km, lm)); else if (f[p2 - 1] !== INSIDE) gy = 2 * Math.abs(Ov(km, lm) - Ov(km, lm - 1));
+            gx = -gx; const rx = j - l; let dir = fr(fr(rx * gx) + fr(ry * gy));
+            if (Math.abs(dir) <= thr) dir = small; else dir = fr(Math.abs(dir) / fr(Math.sqrt(fr(fr(rx * rx + ry * ry) * fr(gx * gx + gy * gy)))));
+            const w = fr(dst[(k - i + R) * D + l - j + R] * dir); Ia = fr(Ia + fr(w * Ov(k - 1, l - 1))); s = fr(s + w); } }
+        v = IP.rint(Ia / s);
+      }
+      const o = (i - 1) * cols + j - 1; O[o] = Math.max(0, Math.min(255, v)); order.push(o); Tm[o] = T; f[q] = BAND; Hp.push(T, q); } }
+  return { out, order, T: Tm }; };
 
 /* ---------- binary/gray morphology with a k × k square (cv.erode / cv.dilate with the default border: outside counts as "no effect") ---------- */
 IP.erode = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let m = 255;

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="9.3 — Periodic noise and notch filters">9.3 — สัญญาณรบกวนเป็นคาบและ notch filter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=15">
+<script src="assets/stops.js?v=15"></script><script src="assets/shell.js?v=15"></script>
+<script src="assets/ip.js?v=15"></script><script src="assets/lesson.js?v=15"></script><script src="assets/ip3d.js?v=15"></script><script src="assets/ipw.js?v=15"></script><script src="assets/ch9_3.js?v=15"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">สัญญาณรบกวนเป็นคาบและ notch filter <span class="en">Periodic noise and notch filters</span></h1>
+<h1 data-l="en">Periodic noise and notch filters <span class="en">Two bright dots, two small holes</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 200" role="img" aria-label="three panels: the circuit board with vertical stripes every 8 columns, its spectrum with the centre dot and two bright spikes at columns 120 and 200 of row 110 circled by notch filters, and the board after the notch filter with the stripes gone">
+      <g id="fig93"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">
+        <text x="72" y="26">g = f + η</text><text x="220" y="26">|G(u, v)|</text><text x="368" y="26">f̂ = IDFT(H · G)</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" fill="var(--muted)" text-anchor="middle">
+        <text x="72" y="136" data-l="th">ลายตั้งทุก 8 คอลัมน์</text><text x="72" y="136" data-l="en">stripes every 8 columns</text>
+        <text x="368" y="155" data-l="th">notch reject, D₀ = 5</text><text x="368" y="155" data-l="en">notch reject, D₀ = 5</text>
+        <text x="72" y="155" data-l="th">PSNR 25.16 dB</text><text x="72" y="155" data-l="en">PSNR 25.16 dB</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--muted)" text-anchor="middle">
+        <text x="220" y="136">(110, 120) · (110, 200)</text><text x="220" y="155">A·MN/2 = 704,000</text><text x="368" y="136">PSNR 43.01 dB</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-weight="600" fill="var(--ink)">
+        <text x="32" y="186" data-l="th">จุดสว่างคู่ของลายรบกวน</text><text x="32" y="186" data-l="en">the spike pair of the stripes</text>
+        <text x="252" y="186" data-l="th">notch reject (Butterworth)</text><text x="252" y="186" data-l="en">notch reject (Butterworth)</text></g>
+    </svg>
+    <figcaption data-l="th">ลายไซน์ที่ทับภาพแผงวงจรอยู่ห่างกันทุก 8 คอลัมน์ บน spectrum ลายนี้เป็นเพียงจุดสว่างสองจุดที่แถว 110 คอลัมน์ 120 และ 200 (สองข้างของจุดศูนย์กลาง) notch reject เจาะรูเล็ก ๆ ตรงสองจุดนั้น แล้วแปลงกลับ ลายก็หายไปทั้งภาพ PSNR (peak signal-to-noise ratio) เพิ่มจาก 25.16 เป็น 43.01 dB</figcaption>
+    <figcaption data-l="en">The sine over the circuit board repeats every 8 columns. On the spectrum it is only two bright spikes, on row 110 at columns 120 and 200 (either side of the centre). A notch reject filter punches a small hole at each, and back in the picture the stripes are gone everywhere: the PSNR (peak signal-to-noise ratio) rises from 25.16 to 43.01 dB.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">สัญญาณรบกวนบางชนิดไม่ได้สุ่ม แต่<b>ซ้ำเป็นคาบ</b>: ไฟฟ้า 50 Hz ที่รั่วเข้าสายสัญญาณกล้องแบบอนาล็อก สายพานที่สั่นด้วยความถี่คงที่ ลายมัวเร (moiré) เมื่อถ่ายภาพจอ หรือเส้นสแกนของกล้องแบบสแกนทีละเส้น ในภาพลายนี้กระจายอยู่ทุกพิกเซล ตัวกรองในบทที่ 6 ลบไม่ได้โดยไม่ทำให้ภาพเบลอ แต่ใน spectrum (บทที่ 8) ลายไซน์หนึ่งชุดรวมอยู่ที่จุดสว่างเพียง<b>สองจุด</b></p>
+    <p class="sub" data-l="th">ข้อ 1 หาตำแหน่งและขนาดของจุดสว่างจากสูตรของลาย ข้อ 2 คลิกวาง notch reject บน spectrum ให้ลายหายโดยภาพไม่เสีย ข้อ 3 ใช้ notch pass ดึงลายรบกวนออกมาดู และจัดการเส้นสแกนที่ไม่ใช่ไซน์ ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง หน้านี้ไม่ pad ภาพ (แบบจำลองของบทที่ 9) ลายที่ซ้ำครบรอบพอดีในภาพจึงตกลงบนความถี่เดียว</p>
+    <p class="sub" data-l="en">Some noise is not random but <b>periodic</b>: 50 Hz mains leaking into an analogue camera cable, a conveyor vibrating at a fixed rate, moiré when you photograph a screen, or the scan lines of a line-scan camera. In the picture the pattern covers every pixel, and the filters of chapter 6 cannot remove it without blurring. On the spectrum (chapter 8), though, one sine sits in just <b>two bright spikes</b>.</p>
+    <p class="sub" data-l="en">Problem 1 finds where the spikes are and how big they are from the formula of the pattern. Problem 2 places notch reject filters on the spectrum with a click, so the stripes go and the picture stays. Problem 3 pulls the interference out with a notch pass filter, and deals with scan lines that are not a sine. The whole Python + OpenCV program, block by block, is at the end. This page does not pad (the model of chapter 9), so a pattern that repeats a whole number of times across the picture falls on a single frequency.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>ลายไซน์</b> \(\eta(x, y) = A \sin\!\big(2\pi(u_0 x/M + v_0 y/N)\big)\) (Gonzalez 4e หัวข้อ 5.4) มี DFT เป็นจุดสองจุด (impulse) ที่ \((M/2 \pm u_0,\ N/2 \pm v_0)\) หลัง fftshift แต่ละจุดมีขนาด \(A\,MN/2\) เพราะ \(\sin\theta = (e^{j\theta} - e^{-j\theta})/2j\)</li>
+  <li><b>notch reject</b> (หัวข้อ 4.10): ผลคูณของตัวกรองความถี่สูงที่ย้ายจุดศูนย์กลางไปอยู่ที่จุดสว่างแต่ละจุดและจุดสะท้อนของมัน \(H_{NR} = \prod_k H_k(u, v)\,H_{-k}(u, v)\) แบบ Butterworth \(H_k = 1/[1 + (D_0/D_k)^{2n}]\) โดย \(D_k\) คือระยะถึง \((M/2 + u_k,\ N/2 + v_k)\) มีแบบ ideal และ Gaussian ด้วย</li>
+  <li><b>notch pass</b> \(H_{NP} = 1 - H_{NR}\) เก็บไว้แต่จุดสว่าง: \(\hat\eta = \mathcal{F}^{-1}\{H_{NP}\,G\}\) คือลายรบกวนเอง แล้ว \(\hat f = g - \hat\eta\) (หัวข้อ 5.4)</li>
+  <li><b>พัลส์ไม่ใช่ไซน์</b>: เส้นสว่างทุก 4 แถวมีฮาร์มอนิกที่ \(u = 55, 110, \ldots\) (ทุกพหุคูณของ \(M/4\)) เรียงบนแกน แถบ (strip) ตามแกนที่เว้นจุดศูนย์กลางไว้ลบได้ทุกตัวโดยไม่ต้องหาตำแหน่ง แต่กินรายละเอียดของภาพบนแกนนั้นไปด้วย</li>
+  <li>notch ต้อง<b>กว้างพอปิดจุด</b> แต่ไม่กว้างจนกินภาพ: Gaussian ไม่เคยถึง 1 พอดี ถ้ากว้างเกินจะกดค่า DC ทำให้ภาพมืดลงทั้งภาพ</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>A sine</b> \(\eta(x, y) = A \sin\!\big(2\pi(u_0 x/M + v_0 y/N)\big)\) (Gonzalez 4e section 5.4) has a DFT of two impulses at \((M/2 \pm u_0,\ N/2 \pm v_0)\) after fftshift, each of size \(A\,MN/2\), because \(\sin\theta = (e^{j\theta} - e^{-j\theta})/2j\).</li>
+  <li><b>Notch reject</b> (section 4.10): a product of highpass filters whose centres are moved to each spike and to its mirror, \(H_{NR} = \prod_k H_k(u, v)\,H_{-k}(u, v)\). Butterworth: \(H_k = 1/[1 + (D_0/D_k)^{2n}]\) with \(D_k\) the distance to \((M/2 + u_k,\ N/2 + v_k)\). Ideal and Gaussian notches exist too.</li>
+  <li><b>Notch pass</b> \(H_{NP} = 1 - H_{NR}\) keeps only the spikes: \(\hat\eta = \mathcal{F}^{-1}\{H_{NP}\,G\}\) is the interference itself, and \(\hat f = g - \hat\eta\) (section 5.4).</li>
+  <li><b>Pulses are not sines</b>: a bright line every 4 rows has harmonics at \(u = 55, 110, \ldots\) (every multiple of \(M/4\)), in a row along the axis. A strip along that axis that spares the centre removes them all without finding them, but takes the picture's own detail on that axis too.</li>
+  <li>A notch must be <b>wide enough to cover the spike</b> but not so wide that it eats the picture. A Gaussian notch never quite reaches 1: too wide, it presses down the DC term and darkens the whole picture.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>จุดสว่างอยู่ที่ไหน</a><a href="#ex2"><b>2</b>notch reject</a><a href="#ex3"><b>3</b>notch pass และเส้นสแกน</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Where the spikes are</a><a href="#ex2"><b>2</b>Notch reject</a><a href="#ex3"><b>3</b>Notch pass and scan lines</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ลายไซน์หนึ่งชุดคือจุดสว่างสองจุด</h2><h2 data-l="en">One sine is two bright spikes</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.4 และ 4.10 · ปรับ A, u₀, v₀ แล้วดูจุดบน spectrum</div><div class="src" data-l="en">Gonzalez 4e sections 5.4 and 4.10 · change A, u₀, v₀ and watch the spikes on the spectrum</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: the board with vertical stripes and its spectrum with two circled spikes, and the question about where the spikes are"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย (หรือบน): ภาพ g = f + η ที่ปัดเป็น uint8 แล้ว ขวา (หรือล่าง): log(1 + |G|) หลัง fftshift เส้นประผ่านจุดศูนย์กลาง (110, 160) วงเหลืองคือจุดสว่างสองจุดของลายรบกวน พร้อมตำแหน่ง (แถว, คอลัมน์)</div>
+      <div class="simnote" data-l="en">Left (or top): the picture g = f + η, rounded to uint8. Right (or bottom): log(1 + |G|) after fftshift; the dashed lines cross at the centre (110, 160); the yellow rings are the two spikes of the interference, with their (row, column).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพแผงวงจร 320 × 220 (M = 220 แถว, N = 320 คอลัมน์) ถูกรบกวนด้วย \(\eta(x, y) = 20 \sin(2\pi \cdot 40y/320)\) คือ A = 20, u₀ = 0, v₀ = 40 (x คือแถว y คือคอลัมน์) หลัง fftshift จุดศูนย์กลางของ spectrum อยู่ที่ (110, 160) หาคอลัมน์ของจุดสว่างจุดขวา และขนาด |G| ที่จุดนั้นซึ่งมาจากลายรบกวนอย่างเดียว</div>
+        <div data-l="en">The 320 × 220 circuit board (M = 220 rows, N = 320 columns) is spoilt by \(\eta(x, y) = 20 \sin(2\pi \cdot 40y/320)\): A = 20, u₀ = 0, v₀ = 40 (x is the row, y the column). After fftshift the centre of the spectrum is at (110, 160). Find the column of the right-hand spike, and the size |G| there that comes from the interference alone.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">notch reject: เจาะรูที่จุดสว่าง</h2><h2 data-l="en">Notch reject: a hole at each spike</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.10 · คลิกบน spectrum เพื่อวาง notch (คลิกซ้ำที่เดิมเพื่อเอาออก) ลากเส้นแบ่งของภาพล่างเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 4.10 · click on the spectrum to place a notch (click it again to take it away); drag the divider of the lower picture to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: two sines, the spectrum with four notches, the restored board and a PSNR table of notch filters"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2s"></canvas>
+      <canvas id="cv2w"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: log(1 + |G|) ของภาพที่มีลายรบกวน คลิกใกล้จุดสว่าง notch จะดูดเข้าหาจุดที่สว่างที่สุดในระยะ 3 พิกเซล และวางจุดสะท้อนให้เอง วงประสีเหลืองคือรัศมี D₀ ล่าง: ซ้ายของเส้นแบ่งคือภาพที่มีลาย ขวาคือผลหลัง notch reject</div>
+      <div class="simnote" data-l="en">Top: log(1 + |G|) of the spoilt picture. Click near a spike: the notch snaps to the brightest point within 3 pixels and its mirror is placed for you; the dashed yellow rings show the radius D₀. Bottom: left of the divider the spoilt picture, right the result after the notch reject filter.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพแผงวงจรถูกรบกวนด้วยลายไซน์สองชุด: A = 20 ที่ (u₀, v₀) = (0, 40) และ A = 15 ที่ (30, 25) ต้องวาง notch reject กี่คู่ (กี่จุด) จึงจะลบลายทั้งสองชุดได้</div>
+        <div data-l="en">The board is spoilt by two sines: A = 20 at (u₀, v₀) = (0, 40) and A = 15 at (30, 25). How many notch reject pairs (how many notches) do you need to remove both?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">notch pass และเส้นสแกน</h2><h2 data-l="en">Notch pass and scan lines</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.4 และ 4.10 (ตัวอย่างเส้นสแกนของภาพดาวเทียม) · เลือกลาย ตัวกรอง และสิ่งที่จะดู</div><div class="src" data-l="en">Gonzalez 4e sections 5.4 and 4.10 (the scan lines of a satellite picture) · choose the pattern, the filter and what to look at</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: scan lines every 4 rows, the notch-pass pattern, the restored board and the spectrum with spikes on the vertical axis"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย (หรือบน): log(1 + |G|) กรอบหรือวงประสีเหลืองคือส่วนที่ตัวกรองตัดทิ้ง วงสีเหลืองทึบคือจุดสว่างที่หาเจอ ขวา (หรือล่าง): ผล f̂ หลังกรอง หรือลายรบกวน η̂ จาก notch pass แสดงเป็น 128 + η̂ (เทากลาง = 0)</div>
+      <div class="simnote" data-l="en">Left (or top): log(1 + |G|); the dashed yellow rings or box show what the filter cuts out, the solid yellow rings the spikes it found. Right (or bottom): the result f̂, or the interference η̂ from the notch pass shown as 128 + η̂ (mid-gray = 0).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องแบบสแกนทีละเส้นทำให้ทุกแถวที่ 4 (แถว 0, 4, 8, …) สว่างกว่าแถวอื่น 40 ระดับ โดยค่าเฉลี่ยของภาพเท่าเดิม บนภาพ M = 220 แถว ลายนี้ซ้ำทุก 4 แถวและเหมือนกันทุกคอลัมน์ จุดสว่างที่ใกล้จุดศูนย์กลางที่สุดอยู่ที่ u เท่าไร (นับจากจุดศูนย์กลาง ตามแนวแถว) และมีจุดสว่างทั้งหมดกี่จุดไม่นับ DC</div>
+        <div data-l="en">A line-scan camera makes every 4th row (rows 0, 4, 8, …) 40 levels brighter than the others, with the picture's mean unchanged. On a picture of M = 220 rows this pattern repeats every 4 rows and is the same in every column. At what u (counted from the centre, along the rows) is the spike nearest the centre, and how many spikes are there in all, not counting DC?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้ใส่ลายไซน์ลงบนภาพแผงวงจร (<code>board.png</code>) แล้วลบออก: หา spectrum, หาจุดสว่างสองจุดที่อยู่นอกบริเวณกลาง, สร้าง notch reject แบบ Butterworth ที่จุดนั้นและจุดสะท้อน, กรอง, วัด PSNR และใช้ notch pass ดึงลายรบกวนออกมาดู NumPy ทำ DFT ส่วน OpenCV อ่านภาพและวัด PSNR</p>
+  <p class="sub" data-l="en">The program puts a sine on the circuit board (<code>board.png</code>) and takes it off again: it finds the spectrum, finds the two brightest spikes outside the middle, builds a Butterworth notch reject filter at one and its mirror, filters, measures the PSNR, and pulls the interference out with a notch pass. NumPy does the DFT; OpenCV reads the picture and measures the PSNR.</p>
+  <figure class="slide q wide"><img src="slides/ch9/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: the NumPy code that finds the spikes and builds a Butterworth notch reject filter"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>หน้านี้ลบสัญญาณรบกวนที่รู้รูปแบบ (เป็นคาบ) ด้วยการเจาะ spectrum หน้าถัดไป <a href="ch9_4_inverse_wiener.html">9.4 Inverse, Wiener และ constrained least squares</a> กลับไปที่ความเบลอของหน้า 9.1: หารด้วย H เพื่อคืนภาพ แล้วดูว่าทำไม noise เพียงเล็กน้อยจึงระเบิด และ Wiener filter แก้อย่างไร ส่วนสัญญาณรบกวนแบบสุ่มที่ไม่เป็นคาบ ใช้ตัวกรองในหน้า <a href="ch9_2_noise_filters.html">9.2</a></p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>This page removed noise of a known (periodic) form by punching holes in the spectrum. The next page, <a href="ch9_4_inverse_wiener.html">9.4 Inverse, Wiener and constrained least squares filtering</a>, goes back to the blur of page 9.1: divide by H to restore the picture, see why a little noise makes it blow up, and how the Wiener filter cures that. Random noise that is not periodic calls for the filters of page <a href="ch9_2_noise_filters.html">9.2</a>.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), N9 = CH9.notch;
+const n2 = v => LS.u(v, 2), sgn = v => String(v).replace('-', '−'), big = v => Math.round(v).toLocaleString('en-US');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const pic = (c, im, x, y, w, h) => { const B = IPW.fit(im.w, im.h, x, y, w, h); c.imageSmoothingEnabled = false; c.drawImage(IPW.canvasOf(im), B.x, B.y, B.w, B.h); c.imageSmoothingEnabled = true; return B; };
+const title = (c, s, x, y) => { c.fillStyle = C().ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); };
+/* two pictures side by side when the card is wide, one above the other on a phone */
+const panes = (W, H) => { const side = W >= 520, pad = 22, bw = side ? (W - 30) / 2 : W - 20, bh = side ? H - pad - 8 : (H - 2 * pad - 16) / 2;
+  return [{ x: 10, y: pad, w: bw, h: bh }, side ? { x: 20 + bw, y: pad, w: bw, h: bh } : { x: 10, y: 2 * pad + bh + 8, w: bw, h: bh }]; };
+const asp2 = w => w >= 520 ? 0.42 : 1.48;
+const cross = (c, B, M, N) => { const k = B.k; c.strokeStyle = 'rgba(160,170,185,.5)'; c.setLineDash([4, 4]); c.lineWidth = 1; c.beginPath();
+  c.moveTo(B.x, B.y + ((M >> 1) + 0.5) * k); c.lineTo(B.x + B.w, B.y + ((M >> 1) + 0.5) * k); c.moveTo(B.x + ((N >> 1) + 0.5) * k, B.y); c.lineTo(B.x + ((N >> 1) + 0.5) * k, B.y + B.h); c.stroke(); c.setLineDash([]); };
+const ring = (c, B, r, cc, rad, o = {}) => { c.strokeStyle = o.col || '#ffd166'; c.lineWidth = o.lw || 2; c.setLineDash(o.dash || []); c.beginPath(); c.arc(B.x + (cc + 0.5) * B.k, B.y + (r + 0.5) * B.k, rad, 0, 7); c.stroke(); c.setLineDash([]); };
+const lab = (c, B, r, cc, s) => { c.font = IPW.mono(10.5); const tw = c.measureText(s).width, x0 = B.x + (cc + 0.5) * B.k, y0 = B.y + (r + 0.5) * B.k;
+  let x = x0 + 9, y = y0 - 11; if (x + tw > B.x + B.w - 2) x = x0 - 9 - tw; x = Math.max(B.x + 2, x); y = Math.max(B.y + 9, Math.min(B.y + B.h - 9, y));
+  c.fillStyle = 'rgba(15,20,30,.65)'; c.fillRect(x - 2, y - 7, tw + 4, 14); c.fillStyle = '#ffd166'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(s, x, y); };
+const BD = N9.board(), M = N9.M, N = N9.N, P0 = IP.psnr;
+
+/* ---------- the intro figure: a little board, its stripes every 8 columns (3 px here), the spectrum with its spikes ---------- */
+(() => { const box = (x, st) => { let s = `<rect x="${x}" y="36" width="120" height="82" rx="3" fill="#8b929c"/>`;
+    [[8, 10, 34, 22], [52, 14, 26, 18], [86, 8, 22, 30], [14, 46, 22, 26], [46, 44, 40, 14], [92, 50, 18, 22], [44, 64, 30, 10]].forEach(([a, b, w, h]) => { s += `<rect x="${x + a}" y="${36 + b}" width="${w}" height="${h}" rx="1.5" fill="#3f4650"/>`; });
+    [[40, 26], [70, 40], [24, 76], [104, 34]].forEach(([a, b]) => { s += `<circle cx="${x + a}" cy="${36 + b}" r="2.2" fill="#d9dde2"/>`; });
+    if (st) for (let k = 0; k < 40; k++) s += `<rect x="${x + k * 3}" y="36" width="1.5" height="82" fill="#ffffff" opacity=".28"/>`;
+    return s; };
+  let s = box(12, true) + box(308, false);
+  s += `<rect x="160" y="36" width="120" height="82" rx="3" fill="#121821"/><line x1="160" y1="77" x2="280" y2="77" stroke="#5a6577" stroke-dasharray="3 3"/><line x1="220" y1="36" x2="220" y2="118" stroke="#5a6577" stroke-dasharray="3 3"/>`;
+  s += `<circle cx="220" cy="77" r="4" fill="#ffffff"/><text x="226" y="70" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#ffffff">DC</text>`;
+  [205, 235].forEach(x => { s += `<circle cx="${x}" cy="77" r="2.6" fill="#ffd166"/><circle cx="${x}" cy="77" r="7" fill="none" stroke="#ffd166" stroke-width="1.4" stroke-dasharray="2.5 2"/>`; });
+  [[134, 156], [282, 304]].forEach(([a, b]) => { s += `<line x1="${a}" y1="77" x2="${b - 5}" y2="77" stroke="var(--muted)" stroke-width="1.6"/><path d="M${b} 77 l-7 -4 v8 z" fill="var(--muted)"/>`; });
+  s += `<circle cx="22" cy="182" r="3" fill="#ffd166"/><circle cx="242" cy="182" r="6" fill="none" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="2.5 2"/>`;
+  el('fig93').innerHTML = s; })();
+
+/* ================= 1: where the spikes are ================= */
+const S1 = { A: 30, u0: 12, v0: 25, step: 0 }; let V1 = {};
+const calc1 = () => { const g = N9.noisy(N9.sine(S1.A, S1.u0, S1.v0)), G = N9.spec(g), sp = S1.A && (S1.u0 || S1.v0) ? N9.spikes(S1.u0, S1.v0) : [];
+  V1 = { g, G, view: IP.specView(G), sp, a: sp.map(([r, c]) => N9.absAt(G, r, c)), b: sp.map(([r, c]) => N9.absAt(N9.spec(BD), r, c)), psnr: P0(BD, g) }; c1.redraw(); read1(); code1(); };
+const c1 = IPW.stage(el('cv1'), { aspect: asp2, maxH: 640, minH: 220, draw: (c, W, H) => { if (!V1.g) return; const [b1, b2] = panes(W, H);
+  title(c, 'g = f + η', b1.x, b1.y - 7); title(c, t('|G(u, v)| หลัง fftshift (log)', '|G(u, v)| after fftshift (log)'), b2.x, b2.y - 7);
+  pic(c, V1.g, b1.x, b1.y, b1.w, b1.h); const B = pic(c, V1.view, b2.x, b2.y, b2.w, b2.h); cross(c, B, M, N);
+  V1.sp.forEach(([r, cc]) => { ring(c, B, r, cc, 7); lab(c, B, r, cc, `(${r}, ${cc})`); }); } });
+const read1 = () => { const per = N9.period(S1.u0, S1.v0);
+  el('ro1').innerHTML = `A = <b>${S1.A}</b>, u₀ = <b>${S1.u0}</b>, v₀ = <b>${sgn(S1.v0)}</b> · ${t('คาบของลาย (ตั้งฉากกับแถบ)', 'period of the stripes (across them)')} <b>${isFinite(per) ? n2(per) : '—'}</b> ${t('พิกเซล', 'pixels')} · PSNR(f, g) = <b>${V1.psnr > 300 ? '∞' : n2(V1.psnr)} dB</b><br>` +
+    (V1.sp.length ? `${t('จุดสว่าง', 'spikes')} <b>(${V1.sp[0].join(', ')})</b> ${t('และ', 'and')} <b>(${V1.sp[1].join(', ')})</b> · A·MN/2 = <b>${big(N9.spikeSize(S1.A))}</b> · ${t('วัดได้', 'measured')} |G| = <b>${big(V1.a[0])}</b> (${t('ภาพเดิมที่จุดนี้', 'the board alone there')} ${big(V1.b[0])})` : t('ไม่มีลายรบกวน (A = 0 หรือ u₀ = v₀ = 0)', 'no interference (A = 0, or u₀ = v₀ = 0)')); };
+const code1 = IPW.code(el('code1'), () => ['x, y = np.mgrid[0:M, 0:N]                     # x = row, y = column', `eta = ⟦${S1.A}⟧ * np.sin(2 * np.pi * (⟦${S1.u0}⟧ * x / M + ⟦${S1.v0}⟧ * y / N))`, 'g = np.uint8(np.clip(np.round(img + eta), 0, 255))', 'G = np.fft.fftshift(np.fft.fft2(g))',
+  ...(V1.sp && V1.sp.length ? [`print(abs(G[${V1.sp[0][0]}, ${V1.sp[0][1]}]))                     # ⟦${big(V1.a[0])}⟧`] : [])]);
+const ctl1 = el('ctl1');
+const sa1 = ui.slider(ctl1, { id: 's1A', label: t('แอมพลิจูด A', 'amplitude A'), min: 0, max: 60, step: 5, value: S1.A, fmt: v => String(v), oninput: v => { S1.A = v; later('c1', calc1); } });
+const su1 = ui.slider(ctl1, { id: 's1u', label: t('u₀ (รอบตามแถว x)', 'u₀ (cycles down the rows x)'), min: 0, max: 60, step: 1, value: S1.u0, fmt: v => String(v), oninput: v => { S1.u0 = v; later('c1', calc1); } });
+const sv1 = ui.slider(ctl1, { id: 's1v', label: t('v₀ (รอบตามคอลัมน์ y)', 'v₀ (cycles across the columns y)'), min: -80, max: 80, step: 1, value: S1.v0, fmt: v => sgn(v), oninput: v => { S1.v0 = v; later('c1', calc1); } });
+calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('คอลัมน์ =', 'column ='), ok: x => x === 200, w: 3.6 }, { label: '|G| =', ok: x => Math.abs(x - 704000) < 500, w: 6.4 }],
+  check: v => v[0] === 40 ? t('40 คือระยะจากจุดศูนย์กลาง ซึ่งอยู่ที่คอลัมน์ 160 หลัง fftshift', '40 is the distance from the centre, which is column 160 after fftshift') : v[0] === 120 ? t('คอลัมน์ 120 คือจุดซ้าย โจทย์ถามจุดขวา', 'Column 120 is the left-hand spike; the question asks for the right one') :
+    Math.abs(v[1] - 1408000) < 1000 ? t('sin แยกเป็นสองจุด แต่ละจุดได้ครึ่งหนึ่ง: A/2', 'A sine splits into two spikes, each takes half: A/2') : Math.abs(v[1] - 10) < 1 || Math.abs(v[1] - 20) < 1 ? t('DFT รวมทุกพิกเซล MN = 70,400 ตัว', 'The DFT adds over all MN = 70,400 pixels') : Math.abs(v[1] - 3200) < 1 || Math.abs(v[1] - 2200) < 1 ? t('รวมทั้งภาพ M × N ไม่ใช่แค่แถวเดียว', 'Sum over the whole M × N picture, not one row') :
+    Math.abs(v[1] - 719601) < 2000 ? t('ค่านี้คือที่วัดได้ ซึ่งรวมค่าของภาพแผงวงจรเองที่จุดนั้นด้วย โจทย์ถามส่วนที่มาจากลายรบกวนอย่างเดียว', 'That is the measured value, which includes the board\'s own value at that point; the question asks for the interference alone') : null });
+const put1 = k => { Object.assign(S1, { A: 20, u0: k === 5 ? 20 : 0, v0: 40 }); sa1.set(S1.A); su1.set(S1.u0); sv1.set(S1.v0); calc1(); };
+const BMX = (() => { const G = N9.spec(BD); let mx = 0; for (let u = 0; u < M; u++) for (let v = 0; v < N; v++) { if (Math.abs(u - 110) <= 5 && Math.abs(v - 160) <= 5) continue; const a = N9.absAt(G, u, v); if (a > mx) mx = a; } return mx; })();
+const E1 = (() => { const g = N9.noisy(N9.sine(20, 0, 40)), G = N9.spec(g); return { m: N9.absAt(G, 110, 200), b: N9.absAt(N9.spec(BD), 110, 200), dc: N9.absAt(G, 110, 160), dc0: N9.absAt(N9.spec(BD), 110, 160), p: P0(BD, g) }; })();
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { Object.assign(S1, { A: 30, u0: 12, v0: 25 }); sa1.set(30); su1.set(12); sv1.set(25); calc1(); } }, steps: [
+  { why: t('<b>ลายเปลี่ยนตามคอลัมน์ y อย่างเดียว</b> (u₀ = 0): 40 รอบเต็มใน 320 คอลัมน์ จึงเป็นแถบตั้งห่างกันทุก 8 คอลัมน์ และทุกแถวเหมือนกัน ความถี่ของลายจึงอยู่บนแถว u = 0 ซึ่งหลัง fftshift คือแถว 110', '<b>The pattern changes along the columns y only</b> (u₀ = 0): 40 full cycles in 320 columns, so vertical stripes 8 columns apart, the same on every row. Its frequency therefore lies on the row u = 0, which is row 110 after fftshift'), tex: '\\text{period} = \\frac{N}{v_0} = \\frac{320}{40} = 8 \\text{ columns}' },
+  { why: t('<b>sin หนึ่งตัวคือคลื่นเชิงซ้อนสองตัว</b> ที่ความถี่ v = +40 และ −40 จึงได้จุดสองจุดห่างจากจุดศูนย์กลางข้างละ 40 คอลัมน์', '<b>One sine is two complex waves</b>, at v = +40 and −40, so two spikes 40 columns either side of the centre'), tex: '\\begin{aligned} \\sin\\theta &= \\frac{e^{j\\theta} - e^{-j\\theta}}{2j} \\\\ (110,\\ 160 \\pm 40) &= (110, 120),\\ (110, 200) \\end{aligned}' },
+  { why: t(`<b>ขนาดของจุด</b>: แต่ละคลื่นเชิงซ้อนมีขนาด A/2 และ DFT รวมทุกพิกเซล MN ตัว ค่าที่วัดได้จริงคือ ${big(E1.m)} มากกว่าเล็กน้อย เพราะภาพแผงวงจรเองมีค่า ${big(E1.b)} ที่ความถี่นั้นด้วย (รวมกันตามเฟส)`, `<b>The size of a spike</b>: each complex wave has size A/2, and the DFT adds over all MN pixels. The measured value is ${big(E1.m)}, a little more, because the board itself has ${big(E1.b)} at that frequency (they add with their phases)`), tex: '|G(110, 200)| = \\frac{A}{2}\\,MN = 10 \\times 70{,}400 = 704{,}000' },
+  { why: t(`<b>ทำไมเห็นชัด</b>: นอกบริเวณกลาง ค่า |G| ที่ใหญ่ที่สุดของภาพแผงวงจรเองมีแค่ราว ${big(BMX)} จุดของลายรบกวนจึงสว่างกว่าทุกอย่างรอบข้างราว 5 เท่า ส่วน DC (ผลรวมของภาพ) แทบไม่เปลี่ยน: ${big(E1.dc0)} → ${big(E1.dc)} (ไซน์รวมกันได้ศูนย์ เหลือแค่ผลของการปัดเศษ) ในภาพ ลายนี้ทำให้ PSNR เหลือ ${n2(E1.p)} dB`, `<b>Why it stands out</b>: outside the middle, the board's own largest |G| is only about ${big(BMX)}, so the spikes are some 5 times brighter than anything near them. The DC term (the sum of the picture) barely changes: ${big(E1.dc0)} → ${big(E1.dc)} (a sine sums to zero; only the rounding is left). In the picture, the stripes bring the PSNR down to ${n2(E1.p)} dB`) },
+  { why: t('<b>เอียงลาย</b>: ตั้ง u₀ = 20 แถบเอียง จุดคู่ย้ายไปที่ (130, 200) และ (90, 120) เส้นที่ลากผ่านจุดคู่ตั้งฉากกับแถบเสมอ (หน้า 8.1) ลาย v₀ = −40 ให้ตำแหน่งจุดสลับข้างกัน แต่เป็นจุดคู่เดิม', '<b>Tilting the stripes</b>: with u₀ = 20 the stripes lean and the pair moves to (130, 200) and (90, 120); the line through the pair is always perpendicular to the stripes (page 8.1). v₀ = −40 swaps the two spikes, but it is the same pair') }],
+  answer: t('คอลัมน์ <b>200</b> (อีกจุดที่คอลัมน์ 120) |G| จากลายรบกวน = A·MN/2 = <b>704,000</b>', 'Column <b>200</b> (the other spike at column 120); |G| from the interference = A·MN/2 = <b>704,000</b>') });
+
+/* ================= 2: notch reject ================= */
+const TYPES = { ideal: ['ideal', 'ideal'], butter: ['Butterworth', 'Butterworth'], gauss: ['Gaussian', 'Gaussian'] };
+const PRE = { one: [N9.EX2[0]], two: N9.EX2 };
+const S2 = { pre: 'two', type: 'butter', D0: 5, n: 4, pts: [], step: 0 }; let V2 = {}, L2 = null;
+const noisy2 = {}; const g2Of = k => noisy2[k] || (noisy2[k] = N9.noisy(N9.sum(...PRE[k].map(s => N9.sine(s.A, s.u0, s.v0)))));
+const calc2 = () => { const g = g2Of(S2.pre), G = N9.spec(g), H = S2.pts.length ? N9.H(S2.pts, S2.D0, S2.type, S2.n) : null, out = H ? N9.restore(G, H) : g;
+  V2 = { g, G, H, out, view: V2.view && V2.g === g ? V2.view : IP.specView(G), p0: P0(BD, g), p1: P0(BD, out), mean: IP.describe(out).mean, hc: H ? H.f[(M >> 1) * N + (N >> 1)] : 1 }; c2.redraw(); w2.redraw(); read2(); code2(); };
+const c2 = IPW.stage(el('cv2s'), { aspect: 220 / 320, maxH: 420, minH: 160, draw: (c, W, H) => { if (!V2.g) return; const B = L2 = pic(c, V2.view, 6, 6, W - 12, H - 12); cross(c, B, M, N);
+  S2.pts.forEach(([du, dv]) => [[du, dv], [-du, -dv]].forEach(([a, b]) => { const r = (M >> 1) + a, cc = (N >> 1) + b; if (r < 0 || r >= M) return; ring(c, B, r, cc, Math.max(4, S2.D0 * B.k), { dash: [4, 3], lw: 1.8 }); ring(c, B, r, cc, 2.5, { lw: 2 }); }));
+  if (!S2.pts.length) { c.fillStyle = 'rgba(15,20,30,.7)'; c.font = IPW.font(12, 600); const s = t('คลิกที่จุดสว่างเพื่อวาง notch', 'Click a bright spike to place a notch'), tw = c.measureText(s).width; c.fillRect(B.x + 8, B.y + 8, tw + 12, 22); c.fillStyle = '#ffd166'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(s, B.x + 14, B.y + 19); } } });
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.62, maxH: 320, sideLoupe: true, get: () => V2.out ? { a: V2.g, b: V2.out, la: 'g', lb: S2.pts.length ? 'notch reject' : t('ยังไม่กรอง', 'not filtered yet') } : null });
+/* a click snaps to the brightest point within 3 pixels; clicking an existing notch (or its mirror) takes it away */
+el('cv2s').addEventListener('click', e => { if (!L2) return; const R = el('cv2s').getBoundingClientRect(), px = e.clientX - R.left, py = e.clientY - R.top;
+  if (px < L2.x || py < L2.y || px > L2.x + L2.w || py > L2.y + L2.h) return; let r = Math.floor((py - L2.y) / L2.k), cc = Math.floor((px - L2.x) / L2.k);
+  const hit = S2.pts.findIndex(([a, b]) => [[a, b], [-a, -b]].some(([x, y]) => Math.hypot(r - (M >> 1) - x, cc - (N >> 1) - y) <= Math.max(S2.D0, 3) + 1));
+  if (hit >= 0) { S2.pts.splice(hit, 1); calc2(); return; }
+  let best = -1, br = r, bc = cc; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const rr = r + i, c2_ = cc + j; if (rr < 0 || rr >= M || c2_ < 0 || c2_ >= N) continue; const a = N9.absAt(V2.G, rr, c2_); if (a > best) { best = a; br = rr; bc = c2_; } }
+  const du = br - (M >> 1), dv = bc - (N >> 1); if (Math.abs(du) <= 3 && Math.abs(dv) <= 3) return;
+  S2.pts.push(N9.pairs([{ du, dv }])[0]); if (S2.pts.length > 6) S2.pts.shift(); calc2(); });
+const read2 = () => { if (!V2.g) return; el('ro2').innerHTML = `${t('notch ที่วาง', 'notches placed')}: <b>${S2.pts.length ? S2.pts.map(([a, b]) => `±(${sgn(a)}, ${sgn(b)})`).join(' · ') : t('ยังไม่มี', 'none yet')}</b> (${S2.pts.length} ${t('คู่', S2.pts.length === 1 ? 'pair' : 'pairs')} = ${2 * S2.pts.length} ${t('จุด', 'notches')}) · ${TYPES[S2.type][0]} D₀ = <b>${S2.D0}</b>${S2.type === 'butter' ? `, n = <b>${S2.n}</b>` : ''}<br>` +
+  `PSNR(f, g) = <b>${n2(V2.p0)} dB</b> → PSNR(f, f̂) = <b>${n2(V2.p1)} dB</b> · H ${t('ที่จุดศูนย์กลาง', 'at the centre')} = <b>${LS.u(V2.hc, 3)}</b> · ${t('ค่าเฉลี่ยของ f̂', 'mean of f̂')} <b>${n2(V2.mean)}</b> (${t('ภาพเดิม', 'the board')} 93.35)`; };
+const hl2 = () => S2.type === 'ideal' ? `    H *= Dk > ⟦${S2.D0}⟧                              # ${t('ideal: 0 ในรัศมี D0', 'ideal: 0 inside D0')}` : S2.type === 'gauss' ? `    H *= 1 - np.exp(-Dk**2 / (2 * ⟦${S2.D0}⟧**2))     # Gaussian` : `    H *= Dk**(2 * ⟦${S2.n}⟧) / (Dk**(2 * ⟦${S2.n}⟧) + ⟦${S2.D0}⟧**(2 * ⟦${S2.n}⟧))   # Butterworth`;
+const code2 = IPW.code(el('code2'), () => [`u, v = np.meshgrid(np.arange(M) - M // 2, np.arange(N) - N // 2, indexing='ij')`, `H = np.ones((M, N))`, `for uk, vk in ⟦${JSON.stringify(S2.pts.map(([a, b]) => [a, b]))}⟧:              # ${t('หนึ่งจุดต่อคู่', 'one spike per pair')}`, `  for s in (1, -1):                              # ${t('จุดนั้นและจุดสะท้อน', 'the spike and its mirror')}`, `    Dk = np.hypot(u - s * uk, v - s * vk)`, hl2(),
+  `out = np.uint8(np.clip(np.round(np.real(np.fft.ifft2(np.fft.ifftshift(H * G)))), 0, 255))`, `print(cv.PSNR(img, g), cv.PSNR(img, out))   # ${V2.g ? `${n2(V2.p0)} ${n2(V2.p1)}` : ''}`]);
+const ctl2 = el('ctl2');
+const rp2 = ui.radio(ctl2, [{ id: 'p2-one', label: t('ลายเดียว (0, 40)', 'one sine (0, 40)') }, { id: 'p2-two', label: t('สองลาย (0, 40) + (30, 25)', 'two sines (0, 40) + (30, 25)'), on: true }], id => { S2.pre = id.slice(3); calc2(); });
+const rt2 = ui.radio(ctl2, ['ideal', 'butter', 'gauss'].map(k => ({ id: 'p2-' + k, label: TYPES[k][0], on: k === S2.type })), id => { S2.type = id.slice(3); calc2(); });
+const sd2 = ui.slider(ctl2, { id: 's2D0', label: t('รัศมี D₀', 'radius D₀'), min: 1, max: 25, step: 1, value: S2.D0, fmt: v => String(v), oninput: v => { S2.D0 = v; c2.redraw(); later('c2', calc2); } });
+const sn2 = ui.slider(ctl2, { id: 's2n', label: t('n (Butterworth)', 'n (Butterworth)'), min: 1, max: 8, step: 1, value: S2.n, fmt: v => String(v), oninput: v => { S2.n = v; later('c2', calc2); } });
+ui.buttons(ctl2, [{ id: 'p2-find', label: t('หาจุดสว่างให้', 'Find the spikes'), onclick: () => { S2.pts = N9.pairs(N9.peaks(V2.G, 2 * PRE[S2.pre].length, 5)); calc2(); } },
+  { id: 'p2-clear', label: t('ลบ notch ทั้งหมด', 'Clear the notches'), onclick: () => { S2.pts = []; calc2(); } }]);
+wrapCols(ctl2); calc2();
+LS.choose(el('ask2'), { options: [t('1 คู่ (2 จุด)', '1 pair (2 notches)'), t('2 คู่ (4 จุด)', '2 pairs (4 notches)'), t('4 คู่ (8 จุด)', '4 pairs (8 notches)'), t('วงแหวนเดียวรอบจุดศูนย์กลาง', 'one ring round the centre')], answer: 1,
+  onPick: i => { const why = [t('คู่เดียวลบได้ลายเดียว อีกลายยังอยู่', 'One pair removes one sine; the other stays'), t('ลายละหนึ่งคู่ จุดหนึ่งและจุดสะท้อนของมัน', 'One pair per sine: a spike and its mirror'), t('ไซน์หนึ่งชุดมีแค่สองจุด ไม่ใช่สี่', 'One sine has only two spikes, not four'), t('วงแหวนคือ bandreject ซึ่งตัดทุกทิศรวมทั้งรายละเอียดของภาพ ใช้เมื่อรู้แค่ระยะ ไม่รู้ทิศ', 'A ring is a bandreject, which cuts every direction, picture detail included; it is for when you know only the distance, not the direction')][i];
+    el('ask2').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + why); } });
+const put2 = k => { const P2 = [[[[0, 40], [30, 25]], 'butter', 5, 'two'], [[[0, 40]], 'butter', 5, 'two'], [[[0, 40], [30, 25]], 'butter', 5, 'two'], [[[0, 40], [30, 25]], 'ideal', 5, 'two'], [[[0, 40], [30, 25]], 'gauss', 20, 'two']][k - 1];
+  S2.pts = P2[0].map(p => p.slice()); S2.type = P2[1]; rt2.set('p2-' + S2.type); S2.D0 = P2[2]; sd2.set(S2.D0); S2.n = 4; sn2.set(4); S2.pre = P2[3]; rp2.set('p2-' + S2.pre); calc2(); };
+const E2 = (() => { const G = N9.spec(g2Of('two')), f = (pts, D0, ty) => N9.restore(G, N9.H(pts, D0, ty, 4)), both = [[0, 40], [30, 25]], og = N9.restoreF(G, N9.H(both, 20, 'gauss'));
+  return { p0: P0(BD, g2Of('two')), one: P0(BD, f([[0, 40]], 5, 'butter')), two: P0(BD, f(both, 5, 'butter')), two3: P0(BD, f(both, 3, 'butter')), id: P0(BD, f(both, 5, 'ideal')), ga: P0(BD, f(both, 5, 'gauss')),
+    g20: P0(BD, IP.roundU8(og)), g20m: N9.mean(og), g20c: N9.H(both, 20, 'gauss').f[(M >> 1) * N + (N >> 1)], b20: P0(BD, f(both, 20, 'butter')), b20c: N9.H(both, 20, 'butter', 4).f[(M >> 1) * N + (N >> 1)] }; })();
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.pts = []; S2.type = 'butter'; rt2.set('p2-butter'); S2.D0 = 5; sd2.set(5); S2.n = 4; sn2.set(4); S2.pre = 'two'; rp2.set('p2-two'); calc2(); } }, steps: [
+  { why: t('<b>notch reject</b> คือตัวกรองความถี่สูงที่ย้ายจุดศูนย์กลางไปที่จุดสว่าง: ที่จุดนั้น H = 0 ห่างออกไป H → 1 สเปกตรัมของภาพจริงเป็นจำนวนจริงจึงสมมาตรสังยุค (conjugate symmetric) ทุกจุดสว่างจึงมีจุดสะท้อนที่ (−u, −v) ต้องเจาะทั้งสองจุดเสมอ', '<b>A notch reject filter</b> is a highpass filter moved to a spike: H = 0 there and H → 1 further away. The spectrum of a real picture is conjugate symmetric, so every spike has a mirror at (−u, −v), and both must always be notched'), tex: '\\begin{aligned} H_{NR} &= \\prod_k H_k\\,H_{-k}, \\quad H_k = \\frac{1}{1 + (D_0/D_k)^{2n}} \\\\ D_k &= \\sqrt{(u - M/2 - u_k)^2 + (v - N/2 - v_k)^2} \\end{aligned}' },
+  { why: t(`<b>คู่แรก</b> ที่ (0, ±40), Butterworth D₀ = 5, n = 4: แถบตั้งหายไป แต่แถบเฉียงของลายที่สองยังอยู่ PSNR ${n2(E2.p0)} → ${n2(E2.one)} dB`, `<b>The first pair</b> at (0, ±40), Butterworth D₀ = 5, n = 4: the vertical stripes go, but the slanted stripes of the second sine stay. PSNR ${n2(E2.p0)} → ${n2(E2.one)} dB`) },
+  { why: t(`<b>คู่ที่สอง</b> ที่ ±(30, 25) คือจุด (140, 185) และ (80, 135): ลายทั้งสองหายไป PSNR → ${n2(E2.two)} dB ไซน์หนึ่งชุดคือจุดหนึ่งคู่ ไซน์สองชุดจึงต้อง notch สองคู่ หรือสี่จุด`, `<b>The second pair</b> at ±(30, 25), the points (140, 185) and (80, 135): both patterns go, PSNR → ${n2(E2.two)} dB. One sine is one pair of spikes, so two sines need two notch pairs, four notches`), tex: '2 \\text{ sines} \\;\\Rightarrow\\; 2 \\text{ pairs} = 4 \\text{ notches}' },
+  { why: t(`<b>ชนิดและขนาด</b>: ที่ D₀ = 5 แบบ ideal ได้ ${n2(E2.id)} dB (ขอบรูคมจึงเกิด ringing เล็กน้อย) Gaussian ${n2(E2.ga)} dB และ Butterworth ${n2(E2.two)} dB ลดเป็น D₀ = 3 ได้ถึง ${n2(E2.two3)} dB เพราะลายที่ซ้ำครบรอบพอดีในภาพมีจุดกว้างแค่หนึ่งพิกเซล รูเล็กก็พอ (ลายที่ไม่ครบรอบพอดีจะมีจุดแผ่ ต้องใช้ D₀ ใหญ่ขึ้น)`, `<b>Type and size</b>: at D₀ = 5 the ideal notch gives ${n2(E2.id)} dB (its sharp-edged hole rings a little), the Gaussian ${n2(E2.ga)} dB, the Butterworth ${n2(E2.two)} dB. D₀ = 3 reaches ${n2(E2.two3)} dB: a pattern that repeats a whole number of times across the picture makes a spike one pixel wide, so a small hole is enough (a pattern that does not fit exactly spreads, and needs a larger D₀)`) },
+  { why: t(`<b>รูใหญ่เกินไป</b>: Gaussian notch ไม่เคยถึง 1 พอดี ที่ D₀ = 20 สี่รูคูณกันแล้ว H ที่จุดศูนย์กลางเหลือ ${LS.u(E2.g20c, 3)} ค่า DC ถูกกด ภาพมืดลงทั้งภาพ (ค่าเฉลี่ย 93.35 → ${n2(E2.g20m)}) PSNR เหลือ ${n2(E2.g20)} dB ส่วน Butterworth D₀ = 20 ยังมี H(0, 0) = ${LS.u(E2.b20c, 3)} แต่กินรายละเอียดของภาพไป: ${n2(E2.b20)} dB เลือก D₀ เล็กที่สุดที่ยังปิดจุดได้`, `<b>Holes too big</b>: a Gaussian notch never quite reaches 1. At D₀ = 20 the product of the four holes leaves H = ${LS.u(E2.g20c, 3)} at the centre: the DC term is pressed down and the whole picture darkens (mean 93.35 → ${n2(E2.g20m)}), PSNR ${n2(E2.g20)} dB. A Butterworth at D₀ = 20 keeps H(0, 0) = ${LS.u(E2.b20c, 3)} but eats picture detail: ${n2(E2.b20)} dB. Choose the smallest D₀ that still covers the spike`) }],
+  answer: t('<b>2 คู่ (4 จุด)</b>: ±(0, 40) และ ±(30, 25) · PSNR ' + n2(E2.p0) + ' → ' + n2(E2.two) + ' dB', '<b>2 pairs (4 notches)</b>: ±(0, 40) and ±(30, 25) · PSNR ' + n2(E2.p0) + ' → ' + n2(E2.two) + ' dB') });
+
+/* ================= 3: notch pass and scan lines ================= */
+const S3 = { pat: 'sine', filt: 'notch', view: 'eta', D0: 3, w: 0, step: 0 }; let V3 = {}; const R0 = 10;
+const pat3 = { sine: () => N9.sine(N9.EX1.A, N9.EX1.u0, N9.EX1.v0), scan: () => N9.scan(N9.EX3.period, N9.EX3.amp) }, cache3 = {};
+const of3 = k => cache3[k] || (cache3[k] = (() => { const eta = pat3[k](), g = N9.noisy(eta), G = N9.spec(g), pk = N9.peaks(G, k === 'scan' ? 3 : 2, 5); return { eta, g, G, view: IP.specView(G), pk, pts: N9.pairs(pk), sd: N9.std(eta) }; })());
+const axis3 = () => S3.pat === 'scan' ? 'v' : 'u';
+const calc3 = () => { const P = of3(S3.pat), H = S3.filt === 'strip' ? N9.strip(S3.w, R0, M, N, axis3()) : N9.H(P.pts, S3.D0, 'butter', 4), out = N9.restore(P.G, H), eta = N9.pass(P.G, H);
+  V3 = { ...P, H, out, etaH: eta, show: S3.view === 'eta' ? N9.view(eta) : out, p0: P0(BD, P.g), p1: P0(BD, out), sdH: N9.std(eta) }; c3.redraw(); read3(); code3(); };
+const c3 = IPW.stage(el('cv3'), { aspect: asp2, maxH: 640, minH: 220, draw: (c, W, H) => { if (!V3.g) return; const [b1, b2] = panes(W, H);
+  title(c, t('|G| และส่วนที่ตัดทิ้ง', '|G| and what is cut out'), b1.x, b1.y - 7); title(c, S3.view === 'eta' ? t('ลายรบกวน 128 + η̂ (notch pass)', 'interference 128 + η̂ (notch pass)') : t('ผล f̂ (notch reject)', 'result f̂ (notch reject)'), b2.x, b2.y - 7);
+  const B = pic(c, V3.view, b1.x, b1.y, b1.w, b1.h); cross(c, B, M, N); pic(c, V3.show, b2.x, b2.y, b2.w, b2.h);
+  if (S3.filt === 'strip') { const k = B.k, w = S3.w + 0.5, cu = M >> 1, cv = N >> 1; c.strokeStyle = '#ffd166'; c.lineWidth = 1.6; c.setLineDash([4, 3]);
+    if (axis3() === 'v') { c.strokeRect(B.x + (cv + 0.5 - w) * k, B.y, 2 * w * k, (cu - R0 + 1) * k); c.strokeRect(B.x + (cv + 0.5 - w) * k, B.y + (cu + R0) * k, 2 * w * k, (M - cu - R0) * k); }
+    else { c.strokeRect(B.x, B.y + (cu + 0.5 - w) * k, (cv - R0 + 1) * k, 2 * w * k); c.strokeRect(B.x + (cv + R0) * k, B.y + (cu + 0.5 - w) * k, (N - cv - R0) * k, 2 * w * k); } c.setLineDash([]); }
+  else V3.pts.forEach(([du, dv]) => [[du, dv], [-du, -dv]].forEach(([a, b]) => { const r = (M >> 1) + a, cc = (N >> 1) + b; if (r < 0 || r >= M) return; ring(c, B, r, cc, Math.max(4, S3.D0 * B.k), { dash: [4, 3], lw: 1.6 }); }));
+  V3.pk.forEach(p => { ring(c, B, p.r, p.c, 3, { lw: 2.2 }); lab(c, B, p.r, p.c, `(${p.r}, ${p.c})`); }); } });
+const read3 = () => { if (!V3.g) return; el('ro3').innerHTML = `${t('จุดสว่างที่หาเจอ (แถว, คอลัมน์)', 'spikes found (row, column)')}: <b>${V3.pk.map(p => `(${p.r}, ${p.c})`).join(' · ')}</b> → u = <b>${V3.pk.map(p => sgn(p.du)).join(', ')}</b>, v = <b>${V3.pk.map(p => sgn(p.dv)).join(', ')}</b><br>` +
+  `${S3.filt === 'strip' ? t(`แถบกว้าง ${2 * S3.w + 1} พิกเซลตามแกน เว้น ${R0} รอบจุดศูนย์กลาง`, `strip ${2 * S3.w + 1} pixels wide along the axis, sparing ${R0} round the centre`) : `Butterworth n 4, D₀ = <b>${S3.D0}</b>`} · PSNR <b>${n2(V3.p0)}</b> → <b>${n2(V3.p1)} dB</b> · ${t('ส่วนเบี่ยงเบนมาตรฐานของ η̂', 'standard deviation of η̂')} <b>${n2(V3.sdH)}</b> (${t('ของลายจริง', 'true pattern')} ${n2(V3.sd)})`; };
+const code3 = IPW.code(el('code3'), () => [S3.pat === 'scan' ? `eta = ⟦40⟧ * ((x % ⟦4⟧ == 0) - 1 / ⟦4⟧)           # ${t('ทุกแถวที่ 4 สว่างกว่า 40', 'every 4th row 40 brighter')}` : `eta = ⟦20⟧ * np.sin(2 * np.pi * ⟦40⟧ * y / N)`,
+  ...(S3.filt === 'strip' ? [S3.pat === 'scan' ? `H = np.ones((M, N)); H[:M // 2 - ⟦${R0 - 1}⟧, N // 2 - ⟦${S3.w}⟧:N // 2 + ⟦${S3.w}⟧ + 1] = 0` : `H = np.ones((M, N)); H[M // 2 - ⟦${S3.w}⟧:M // 2 + ⟦${S3.w}⟧ + 1, :N // 2 - ⟦${R0 - 1}⟧] = 0`,
+    S3.pat === 'scan' ? `H[M // 2 + ⟦${R0}⟧:, N // 2 - ⟦${S3.w}⟧:N // 2 + ⟦${S3.w}⟧ + 1] = 0          # ${t('แถบตามแกนตั้ง เว้นกลาง', 'strip on the vertical axis, centre spared')}` : `H[M // 2 - ⟦${S3.w}⟧:M // 2 + ⟦${S3.w}⟧ + 1, N // 2 + ⟦${R0}⟧:] = 0          # ${t('แถบตามแกนนอน เว้นกลาง', 'strip on the horizontal axis, centre spared')}`] : [`H = notch_reject(⟦${JSON.stringify(V3.pts || [])}⟧, D0=⟦${S3.D0}⟧, n=4)   # ${t('แบบข้อ 2', 'as in problem 2')}`]),
+  `eta_hat = np.real(np.fft.ifft2(np.fft.ifftshift((1 - H) * G)))   # notch pass`, `f_hat = g - eta_hat                         # = notch reject`, `print(eta_hat.std())   # ${V3.g ? n2(V3.sdH) : ''}`]);
+const ctl3 = el('ctl3');
+const rp3 = ui.radio(ctl3, [{ id: 'p3-sine', label: t('ไซน์ของข้อ 1', 'the sine of problem 1'), on: true }, { id: 'p3-scan', label: t('เส้นสแกนทุก 4 แถว', 'scan lines every 4 rows') }], id => { S3.pat = id.slice(3); calc3(); });
+const rf3 = ui.radio(ctl3, [{ id: 'p3-notch', label: t('notch ที่จุดสว่าง', 'notches at the spikes'), on: true }, { id: 'p3-strip', label: t('แถบตามแกน', 'strip along the axis') }], id => { S3.filt = id.slice(3); calc3(); });
+const rv3 = ui.radio(ctl3, [{ id: 'p3-out', label: t('ผล f̂', 'result f̂') }, { id: 'p3-eta', label: t('ลายรบกวน η̂', 'interference η̂'), on: true }], id => { S3.view = id.slice(3); calc3(); });
+const sd3 = ui.slider(ctl3, { id: 's3D0', label: t('รัศมี notch D₀', 'notch radius D₀'), min: 1, max: 15, step: 1, value: S3.D0, fmt: v => String(v), oninput: v => { S3.D0 = v; later('c3', calc3); } });
+const sw3 = ui.slider(ctl3, { id: 's3w', label: t('ครึ่งความกว้างของแถบ', 'half-width of the strip'), min: 0, max: 4, step: 1, value: S3.w, fmt: v => String(v), oninput: v => { S3.w = v; later('c3', calc3); } });
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('u ที่ใกล้ที่สุด =', 'nearest u ='), ok: x => Math.abs(x) === 55, w: 3.6 }, { label: t('จำนวนจุด =', 'spikes ='), ok: x => x === 3, w: 3 }],
+  check: v => Math.abs(v[0]) === 4 ? t('4 คือคาบเป็นแถว ความถี่คือจำนวนรอบใน M แถว: M/4', '4 is the period in rows; the frequency is the number of cycles in M rows: M/4') : Math.abs(v[0]) === 110 ? t('110 คือฮาร์มอนิกที่สอง มีจุดที่ใกล้กว่านั้น', '110 is the second harmonic; one spike is nearer') : v[1] === 2 ? t('พัลส์ไม่ใช่ไซน์: มีฮาร์มอนิกด้วย', 'Pulses are not a sine: there are harmonics too') : v[1] === 4 ? t('u = 110 กับ u = −110 คือความถี่เดียวกันเมื่อ M = 220 (ทั้งคู่ไปอยู่ที่แถว 0 หลัง fftshift)', 'u = 110 and u = −110 are the same frequency when M = 220 (both land on row 0 after fftshift)') : null });
+const put3 = k => { const P3 = [['scan', 'notch', 'out', 3, 0], ['scan', 'notch', 'out', 3, 0], ['scan', 'notch', 'eta', 3, 0], ['scan', 'strip', 'out', 3, 0], ['sine', 'notch', 'eta', 3, 0]][k - 1];
+  [S3.pat, S3.filt, S3.view, S3.D0, S3.w] = P3; rp3.set('p3-' + S3.pat); rf3.set('p3-' + S3.filt); rv3.set('p3-' + S3.view); sd3.set(S3.D0); sw3.set(S3.w); calc3(); };
+const E3 = (() => { const P = of3('scan'), H = N9.H(P.pts, 3, 'butter', 4), e = N9.pass(P.G, H), Q = of3('sine'), Hq = N9.H(Q.pts, 3, 'butter', 4);
+  return { p0: P0(BD, P.g), p1: P0(BD, N9.restore(P.G, H)), ps: P0(BD, N9.restore(P.G, N9.strip(0, R0, M, N, 'v'))), a: P.pk.map(p => p.a), on: e.f[4 * N + 50], off: e.f[1 * N + 50], sd: N9.std(e), sd0: P.sd, sq: N9.std(N9.pass(Q.G, Hq)) }; })();
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { Object.assign(S3, { pat: 'sine', filt: 'notch', view: 'eta', D0: 3, w: 0 }); rp3.set('p3-sine'); rf3.set('p3-notch'); rv3.set('p3-eta'); sd3.set(3); sw3.set(0); calc3(); } }, steps: [
+  { why: t('<b>ลายเหมือนกันทุกคอลัมน์</b> จึงไม่มีความถี่ตามแนว v (v = 0 เท่านั้น) จุดสว่างทุกจุดอยู่บนแกนตั้งที่ผ่านจุดศูนย์กลาง ลายซ้ำทุก 4 แถว ความถี่ตามแนว u จึงเป็นพหุคูณของจำนวนรอบใน M แถว', '<b>The pattern is the same in every column</b>, so it has no frequency along v (v = 0 only): every spike lies on the vertical axis through the centre. It repeats every 4 rows, so its frequencies along u are multiples of the number of cycles in M rows'), tex: 'u = k \\cdot \\frac{M}{4} = 55k, \\qquad k = \\pm 1, \\pm 2, \\ldots' },
+  { why: t(`<b>พัลส์ไม่ใช่ไซน์</b>: แถวสว่างหนึ่งในสี่แถวมีฮาร์มอนิกทุกตัว u = ±55 และ ±110 แต่บนภาพ M = 220 แถว u = 110 กับ −110 คือความถี่เดียวกัน (หลัง fftshift ทั้งคู่ตกที่แถว 0) จึงมี<b>สามจุด</b>ไม่นับ DC: แถว 55, 165 และ 0 ที่คอลัมน์ 160 แต่ละจุดขนาด 40 · (M/4) · N = 704,000 ซึ่งวัดได้ ${V3.pk ? E3.a.map(big).join(', ') : ''} (รวมค่าของภาพแผงวงจรบนแกนนั้น)`, `<b>Pulses are not a sine</b>: one bright row in four has every harmonic, u = ±55 and ±110; but on a picture of M = 220 rows, u = 110 and −110 are the same frequency (after fftshift both land on row 0). So there are <b>three spikes</b> besides DC: rows 55, 165 and 0, at column 160. Each has size 40 · (M/4) · N = 704,000; measured ${E3.a.map(big).join(', ')} (the board's own values on that axis included)`), tex: '|G| = 40 \\cdot \\frac{M}{4} \\cdot N = 40 \\times 55 \\times 320 = 704{,}000' },
+  { why: t(`<b>notch pass</b> H<sub>NP</sub> = 1 − H<sub>NR</sub> เก็บไว้แต่สามจุดนั้น แปลงกลับได้ η̂ คือเส้นสแกนล้วน ๆ: แถว 0, 4, 8, … ≈ ${n2(E3.on)} แถวอื่น ≈ ${n2(E3.off)} (ลายจริง +30 และ −10 ที่เกินมาคือส่วนของภาพที่อยู่ในรูเดียวกัน) ลบออกจากภาพ f̂ = g − η̂ ได้ผลเดียวกับ notch reject: PSNR ${n2(E3.p0)} → ${n2(E3.p1)} dB`, `<b>A notch pass</b> H<sub>NP</sub> = 1 − H<sub>NR</sub> keeps only those three spikes; back in the picture, η̂ is the scan lines alone: rows 0, 4, 8, … ≈ ${n2(E3.on)}, the other rows ≈ ${n2(E3.off)} (the true pattern is +30 and −10; the rest is the part of the picture that falls in the same holes). Subtracting it, f̂ = g − η̂, gives exactly the notch reject result: PSNR ${n2(E3.p0)} → ${n2(E3.p1)} dB`), tex: '\\hat\\eta = \\mathcal{F}^{-1}\\{(1 - H_{NR})\\,G\\}, \\qquad \\hat f = g - \\hat\\eta = \\mathcal{F}^{-1}\\{H_{NR}\\,G\\}' },
+  { why: t(`<b>แถบตามแกน</b> (แบบตัวอย่างเส้นสแกนของ Gonzalez): ตัดทุกความถี่บนแกนตั้งยกเว้นใกล้จุดศูนย์กลาง ลบเส้นแนวนอนได้ทุกคาบโดยไม่ต้องหาจุด แต่ก็ตัดรายละเอียดของภาพที่อยู่บนแกนนั้นด้วย (ขอบแนวนอนยาว ๆ ของแผงวงจร) ได้ ${n2(E3.ps)} dB เทียบกับ ${n2(E3.p1)} dB ของ notch สามจุด ใช้แถบเมื่อไม่รู้คาบหรือคาบเปลี่ยนไปมา`, `<b>A strip along the axis</b> (as in Gonzalez's scan-line example): it cuts every frequency on the vertical axis except near the centre, removing horizontal lines of any period without finding them, but also the picture detail on that axis (the long horizontal edges of the board): ${n2(E3.ps)} dB against ${n2(E3.p1)} dB for the three notches. Use a strip when the period is unknown or drifts`) },
+  { why: t(`<b>ไซน์ของข้อ 1</b> ผ่าน notch pass: η̂ มีส่วนเบี่ยงเบนมาตรฐาน ${n2(E3.sq)} ใกล้ A/√2 = 14.14 ของไซน์ A = 20 ถ้าลายรบกวนไม่ได้เป็นจุดคู่ที่สะอาด Gonzalez (หัวข้อ 5.4) ใช้ optimum notch filtering: ลบ w(x, y) · η̂ โดยเลือก w ในแต่ละบริเวณให้ความแปรปรวนของผลเล็กที่สุด`, `<b>The sine of problem 1</b> through its notch pass: η̂ has a standard deviation of ${n2(E3.sq)}, close to A/√2 = 14.14 for a sine of A = 20. When the interference is not a clean pair of spikes, Gonzalez (section 5.4) uses optimum notch filtering: subtract w(x, y) · η̂ with w chosen in each neighbourhood to make the result's variance smallest`) }],
+  answer: t('u = <b>±55</b> (= M/4) และ 110 · <b>3 จุด</b> ไม่นับ DC (u = −55, 55, 110)', 'u = <b>±55</b> (= M/4), and 110 · <b>3 spikes</b> besides DC (u = −55, 55, 110)') });
+
+/* ================= the program, block by block ================= */
+const py2 = v => (Math.round(v * 100) / 100).toString();
+const sz = s => [s.img.h, s.img.w];
+const ringed = (view, pk) => { const o = IP.img(view.w, view.h, Uint8ClampedArray.from(view.d)); pk.forEach(p => { for (let a = 0; a < 64; a++) { const r = Math.round(p.r + 6 * Math.sin(a / 64 * 2 * Math.PI)), c = Math.round(p.c + 6 * Math.cos(a / 64 * 2 * Math.PI)); if (r >= 0 && r < o.h && c >= 0 && c < o.w) o.d[r * o.w + c] = 255; } }); return o; };
+const grid = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * w + x]; }); return o; };
+IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 5, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'M, N = img.shape', 'print(M, N)'],
+    run: p => ({ img: p.img }), plain: true, out: s => [`${s.img.h} ${s.img.w}`],
+    does: ['อ่านภาพแผงวงจรเป็นภาพเทา uint8 และเก็บจำนวนแถว M กับจำนวนคอลัมน์ N ไว้ใช้สร้างลายและตัวกรอง', 'Reads the circuit board as a gray uint8 picture and keeps the number of rows M and columns N, used to build the pattern and the filter'],
+    change: () => ['ยังไม่เปลี่ยน: นี่คือภาพสะอาด f ที่จะใช้วัด PSNR ตอนท้าย', 'Nothing changes yet: this is the clean picture f used to measure the PSNR at the end'],
+    use: ['ในงานจริงไม่มีภาพสะอาดให้เทียบ ใช้การดูลายในภาพและจุดบน spectrum แทน ที่นี่เราใส่ลายเองจึงวัดได้', 'In real work there is no clean picture to compare with; you judge by the stripes and the spectrum. Here we add the stripes ourselves, so we can measure'] },
+  { t: ['ใส่ลายรบกวนไซน์', 'Add a sine interference'], params: [{ k: 'A', label: ['แอมพลิจูด A', 'amplitude A'], min: 0, max: 60, step: 5, v: 20 }, { k: 'u0', label: ['u₀ (รอบตามแถว)', 'u₀ (cycles down the rows)'], min: 0, max: 60, step: 1, v: 0 }, { k: 'v0', label: ['v₀ (รอบตามคอลัมน์)', 'v₀ (cycles across the columns)'], min: 1, max: 80, step: 1, v: 40 }],
+    code: P => ['x, y = np.mgrid[0:M, 0:N]                     # x = row, y = column', `A, u0, v0 = ⟦${P.A}⟧, ⟦${P.u0}⟧, ⟦${P.v0}⟧`, 'eta = A * np.sin(2 * np.pi * (u0 * x / M + v0 * y / N))', 'g = np.uint8(np.clip(np.round(img + eta), 0, 255))', 'print(round(cv.PSNR(img, g), 2))'],
+    run: (p, P) => { const im = p.img, g = N9.noisy(IP.sineF(im.w, im.h, P.A, P.u0, P.v0), im); return { img: g, f: im, A: P.A, u0: P.u0, v0: P.v0, psnr: P0(im, g) }; },
+    out: s => [py2(s.psnr)], nums: s => [{ k: ['PSNR เทียบภาพเดิม (dB)', 'PSNR against the original (dB)'], a: null, b: s.psnr, f: 2 }],
+    does: ['สร้างลายไซน์ η(x, y) = A sin(2π(u₀x/M + v₀y/N)) ขนาดเท่าภาพ บวกเข้ากับภาพ แล้วปัดและตัดกลับเป็น uint8 เหมือนภาพที่บันทึกจากกล้อง', 'Builds the sine η(x, y) = A sin(2π(u₀x/M + v₀y/N)) as large as the picture, adds it, and rounds and clips back to uint8, like a picture saved by a camera'],
+    change: (s) => [`มีแถบสว่างสลับมืดทับทั้งภาพ คาบ ${n2(N9.period(s.u0, s.v0, s.img.h, s.img.w))} พิกเซล ความต่างสูงสุด ±${s.A} ระดับ PSNR ลดเหลือ ${n2(s.psnr)} dB`, `Bright and dark stripes now cover the whole picture, ${n2(N9.period(s.u0, s.v0, s.img.h, s.img.w))} pixels apart, ±${s.A} levels at most; the PSNR drops to ${n2(s.psnr)} dB`],
+    use: ['ลายแบบนี้พบในภาพจากกล้องอนาล็อกที่มีไฟ 50 Hz รบกวน เครื่องจักรที่สั่น และลายมัวเรเมื่อถ่ายจอหรือผ้า', 'Patterns like this come from analogue cameras with 50 Hz hum, vibrating machines, and moiré when photographing screens or fabric'] },
+  { t: ['spectrum และเลื่อนจุดศูนย์กลาง', 'The spectrum, centred'],
+    code: () => ['G = np.fft.fftshift(np.fft.fft2(g))           # ' + t('ไม่ pad (แบบจำลองของบทที่ 9)', 'no padding (the model of chapter 9)'), 'mag = np.abs(G)', 'view = np.uint8(np.round(255 * np.log1p(mag) / np.log1p(mag).max()))', 'print(round(mag[M // 2, N // 2]))'],
+    run: (p) => { const G = IP.specC(p.img), view = IP.specView(G); return { ...p, G, view, dc: N9.absAt(G, p.img.h >> 1, p.img.w >> 1) }; }, show: s => s.view, plain: true, out: s => [String(Math.round(s.dc))],
+    does: ['<code>np.fft.fft2</code> หา DFT สองมิติของภาพที่มีลาย <code>fftshift</code> ย้ายความถี่ศูนย์มาไว้กลาง แล้วแสดงด้วย log เพื่อให้เห็นทั้งค่าใหญ่และเล็ก (หน้า 8.2) ค่าที่จุดศูนย์กลางคือผลรวมของภาพ', '<code>np.fft.fft2</code> takes the 2-D DFT of the spoilt picture, <code>fftshift</code> moves the zero frequency to the middle, and the log display shows large and small values together (page 8.2). The value at the centre is the sum of the picture'],
+    change: () => ['ภาพแสดง log(1 + |G|): จุดขาวกลางภาพคือ DC เส้นตั้งและเส้นนอนผ่านกลางมาจากขอบของแผงวงจร และมีจุดสว่างโดด ๆ สองจุดที่ไม่มีในภาพสะอาด นั่นคือลายรบกวน', 'Shown as log(1 + |G|): the white centre is DC, the streaks through it come from the edges of the board, and there are two lone bright spikes that the clean picture does not have: the interference'],
+    use: ['ดู spectrum ทุกครั้งที่ภาพมีลายซ้ำ ๆ จุดสว่างที่อยู่โดดเดี่ยวนอกบริเวณกลางคือสัญญาณบอกว่าเป็น noise แบบคาบ', 'Look at the spectrum whenever a picture shows a repeating pattern: lone bright spikes away from the middle are the sign of periodic noise'] },
+  { t: ['หาจุดสว่างสองจุด', 'Find the two spikes'], params: [{ k: 'r', label: ['ครึ่งความกว้างของบริเวณกลางที่ไม่นับ', 'half-width of the middle left out'], min: 2, max: 15, step: 1, v: 5 }],
+    code: P => ['m = mag.copy()', `r = ⟦${P.r}⟧`, 'm[M // 2 - r:M // 2 + r + 1, N // 2 - r:N // 2 + r + 1] = 0   # ' + t('ไม่นับความถี่ต่ำของภาพเอง', 'leave out the picture\'s own low frequencies'), 'idx = np.argsort(m.ravel())[-2:]                # ' + t('สองค่าที่ใหญ่ที่สุด', 'the two largest values'),
+      'pk = sorted(np.column_stack(np.unravel_index(idx, m.shape)).tolist())', 'print(pk, np.round(m.ravel()[idx]))'],
+    run: (p, P) => { const pk = N9.peaks(p.G, 2, P.r).sort((a, b) => a.r - b.r || a.c - b.c); return { ...p, pk, r: P.r, view2: ringed(p.view, pk) }; }, show: s => s.view2, plain: true,
+    out: s => [`[${s.pk.map(q => `[${q.r}, ${q.c}]`).join(', ')}] [${s.pk.map(q => Math.round(q.a) + '.').join(' ')}]`],
+    does: ['คัดลอก |G| แล้วตั้งค่าในกรอบกลางภาพเป็นศูนย์ (ที่นั่นคือ DC และความถี่ต่ำของภาพเอง ซึ่งใหญ่กว่าลายรบกวน) จากนั้นหาสองค่าที่ใหญ่ที่สุด ได้ตำแหน่ง (แถว, คอลัมน์) ของจุดคู่ <code>sorted</code> เรียงให้ได้ลำดับเดิมทุกครั้ง', 'Copies |G| and zeroes the box in the middle (DC and the picture\'s own low frequencies, which are bigger than the interference), then takes the two largest values: the (row, column) of the spike pair. <code>sorted</code> keeps the order the same every time'],
+    change: (s) => [`วงขาวบน spectrum คือสองจุดที่หาเจอ ${s.pk.map(q => `(${q.r}, ${q.c})`).join(' และ ')} ถ้าลดครึ่งความกว้าง r ลงมาก ๆ อาจไปเจอความถี่ต่ำของภาพแทน`, `The white rings on the spectrum are the two spikes found, ${s.pk.map(q => `(${q.r}, ${q.c})`).join(' and ')}. Make the half-width r too small and it may catch the picture's own low frequencies instead`],
+    use: ['ใช้หาลายรบกวนที่รู้ว่ามีกี่ชุด (k ชุด → 2k ค่า) ถ้าไม่รู้ ให้ตั้งเกณฑ์ เช่น ค่าที่ใหญ่กว่าค่าเฉลี่ยของบริเวณรอบ ๆ หลายเท่า', 'Use it when you know how many patterns there are (k patterns → 2k values). If you do not, use a threshold instead, such as values many times the average of their surroundings'] },
+  { t: ['สร้าง notch reject แบบ Butterworth', 'Build a Butterworth notch reject filter'], params: [{ k: 'D0', label: ['รัศมี D₀', 'radius D₀'], min: 1, max: 20, step: 1, v: 5 }, { k: 'n', label: ['อันดับ n', 'order n'], min: 1, max: 8, step: 1, v: 4 }],
+    code: P => ['uk, vk = pk[-1][0] - M // 2, pk[-1][1] - N // 2   # ' + t('จุดหนึ่งของคู่ วัดจากจุดศูนย์กลาง', 'one spike of the pair, from the centre'), "u, v = np.meshgrid(np.arange(M) - M // 2, np.arange(N) - N // 2, indexing='ij')", `D0, n = ⟦${P.D0}⟧, ⟦${P.n}⟧`, 'H = np.ones((M, N))', 'for s in (1, -1):                              # ' + t('จุดนั้นและจุดสะท้อน', 'the spike and its mirror'), '    Dk = np.hypot(u - s * uk, v - s * vk)', '    H *= Dk**(2 * n) / (Dk**(2 * n) + D0**(2 * n))   # 1 / (1 + (D0/Dk)^2n)', 'print(H.min(), round(H[M // 2, N // 2], 4))'],
+    run: (p, P) => { const M_ = p.img.h, N_ = p.img.w, q = p.pk[p.pk.length - 1], uk = q.r - (M_ >> 1), vk = q.c - (N_ >> 1), H = IP.Hnotch(M_, N_, [[uk, vk]], P.D0, 'butter', P.n), v = IP.img(N_, M_); let mn = Infinity; for (let i = 0; i < H.f.length; i++) { v.d[i] = IP.rint(255 * H.f[i]); if (H.f[i] < mn) mn = H.f[i]; }
+      return { ...p, H, uk, vk, hmin: mn, hc: H.f[(M_ >> 1) * N_ + (N_ >> 1)], hview: v }; }, show: s => s.hview, plain: true, out: s => [`${s.hmin === 0 ? '0.0' : String(+s.hmin.toPrecision(4))} ${String(Math.round(s.hc * 1e4) / 1e4).replace(/^1$/, '1.0')}`],
+    does: ['สร้าง H ขนาดเท่า spectrum: เริ่มจาก 1 ทุกจุด แล้วคูณด้วยตัวกรองความถี่สูงแบบ Butterworth ที่ย้ายจุดศูนย์กลางไปที่จุดสว่าง และอีกตัวที่จุดสะท้อน (−u_k, −v_k) เขียน Dk^2n / (Dk^2n + D0^2n) ซึ่งเท่ากับ 1 / (1 + (D0/Dk)^2n) แต่ไม่ต้องหารด้วยศูนย์ที่จุดสว่าง', 'Builds H, as large as the spectrum: 1 everywhere, multiplied by a Butterworth highpass moved to the spike and another at its mirror (−u_k, −v_k). Written Dk^2n / (Dk^2n + D0^2n), which equals 1 / (1 + (D0/Dk)^2n) without dividing by zero at the spike'],
+    change: (s, p, P) => [`ภาพของ H (แสดงเป็น 255 · H): ขาวเกือบทั้งภาพ มีรูดำเล็ก ๆ สองรูรัศมีราว ${P.D0} พิกเซลที่ (${s.uk}, ${s.vk}) และ (${-s.uk}, ${-s.vk}) จากจุดศูนย์กลาง ค่าที่จุดศูนย์กลางยังเป็น ${LS.u(s.hc, 4)}`, `The picture of H (shown as 255 · H): white almost everywhere, with two small black holes of radius about ${P.D0} pixels at (${s.uk}, ${s.vk}) and (${-s.uk}, ${-s.vk}) from the centre. The value at the centre stays ${LS.u(s.hc, 4)}`],
+    use: ['n ใหญ่ = ขอบรูชันขึ้น (เข้าใกล้ ideal) n เล็ก = ขอบนุ่มแต่กินความถี่รอบ ๆ มากขึ้น ลายหลายชุดให้วนคูณ H ทีละคู่', 'A large n makes the hole steeper (closer to ideal), a small n softer but wider. For several patterns, multiply H by one pair after another'] },
+  { t: ['กรองและวัด PSNR', 'Filter and measure the PSNR'],
+    code: () => ['f_hat = np.real(np.fft.ifft2(np.fft.ifftshift(H * G)))', 'out = np.uint8(np.clip(np.round(f_hat), 0, 255))', 'print(round(cv.PSNR(img, g), 2), round(cv.PSNR(img, out), 2))'],
+    run: (p) => { const fh = IP.cfilter(p.G, p.H), out = IP.roundU8(fh); return { ...p, fh, out, img: out, p0: P0(p.f, p.img), p1: P0(p.f, out), gimg: p.img }; },
+    out: s => [`${py2(s.p0)} ${py2(s.p1)}`], nums: s => [{ k: ['PSNR เทียบภาพเดิม (dB)', 'PSNR against the original (dB)'], a: s.p0, b: s.p1, f: 2 }],
+    does: ['คูณ spectrum ด้วย H เลื่อนกลับด้วย <code>ifftshift</code> หา DFT ย้อนกลับ เก็บส่วนจริง แล้วปัดเป็น uint8 วัดคุณภาพด้วย <code>cv.PSNR</code> เทียบกับภาพเดิม', 'Multiplies the spectrum by H, shifts back with <code>ifftshift</code>, takes the inverse DFT and its real part, rounds to uint8, and measures the quality with <code>cv.PSNR</code> against the original'],
+    change: (s) => [`แถบหายไปทั้งภาพ ขอบของชิ้นส่วนยังคมเท่าเดิม PSNR ${n2(s.p0)} → ${n2(s.p1)} dB ตัวกรองแตะแค่สองความถี่จากทั้งหมด ${big(s.img.w * s.img.h)} ความถี่`, `The stripes are gone everywhere and the edges of the parts are as sharp as before: PSNR ${n2(s.p0)} → ${n2(s.p1)} dB. The filter touched only two of the ${big(s.img.w * s.img.h)} frequencies`],
+    use: ['เทียบกับตัวกรองในบทที่ 6: Gaussian blur ที่ใหญ่พอจะลบแถบได้ก็ทำให้ภาพเบลอไปด้วย notch filter ลบเฉพาะสิ่งที่เป็นคาบ', 'Compare with chapter 6: a Gaussian blur big enough to remove the stripes blurs the picture too. A notch filter removes only what is periodic'] },
+  { t: ['notch pass: ดึงลายรบกวนออกมาดู', 'Notch pass: pull the interference out'],
+    code: () => ['eta_hat = np.real(np.fft.ifft2(np.fft.ifftshift((1 - H) * G)))   # notch pass', 'print(round(eta_hat.std(), 2), round(A / np.sqrt(2), 2))'],
+    run: (p) => { const e = N9.pass(p.G, p.H); return { ...p, eta: e, img: N9.view(e), sd: N9.std(e) }; }, plain: true, out: s => [`${py2(s.sd)} ${py2(s.A / Math.SQRT2)}`],
+    nums: s => [{ k: ['ส่วนเบี่ยงเบนมาตรฐานของ η̂ (ไซน์ล้วน: A/√2)', 'standard deviation of η̂ (a pure sine: A/√2)'], a: null, b: s.sd, f: 2 }],
+    does: ['ตัวกรอง 1 − H เก็บไว้แต่จุดสว่าง แปลงกลับได้ η̂ ลายรบกวนอย่างเดียว ไซน์แอมพลิจูด A มีส่วนเบี่ยงเบนมาตรฐาน A/√2 จึงใช้ตรวจว่าดึงลายออกมาได้ครบหรือไม่', 'The filter 1 − H keeps only the spikes; back in the picture, η̂ is the interference alone. A sine of amplitude A has a standard deviation of A/√2, which checks that the whole pattern came out'],
+    change: (s) => [`ภาพแสดง 128 + η̂: เหลือแต่แถบสว่างมืด ไม่มีแผงวงจร ส่วนเบี่ยงเบนมาตรฐาน ${n2(s.sd)} เทียบกับ A/√2 = ${n2(s.A / Math.SQRT2)} (ส่วนที่เกินคือส่วนของภาพที่อยู่ในรูเดียวกัน) และ out = g − η̂ ตามบล็อกก่อน`, `Shown as 128 + η̂: only the bright and dark stripes, no board. Its standard deviation is ${n2(s.sd)} against A/√2 = ${n2(s.A / Math.SQRT2)} (the extra is the part of the picture inside the same holes), and out = g − η̂ as in the last block`],
+    use: ['ใช้ดูว่าลายรบกวนหน้าตาอย่างไร (ทิศ คาบ ความแรง) เพื่อหาสาเหตุทางฮาร์ดแวร์ เช่น สายดินของกล้อง หรือรอบของมอเตอร์', 'Use it to see what the interference looks like (direction, period, strength) and track down its hardware cause, such as a camera\'s ground wire or a motor\'s speed'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(g, 'g = f + eta'), (view, 'log |G|'), (out, 'notch reject'), (128 + eta_hat, 'notch pass')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid([S[2].img, S[4].view2, S[6].out, S[7].img]) }), plain: true,
+    does: ['วางภาพที่มีลาย spectrum ผลหลัง notch reject และลายที่ดึงออกมา เป็นตาราง 2 × 2', 'Lays out the spoilt picture, its spectrum, the notch reject result and the pulled-out pattern as a 2 × 2 grid'],
+    change: () => ['ภาพซ้ายบนมีแถบ ภาพซ้ายล่างไม่มี และภาพขวาล่างคือแถบที่หายไปนั้นเอง', 'Top left has the stripes, bottom left does not, and bottom right is exactly the stripes that went'],
+    use: ['ใส่ <code>vmin=0, vmax=255</code> เสมอ ไม่อย่างนั้น matplotlib จะยืดแต่ละภาพเอง ลายที่จางจะดูแรงเกินจริง', 'Always pass <code>vmin=0, vmax=255</code>; otherwise matplotlib stretches each picture on its own and a faint pattern looks stronger than it is'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

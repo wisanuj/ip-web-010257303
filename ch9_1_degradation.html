@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="9.1 — The degradation model">9.1 — แบบจำลองความเสื่อมของภาพ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=15">
+<script src="assets/stops.js?v=15"></script><script src="assets/shell.js?v=15"></script>
+<script src="assets/ip.js?v=15"></script><script src="assets/lesson.js?v=15"></script><script src="assets/ip3d.js?v=15"></script><script src="assets/ipw.js?v=15"></script><script src="assets/ch9_1.js?v=15"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">แบบจำลองความเสื่อมของภาพ <span class="en">The degradation model</span></h1>
+<h1 data-l="en">The degradation model <span class="en">g = h ⋆ f + η</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="the degradation model drawn on one row: a step f, convolved with a motion blur h of five equal weights, plus noise eta, gives a ramp g; below, the frequency form G = H F + N with the magnitude of H for the 1 by 5 blur, zero at 64 columns either side of the centre">
+      <g id="fig91"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="var(--ink)">
+        <text x="48" y="16">f(x, y)</text><text x="158" y="16">h(x, y)</text><text x="268" y="16">η(x, y)</text><text x="384" y="16">g(x, y)</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="10" text-anchor="middle" fill="var(--muted)">
+        <text x="48" y="122" data-l="th">ภาพจริง (ขอบ)</text><text x="48" y="122" data-l="en">the scene (an edge)</text>
+        <text x="158" y="122" data-l="th">PSF: เบลอ 1 × 5</text><text x="158" y="122" data-l="en">PSF: a 1 × 5 blur</text>
+        <text x="268" y="122" data-l="th">สัญญาณรบกวน</text><text x="268" y="122" data-l="en">noise</text>
+        <text x="384" y="122" data-l="th">ภาพที่กล้องบันทึก</text><text x="384" y="122" data-l="en">what the camera saves</text></g>
+      <g font-size="20" font-weight="600" text-anchor="middle" fill="var(--accent2)">
+        <text x="103" y="73" font-family="KaTeX_Main, 'Times New Roman', serif" font-size="24">⋆</text><text x="213" y="72" font-family="IBM Plex Mono, monospace">+</text><text x="324" y="72" font-family="IBM Plex Mono, monospace">=</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--muted)" text-anchor="middle">
+        <text x="158" y="44">0.2 × 5</text><text x="384" y="40">72 104 136 168</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" font-weight="700" fill="var(--ink)" text-anchor="start">
+        <text x="10" y="150">G(u, v) = H(u, v) F(u, v) + N(u, v)</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="10" fill="var(--muted)" text-anchor="end">
+        <text x="430" y="150" data-l="th">|H| ของเบลอ 1 × 5 บนภาพกว้าง 320</text><text x="430" y="150" data-l="en">|H| of the 1 × 5 blur, 320 wide</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--muted)" text-anchor="middle">
+        <text x="220" y="252">v = 0</text><text x="148" y="252">−64</text><text x="292" y="252">+64</text><text x="76" y="252">−128</text><text x="364" y="252">+128</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="9.5" fill="var(--bad)" text-anchor="start">
+        <text x="300" y="178" data-l="th">ศูนย์: หายไปจาก g</text><text x="300" y="178" data-l="en">zero: gone from g</text></g>
+    </svg>
+    <figcaption data-l="th">บน: แบบจำลองบนแถวเดียว ขอบขั้นบันได 40 | 200 ถูกเบลอจากการเคลื่อนที่ 5 พิกเซล (h หนักเท่ากัน 0.2) แล้วบวกสัญญาณรบกวน η ได้ทางลาด 72, 104, 136, 168 ล่าง: แบบเดียวกันในโดเมนความถี่ ความถี่ที่ |H| = 0 หายไปจาก g ทั้งหมด</figcaption>
+    <figcaption data-l="en">Top: the model on one row. A step 40 | 200 is blurred by a motion of 5 pixels (h, five equal weights of 0.2), then noise η is added, giving the ramp 72, 104, 136, 168. Bottom: the same model in the frequency domain; frequencies where |H| = 0 are gone from g altogether.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">บทที่ 4, 6 และ 7 ทำให้ภาพ "ดูดีขึ้น" (enhancement) ตามที่ตาเราชอบ บทนี้ต่างออกไป: การฟื้นฟูภาพ (restoration) พยายามย้อนความเสียหายที่รู้ว่าเกิดอย่างไร จึงต้องมีแบบจำลองของความเสียหายก่อน ภาพที่ได้ g คือภาพจริง f ที่ถูกเบลอด้วย h แล้วบวกสัญญาณรบกวน η ในงานอุตสาหกรรม h มาจากชิ้นงานที่เคลื่อนบนสายพานระหว่างที่ชัตเตอร์เปิด หรือเลนส์ที่โฟกัสไม่ตรง ส่วน η มาจากเซนเซอร์</p>
+    <p class="sub" data-l="th">ข้อ 1 สร้างภาพเบลอทีละพิกเซล ข้อ 2 ดูการเบลอในโดเมนความถี่ เส้นมืดบน spectrum บอกความยาวของการเบลอได้ ข้อ 3 หา h และขนาดของ η จากภาพเอง ซึ่งหน้า 9.2–9.4 จะใช้ต่อ ท้ายหน้ามีโปรแกรม NumPy + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Chapters 4, 6 and 7 made pictures "look better" (enhancement), to the taste of the eye. This chapter is different: restoration tries to undo a damage whose cause is known, so it needs a model of the damage first. The picture we get, g, is the true scene f blurred by h, plus noise η. In industry h comes from a part moving on the belt while the shutter is open, or from a lens out of focus; η comes from the sensor.</p>
+    <p class="sub" data-l="en">Problem 1 makes a blurred picture pixel by pixel. Problem 2 looks at the blur in the frequency domain, where dark lines on the spectrum give the length of the blur. Problem 3 finds h and the size of η from the picture itself, which pages 9.2–9.4 will need. The whole NumPy + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch9/s05.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 5: restoration is not enhancement: the block diagram f, blur h, noise, g, restoration filter, and the model g = h * f + eta"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>restoration กับ enhancement</b> (Gonzalez 4e หัวข้อ 5.1): restoration ย้อนความเสียหายด้วยแบบจำลอง วัดผลได้ (เทียบกับภาพจริง) enhancement ทำให้ดูดีตามความชอบ</li>
+  <li><b>แบบจำลอง</b> \(g(x, y) = (h \star f)(x, y) + \eta(x, y)\) (สมการ 5-1) และในโดเมนความถี่ \(G = H F + N\) (สมการ 5-2): h คือ PSF (point spread function: ภาพของจุดหนึ่งจุด) H คือ DFT ของมัน (OTF: optical transfer function) ใช้ได้เมื่อความเสื่อมเป็นเชิงเส้นและเหมือนกันทุกตำแหน่ง (หัวข้อ 5.5)</li>
+  <li><b>เบลอจากการเคลื่อนที่</b> L พิกเซล = ค่าเฉลี่ยตามเส้นยาว L ระยะ L = ความเร็ว × เวลาเปิดชัตเตอร์ ÷ ขนาดพิกเซล ตามแนวนอน \(H(v) = \dfrac{\sin(\pi L v / N)}{L \sin(\pi v / N)}\) เป็นศูนย์ทุก N/L คอลัมน์ <b>โฟกัสไม่ตรง</b> = PSF เป็นจาน spectrum มีวงมืด</li>
+  <li><b>ประมาณจากภาพ</b> (หัวข้อ 5.6): ถ่ายภาพจุดสว่างเล็ก ๆ ด้วยระบบเดียวกันได้ h ตรง ๆ หรือสร้างจากแบบจำลองฟิสิกส์ ส่วนขนาดของ noise อ่านจากบริเวณเรียบของภาพ (หัวข้อ 5.2): ส่วนเบี่ยงเบนมาตรฐานของบริเวณนั้นประมาณ σ</li>
+  <li><b>ใน NumPy</b> หน้านี้เบลอแบบวนรอบ \(g = \operatorname{Real}\{\mathcal{F}^{-1}[H F]\}\) ให้ผลเท่ากับ <code>cv.filter2D</code> ภายในภาพ ต่างกันเฉพาะที่ขอบ (filter2D สะท้อนขอบ และไม่รับ <code>BORDER_WRAP</code>)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Restoration versus enhancement</b> (Gonzalez 4e section 5.1): restoration undoes a damage with a model and can be measured (against the true picture); enhancement makes a picture look good to taste.</li>
+  <li><b>The model</b> \(g(x, y) = (h \star f)(x, y) + \eta(x, y)\) (eq. 5-1), in the frequency domain \(G = H F + N\) (eq. 5-2): h is the PSF (point spread function: the picture of a single point), H its DFT (OTF: optical transfer function). It holds when the degradation is linear and the same everywhere (section 5.5).</li>
+  <li><b>Motion blur</b> of L pixels = an average along a line L long, where L = speed × exposure time ÷ pixel size. Horizontally \(H(v) = \dfrac{\sin(\pi L v / N)}{L \sin(\pi v / N)}\), zero every N/L columns. <b>Defocus</b> = a disc PSF, with dark rings on the spectrum.</li>
+  <li><b>Estimating from the picture</b> (section 5.6): photograph a small bright point with the same set-up and you have h, or build it from a physical model. The size of the noise is read from a flat area (section 5.2): its standard deviation is about σ.</li>
+  <li><b>In NumPy</b> this page blurs circularly, \(g = \operatorname{Real}\{\mathcal{F}^{-1}[H F]\}\), the same as <code>cv.filter2D</code> inside the picture; they differ only at the border (filter2D reflects the edge, and does not accept <code>BORDER_WRAP</code>).</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เบลอทีละพิกเซล</a><a href="#ex2"><b>2</b>เบลอในโดเมนความถี่</a><a href="#ex3"><b>3</b>หา h และ σ จากภาพ</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Blur pixel by pixel</a><a href="#ex2"><b>2</b>The blur in frequency</a><a href="#ex3"><b>3</b>h and σ from the picture</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">เบลอจากการเคลื่อนที่ทีละพิกเซล</h2><h2 data-l="en">Motion blur, pixel by pixel</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.1, 5.5 สมการ 5-1 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e sections 5.1, 5.5, eq. 5-1 · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: a step of 40 and 200 blurred by a 5-pixel motion, with the question about g(3), g(4) and the ramp"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1w"></canvas>
+      <div class="views"><div><canvas id="cv1k"></canvas><div class="vcap" data-l="th">PSF h: น้ำหนักของแต่ละพิกเซล (รวมกันได้ 1)</div><div class="vcap" data-l="en">the PSF h: the weight of each pixel (they add up to 1)</div></div>
+        <div><canvas id="cv1p"></canvas><div class="vcap" data-l="th">แถว 58 ข้ามขอบขวาของชิป: เดิม (เทา) และหลังเสื่อม (สี)</div><div class="vcap" data-l="en">row 58 across the chip's right edge: original (gray) and degraded (colour)</div></div></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ภาพแผงวงจร 320 × 220 เบลอแบบวนรอบ (ผลคูณของ DFT) แล้วบวก noise แบบ Gaussian ที่สุ่มแบบกำหนด seed ไว้ θ นับทวนเข็มนาฬิกาจากแนวนอนตามที่เห็นบนจอ เส้นชมพูบนภาพคือแถว 58</div>
+      <div class="simnote" data-l="en">The 320 × 220 circuit board, blurred circularly (a product of DFTs), plus Gaussian noise from a fixed seed. θ counts counter-clockwise from the horizontal as seen on the screen; the pink line on the picture is row 58.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">แถวหนึ่งของภาพคือ f = 40, 40, 40, 40, 200, 200, 200, 200 (x = 0 ถึง 7: ขอบอยู่ที่ x = 4) ชิ้นงานเคลื่อนตามแนวนอน 5 พิกเซลระหว่างเปิดชัตเตอร์ จึงได้ h = [0.2 0.2 0.2 0.2 0.2] (ยังไม่มี noise) หา g(3) และ g(4) และนับว่ามีกี่พิกเซลที่ค่าไม่ใช่ 40 และไม่ใช่ 200</div>
+        <div data-l="en">One row of a picture is f = 40, 40, 40, 40, 200, 200, 200, 200 (x = 0 to 7: the edge is at x = 4). The part moves 5 pixels across while the shutter is open, so h = [0.2 0.2 0.2 0.2 0.2] (no noise yet). Find g(3) and g(4), and count how many pixels are neither 40 nor 200.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch9/s07.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 7: the motion and defocus point spread functions and the board blurred by each"></figure>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">การเบลอในโดเมนความถี่: เส้นมืดบอกความยาว</h2><h2 data-l="en">The blur in the frequency domain: dark lines give the length</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 4.6 (convolution theorem), 5.1 สมการ 5-2, 5.6 · ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e sections 4.6 (the convolution theorem), 5.1, eq. 5-2, 5.6 · point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: the spectra of the sharp board and of the board blurred by motions of 5 and 9 pixels, and H along the centre row"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2s"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: spectrum ที่เลื่อนศูนย์กลางแล้ว (log สำหรับ |G| และ |F|, เส้นตรงสำหรับ |H| ขาว = 1) เส้นประสีแดงคือตำแหน่งที่ |H| = 0 ตามสูตร ล่าง: |H| ตามแถวกลาง (เส้นทึบ, v นับจากศูนย์กลาง) และตามคอลัมน์กลาง (เส้นประ, u) ไม่มี noise ในข้อนี้</div>
+      <div class="simnote" data-l="en">Top: the centred spectrum (log for |G| and |F|, linear for |H|: white = 1). The red dashed lines are where the formula puts |H| = 0. Bottom: |H| along the centre row (solid, v counted from the centre) and the centre column (dashed, u). No noise in this problem.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">(ก) ภาพกว้าง N = 320 คอลัมน์ เบลอจากการเคลื่อนที่ตามแนวนอน L = 5 พิกเซล เส้นมืดเส้นแรกบน spectrum ของ g อยู่ห่างจากศูนย์กลางกี่คอลัมน์ (ข) อีกภาพหนึ่งขนาดเท่ากันมีเส้นมืดแนวตั้งห่างกันทุก 35.6 คอลัมน์ ภาพนั้นเบลอยาวกี่พิกเซล</div>
+        <div data-l="en">(a) A picture N = 320 columns wide is blurred by a horizontal motion of L = 5 pixels. How many columns from the centre is the first dark line on the spectrum of g? (b) Another picture of the same size has vertical dark lines every 35.6 columns. How long, in pixels, is its blur?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">หา h และ σ ของ noise จากภาพเอง</h2><h2 data-l="en">Finding h and the noise σ from the picture itself</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.2 (ประมาณ noise จากบริเวณเรียบ), 5.6 (ประมาณ h จากการทดลอง) · ลากกรอบบนภาพเพื่อวัด</div><div class="src" data-l="en">Gonzalez 4e sections 5.2 (noise from a flat area), 5.6 (h by experiment) · drag the box on the picture to measure</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: a bright point blurred into a streak of 5 pixels, and a flat patch on the noisy board for measuring the noise"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv3" class="grab"></canvas><div class="vcap" data-l="th">ภาพที่เสื่อม: กรอบเหลืองคือบริเวณที่วัด (ลากได้) กรอบฟ้าคือเป้าจุดขาว</div><div class="vcap" data-l="en">the degraded picture: the yellow box is the patch measured (drag it), the blue box the white-dot target</div></div>
+        <div><canvas id="cv3z"></canvas><div class="vcap" data-l="th">บน: 9 × 9 ค่ารอบจุดขาวของเป้า ล่าง: histogram ของบริเวณที่วัด</div><div class="vcap" data-l="en">top: the 9 × 9 values around the target's white dot; bottom: the histogram of the patch</div></div></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div>
+      <div class="simnote" data-l="th">เป้าสอบเทียบ (calibration target) คือสี่เหลี่ยมดำ 25 × 25 มีพิกเซลขาว 255 จุดเดียวตรงกลาง วางไว้ในฉากที่ (แถว 170, คอลัมน์ 280) แล้วถ่ายด้วยระบบเดียวกัน กรอบที่วัดมีขนาด 20 × 20 = 400 พิกเซล</div>
+      <div class="simnote" data-l="en">The calibration target is a black 25 × 25 square with a single white 255 pixel in its middle, placed in the scene at (row 170, column 280) and photographed with the same set-up. The measured patch is 20 × 20 = 400 pixels.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ถ่ายภาพเป้าที่มีพิกเซลขาว 255 จุดเดียวบนพื้นดำ ขณะชิ้นงานเคลื่อนตามแนวนอน 5 พิกเซล (h = 1 × 5 หนักเท่ากัน ไม่มี noise) จุดขาวจะกลายเป็นรอยยาวกี่พิกเซล และแต่ละพิกเซลมีค่าเท่าไร จากนั้นตอบ: ถ้าเลนส์โฟกัสไม่ตรงแทน จุดขาวจะเป็นรูปอะไร</div>
+        <div data-l="en">A target with a single white 255 pixel on black is photographed while the part moves 5 pixels across (h = 1 × 5 of equal weights, no noise). How many pixels long is the streak the dot becomes, and what is each pixel's value? Then: if the lens were out of focus instead, what shape would the dot become?</div></div>
+      <div id="ask3"></div><div id="ask3b" style="margin-top:8px"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม NumPy + OpenCV ทีละช่วง</h2><h2 data-l="en">The NumPy + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้สร้างภาพเสื่อมตามแบบจำลอง g = h ⋆ f + η: สร้าง PSF ของการเคลื่อนที่ แปลงเป็น H ด้วย <code>psf2otf</code> เบลอด้วยผลคูณของ DFT (เทียบกับ <code>cv.filter2D</code>) บวก noise แปลงเป็น uint8 ดู spectrum ของภาพที่ได้ แล้วประมาณ σ จากบริเวณเรียบ ฟังก์ชัน <code>motion_psf</code> และ <code>psf2otf</code> ใช้ซ้ำในหน้า 9.3–9.4 ตัวเลข noise ของ NumPy จะต่างจากหน้าเว็บเล็กน้อยเพราะใช้ตัวสุ่มคนละตัว แต่สถิติเหมือนกัน</p>
+  <p class="sub" data-l="en">This program makes a degraded picture with the model g = h ⋆ f + η: it builds a motion PSF, turns it into H with <code>psf2otf</code>, blurs with a product of DFTs (compared with <code>cv.filter2D</code>), adds noise, converts to uint8, looks at the spectrum of the result, and estimates σ from a flat area. The functions <code>motion_psf</code> and <code>psf2otf</code> come back on pages 9.3–9.4. NumPy's noise numbers differ a little from the page's, since the random generators differ, but the statistics are the same.</p>
+  <figure class="slide q wide"><img src="slides/ch9/s10.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 10: the NumPy code for the PSF, psf2otf, the circular blur and the noise"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>แบบจำลองมีสองส่วน <a href="ch9_2_noise_filters.html">หน้า 9.2</a> เริ่มจากกรณีที่มีแต่ noise (h ไม่เบลอ): เลือกตัวกรองให้ตรงกับชนิดของ noise ทั้งค่าเฉลี่ยแบบต่าง ๆ ตัวกรองเชิงลำดับ และตัวกรองปรับตัว ส่วนการเบลอ h จะย้อนกลับด้วย inverse และ Wiener filter ในหน้า 9.4</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>The model has two parts. <a href="ch9_2_noise_filters.html">Page 9.2</a> starts with noise alone (h does not blur): choosing a filter for the kind of noise, among the means, the order-statistic filters and the adaptive filters. The blur h is undone with the inverse and Wiener filters on page 9.4.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), L = CH9.deg, BD = L.board();
+const sgn = v => String(v).replace('-', '−'), f1 = v => LS.d(v, 1).replace('-', '−'), f2 = v => LS.d(v, 2).replace('-', '−');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+/* one heavy computation per frame at most, however fast a slider moves */
+const later = (() => { const q = new Map(); return (key, f) => { if (q.has(key)) { q.set(key, f); return; } q.set(key, f); requestAnimationFrame(() => { const g = q.get(key); q.delete(key); g(); }); }; })();
+const panel = (c, b, o) => { const CC = C(), X = x => b.x0 + (x - o.xr[0]) / (o.xr[1] - o.xr[0]) * (b.x1 - b.x0), Y = y => b.y1 - (y - o.yr[0]) / (o.yr[1] - o.yr[0]) * (b.y1 - b.y0);
+  c.fillStyle = CC.panel2; c.fillRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(b.x0 + 0.5, b.y0 + 0.5, b.x1 - b.x0 - 1, b.y1 - b.y0 - 1);
+  c.font = IPW.mono(10); c.fillStyle = CC.muted; c.textAlign = 'right'; c.textBaseline = 'middle';
+  (o.yt || []).forEach(v => { const y = Math.round(Y(v)) + 0.5; c.strokeStyle = v === 0 ? CC.muted : CC.line; c.beginPath(); c.moveTo(b.x0, y); c.lineTo(b.x1, y); c.stroke(); c.fillText(o.yf ? o.yf(v) : sgn(v), b.x0 - 4, y); });
+  c.textBaseline = 'top'; (o.xt || []).forEach(v => { c.textAlign = v === o.xr[0] ? 'left' : v === o.xr[1] ? 'right' : 'center'; c.fillText(o.xf ? o.xf(v) : sgn(v), X(v), b.y1 + 3); });
+  if (o.title) { c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = CC.muted; c.fillText(o.title, b.x0, b.y0 - 3); }
+  return { X, Y }; };
+const poly = (c, pts, col, w = 2, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.setLineDash([]); };
+const clipTo = (c, b, f) => { c.save(); c.beginPath(); c.rect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0); c.clip(); f(); c.restore(); };
+const psfName = s => s.type === 'disk' ? t(`โฟกัสไม่ตรง R = ${s.R}`, `defocus R = ${s.R}`) : t(`เคลื่อนที่ L = ${s.L}, θ = ${s.th}°`, `motion L = ${s.L}, θ = ${s.th}°`);
+const psfCode = s => s.type === 'disk' ? `h = disk_psf(⟦${s.R}⟧)` : `h = motion_psf(⟦${s.L}⟧, ⟦${s.th}⟧)            # L, θ`;
+/* the PSF controls shared by the three problems: type, L, θ, R (and σ where asked); only the sliders of the chosen type show */
+const psfCtl = (ctl, S, p, upd, withSigma) => { const R = {};
+  R.type = ui.radio(ctl, [{ id: p + '-motion', label: t('เคลื่อนที่ (motion)', 'motion'), on: S.type === 'motion' }, { id: p + '-disk', label: t('โฟกัสไม่ตรง (disc)', 'defocus (disc)'), on: S.type === 'disk' }], id => { S.type = id.slice(p.length + 1); vis(); upd(); });
+  R.L = ui.slider(ctl, { id: p + 'L', label: t('ความยาว L', 'length L'), min: 1, max: 31, step: 2, value: S.L, fmt: v => String(v), oninput: v => { S.L = v; upd(); } });
+  R.th = ui.slider(ctl, { id: p + 'th', label: t('ทิศ θ', 'direction θ'), min: 0, max: 180, step: 5, value: S.th, fmt: v => v + '°', oninput: v => { S.th = v; upd(); } });
+  R.R = ui.slider(ctl, { id: p + 'R', label: t('รัศมี R', 'radius R'), min: 1, max: 10, step: 1, value: S.R, fmt: v => String(v), oninput: v => { S.R = v; upd(); } });
+  if (withSigma) R.sg = ui.slider(ctl, { id: p + 'sg', label: t('noise σ', 'noise σ'), min: 0, max: 30, step: 1, value: S.sigma, fmt: v => String(v), oninput: v => { S.sigma = v; upd(); } });
+  const vis = () => { const m = S.type === 'motion'; R.L.block.style.display = m ? '' : 'none'; R.th.block.style.display = m ? '' : 'none'; R.R.block.style.display = m ? 'none' : ''; };
+  R.set = o => { Object.assign(S, o); R.type.set(p + '-' + S.type); R.L.set(S.L); R.th.set(S.th); R.R.set(S.R); if (R.sg) R.sg.set(S.sigma); vis(); }; vis(); return R; };
+
+/* ---------- the intro figure, drawn from the hand example ---------- */
+(() => { const box = (x, w) => `<rect x="${x}" y="24" width="${w}" height="84" rx="7" fill="var(--panel2)" stroke="var(--line)"/>`, Y = v => 98 - (v - 40) / 160 * 60, Yg = v => 99 - (v - 40) / 160 * 46;
+  const g = L.rowBlur(L.ROW, 5), xs = (x0, w, n) => i => x0 + 8 + i * (w - 16) / (n - 1);
+  let s = box(4, 88) + box(114, 88) + box(224, 88) + box(336, 96);
+  const X1 = xs(4, 88, 8); s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.2" points="${L.ROW.map((v, i) => `${X1(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`;
+  L.ROW.forEach((v, i) => { s += `<circle cx="${X1(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.4" fill="var(--ink)"/>`; });
+  for (let i = 0; i < 5; i++) { const x = 128 + i * 13; s += `<rect x="${x}" y="${(99 - 0.2 * 210).toFixed(1)}" width="9" height="${(0.2 * 210).toFixed(1)}" rx="1.5" fill="var(--accent)"/>`; }
+  let w = ''; for (let i = 0; i <= 60; i++) { const x = 232 + i * 72 / 60, y = 66 + 9 * Math.sin(i * 1.7) * Math.cos(i * 0.63) + 4 * Math.sin(i * 4.1); w += `${x.toFixed(1)},${y.toFixed(1)} `; }
+  s += `<polyline fill="none" stroke="var(--purple)" stroke-width="1.6" points="${w}"/><line x1="232" y1="66" x2="304" y2="66" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+  const X4 = xs(336, 96, 8), nz = [1.5, -2, 2.5, -1, 1.8, -2.4, 0.8, -1.6]; s += `<polyline fill="none" stroke="var(--accent2)" stroke-width="2.2" points="${g.map((v, i) => `${X4(i).toFixed(1)},${(Yg(v) + nz[i] * 0.7).toFixed(1)}`).join(' ')}"/>`;
+  g.forEach((v, i) => { s += `<circle cx="${X4(i).toFixed(1)}" cy="${(Yg(v) + nz[i] * 0.7).toFixed(1)}" r="2.4" fill="var(--accent2)"/>`; });
+  /* |H| of the 1 × 5 box along v = −160 … 160, drawn from v = −150 to 150 */
+  const x0 = 220, kx = 72 / 64, yb = 238, yh = 72; s += `<line x1="16" y1="${yb}" x2="424" y2="${yb}" stroke="var(--muted)"/><line x1="${x0}" y1="${yb - yh - 8}" x2="${x0}" y2="${yb}" stroke="var(--line)" stroke-dasharray="2 3"/>`;
+  let p = ''; for (let v = -181; v <= 181; v++) { p += `${(x0 + v * kx).toFixed(1)},${(yb - yh * Math.abs(L.Hbox(5, v))).toFixed(1)} `; }
+  s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${p}"/>`;
+  [-128, -64, 64, 128].forEach(v => { s += `<circle cx="${(x0 + v * kx).toFixed(1)}" cy="${yb}" r="3.6" fill="var(--bad)"/>`; });
+  s += `<line x1="${(x0 + 64 * kx + 6).toFixed(1)}" y1="${yb - 6}" x2="298" y2="182" stroke="var(--bad)" stroke-width="1"/>`;
+  el('fig91').innerHTML = s; })();
+
+/* ================= 1: motion blur pixel by pixel ================= */
+const S1 = { type: 'motion', L: 9, th: 30, R: 3, sigma: 0, step: 0 }, S1_0 = { ...S1 }; let V1 = {};
+const calc1 = () => later('c1', () => { const d = L.degrade(S1); V1 = { ...d, K: L.psf(S1), psnr: IP.psnr(BD, d.g8), row: L.row(d.g8) }; w1.redraw(); k1.redraw(); p1.redraw(); read1(); code1(); });
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.69, maxH: 340, sideLoupe: true, get: () => V1.g8 ? { a: BD, b: V1.g8, la: t('ภาพเดิม f', 'original f'), lb: 'g = h ⋆ f + η' } : null,
+  overlay: (c, B) => { const y = B.y + (L.EDGE.row + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 2; c.globalAlpha = 0.85; c.beginPath(); c.moveTo(B.x + L.EDGE.x0 * B.k, y); c.lineTo(B.x + L.EDGE.x1 * B.k, y); c.stroke(); c.globalAlpha = 1; } });
+const k1 = IPW.stage(el('cv1k'), { aspect: 0.86, maxH: 300, minH: 200, draw: (c, W, H) => { const K = V1.K; if (!K) return; const CC = C(), n = K.length, mx = Math.max(...K.flat());
+  const side = Math.min(W - 16, H - 40), q = side / n, x0 = (W - side) / 2, y0 = 26; c.fillStyle = CC.panel2; c.fillRect(x0 - 4, y0 - 4, side + 8, side + 8);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const w = K[j][i]; c.fillStyle = w ? CC.accent : (IPW.dark() ? '#1d2430' : '#e9edf3'); c.globalAlpha = w ? 0.3 + 0.7 * w / mx : 1; c.fillRect(x0 + i * q + 0.5, y0 + j * q + 0.5, q - 1, q - 1); c.globalAlpha = 1;
+    if (w && q >= 24) { c.fillStyle = '#fff'; c.font = IPW.mono(q >= 34 ? 10.5 : 9); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LS.d(w, 3).replace(/^0/, ''), x0 + (i + 0.5) * q, y0 + (j + 0.5) * q); } }
+  const nz = K.flat().filter(v => v).length; c.font = IPW.font(11.5, 600); c.fillStyle = CC.muted; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(`${n} × ${n} · ${nz} ${t('พิกเซลไม่เป็นศูนย์', 'nonzero')} · Σ = 1`, x0, y0 - 6); } });
+const p1 = IPW.stage(el('cv1p'), { aspect: 0.86, maxH: 300, minH: 200, draw: (c, W, H) => { if (!V1.row) return; const CC = C(), b = { x0: 34, y0: 22, x1: W - 8, y1: H - 24 };
+  const P = panel(c, b, { xr: [L.EDGE.x0, L.EDGE.x1 - 1], yr: [0, 200], yt: [0, 50, 100, 150, 200], xt: [80, 110, 149], title: t('แถว 58, คอลัมน์ 80–149', 'row 58, columns 80–149') });
+  clipTo(c, b, () => { c.strokeStyle = CC.line; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(P.X(110), b.y0); c.lineTo(P.X(110), b.y1); c.stroke(); c.setLineDash([]);
+    poly(c, L.row(BD).map((v, i) => [P.X(L.EDGE.x0 + i), P.Y(v)]), CC.muted, 1.4); poly(c, V1.row.map((v, i) => [P.X(L.EDGE.x0 + i), P.Y(v)]), CC.accent2, 2.2); }); } });
+const read1 = () => { const nz = V1.K.flat().filter(v => v).length;
+  el('ro1').innerHTML = `h: <b>${psfName(S1)}</b> · ${V1.K.length} × ${V1.K.length}, ${nz} ${t('พิกเซล', 'pixels')} · σ = <b>${S1.sigma}</b><br>PSNR ${t('เทียบภาพเดิม', 'against the original')} = <b>${V1.psnr.toFixed(2)} dB</b>`; };
+const code1 = IPW.code(el('code1'), () => [psfCode(S1), 'H = psf2otf(h, img.shape)', 'g = np.real(np.fft.ifft2(H * np.fft.fft2(img)))   # h ⋆ f', `g = g + rng.normal(0, ⟦${S1.sigma}⟧, img.shape)        # + η`, 'g8 = np.uint8(np.clip(np.round(g), 0, 255))']);
+const C1 = psfCtl(el('ctl1'), S1, 'p1', calc1, true); wrapCols(el('ctl1')); calc1();
+LS.ask(el('ask1'), { fields: [{ label: 'g(3) =', ok: x => Math.abs(x - 104) < 0.05, w: 4 }, { label: 'g(4) =', ok: x => Math.abs(x - 136) < 0.05, w: 4 }, { label: t('จำนวนพิกเซล =', 'pixels ='), ok: x => x === 4, w: 3.4 }],
+  check: v => v[0] === 136 && v[1] === 104 ? t('สลับกัน: g(3) มี 200 อยู่ในหน้าต่างแค่สองตัว (x = 4, 5)', 'Swapped: the window of g(3) holds only two 200s (x = 4, 5)') : v[0] === 120 || v[1] === 120 ? t('120 คือค่าเฉลี่ยของ 40 กับ 200 แต่หน้าต่างกว้าง 5 พิกเซล ต้องนับว่ามี 200 อยู่กี่ตัว', '120 is the mean of 40 and 200, but the window is 5 pixels wide: count how many 200s are in it')
+    : v[2] === 5 ? t('ทางลาดเริ่มที่ g(2) = 72 และจบที่ g(5) = 168: นับ x = 2, 3, 4, 5', 'The ramp starts at g(2) = 72 and ends at g(5) = 168: count x = 2, 3, 4, 5') : null });
+const tbl = (head, rows) => `<div class="tblwrap"><table class="tbl" style="font-size:13.5px;text-align:center"><tr>${head.map(h => `<th style="padding:4px 5px;text-align:center">${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(v => `<td style="padding:4px 5px;text-align:center">${v}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const G1 = L.rowBlur(L.ROW, 5);
+const put1 = k => { const st = [[5, 0, 0], [5, 0, 0], [5, 0, 0], [5, 0, 0], [5, 0, 0], [5, 90, 0], [5, 0, 10]][k - 1]; C1.set({ type: 'motion', L: st[0], th: st[1], sigma: st[2] }); calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { C1.set({ ...S1_0 }); calc1(); } }, steps: [
+  { why: t('<b>แบบจำลอง</b> (สมการ 5-1): ถ้าไม่มี noise แต่ละพิกเซลของ g คือผลรวมถ่วงน้ำหนักของ f รอบ ๆ ด้วย h (convolution) h ของการเคลื่อนที่ 5 พิกเซลตามแนวนอนหนักเท่ากัน 1/5: ระหว่างชัตเตอร์เปิด พิกเซลหนึ่งรับแสงจากห้าตำแหน่งของชิ้นงานเท่า ๆ กัน', '<b>The model</b> (eq. 5-1): without noise each pixel of g is a weighted sum of f around it, with weights h (a convolution). The h of a 5-pixel horizontal motion has five equal weights of 1/5: while the shutter is open, a pixel collects the light of five positions of the part equally'),
+    tex: '\\begin{aligned} g(x, y) &= (h \\star f)(x, y) + \\eta(x, y) \\\\ g(x) &= \\tfrac15 \\textstyle\\sum_{k=-2}^{2} f(x - k) \\end{aligned}', body: tbl(['x', 0, 1, 2, 3, 4, 5, 6, 7], [['f', ...L.ROW]]) },
+  { why: t('<b>x = 2 และ 3</b>: หน้าต่างห้าพิกเซลรอบ x = 2 คือ x = 0 ถึง 4 มี 200 ตัวเดียว รอบ x = 3 คือ x = 1 ถึง 5 มี 200 สองตัว', '<b>x = 2 and 3</b>: the five-pixel window around x = 2 is x = 0 to 4, holding one 200; around x = 3 it is x = 1 to 5, holding two'),
+    tex: '\\begin{aligned} g(2) &= \\tfrac{40 + 40 + 40 + 40 + 200}{5} = 72 \\\\ g(3) &= \\tfrac{40 + 40 + 40 + 200 + 200}{5} = 104 \\end{aligned}' },
+  { why: t('<b>x = 4 และ 5</b>: ทุกพิกเซลที่เลื่อนไปทางขวาได้ 200 เพิ่มหนึ่งตัวและเสีย 40 หนึ่งตัว ค่าจึงขึ้นทีละ 160/5 = 32', '<b>x = 4 and 5</b>: each step to the right gains one 200 and loses one 40, so the value climbs by 160/5 = 32 each time'),
+    tex: '\\begin{aligned} g(4) &= \\tfrac{40 + 40 + 200 + 200 + 200}{5} = 136 \\\\ g(5) &= \\tfrac{40 + 200 \\cdot 4}{5} = 168 \\end{aligned}', body: tbl(['x', 0, 1, 2, 3, 4, 5, 6, 7], [['f', ...L.ROW], ['g', ...G1]]) },
+  { why: t('<b>ขอบกลายเป็นทางลาด</b>: พิกเซลที่ไม่ใช่ 40 และไม่ใช่ 200 มี 4 ตัว (x = 2 ถึง 5) = L − 1 ทางลาดยาวเท่าระยะที่ชิ้นงานเคลื่อน บนแผงวงจร (ภาพจำลอง: L = 5, θ = 0°) ขอบขวาของชิปในแถว 58 ก็กลายเป็นทางลาด 4 พิกเซล: 55.2, 65.0, 76.4, 90.2', '<b>The edge becomes a ramp</b>: 4 pixels are neither 40 nor 200 (x = 2 to 5) = L − 1; the ramp is as long as the part moved. On the circuit board (simulation: L = 5, θ = 0°) the chip\'s right edge in row 58 also becomes a ramp of 4 pixels: 55.2, 65.0, 76.4, 90.2'),
+    tex: '40 < g(x) < 200:\\ x = 2, 3, 4, 5 \\;\\Rightarrow\\; L - 1 = 4' },
+  { why: t('<b>ระยะ L มาจากไหน</b>: ระยะที่ชิ้นงานเคลื่อนระหว่างเปิดชัตเตอร์ หารด้วยขนาดของพิกเซลบนชิ้นงาน เช่นสายพาน 0.5 m/s ชัตเตอร์ 2 ms กล้องเห็นพิกเซลละ 0.2 mm (ลดเวลาเปิดชัตเตอร์หรือใช้ไฟแฟลชคือวิธีแก้ที่ต้นเหตุ)', '<b>Where L comes from</b>: the distance the part moves while the shutter is open, divided by the size of a pixel on the part. For example a belt at 0.5 m/s, a 2 ms shutter and 0.2 mm per pixel (a shorter exposure or a strobe light cures it at the source)'),
+    tex: 'L = \\frac{v\\,t}{\\Delta} = \\frac{0.5\\ \\text{m/s} \\times 2\\ \\text{ms}}{0.2\\ \\text{mm}} = \\frac{1\\ \\text{mm}}{0.2\\ \\text{mm}} = 5' },
+  { why: t('<b>ทิศของการเบลอ</b>: θ = 90° (เคลื่อนตามแนวตั้ง ขนานกับขอบชิป) ขอบแนวตั้งเดิมยังคม มีแต่ขอบแนวนอนที่เบลอ ส่วน PSF รูปจาน (โฟกัสไม่ตรง) เบลอทุกทิศเท่ากัน', '<b>The direction of the blur</b>: at θ = 90° (moving vertically, along the chip\'s edge) the same vertical edge stays sharp; only horizontal edges blur. A disc PSF (defocus) blurs every direction alike') },
+  { why: t('<b>บวก η</b>: noise แบบ Gaussian σ = 10 ทำให้ทั้งภาพมีเม็ด PSNR เทียบภาพเดิมลดจาก 29.61 dB (เบลออย่างเดียว) เหลือ 25.81 dB ภาพที่กล้องเก็บไว้คือ g ทั้งสองส่วน การฟื้นฟูต้องจัดการทั้งคู่ (หน้า 9.2 noise, หน้า 9.4 การเบลอ)', '<b>Add η</b>: Gaussian noise of σ = 10 grains the whole picture; the PSNR against the original falls from 29.61 dB (blur alone) to 25.81 dB. The camera saves g with both parts, and restoration has to deal with both (page 9.2 the noise, page 9.4 the blur)') }],
+  answer: t('g(3) = <b>104</b>, g(4) = <b>136</b> · พิกเซลที่อยู่ระหว่าง 40 กับ 200 มี <b>4</b> ตัว (= L − 1)', 'g(3) = <b>104</b>, g(4) = <b>136</b> · <b>4</b> pixels lie between 40 and 200 (= L − 1)') });
+
+/* ================= 2: the blur in the frequency domain ================= */
+const S2 = { type: 'motion', L: 15, th: 0, R: 4, sigma: 0, view: 'G', step: 0 }, S2_0 = { ...S2 }; let V2 = {};
+const calc2 = () => later('c2', () => { const key = L.key(S2); let img;
+  if (S2.view === 'H') img = L.Hview(S2); else if (S2.view === 'F') img = L.specView(BD, 'F'); else img = L.specView(L.blur(S2), 'G' + key);
+  V2 = { img, row: L.Hrow(S2), col: L.Hcol(S2), min: L.minH(S2) }; s2.redraw(); p2.redraw(); read2(); code2(); });
+const zeros2 = () => { if (S2.type !== 'motion' || S2.L < 2) return []; if (S2.th % 180 === 0) return [1, 2, 3, 4].map(k => ({ ax: 'v', d: k * 320 / S2.L })).filter(z => z.d < 160); if (S2.th === 90) return [1, 2, 3, 4].map(k => ({ ax: 'u', d: k * 220 / S2.L })).filter(z => z.d < 110); return []; };
+const s2 = IPW.stage(el('cv2s'), { aspect: 0.69, maxH: 340, draw: (c, W, H) => { const CC = C(); if (!V2.img) return; c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H);
+  const B = IPW.fit(320, 220, 6, 6, W - 12, H - 12); c.imageSmoothingEnabled = B.k < 1.5; c.drawImage(IPW.canvasOf(V2.img), B.x, B.y, B.w, B.h);
+  c.strokeStyle = CC.bad; c.lineWidth = 1.4; c.setLineDash([5, 4]); zeros2().forEach(z => { [1, -1].forEach(sg => { c.beginPath(); if (z.ax === 'v') { const x = B.x + (160 + sg * z.d + 0.5) * B.k; c.moveTo(x, B.y); c.lineTo(x, B.y + B.h); } else { const y = B.y + (110 + sg * z.d + 0.5) * B.k; c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); } c.stroke(); }); });
+  if (S2.type === 'disk') { const v0 = L.firstMin(V2.row), u0 = L.firstMin(V2.col); if (v0 && u0) { c.beginPath(); c.ellipse(B.x + 160.5 * B.k, B.y + 110.5 * B.k, v0 * B.k, u0 * B.k, 0, 0, 7); c.stroke(); } }
+  c.setLineDash([]); IPW.chip(c, B.x + 4, B.y + 4, { G: t('|G| (log) ของภาพเบลอ', '|G| (log) of the blurred picture'), H: t('|H| (ขาว = 1)', '|H| (white = 1)'), F: t('|F| (log) ของภาพเดิม', '|F| (log) of the original') }[S2.view]); } });
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.42 : 0.7, maxH: 280, minH: 200, draw: (c, W, H) => { if (!V2.row) return; const CC = C(), b = { x0: 38, y0: 22, x1: W - 10, y1: H - 26 };
+  const P = panel(c, b, { xr: [0, 160], yr: [0, 1.05], yt: [0, 0.5, 1], xt: [0, 32, 64, 96, 128, 160], title: t('|H| ตามแถวกลาง (v) และคอลัมน์กลาง (u, เส้นประ)', '|H| along the centre row (v) and centre column (u, dashed)') });
+  clipTo(c, b, () => { zeros2().filter(z => z.ax === 'v').forEach(z => { c.strokeStyle = CC.bad; c.setLineDash([4, 3]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(P.X(z.d), b.y0); c.lineTo(P.X(z.d), b.y1); c.stroke(); c.setLineDash([]); });
+    poly(c, V2.col.map((v, i) => [P.X(i), P.Y(v)]), CC.purple, 1.6, [5, 4]); poly(c, V2.row.map((v, i) => [P.X(i), P.Y(v)]), CC.accent, 2.4); });
+  c.font = IPW.font(10.5, 400); c.fillStyle = CC.muted; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(t('ระยะจากศูนย์กลาง', 'distance from the centre'), b.x1, b.y1 + 13); } });
+const read2 = () => { const z = zeros2(), v0 = L.firstMin(V2.row), u0 = L.firstMin(V2.col);
+  const zs = S2.type === 'disk' ? t(`วงมืดวงแรก: v ≈ ${v0} ตามแถว, u ≈ ${u0} ตามคอลัมน์ (0.61·N/R = ${f1(0.6098 * 320 / S2.R)}, 0.61·M/R = ${f1(0.6098 * 220 / S2.R)})`, `first dark ring: v ≈ ${v0} along the row, u ≈ ${u0} along the column (0.61·N/R = ${f1(0.6098 * 320 / S2.R)}, 0.61·M/R = ${f1(0.6098 * 220 / S2.R)})`)
+    : z.length ? (z[0].ax === 'v' ? t(`ศูนย์ทุก N/L = 320/${S2.L} = <b>${f2(320 / S2.L)}</b> คอลัมน์`, `zeros every N/L = 320/${S2.L} = <b>${f2(320 / S2.L)}</b> columns`) : t(`ศูนย์ทุก M/L = 220/${S2.L} = <b>${f2(220 / S2.L)}</b> แถว`, `zeros every M/L = 220/${S2.L} = <b>${f2(220 / S2.L)}</b> rows`))
+    : S2.L < 2 ? t('L = 1: ไม่เบลอ H = 1 ทุกความถี่', 'L = 1: no blur, H = 1 at every frequency') : t('เส้นมืดตั้งฉากกับทิศการเคลื่อนที่ (สูตรระยะห่างบนเส้นตรงใช้ได้เมื่อ θ = 0° หรือ 90°)', 'the dark lines stand across the motion (the spacing formula on this page is for θ = 0° or 90°)');
+  el('ro2').innerHTML = `h: <b>${psfName(S2)}</b> · ${zs}<br>${t('|H| ที่เล็กที่สุด', 'smallest |H|')} = <b>${V2.min < 1e-9 ? '0' : V2.min.toFixed(4)}</b>`; };
+const code2 = IPW.code(el('code2'), () => [psfCode(S2), 'H = psf2otf(h, img.shape)', 'G = np.fft.fft2(np.real(np.fft.ifft2(H * np.fft.fft2(img))))', "show = np.log1p(np.abs(np.fft.fftshift(G)))        # " + t('ภาพบน', 'the top picture'), S2.type === 'motion' ? `print(img.shape[1] / ⟦${S2.L}⟧)                     # ${t('ระยะห่างของเส้นมืด', 'spacing of the dark lines')}` : `print(np.abs(np.fft.fftshift(H))[110, 160:].argmin())`]);
+const ctl2 = el('ctl2');
+const rv2 = ui.radio(ctl2, [{ id: 'p2-G', label: t('|G| ภาพเบลอ', '|G| blurred'), on: true }, { id: 'p2-H', label: '|H|' }, { id: 'p2-F', label: t('|F| ภาพเดิม', '|F| original') }], id => { S2.view = id.slice(3); calc2(); });
+const C2 = psfCtl(ctl2, S2, 'p2', calc2, false); wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('(ก) ห่างจากศูนย์กลาง', '(a) from the centre'), ok: x => Math.abs(x - 64) < 0.5, w: 4 }, { label: t('(ข) L =', '(b) L ='), ok: x => x === 9, w: 3.4 }],
+  check: v => v[0] === 32 ? t('32 คือที่ |H| เหลือ 0.65 ยังไม่ใช่ศูนย์ ศูนย์อยู่ที่ Lv/N = 1', 'At 32, |H| is still 0.65; the zero is where Lv/N = 1') : v[0] === 96 || v[0] === 224 ? t('นั่นคือหมายเลขคอลัมน์ (160 ± 64) โจทย์ถามระยะจากศูนย์กลาง', 'That is the column number (160 ± 64); the question asks for the distance from the centre') : Math.abs(v[1] - 35.6 / 320) < 0.01 || Math.abs(v[1] - 11.4) < 0.5 ? t('ระยะห่าง = N/L จึงได้ L = N / ระยะห่าง', 'The spacing is N/L, so L = N / spacing') : null });
+const put2 = k => { const st = [['G', 'motion', 5, 0, 4], ['H', 'motion', 5, 0, 4], ['G', 'motion', 5, 0, 4], ['H', 'motion', 5, 0, 4], ['G', 'motion', 9, 0, 4], ['G', 'disk', 5, 0, 4]][k - 1];
+  S2.view = st[0]; rv2.set('p2-' + st[0]); C2.set({ type: st[1], L: st[2], th: st[3], R: st[4] }); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.view = 'G'; rv2.set('p2-G'); C2.set({ ...S2_0 }); calc2(); } }, steps: [
+  { why: t('<b>convolution theorem</b> (หัวข้อ 4.6): convolution ในโดเมนพื้นที่คือการคูณในโดเมนความถี่ แบบจำลองจึงเป็น G = HF + N (สมการ 5-2) เมื่อไม่มี noise ขนาดของ spectrum คูณกันตรง ๆ (ภาพจำลอง: |G| ของภาพเบลอ L = 5)', '<b>The convolution theorem</b> (section 4.6): convolution in space is multiplication in frequency, so the model is G = HF + N (eq. 5-2). Without noise the sizes of the spectra simply multiply (simulation: |G| of the L = 5 blur)'),
+    tex: '\\begin{aligned} G(u, v) &= H(u, v)\\,F(u, v) + N(u, v) \\\\ |G| &= |H|\\,|F| \\quad (\\eta = 0) \\end{aligned}' },
+  { why: t('<b>H ของการเคลื่อนที่ตามแนวนอน</b>: h เป็นแถบ 1 × L หนัก 1/L ผลรวมของ L เทอมของอนุกรมเรขาคณิตได้รูป sin/sin (h สมมาตรรอบจุดกลาง H จึงเป็นจำนวนจริง) ภาพจำลอง: |H| เป็นแถบมืดแนวตั้งซ้ำ ๆ', '<b>H of a horizontal motion</b>: h is a 1 × L strip of weights 1/L; the sum of L terms of a geometric series gives the sin/sin shape (h is symmetric about its centre, so H is real). Simulation: |H| shows repeated vertical dark bands'),
+    tex: '\\begin{aligned} H(v) &= \\tfrac1L \\textstyle\\sum_{k=-c}^{c} e^{-j2\\pi v k / N} \\\\ &= \\dfrac{\\sin(\\pi L v / N)}{L \\sin(\\pi v / N)} \\end{aligned}' },
+  { why: t('<b>ศูนย์ของ H</b>: sin(πLv/N) = 0 เมื่อ Lv/N เป็นจำนวนเต็ม ภาพกว้าง N = 320 กับ L = 5 ได้ v = 64, 128 คอลัมน์จากศูนย์กลาง คือคอลัมน์ 96 และ 224 ของ spectrum (เส้นประแดง) ตรงนั้น |G| = 0 เป็นเส้นมืดทั้งแนว', '<b>Zeros of H</b>: sin(πLv/N) = 0 when Lv/N is a whole number. With N = 320 and L = 5 that is v = 64 and 128 columns from the centre, columns 96 and 224 of the spectrum (red dashes). There |G| = 0: a dark line from top to bottom'),
+    tex: '\\frac{L v}{N} = 1, 2, \\dots \\;\\Rightarrow\\; v = \\frac{N}{L} = \\frac{320}{5} = 64,\\ 128' },
+  { why: t('<b>ศูนย์หมายถึงอะไร</b>: ที่ความถี่นั้น G = 0·F + N = N ข้อมูลของภาพเดิมไม่ผ่านมาเลย ไม่มีตัวกรองใดเอากลับมาได้ หน้า 9.4 จะเห็นว่า inverse filter ซึ่งหารด้วย H ระเบิดตรงนี้', '<b>What a zero means</b>: at that frequency G = 0·F + N = N; nothing of the original gets through, and no filter can bring it back. Page 9.4 shows the inverse filter, which divides by H, blowing up there'),
+    tex: 'H(u, v) = 0 \\;\\Rightarrow\\; G(u, v) = N(u, v)' },
+  { why: t('<b>อ่าน L ย้อนกลับ</b> (การประมาณ h จากภาพ หัวข้อ 5.6): เส้นมืดห่างกัน 35.6 คอลัมน์ L = 320/35.6 = 9 ระยะ 320/9 = 35.56 ไม่ใช่จำนวนเต็ม ศูนย์จึงตกระหว่างช่องของ DFT ไม่มีศูนย์พอดี |H| ต่ำสุด 0.0017 แต่ยังเห็นเป็นเส้นมืด (ภาพจำลอง: L = 9)', '<b>Reading L back</b> (estimating h from the picture, section 5.6): dark lines 35.6 columns apart give L = 320/35.6 = 9. Since 320/9 = 35.56 is not a whole number, the zeros fall between the DFT\'s samples and none is exactly zero: the smallest |H| is 0.0017, still a dark line (simulation: L = 9)'),
+    tex: 'L = \\frac{N}{\\text{spacing}} = \\frac{320}{35.6} \\approx 9' },
+  { why: t('<b>ทิศและโฟกัสไม่ตรง</b>: การเคลื่อนที่ที่มุม θ หมุนเส้นมืดให้ตั้งฉากกับทิศการเคลื่อนที่ PSF รูปจาน (ภาพจำลอง: R = 4) ให้วงมืดแทน วงแรกอยู่ราว 0.61·N/R ตามแถว และ 0.61·M/R ตามคอลัมน์ (R = 4: v ≈ 50 และ u ≈ 35 สูตรให้ 48.8 และ 33.5) จึงเป็นวงรีเพราะภาพกว้าง 320 สูง 220 วัดรัศมีวงมืดได้ก็หา R ได้เช่นกัน', '<b>Direction and defocus</b>: a motion at an angle θ turns the dark lines to stand across the motion. A disc PSF (simulation: R = 4) gives dark rings instead; the first lies at about 0.61·N/R along the row and 0.61·M/R along the column (R = 4: v ≈ 50 and u ≈ 35, the formula says 48.8 and 33.5), an ellipse because the picture is 320 wide and 220 high. Measure the ring and you have R too') }],
+  answer: t('(ก) <b>64</b> คอลัมน์ (N/L = 320/5) · (ข) L = 320/35.6 ≈ <b>9</b> พิกเซล', '(a) <b>64</b> columns (N/L = 320/5) · (b) L = 320/35.6 ≈ <b>9</b> pixels') });
+
+/* ================= 3: a point gives h, a flat patch gives σ ================= */
+const S3 = { type: 'motion', L: 9, th: 30, R: 2, sigma: 5, box: { ...L.EDGEBOX }, step: 0 }, S3_0 = { ...S3, box: { ...L.EDGEBOX } }; let V3 = {};
+const calc3 = () => later('c3', () => { const d = L.degrade(S3, L.tgt()), b = S3.box; V3 = { g8: d.g8, z: L.around(d.g8, 9), st: L.patch(d.g8, b.x, b.y, b.w, b.h), hist: L.hist32(d.g8, b) }; s3.redraw(); z3.redraw(); read3(); });
+const s3 = IPW.stage(el('cv3'), { aspect: 0.69, maxH: 330, draw: (c, W, H, st) => { const CC = C(); if (!V3.g8) return; c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H);
+  const B = st.B = IPW.fit(320, 220, 6, 6, W - 12, H - 12); c.imageSmoothingEnabled = B.k < 1.5; c.drawImage(IPW.canvasOf(V3.g8), B.x, B.y, B.w, B.h);
+  const bx = S3.box, T = L.TGT; c.strokeStyle = CC.warn; c.lineWidth = 2.2; c.strokeRect(B.x + bx.x * B.k, B.y + bx.y * B.k, bx.w * B.k, bx.h * B.k);
+  c.strokeStyle = CC.accent; c.lineWidth = 1.8; c.strokeRect(B.x + (T.c - 4.5) * B.k, B.y + (T.r - 4.5) * B.k, 9 * B.k, 9 * B.k); } });
+const z3 = IPW.stage(el('cv3z'), { aspect: 1.05, maxH: 360, minH: 240, draw: (c, W, H) => { const CC = C(); if (!V3.z) return; const n = 9, side = Math.min(W - 12, H * 0.62), q = side / n, x0 = (W - side) / 2, y0 = 6;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const v = V3.z[j][i]; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(x0 + i * q, y0 + j * q, q - 1, q - 1);
+    if (q >= 20 && (v || q >= 30)) { c.fillStyle = v < 128 ? '#fff' : '#111'; c.font = IPW.mono(q >= 30 ? 10.5 : 9); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), x0 + (i + 0.5) * q, y0 + (j + 0.5) * q + 0.5); } }
+  c.strokeStyle = CC.accent; c.lineWidth = 2; c.strokeRect(x0 + 4 * q - 1, y0 + 4 * q - 1, q + 1, q + 1);
+  const b = { x0: 30, y0: y0 + side + 22, x1: W - 8, y1: H - 20 }, mx = Math.max(1, ...V3.hist), P = panel(c, b, { xr: [0, 256], yr: [0, mx * 1.1], yt: [0], xt: [0, 128, 256], title: t('histogram ของกรอบเหลือง', 'histogram of the yellow box') });
+  c.fillStyle = CC.warn; V3.hist.forEach((h, i) => { if (h) c.fillRect(P.X(i * 8) + 0.5, P.Y(h), P.X(8) - P.X(0) - 1, P.Y(0) - P.Y(h)); }); } });
+/* drag the box on the picture */
+(() => { const cv = el('cv3'); let on = false; const at = e => { const B = s3.B; if (!B) return; const r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, x = (p.clientX - r.left - B.x) / B.k, y = (p.clientY - r.top - B.y) / B.k;
+    S3.box.x = Math.max(0, Math.min(300, Math.round(x - 10))); S3.box.y = Math.max(0, Math.min(200, Math.round(y - 10))); calc3(); };
+  cv.addEventListener('mousedown', e => { on = true; at(e); e.preventDefault(); }); window.addEventListener('mousemove', e => { if (on) at(e); }); window.addEventListener('mouseup', () => { on = false; });
+  cv.addEventListener('touchstart', e => { on = true; at(e); }, { passive: true }); cv.addEventListener('touchmove', e => { if (on) { e.preventDefault(); at(e); } }, { passive: false }); cv.addEventListener('touchend', () => { on = false; }, { passive: true }); })();
+const read3 = () => { const s = V3.st, nzv = V3.z.flat().filter(v => v), streak = S3.sigma ? t('noise กลบรอยของจุด (ตั้ง σ = 0 เพื่ออ่าน h หรือถ่ายหลายภาพแล้วเฉลี่ย)', 'the noise hides the dot\'s streak (set σ = 0 to read h, or average several shots)') : nzv.length ? `${nzv.length} ${t('พิกเซล ค่า', 'pixels, values')} ${[...new Set(nzv)].sort((a, b) => b - a).slice(0, 6).join(', ')}` : '—';
+  el('ro3').innerHTML = `${t('เป้าจุดขาว', 'white-dot target')}: <b>${streak}</b><br>${t('กรอบเหลือง', 'yellow box')} (${S3.box.x}, ${S3.box.y}) 20 × 20: ${t('ค่าเฉลี่ย', 'mean')} <b>${f1(s.mean)}</b>, ${t('ส่วนเบี่ยงเบนมาตรฐาน', 'standard deviation')} <b>${f2(s.std)}</b> · σ ${t('ที่ใส่', 'used')} = ${S3.sigma}`; };
+const ctl3 = el('ctl3'); const C3 = psfCtl(ctl3, S3, 'p3', calc3, true);
+ui.buttons(ctl3, [{ label: t('กรอบ: บนตัวชิป (เรียบ)', 'box: on the chip (flat)'), onclick: () => { S3.box = { ...L.FLAT }; calc3(); } }, { label: t('กรอบ: ข้ามขอบชิป', 'box: across the chip\'s edge'), onclick: () => { S3.box = { ...L.EDGEBOX }; calc3(); } }]);
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('ยาว (พิกเซล) =', 'length (pixels) ='), ok: x => x === 5, w: 3.4 }, { label: t('ค่าแต่ละพิกเซล =', 'each value ='), ok: x => Math.abs(x - 51) < 0.5, w: 4 }],
+  check: v => v[1] === 255 ? t('แสงของจุดเดียวถูกแบ่งไปห้าพิกเซล ไม่ได้ซ้ำห้าครั้ง', 'The light of one dot is shared among five pixels, not copied five times') : v[1] === 0.2 ? t('0.2 คือน้ำหนักใน h ค่าในภาพคือ 255 × 0.2', '0.2 is the weight in h; the value in the picture is 255 × 0.2') : null });
+const EX3 = [t('ถูก: PSF ของเลนส์ที่โฟกัสไม่ตรงคือจาน (disc) แสงของจุดกระจายเป็นวงกลมเท่ากันทุกทิศ', 'Right: the PSF of a lens out of focus is a disc; the dot\'s light spreads evenly in every direction'),
+  t('เส้นตรงเป็น PSF ของการเคลื่อนที่ ไม่ใช่ของเลนส์', 'A straight line is the PSF of motion, not of the lens'),
+  t('วงแหวนมืดเห็นบน spectrum (ข้อ 2) ไม่ใช่ในภาพของจุด', 'Dark rings show on the spectrum (problem 2), not in the picture of the dot')];
+LS.choose(el('ask3b'), { options: [t('จานกลม (disc)', 'a round disc'), t('เส้นตรงสั้น ๆ', 'a short straight line'), t('วงแหวนบาง ๆ หลายวง', 'several thin rings')], answer: 0, onPick: i => { el('ask3b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX3[i]); } });
+const put3 = k => { const st = [['motion', 5, 0, 2, 0, 'E'], ['motion', 5, 0, 2, 0, 'E'], ['disk', 5, 0, 2, 0, 'E'], ['motion', 5, 0, 2, 0, 'E'], ['motion', 5, 0, 2, 10, 'F'], ['motion', 5, 0, 2, 10, 'F']][k - 1];
+  C3.set({ type: st[0], L: st[1], th: st[2], R: st[3], sigma: st[4] }); S3.box = { ...(st[5] === 'F' ? L.FLAT : L.EDGEBOX) }; calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { C3.set({ ...S3_0, box: undefined }); S3.box = { ...L.EDGEBOX }; calc3(); } }, steps: [
+  { why: t('<b>ภาพของจุดหนึ่งจุดคือ h</b>: ถ้า f มีพิกเซลสว่าง 255 จุดเดียวบนพื้นดำ (impulse) convolution กับ h ก็แค่วาง h ลงที่จุดนั้นคูณ 255 จึงเรียก h ว่า PSF (point spread function: การกระจายของจุด)', '<b>The picture of one point is h</b>: if f is a single bright 255 pixel on black (an impulse), convolving it with h just places h at that point, times 255. That is why h is called the PSF (point spread function)'),
+    tex: 'f = 255\\,\\delta(x - x_0, y - y_0) \\;\\Rightarrow\\; g = 255\\,h(x - x_0, y - y_0)' },
+  { why: t('<b>การเคลื่อนที่ 1 × 5</b>: แสง 255 ของจุดถูกแบ่งเท่ากันไปห้าพิกเซลตามทิศการเคลื่อนที่ (ภาพจำลอง: แถวกลางของตาราง 9 × 9 เป็น 51 ห้าตัว รอบ ๆ เป็น 0)', '<b>The 1 × 5 motion</b>: the dot\'s 255 is shared equally among five pixels along the motion (simulation: the middle row of the 9 × 9 table holds five 51s, zeros around)'),
+    tex: '255 \\times \\tfrac15 = 51 \\quad \\text{(five pixels)}' },
+  { why: t('<b>โฟกัสไม่ตรง R = 2</b>: จุดกลายเป็นจานเล็ก 13 พิกเซล (บนตารางเล็ก ๆ จานรัศมี 2 ดูคล้ายข้าวหลามตัด) แต่ละพิกเซล 255/13 = 19.6 บันทึกเป็น 20 นี่คือคำตอบของคำถามเลือกตอบ', '<b>Defocus R = 2</b>: the dot becomes a small disc of 13 pixels (on so small a grid a disc of radius 2 looks like a diamond), each 255/13 = 19.6, saved as 20. That answers the multiple-choice question'),
+    tex: '\\frac{255}{13} = 19.6 \\;\\to\\; 20' },
+  { why: t('<b>ในงานจริง</b> (หัวข้อ 5.6, การประมาณด้วยการทดลอง): ถ่ายภาพจุดสว่างเล็ก ๆ (รูเข็มที่มีไฟส่องจากด้านหลัง LED หรือแสงสะท้อนจุดเล็ก) ด้วยเลนส์ ระยะ และความเร็วเดียวกับงาน ได้ h มาตรง ๆ อีกทางคือสร้าง h จากฟิสิกส์ (ความเร็ว × เวลาเปิดชัตเตอร์ ในข้อ 1) หรือดูจากเส้นมืดบน spectrum (ข้อ 2)', '<b>In practice</b> (section 5.6, estimation by experiment): photograph a small bright point (a pinhole lit from behind, an LED, a small glint) with the same lens, distance and speed as the job, and you have h directly. Other ways: build h from physics (speed × exposure, problem 1) or read it from the dark lines of the spectrum (problem 2)') },
+  { why: t('<b>noise จากบริเวณเรียบ</b> (หัวข้อ 5.2): บนบริเวณที่ภาพจริงเรียบ h ⋆ f ยังเรียบ ส่วนที่แกว่งจึงเป็น η เกือบทั้งหมด ภาพจำลอง (σ = 10, กรอบบนตัวชิป 20 × 20): ส่วนเบี่ยงเบนมาตรฐาน 9.60 ใกล้ 10 (ลาย 400 ค่าสุ่มทำให้คลาดได้ราว ±4 % และผิวชิปเองแกว่ง 1.21 หลังเบลอ) กรอบที่ข้ามขอบได้ 30.87 ซึ่งเป็นขอบ ไม่ใช่ noise', '<b>Noise from a flat area</b> (section 5.2): where the true picture is flat, h ⋆ f stays flat, so what wobbles is almost all η. Simulation (σ = 10, the 20 × 20 box on the chip): standard deviation 9.60, close to 10 (400 random values can miss by about ±4 %, and the chip\'s own surface wobbles 1.21 after the blur). A box across the edge gives 30.87, which is the edge, not noise'),
+    tex: '\\hat\\sigma = \\operatorname{std}(g_{\\text{flat}}) = 9.60 \\approx \\sigma = 10' },
+  { why: t('<b>ชนิดของ noise</b>: histogram ของบริเวณเรียบมีรูปทรงของ noise รูประฆังคือ Gaussian ถ้าเป็นเกลือและพริกไทยจะเห็นยอดแหลมที่ 0 และ 255 (หน้า 9.2) ค่า h และ σ ที่ได้จะใช้ต่อ: σ² ในตัวกรองปรับตัว (หน้า 9.2) และ h กับ σ ใน Wiener filter (หน้า 9.4)', '<b>The kind of noise</b>: the histogram of a flat area has the shape of the noise. A bell means Gaussian; salt and pepper would show spikes at 0 and 255 (page 9.2). The h and σ found here are used next: σ² in the adaptive filter (page 9.2), and h and σ in the Wiener filter (page 9.4)') }],
+  answer: t('รอยยาว <b>5</b> พิกเซล ค่าละ <b>51</b> (255/5) · โฟกัสไม่ตรงได้ <b>จานกลม</b>', 'A streak <b>5</b> pixels long, each <b>51</b> (255/5) · out of focus gives a <b>round disc</b>') });
+
+/* ================= the program, block by block ================= */
+const fit = (im, w, h) => im.w === w && im.h === h ? im : IP.resize(im, w, h, 'area');
+const PSFDEF = ['def motion_psf(L, theta):                # L odd, theta in degrees', '    c = L // 2; h = np.zeros((L, L)); t = np.deg2rad(theta)', '    for k in range(-c, c + 1):', '        h[c - int(np.round(k * np.sin(t))), c + int(np.round(k * np.cos(t)))] += 1', '    return h / h.sum()'];
+IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 4, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'f = img.astype(np.float64)', 'print(f.shape)'],
+    run: p => ({ img: p.img }), plain: true, out: s => [`(${s.img.h}, ${s.img.w})`],
+    does: ['อ่านภาพเป็นภาพเทาแล้วแปลงเป็นทศนิยม เพราะการเบลอและ noise ให้ค่าที่ไม่ใช่จำนวนเต็ม ภาพ f นี้คือ "ภาพจริง" ของแบบจำลอง', 'Reads the picture in gray and turns it into floats, since blur and noise give values that are not whole numbers. This f is the "true picture" of the model'],
+    change: () => ['ภาพตั้งต้น ยังไม่มีอะไรเปลี่ยน', 'The input picture; nothing has changed yet'],
+    use: ['ในงานจริงเราไม่มี f (มีแต่ g) โปรแกรมนี้สร้าง g จาก f ที่รู้ เพื่อให้วัดได้ว่าการฟื้นฟูในหน้า 9.4 ใกล้ f แค่ไหน', 'In a real job there is no f (only g). This program makes g from a known f, so that page 9.4 can measure how close a restoration comes to f'] },
+  { t: ['สร้าง PSF ของการเคลื่อนที่', 'Build a motion PSF'], params: [{ k: 'L', label: ['ความยาว L', 'length L'], min: 3, max: 31, step: 2, v: 9 }, { k: 'th', label: ['ทิศ θ (องศา)', 'direction θ (degrees)'], min: 0, max: 180, step: 15, v: 30 }],
+    code: P => [...PSFDEF, '', `h = motion_psf(⟦${P.L}⟧, ⟦${P.th}⟧)`, 'print(h.shape, round(h.sum(), 6), np.count_nonzero(h))'],
+    run: (p, P) => { const K = IP.psf.motion(P.L, P.th), k = Math.max(4, Math.floor(232 / K.length)); return { img: p.img, K, psfv: L.psfImg(K, k), nz: K.flat().filter(v => v).length }; }, show: s => s.psfv, plain: true,
+    out: s => [`(${s.K.length}, ${s.K.length}) 1.0 ${s.nz}`],
+    does: ['วางน้ำหนัก 1 ลงบนพิกเซลตามเส้นยาว L ที่มุม θ (ปัดด้วย <code>np.round</code>) แล้วหารด้วยผลรวม ให้น้ำหนักรวมเป็น 1 ความสว่างของภาพจึงไม่เปลี่ยน ที่มุมเอียง ตัวอย่างสองจุดอาจตกพิกเซลเดียวกัน พิกเซลนั้นจึงหนักกว่า', 'Puts a weight of 1 on the pixels along a line L long at the angle θ (rounded with <code>np.round</code>), then divides by the sum so the weights add up to 1 and the brightness does not change. At a slant, two samples may fall on one pixel, which then weighs more'],
+    change: s => [`ภาพกลายเป็น PSF ขนาด ${s.K.length} × ${s.K.length} ขยายให้เห็น (ขาว = น้ำหนักมากที่สุด) มี ${s.nz} พิกเซลที่ไม่เป็นศูนย์`, `The picture becomes the ${s.K.length} × ${s.K.length} PSF, enlarged (white = the largest weight); ${s.nz} pixels are nonzero`],
+    use: ['ใช้ <code>disk_psf(R)</code> แทนสำหรับเลนส์โฟกัสไม่ตรง ถ้าวัด PSF จริงจากภาพจุดสว่างได้ (ข้อ 3) ใช้ภาพนั้นหารด้วยผลรวมแทนได้เลย', 'Use <code>disk_psf(R)</code> for a lens out of focus. If you measured a real PSF from the picture of a bright point (problem 3), use that picture divided by its sum instead'] },
+  { t: ['แปลง PSF เป็น H (psf2otf)', 'The PSF to H (psf2otf)'],
+    code: () => ['def psf2otf(h, shape):                    # ' + t('ย้ายจุดกลางของ h ไป (0, 0)', 'moves the centre of h to (0, 0)'), '    H = np.zeros(shape); H[:h.shape[0], :h.shape[1]] = h', '    return np.fft.fft2(np.roll(H, (-(h.shape[0] // 2), -(h.shape[1] // 2)), axis=(0, 1)))', '', 'H = psf2otf(h, f.shape)', 'print(round(np.abs(H).min(), 4))'],
+    run: p => { const H = IP.otf(p.K, p.img.h, p.img.w), v = IP.img(p.img.w, p.img.h); let mn = Infinity; for (let i = 0; i < H.re.length; i++) { const a = Math.hypot(H.re[i], H.im[i]); if (a < mn) mn = a; v.d[i] = Math.min(255, IP.rint(255 * a)); } return { ...p, Hv: v, Hmin: mn }; },
+    show: s => s.Hv, plain: true, out: s => { const r = Math.round(s.Hmin * 1e4) / 1e4; return [Number.isInteger(r) ? r.toFixed(1) : String(r)]; },
+    nums: s => [{ k: ['|H| ที่เล็กที่สุด', 'smallest |H|'], a: null, b: s.Hmin, f: 4 }],
+    does: ['วาง h ที่มุมบนซ้ายของตารางขนาดเท่าภาพ เลื่อนแบบวน (<code>np.roll</code>) ให้จุดกลางของ h อยู่ที่ (0, 0) แล้วหา DFT ได้ H ที่ไม่มีการเลื่อนเฟสเพิ่ม การเบลอจึงไม่ทำให้ภาพขยับ', 'Places h in the top-left corner of a grid the size of the picture, shifts it round (<code>np.roll</code>) so the centre of h sits at (0, 0), and takes the DFT: an H with no extra phase shift, so the blur does not move the picture'],
+    change: s => [`ภาพแสดง |H| ที่เลื่อนศูนย์กลางแล้ว (ขาว = 1 ที่ความถี่ต่ำ) แถบมืดคือความถี่ที่การเบลอกลบทิ้ง |H| ต่ำสุด ${s.Hmin.toFixed(4)}`, `The picture shows the centred |H| (white = 1 at the low frequencies); the dark bands are frequencies the blur wipes out. Smallest |H| ${s.Hmin.toFixed(4)}`],
+    use: ['H คือสิ่งที่ inverse และ Wiener filter (หน้า 9.4) ต้องใช้ ถ้าลืม <code>np.roll</code> ภาพที่เบลอจะเลื่อนไปครึ่งหนึ่งของขนาด h', 'H is what the inverse and Wiener filters (page 9.4) need. Forget the <code>np.roll</code> and the blurred picture shifts by half the size of h'] },
+  { t: ['เบลอด้วยผลคูณของ DFT', 'Blur with a product of DFTs'],
+    code: () => ['g = np.real(np.fft.ifft2(H * np.fft.fft2(f)))   # h ⋆ f, ' + t('แบบวนรอบ', 'circular'), 'ref = cv.filter2D(f, -1, h)                    # ' + t('ในโดเมนพื้นที่, ขอบแบบ reflect101', 'spatial, reflect101 border'), 'c = h.shape[0] // 2', 'print(round(np.abs(g - ref)[c:-c, c:-c].max(), 6), round(np.abs(g - ref).max(), 2))'],
+    run: p => { const g = IP.blurC(p.img, p.K), f = IP.filterF(p.img, p.K, 'reflect101'), c = p.K.length >> 1, W = p.img.w, H = p.img.h; let inn = 0, all = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const e = Math.abs(g.f[y * W + x] - f[y * W + x]); all = Math.max(all, e); if (y >= c && x >= c && y < H - c && x < W - c) inn = Math.max(inn, e); }
+      const img = IP.roundU8(g); return { ...p, img, g, inn, all, src: p.img, psnr: IP.psnr(p.img, img) }; },
+    out: s => [`${s.inn < 5e-7 ? '0.0' : String(Math.round(s.inn * 1e6) / 1e6)} ${String(Math.round(s.all * 100) / 100)}`], nums: s => [{ k: ['PSNR เทียบภาพเดิม (dB)', 'PSNR against the input (dB)'], a: null, b: s.psnr, f: 2 }],
+    does: ['คูณ H กับ DFT ของภาพแล้วแปลงกลับ คือ convolution กับ h ตาม convolution theorem แบบวนรอบ (ขอบซ้ายต่อกับขอบขวา) แล้วทำแบบเดียวกันด้วย <code>cv.filter2D</code> ในโดเมนพื้นที่ ซึ่งสะท้อนขอบแทน (h สมมาตร correlation ของ filter2D จึงเท่ากับ convolution)', 'Multiplies H by the picture\'s DFT and transforms back: convolution with h by the convolution theorem, circular (the left edge joins the right). Then does the same with <code>cv.filter2D</code> in the spatial domain, which reflects the border instead (h is symmetric, so filter2D\'s correlation equals convolution)'],
+    change: s => [`ภาพเบลอตามทิศของ PSF PSNR เทียบภาพเดิม ${s.psnr.toFixed(2)} dB สองวิธีต่างกันไม่เกิน ${s.inn.toExponential(0)} ภายในภาพ แต่ต่างถึง ${s.all.toFixed(1)} ที่ขอบ`, `The picture is blurred along the PSF; PSNR ${s.psnr.toFixed(2)} dB against the input. The two ways differ by at most ${s.inn.toExponential(0)} inside the picture, but by up to ${s.all.toFixed(1)} at the border`],
+    use: ['<code>cv.filter2D</code> ไม่รับ <code>BORDER_WRAP</code> ถ้าต้องการขอบแบบวนในโดเมนพื้นที่ ให้เติมขอบด้วย <code>cv.copyMakeBorder(..., cv.BORDER_WRAP)</code> ก่อนแล้วตัดออก หน้า 9.4 ใช้แบบวนเพื่อให้ย้อนกลับได้พอดี', '<code>cv.filter2D</code> does not accept <code>BORDER_WRAP</code>: for a circular border in the spatial domain, pad with <code>cv.copyMakeBorder(..., cv.BORDER_WRAP)</code> first and crop after. Page 9.4 uses the circular blur so it can be undone exactly'] },
+  { t: ['บวก noise และบันทึกเป็น uint8', 'Add noise and save as uint8'], params: [{ k: 'sg', label: ['noise σ', 'noise σ'], min: 0, max: 30, step: 1, v: 10 }],
+    code: P => ['rng = np.random.default_rng(0)', `g = g + rng.normal(0, ⟦${P.sg}⟧, f.shape)                # + η`, 'g8 = np.uint8(np.clip(np.round(g), 0, 255))', 'print(round(cv.PSNR(img, g8), 2))'],
+    run: (p, P) => { const g = P.sg ? IP.gaussF(p.g, P.sg, L.SEED) : p.g, img = IP.roundU8(g); return { ...p, img, sg: P.sg, psnr: IP.psnr(p.src, img) }; },
+    out: s => [`≈ ${s.psnr.toFixed(2)}`], nums: s => [{ k: ['PSNR เทียบภาพเดิม (dB)', 'PSNR against the input (dB)'], a: null, b: s.psnr, f: 2 }],
+    does: ['สุ่ม noise แบบ Gaussian ค่าเฉลี่ย 0 ส่วนเบี่ยงเบนมาตรฐาน σ บวกเข้าไป แล้วปัดและตัดเป็น 0–255 แบบที่กล้องบันทึก การปัดเป็น uint8 เองก็เป็น noise เล็ก ๆ (σ ราว 0.29) ด้วย', 'Draws Gaussian noise of mean 0 and standard deviation σ and adds it, then rounds and clips to 0–255 the way a camera saves. Rounding to uint8 is itself a small noise (σ about 0.29)'],
+    change: s => [`ภาพมีเม็ดของ noise ทั่วภาพ (σ = ${s.sg}) PSNR ${s.psnr.toFixed(2)} dB (NumPy สุ่มคนละชุด ได้ค่าใกล้เคียง)`, `Grains of noise all over (σ = ${s.sg}); PSNR ${s.psnr.toFixed(2)} dB (NumPy draws different numbers and gets about the same)`],
+    use: ['<code>default_rng(0)</code> กำหนด seed ให้ได้ noise ชุดเดิมทุกครั้งที่รัน จึงเทียบผลของตัวกรองต่าง ๆ บนภาพเดียวกันได้', '<code>default_rng(0)</code> fixes the seed, so every run gets the same noise and filters can be compared on the very same picture'] },
+  { t: ['spectrum ของภาพที่ได้', 'The spectrum of the result'],
+    code: (P, A) => ['G = np.fft.fftshift(np.fft.fft2(g8))', 'A = np.log1p(np.abs(G))', 'spec = np.uint8(np.round(255 * A / A.max()))', `print(round(f.shape[1] / ⟦${A[1].L}⟧, 2))                 # ${t('ระยะห่างของเส้นมืดถ้า θ = 0', 'spacing of the dark lines if θ = 0')}`],
+    run: (p, P, S, A) => ({ ...p, spec: IP.specView(IP.specC(p.img)), sp: p.img.w / A[1].L, th: A[1].th }), show: s => s.spec, plain: true, out: s => [String(Math.round(s.sp * 100) / 100)],
+    does: ['หา DFT ของภาพที่กล้องบันทึก เลื่อนศูนย์กลาง แล้วแสดงด้วย log เหมือนหน้า 8.2 เส้นมืดที่ซ้ำ ๆ คือศูนย์ของ H noise ทำให้เส้นมืดไม่มืดสนิท', 'Takes the DFT of the saved picture, centres it and shows it with a log as on page 8.2. The repeated dark lines are the zeros of H; the noise keeps them from going fully black'],
+    change: s => [`ภาพเป็น spectrum มีเส้นมืดตั้งฉากกับทิศการเคลื่อนที่ (θ = ${s.th}°)${s.th % 180 === 0 ? ` ห่างกัน ${s.sp.toFixed(2)} คอลัมน์` : ''}`, `The picture becomes a spectrum with dark lines across the motion (θ = ${s.th}°)${s.th % 180 === 0 ? `, ${s.sp.toFixed(2)} columns apart` : ''}`],
+    use: ['ใช้ประมาณความยาวและทิศของการเบลอจากภาพที่ไม่รู้ h: วัดระยะห่างและทิศของเส้นมืด (ลอง σ มาก ๆ ในบล็อก 5 จะเห็นว่าเส้นจางลง)', 'Use it to estimate the length and direction of the blur of a picture whose h is unknown: measure the spacing and direction of the dark lines (try a large σ in block 5: the lines fade)'] },
+  { t: ['ประมาณ σ จากบริเวณเรียบ', 'Estimate σ from a flat area'],
+    code: () => ['patch = g8[44:64, 88:108]                 # ' + t('บนตัวชิป 20 × 20', 'on the chip, 20 × 20'), 'print(round(patch.mean(), 1), round(patch.std(), 2))'],
+    run: (p, P, S) => { const im = S[5].img, bx = { ...L.FLAT, x: Math.min(L.FLAT.x, im.w - 21), y: Math.min(L.FLAT.y, im.h - 21) }, st = L.patch(im, bx.x, bx.y); return { ...p, img: im, st, boxed: L.boxed(im, bx), sg: S[5].sg }; }, show: s => s.boxed, plain: true,
+    out: s => [`${f1(s.st.mean)} ${f2(s.st.std)}`], nums: s => [{ k: ['σ ที่ประมาณได้', 'estimated σ'], a: s.sg, b: s.st.std, f: 2 }],
+    does: ['ตัดบริเวณ 20 × 20 บนตัวชิปซึ่งเดิมเรียบ (ภาพจริงแกว่งเองแค่ 2.8) แล้วหาส่วนเบี่ยงเบนมาตรฐาน การเบลอไม่เปลี่ยนบริเวณเรียบ สิ่งที่แกว่งจึงเป็น noise', 'Cuts a 20 × 20 area on the chip, which is flat in the true picture (it wobbles only 2.8 by itself), and takes its standard deviation. Blur does not change a flat area, so what wobbles is the noise'],
+    change: s => [`ภาพเดิมของบล็อก 5 มีกรอบขาวแสดงบริเวณที่วัด ค่าเฉลี่ย ${f1(s.st.mean)} ส่วนเบี่ยงเบนมาตรฐาน ${f2(s.st.std)} เทียบกับ σ = ${s.sg} ที่ใส่`, `Block 5's picture with a white box around the measured area: mean ${f1(s.st.mean)}, standard deviation ${f2(s.st.std)}, against the σ = ${s.sg} used`],
+    use: ['ในงานจริงเลือกบริเวณที่รู้ว่าเรียบ (พื้นหลัง ผิวชิ้นงาน) หรือถ่ายแผ่นสีเรียบไว้ σ² ที่ได้ใช้กับตัวกรองปรับตัว (หน้า 9.2) และ Wiener filter (หน้า 9.4)', 'In a real job pick an area known to be flat (the background, a plain surface) or photograph a plain card. The σ² found here goes into the adaptive filter (page 9.2) and the Wiener filter (page 9.4)'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(13, 3.5))', "for i, (im, name) in enumerate([(img, 'f'), (h, 'h'), (g8, 'g = h * f + noise'), (spec, 'log(1 + |G|)')]):", "    plt.subplot(1, 4, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => { const w = S[1].img.w, h = S[1].img.h, ps = S[2].psfv, sq = IP.resize(ps, Math.min(h, ps.w), Math.min(h, ps.h), 'nearest'), pad = IP.img(w, h); pad.d.fill(0);
+      for (let y = 0; y < sq.h; y++) for (let x = 0; x < sq.w; x++) pad.d[(y + ((h - sq.h) >> 1)) * w + x + ((w - sq.w) >> 1)] = sq.d[y * sq.w + x];
+      return { ...p, mont: IP.montage([S[1].img, pad, S[5].img, S[6].spec], 10) }; }, show: s => s.mont, plain: true,
+    does: ['วางภาพเดิม PSF ภาพที่เสื่อม และ spectrum ของมันเรียงกัน คือแบบจำลอง g = h ⋆ f + η ทั้งชุดในรูปเดียว', 'Puts the picture, the PSF, the degraded picture and its spectrum side by side: the whole model g = h ⋆ f + η in one figure'],
+    change: () => ['ภาพทั้งสี่เรียงกันแบบที่ matplotlib แสดง', 'All four side by side, as matplotlib shows them'],
+    use: ['เก็บ <code>g8</code>, <code>h</code> และ <code>sigma</code> ไว้ หน้า 9.4 ใช้ทั้งสามคืนภาพด้วย inverse และ Wiener filter', 'Keep <code>g8</code>, <code>h</code> and <code>sigma</code>: page 9.4 uses all three to restore the picture with the inverse and Wiener filters'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

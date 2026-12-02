@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="9.5 — Inpainting: repairing damaged pixels">9.5 — Inpainting: ซ่อมส่วนที่เสียหาย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=15">
+<script src="assets/stops.js?v=15"></script><script src="assets/shell.js?v=15"></script>
+<script src="assets/ip.js?v=15"></script><script src="assets/lesson.js?v=15"></script><script src="assets/ip3d.js?v=15"></script><script src="assets/ipw.js?v=15"></script><script src="assets/ch9_5.js?v=15"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Inpainting: ซ่อมส่วนที่เสียหาย <span class="en">Inpainting: repairing damaged pixels</span></h1>
+<h1 data-l="en">Inpainting: repairing damaged pixels <span class="en">Fill the hole from its edge inwards</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="a 9 by 7 grid of pixels with a 5 by 3 hole in the middle; the pixels around the hole are the band with distance T = 0, and each hole pixel shows the distance T at which cv.inpaint fills it, 0.71 at the corners up to 1.96 in the middle; a dashed circle shows the window of radius 2 round one hole pixel">
+      <g id="fig95"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" font-weight="700" fill="var(--ink)">
+        <text x="14" y="20" data-l="th">cv.inpaint (Telea): เติมตามระยะ T จากขอบ</text><text x="14" y="20" data-l="en">cv.inpaint (Telea): filled in order of T</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="600" fill="var(--ink)">
+        <text x="276" y="64" data-l="th">พิกเซลที่รู้ค่า</text><text x="276" y="64" data-l="en">known pixels</text>
+        <text x="276" y="94" data-l="th">ขอบของรู: T = 0</text><text x="276" y="94" data-l="en">the band: T = 0</text>
+        <text x="276" y="118" data-l="th">รู: เติมจาก T น้อย</text><text x="276" y="118" data-l="en">the hole: smallest T</text>
+        <text x="276" y="138" data-l="th">ไป T มาก</text><text x="276" y="138" data-l="en">first, then larger T</text>
+        <text x="276" y="169" data-l="th">หน้าต่างรัศมี ε = 2</text><text x="276" y="169" data-l="en">window of radius ε = 2</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--muted)">
+        <text x="252" y="214">w = dir · dst · lev</text><text x="252" y="232">dst = 1 / |r|³</text><text x="252" y="250">lev = 1 / (1 + |ΔT|)</text></g>
+    </svg>
+    <figcaption data-l="th">รูขนาด 5 × 3 พิกเซล ตัวเลขในช่องคือระยะ T ที่ <code>cv.inpaint</code> คำนวณให้แต่ละพิกเซล (fast marching method): มุมของรูติดกับพิกเซลที่รู้ค่าสองตัวจึงได้ T = 0.71 และถูกเติมก่อน กลางรูได้ T = 1.96 และถูกเติมท้ายสุด แต่ละพิกเซลเป็นค่าเฉลี่ยถ่วงน้ำหนักของพิกเซลที่รู้ค่าในวงกลมรัศมี ε</figcaption>
+    <figcaption data-l="en">A 5 × 3 hole. Each cell shows the distance T that <code>cv.inpaint</code> computes for it (the fast marching method): a corner of the hole touches two known pixels, gets T = 0.71 and is filled first; the middle gets T = 1.96 and is filled last. Each pixel becomes a weighted mean of the known pixels inside the circle of radius ε.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 9.1–9.4 ฟื้นฟูภาพจากแบบจำลอง: รู้ว่า h และ η ทำอะไรกับภาพจึงย้อนกลับได้ แต่บางครั้งพิกเซลหายไปเลย เช่น รอยขีดข่วนบนเลนส์หรือภาพพิมพ์ คอลัมน์ของเซนเซอร์ที่เสีย ตัวหนังสือหรือวันที่ที่ประทับทับภาพ หรือแสงสะท้อนจ้า ไม่มีแบบจำลองให้ย้อน ทำได้อย่างเดียวคือ <b>เติมจากพิกเซลรอบข้าง</b> เรียกว่า inpainting โดยบอกตำแหน่งที่เสียด้วย mask (ไม่ใช่ศูนย์ = ซ่อม)</p>
+    <p class="sub" data-l="th">ข้อ 1 ซ่อมภาพแผงวงจรที่มีรอยขีดข่วนและตราประทับด้วย <code>cv.inpaint</code> เทียบกับการเติมค่าเฉลี่ยและ median blur ข้อ 2 ดูทีละพิกเซลว่าวิธีของ Telea เติมลำดับไหนและถ่วงน้ำหนักอย่างไร ข้อ 3 รัศมี วิธี Navier–Stokes (NS) รูใหญ่ และ mask ที่ไม่ครอบคลุมขอบจาง ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Pages 9.1–9.4 restored pictures from a model: knowing what h and η did, we could undo it. Sometimes pixels are simply lost: scratches on a lens or a print, a dead sensor column, text or a date stamped over the picture, glare. There is no model to undo; all we can do is <b>fill them from the pixels around</b>. This is inpainting; a mask says where the damage is (nonzero = repair).</p>
+    <p class="sub" data-l="en">Problem 1 repairs a circuit board with scratches and a stamp using <code>cv.inpaint</code>, next to filling with the mean and a median blur. Problem 2 follows Telea's method pixel by pixel: in what order it fills and how it weighs the pixels around. Problem 3 looks at the radius, the Navier–Stokes (NS) method, a big hole, and a mask that misses a soft edge. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>inpainting</b>: <code>cv.inpaint(src, inpaintMask, inpaintRadius, flags)</code> เติมเฉพาะพิกเซลที่ mask ไม่เป็นศูนย์ จากพิกเซลที่รู้ค่ารอบ ๆ ภายในรัศมี ε พิกเซลอื่นคงเดิมทุกค่า ต่างจาก median blur ที่เปลี่ยนทั้งภาพ</li>
+  <li><b>Telea (2004)</b>, <code>cv.INPAINT_TELEA</code>: fast marching method (FMM) เติมจากขอบเข้าไปตามระยะ T จากขอบของรู พิกเซลที่เติมแล้วกลายเป็นพิกเซลที่รู้ค่าของพิกเซลถัดไป ค่าที่เติมคือค่าเฉลี่ยถ่วงน้ำหนัก \(w = \text{dir}\cdot\text{dst}\cdot\text{lev}\): ทิศ \(\mathbf r\cdot\nabla T\), ระยะ \(1/|\mathbf r|^3\) (แบบของ OpenCV), ระดับ \(1/(1 + |T(q) - T(p)|)\)</li>
+  <li><b>Navier–Stokes</b> (Bertalmío และคณะ 2001), <code>cv.INPAINT_NS</code>: ต่อเส้นที่มีความสว่างเท่ากัน (isophote) จากขอบเข้าไปในรู แบบของ OpenCV ถ่วงน้ำหนักด้วยว่าทิศ \(\mathbf r\) ขนานกับ isophote แค่ไหน คูณ \(1/(|\mathbf r|^4 + 1)\)</li>
+  <li><b>mask</b>: ต้องครอบคลุมความเสียหายทั้งหมด ขอบที่จางลงของตัวหนังสือหรือรอยขีดข่วนที่ threshold ไม่ติดจะถูกนับเป็นพิกเซลที่รู้ค่าและลามเข้าไปในรู จึง <code>cv.dilate</code> mask ออกไป 1–2 พิกเซล</li>
+  <li><b>ข้อจำกัด</b>: ได้ผลดีกับความเสียหายที่บาง (ไม่กี่พิกเซล) รูใหญ่จะถูกเติมเป็นผิวเรียบ ลายหรือตัวหนังสือที่อยู่ใต้รูกลับมาไม่ได้</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Inpainting</b>: <code>cv.inpaint(src, inpaintMask, inpaintRadius, flags)</code> fills only the pixels where the mask is nonzero, from the known pixels around them within the radius ε. Every other pixel keeps its value, unlike a median blur, which changes the whole picture.</li>
+  <li><b>Telea (2004)</b>, <code>cv.INPAINT_TELEA</code>: the fast marching method (FMM) fills from the edge inwards, in order of the distance T from the edge of the hole; every filled pixel becomes a known pixel for the next. The value is a weighted mean, \(w = \text{dir}\cdot\text{dst}\cdot\text{lev}\): direction \(\mathbf r\cdot\nabla T\), distance \(1/|\mathbf r|^3\) (OpenCV's choice), level \(1/(1 + |T(q) - T(p)|)\).</li>
+  <li><b>Navier–Stokes</b> (Bertalmío et al. 2001), <code>cv.INPAINT_NS</code>: continues the lines of equal brightness (isophotes) from the edge into the hole. OpenCV's version weighs a pixel by how well the direction \(\mathbf r\) lines up with the isophote, times \(1/(|\mathbf r|^4 + 1)\).</li>
+  <li><b>The mask</b> must cover all of the damage. A soft edge of a stamp or a scratch that a threshold misses counts as known and bleeds into the hole, so <code>cv.dilate</code> the mask by 1–2 pixels.</li>
+  <li><b>Limits</b>: it works well on thin damage (a few pixels). A big hole is filled with a smooth surface; texture or text under the hole cannot come back.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>mask และการซ่อม</a><a href="#ex2"><b>2</b>Telea เติมอย่างไร</a><a href="#ex3"><b>3</b>รัศมี วิธี และข้อจำกัด</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Mask and repair</a><a href="#ex2"><b>2</b>How Telea fills</a><a href="#ex3"><b>3</b>Radius, method and limits</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">mask บอกว่าซ่อมตรงไหน แล้ว cv.inpaint เติมให้</h2><h2 data-l="en">The mask says where; cv.inpaint fills it</h2>
+    <div class="src" data-l="th">Telea (2004) · เอกสาร OpenCV ของ cv.inpaint · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า เปิด "ระบายเพิ่ม" แล้วลากบนภาพเพื่อเพิ่มความเสียหาย</div><div class="src" data-l="en">Telea (2004) · OpenCV cv.inpaint documentation · drag the divider to compare, point at the picture for values; turn on "paint damage" and drag on the picture to add damage</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s29.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 29: the damaged board, its mask and the board after cv.inpaint, with a table of repair methods"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1w"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ภาพแผงวงจรที่เสียหาย (รอยขีดข่วนสามเส้น ตราประทับที่มีขอบจาง และจุดฝุ่น) ขวา: ผลของวิธีที่เลือก เปิด "แสดง mask" เพื่อระบายสีแดงบนพิกเซลที่ต้องซ่อม (เฉพาะฝั่งซ้าย) ค่า PSNR วัดเทียบกับภาพแผงวงจรที่ไม่เสียหาย</div>
+      <div class="simnote" data-l="en">Left of the divider: the damaged circuit board (three scratches, a stamp with a soft edge, dust specks). Right: the result of the chosen method. "Show the mask" paints the pixels to repair red (left side only). The PSNR is measured against the undamaged board.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">รอยขีดข่วนแนวนอนบนภาพแผงวงจรกว้าง 3 พิกเซล (แถว 150–152) และยาว 200 พิกเซล (คอลัมน์ 60–259) mask ของรอยนี้มีกี่พิกเซล และคิดเป็นกี่เปอร์เซ็นต์ของภาพขนาด 320 × 220 (ทศนิยม 2 ตำแหน่ง)</div>
+        <div data-l="en">A horizontal scratch on the circuit board is 3 pixels wide (rows 150–152) and 200 pixels long (columns 60–259). How many pixels does its mask have, and what percentage of the 320 × 220 picture is that (two decimal places)?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">Telea เติมทีละพิกเซล: ลำดับและน้ำหนัก</h2><h2 data-l="en">Telea fills pixel by pixel: the order and the weights</h2>
+    <div class="src" data-l="th">Telea (2004) · โค้ด photo/src/inpaint.cpp ของ OpenCV · เลื่อนแถบหรือกดเล่นเพื่อดูการเติม</div><div class="src" data-l="en">Telea (2004) · OpenCV's photo/src/inpaint.cpp · move the slider or press play to watch the fill</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s30.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 30: the zoomed damage, the fill order coloured by distance, the result, and a one-pixel hole"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ภาพขยายส่วนหนึ่งของตราประทับ (ตัว P และ A แถว 92–113 คอลัมน์ 114–149) ช่องสีชมพูคือพิกเซลที่ยังไม่ถูกเติม ช่องที่เติมแล้วแสดงเป็นค่าที่เติม หรือเป็นสีตามระยะ T (อ่อน = T น้อย เติมก่อน, เข้ม = T มาก) กรอบส้มคือพิกเซลล่าสุด วงประคือหน้าต่างรัศมี ε ของมัน</div>
+      <div class="simnote" data-l="en">A zoomed part of the stamp (the P and A, rows 92–113, columns 114–149). Pink cells are not filled yet; filled cells show the value put in, or a colour for the distance T (light = small T, filled first; dark = large T). The orange frame is the latest pixel, the dashed circle its window of radius ε.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">วิธีของ Telea ใน OpenCV ถ่วงน้ำหนักพิกเซลที่รู้ค่าซึ่งอยู่ห่าง r ด้วย dst = 1/|r|³ (คูณกับพจน์ทิศและพจน์ระดับ) (ก) พิกเซลที่ห่าง 1 พิกเซลมีน้ำหนักเป็นกี่เท่าของพิกเซลที่ห่าง 2 พิกเซล ถ้าพจน์อื่นเท่ากัน (ข) รูขนาดหนึ่งพิกเซลมีเพื่อนบ้านสี่ตัว 60 (บน), 80 (ซ้าย), 100 (ขวา), 120 (ล่าง) ใช้รัศมี 1 และน้ำหนักเท่ากันทั้งสี่ตัว ค่าที่เติมคือเท่าไร</div>
+        <div data-l="en">OpenCV's Telea weighs a known pixel at distance r by dst = 1/|r|³ (times a direction and a level term). (a) How many times does a pixel 1 away count compared with one 2 away, if the other terms are equal? (b) A one-pixel hole has the four neighbours 60 (up), 80 (left), 100 (right) and 120 (down); with radius 1 and equal weights for all four, what value fills it?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">รัศมี วิธี และข้อจำกัดของ inpainting</h2><h2 data-l="en">Radius, method and the limits of inpainting</h2>
+    <div class="src" data-l="th">Telea (2004) · Bertalmío และคณะ (2001) · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Telea (2004) · Bertalmío et al. (2001) · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s31.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 31: a thin scratch across an edge, a 30 by 30 hole and a stamp with a soft edge, each repaired"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">เลือกกรณี: รอยขีดข่วนบางที่ตัดผ่านขอบของชิปและลายทองแดง รูใหญ่ 30 × 30 ที่มุมของชิป U1 หรือตราประทับที่มีขอบจาง mask สร้างแบบในโปรแกรม: <code>cv.threshold</code> ที่ 250 แล้ว <code>cv.dilate</code> ตามจำนวนครั้งที่เลือก "แสดง mask" ระบายสีแดงบนฝั่งซ้าย</div>
+      <div class="simnote" data-l="en">Pick a case: a thin scratch across the edges of chips and copper traces, a big 30 × 30 hole at the corner of chip U1, or the stamp with its soft edge. The mask is made as in the program: <code>cv.threshold</code> at 250, then <code>cv.dilate</code> as many times as chosen. "Show the mask" paints it red on the left side.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ตัวหนังสือของตราประทับมีขอบจาง: พิกเซลรอบเส้นแต่ละเส้นสว่างแค่ครึ่งทาง mask ที่ได้จาก <code>cv.threshold(img, 250, 255, cv.THRESH_BINARY)</code> จับได้เฉพาะแกนสีขาว ไม่จับขอบจาง แล้ว <code>cv.inpaint</code> จะเป็นอย่างไรกับขอบจางที่อยู่นอก mask</div>
+        <div data-l="en">The stamp's letters have a soft edge: the pixels around each stroke are only half as bright. A mask from <code>cv.threshold(img, 250, 255, cv.THRESH_BINARY)</code> catches the white core but not this soft edge. What does <code>cv.inpaint</code> do with the soft edge left outside the mask?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch9/s33.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 33: the chapter summary: which tool for which kind of damage"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้ซ่อมภาพแผงวงจรที่เสียหาย (<code>damaged.png</code> ดาวน์โหลดได้จากปุ่มด้านล่าง): สร้าง mask จากพิกเซลสีขาวด้วย <code>cv.threshold</code> ขยาย mask ด้วย <code>cv.dilate</code> ซ่อมด้วย <code>cv.inpaint</code> ทั้งแบบ Telea และ NS เทียบกับ <code>cv.medianBlur</code> แล้ววัดผลเทียบกับภาพที่ไม่เสียหาย <code>board.png</code> (ภาพเดียวกับบทที่ 6–8 ใช้วัดผลเท่านั้น งานจริงไม่มีภาพนี้)</p>
+  <p class="sub" data-l="en">The program repairs the damaged circuit board (<code>damaged.png</code>, from the button below): it makes a mask from the white pixels with <code>cv.threshold</code>, grows it with <code>cv.dilate</code>, repairs with <code>cv.inpaint</code>, both Telea and NS, compares with <code>cv.medianBlur</code>, and measures the result against the undamaged <code>board.png</code> (the picture of chapters 6–8, used only to measure; real work has no such picture).</p>
+  <figure class="slide q wide"><img src="slides/ch9/s32.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 32: the OpenCV code: a threshold mask, dilate, cv.inpaint with TELEA and NS, and PSNR inside the mask"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>บทที่ 9 จบแล้ว: แบบจำลอง g = h ⋆ f + η (<a href="ch9_1_degradation.html">หน้า 9.1</a>) กรองเมื่อมีแต่ noise (หน้า 9.2) notch filter ลบ noise ที่เป็นคาบ (หน้า 9.3) inverse, Wiener และ CLS ย้อนการเบลอ (หน้า 9.4) และ inpainting เมื่อพิกเซลหายไปเลย (หน้านี้) บทที่ 10 (morphology อยู่ในแผน) ต่อจาก <code>cv.dilate</code> ที่ใช้ขยาย mask ในหน้านี้: erosion, dilation, opening, closing และ top-hat ดูแผนทั้งวิชาที่ <a href="index.html">หน้าแรก</a></p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Chapter 9 is complete: the model g = h ⋆ f + η (<a href="ch9_1_degradation.html">page 9.1</a>), filtering when there is only noise (page 9.2), notch filters against periodic noise (page 9.3), inverse, Wiener and CLS filters that undo a blur (page 9.4), and inpainting when pixels are simply lost (this page). Chapter 10 (morphology, planned) starts from the <code>cv.dilate</code> used here to grow the mask: erosion, dilation, opening, closing and the top-hat. The whole course plan is on the <a href="index.html">home page</a>.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), P = CH9.inp, W = P.W, H = P.H;
+const n2 = v => isFinite(v) ? LS.u(v, 2) : '∞', pc = v => LS.u(v, 2);
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const BD = P.board();
+/* a red picture of a mask (to lay over the damaged side) */
+const maskCanvas = m => { const e = document.createElement('canvas'); e.width = m.w; e.height = m.h; const c = e.getContext('2d'), id = c.createImageData(m.w, m.h);
+  for (let i = 0; i < m.d.length; i++) if (m.d[i]) { id.data[4 * i] = 230; id.data[4 * i + 1] = 40; id.data[4 * i + 2] = 60; id.data[4 * i + 3] = 200; } c.putImageData(id, 0, 0); return e; };
+const leftOverlay = (st, cvs) => (c, B) => { if (!cvs()) return; const sx = B.x + B.w * st().S.x; c.save(); c.beginPath(); c.rect(B.x, B.y, sx - B.x, B.h); c.clip(); c.globalAlpha = 0.75; c.imageSmoothingEnabled = false; c.drawImage(cvs(), B.x, B.y, B.w, B.h); c.restore(); };
+
+/* ---------- the intro figure: T of a 5 × 3 hole from the engine ---------- */
+(() => { const G = P.grid(), cs = 26, x0 = 14, y0 = 32, hi = Math.max(...G.order.map(i => G.T[i]));
+  const col = T => { const a = 0.25 + 0.65 * T / hi; return `color-mix(in srgb, var(--purple) ${Math.round(a * 100)}%, var(--panel))`; };
+  let s = '';
+  for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) { const i = r * 9 + c, x = x0 + c * cs, y = y0 + r * cs, hole = G.m.d[i];
+    const band = !hole && [[-1, 0], [1, 0], [0, -1], [0, 1]].some(([dr, dc]) => { const rr = r + dr, cc = c + dc; return rr >= 0 && cc >= 0 && rr < 7 && cc < 9 && G.m.d[rr * 9 + cc]; });
+    s += `<rect x="${x}" y="${y}" width="${cs - 2}" height="${cs - 2}" rx="3" fill="${hole ? col(G.T[i]) : 'var(--panel2)'}" stroke="${band ? 'var(--accent2)' : 'var(--line)'}" stroke-width="${band ? 2 : 1}"/>`;
+    if (hole) s += `<text x="${x + (cs - 2) / 2}" y="${y + cs / 2 + 3}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="600" fill="var(--ink)">${G.T[i].toFixed(2)}</text>`;
+    else if (band) s += `<text x="${x + (cs - 2) / 2}" y="${y + cs / 2 + 3}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--accent2)">0</text>`; }
+  const cx = x0 + 4 * cs + (cs - 2) / 2, cy = y0 + 3 * cs + (cs - 2) / 2;
+  s += `<circle cx="${cx}" cy="${cy}" r="${2 * cs}" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  /* the legend swatches */
+  s += `<rect x="252" y="52" width="16" height="16" rx="3" fill="var(--panel2)" stroke="var(--line)"/><rect x="252" y="82" width="16" height="16" rx="3" fill="var(--panel2)" stroke="var(--accent2)" stroke-width="2"/>`;
+  s += `<rect x="252" y="106" width="16" height="16" rx="3" fill="${col(0.71)}" stroke="var(--line)"/><rect x="252" y="126" width="16" height="16" rx="3" fill="${col(hi)}" stroke="var(--line)"/>`;
+  s += `<circle cx="260" cy="165" r="8" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+  s += `<line x1="248" y1="196" x2="432" y2="196" stroke="var(--line)"/>`;
+  el('fig95').innerHTML = s; })();
+
+/* ================= 1: the mask and the repair ================= */
+const NAMES = { none: ['ไม่ซ่อม', 'no repair'], mean: ['เติมค่าเฉลี่ย', 'fill with the mean'], median: ['medianBlur ทั้งภาพ', 'medianBlur, whole picture'], telea: ['inpaint TELEA', 'inpaint TELEA'], ns: ['inpaint NS', 'inpaint NS'] };
+const nm = k => t(NAMES[k][0], NAMES[k][1]);
+const paint = new Uint8Array(W * H); let painted = 0;
+const S1 = { scr: true, txt: true, dust: true, only: -1, method: 'median', R: 3, k: 7, mask: false, paint: false, step: 0 }; let V1 = {};
+const dam1 = () => P.damage({ scratch: S1.scr, text: S1.txt, dust: S1.dust, halo: S1.txt, only: S1.only, paint: painted ? paint : undefined });
+const calc1 = () => { const D = dam1(), out = P.fill(D, S1.method, S1.R, S1.k), sc = P.score(out, D); V1 = { D, out, sc, mc: maskCanvas(D.mask) }; w1.redraw(); read1(); code1(); };
+let w1;
+w1 = IPW.wipe(el('cv1w'), { aspect: 0.69, maxH: 340, sideLoupe: true, get: () => V1.out ? { a: V1.D.img, b: V1.out, la: t('เสียหาย', 'damaged'), lb: nm(S1.method) } : null,
+  overlay: (c, B) => { if (S1.mask) leftOverlay(() => w1, () => V1.mc)(c, B); },
+  pick: q => { if (!S1.paint) return; drawing = true; brush(q); } });
+let drawing = false;
+const brush = q => { if (!q) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { if (dx * dx + dy * dy > 5) continue; const r = q.r + dy, c = q.c + dx; if (r < 0 || c < 0 || r >= H || c >= W) continue; if (!paint[r * W + c]) { paint[r * W + c] = 1; painted++; } }
+  if (S1.only >= 0) { S1.only = -1; } later('c1', calc1); };
+const pixAt = (e, cv) => { const B = w1.S.box; if (!B) return null; const r0 = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, c = Math.floor((p.clientX - r0.left - B.x) / B.k), r = Math.floor((p.clientY - r0.top - B.y) / B.k);
+  return r >= 0 && c >= 0 && r < H && c < W ? { r, c } : null; };
+const cv1 = el('cv1w');
+cv1.addEventListener('mousemove', e => { if (drawing && S1.paint) brush(pixAt(e, cv1)); });
+window.addEventListener('mouseup', () => { drawing = false; });
+cv1.addEventListener('touchmove', e => { if (drawing && S1.paint) { e.preventDefault(); brush(pixAt(e, cv1)); } }, { passive: false });
+cv1.addEventListener('touchend', () => { drawing = false; }, { passive: true });
+const read1 = () => { if (!V1.out) return; const D = V1.D, s = V1.sc;
+  el('ro1').innerHTML = `${t('mask', 'mask')} <b>${D.n.toLocaleString('en-US')}</b> ${t('พิกเซล', 'pixels')} (${pc(100 * D.n / (W * H))} %) · ${nm(S1.method)}${S1.method === 'telea' || S1.method === 'ns' ? `, ε = ${S1.R}` : S1.method === 'median' ? `, ${S1.k} × ${S1.k}` : ''} · PSNR ${t('ใน mask', 'inside the mask')} <b>${n2(s.inMask)} dB</b> · ${t('ทั้งภาพ', 'whole picture')} <b>${n2(s.all)} dB</b> · ${t('พิกเซลนอก mask ที่เปลี่ยน', 'pixels outside the mask changed')} <b>${s.changed.toLocaleString('en-US')}</b> (${pc(s.pct)} %)`; };
+const code1 = IPW.code(el('code1'), () => { const L = ["img = cv.imread('damaged.png', cv.IMREAD_GRAYSCALE)", `mask = cv.imread('mask.png', cv.IMREAD_GRAYSCALE)     # 255 = ${t('ต้องซ่อม', 'repair')} (${V1.D ? V1.D.n : ''} ${t('พิกเซล', 'pixels')})`];
+  if (S1.method === 'none') L.push('out = img.copy()');
+  else if (S1.method === 'mean') L.push('out = img.copy()', `out[mask > 0] = int(np.round(img[mask == 0].mean()))   # ${V1.D ? P.meanOf(V1.D) : ''}`);
+  else if (S1.method === 'median') L.push(`out = cv.medianBlur(img, ⟦${S1.k}⟧)                  # ${t('ทั้งภาพ ไม่สน mask', 'the whole picture, mask ignored')}`);
+  else L.push(`out = cv.inpaint(img, mask, ⟦${S1.R}⟧, cv.⟦INPAINT_${S1.method === 'telea' ? 'TELEA' : 'NS'}⟧)`);
+  L.push(`print(cv.PSNR(ref, out))   # ≈ ${V1.sc ? n2(V1.sc.all) : ''}`); return L; });
+const ctl1 = el('ctl1');
+const rm1 = ui.radio(ctl1, ['none', 'mean', 'median', 'telea', 'ns'].map(k => ({ id: 'p1-' + k, label: nm(k), on: k === S1.method })), id => { S1.method = id.slice(3); calc1(); });
+const sR1 = ui.slider(ctl1, { id: 's1R', label: t('รัศมี ε (inpaint)', 'radius ε (inpaint)'), min: 1, max: 10, step: 1, value: S1.R, fmt: v => String(v), oninput: v => { S1.R = v; later('c1', calc1); } });
+const sk1 = ui.slider(ctl1, { id: 's1k', label: t('ขนาด median', 'median size'), min: 3, max: 11, step: 2, value: S1.k, fmt: v => `${v} × ${v}`, oninput: v => { S1.k = v; later('c1', calc1); } });
+const tg1 = ui.buttons(ctl1, [
+  { id: 'p1-scr', label: t('รอยขีดข่วน', 'scratches'), on: true, onclick: b => { S1.scr = !S1.scr; S1.only = -1; b.classList.toggle('on', S1.scr); calc1(); } },
+  { id: 'p1-txt', label: t('ตราประทับ', 'stamp'), on: true, onclick: b => { S1.txt = !S1.txt; S1.only = -1; b.classList.toggle('on', S1.txt); calc1(); } },
+  { id: 'p1-dust', label: t('จุดฝุ่น', 'dust'), on: true, onclick: b => { S1.dust = !S1.dust; S1.only = -1; b.classList.toggle('on', S1.dust); calc1(); } },
+  { id: 'p1-mask', label: t('แสดง mask', 'show the mask'), onclick: b => { S1.mask = !S1.mask; b.classList.toggle('on', S1.mask); w1.redraw(); } },
+  { id: 'p1-paint', label: t('ระบายเพิ่ม', 'paint damage'), onclick: b => { S1.paint = !S1.paint; b.classList.toggle('on', S1.paint); } },
+  { id: 'p1-clear', label: t('ลบที่ระบาย', 'clear painting'), onclick: () => { paint.fill(0); painted = 0; calc1(); } }]);
+const setTog1 = () => { tg1['p1-scr'].classList.toggle('on', S1.scr); tg1['p1-txt'].classList.toggle('on', S1.txt); tg1['p1-dust'].classList.toggle('on', S1.dust); tg1['p1-mask'].classList.toggle('on', S1.mask); };
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('จำนวนพิกเซล =', 'pixels ='), ok: x => Math.abs(x - 600) < 0.5, w: 4.4 }, { label: t('% ของภาพ ≈', '% of the picture ≈'), ok: x => Math.abs(x - 0.852) < 0.006, w: 4 }],
+  check: v => Math.abs(v[0] - 603) < 0.5 || Math.abs(v[0] - 606) < 0.5 ? t('คอลัมน์ 60–259 คือ 200 คอลัมน์พอดี (259 − 60 + 1)', 'Columns 60–259 are exactly 200 columns (259 − 60 + 1)') : Math.abs(v[1] - 0.00852) < 0.0001 ? t('นั่นเป็นสัดส่วน คูณ 100 เป็นเปอร์เซ็นต์', 'That is a fraction; multiply by 100 for a percentage') : Math.abs(v[0] - 200) < 0.5 ? t('รอยกว้าง 3 แถว', 'The scratch is 3 rows wide') : null });
+/* the numbers of the steps, from the engine */
+const Q1 = (() => { const Dall = P.damage(), D0 = P.damage({ scratch: true, text: false, dust: false, halo: false, only: 0 }), white = (o, D) => { let n = 0; for (let i = 0; i < W * H; i++) if (D.mask.d[i] && o.d[i] > 230) n++; return n; };
+  return { D: Dall, mean: P.score(P.fill(Dall, 'mean'), Dall), med7: P.score(P.fill(Dall, 'median', 3, 7), Dall), m5: white(IP.medianBlur(D0.img, 5), D0), m7: white(IP.medianBlur(D0.img, 7), D0), tel: P.score(P.fill(Dall, 'telea', 3), Dall), ns: P.score(P.fill(Dall, 'ns', 3), Dall), none: P.score(Dall.img, Dall), mv: P.meanOf(Dall) }; })();
+const put1 = k => { S1.scr = true; S1.txt = k !== 1; S1.dust = k !== 1; S1.only = k === 1 ? 0 : -1; S1.mask = k <= 2; S1.method = ['none', 'none', 'none', 'mean', 'median', 'telea'][k]; S1.R = 3; sR1.set(3); S1.k = 7; sk1.set(7); rm1.set('p1-' + S1.method); setTog1(); calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { Object.assign(S1, { scr: true, txt: true, dust: true, only: -1, method: 'median', R: 3, k: 7, mask: false }); sR1.set(3); sk1.set(7); rm1.set('p1-median'); setTog1(); calc1(); } }, steps: [
+  { why: t('<b>mask ของรอยขีดข่วน</b>: ภาพขาวดำขนาดเท่าภาพเดิม 255 ตรงที่ต้องซ่อม 0 ตรงอื่น รอยนี้กว้าง 3 แถว (150, 151, 152) ยาว 259 − 60 + 1 = 200 คอลัมน์ ภาพมี 320 × 220 = 70,400 พิกเซล (ภาพจำลองแสดงเฉพาะรอยนี้พร้อม mask สีแดง)', '<b>The scratch\'s mask</b>: a black-and-white picture the size of the original, 255 where to repair and 0 elsewhere. The scratch is 3 rows wide (150, 151, 152) and 259 − 60 + 1 = 200 columns long; the picture has 320 × 220 = 70,400 pixels (the simulation shows only this scratch, its mask in red)'), tex: 'n = 3 \\times 200 = 600, \\qquad \\frac{600}{320 \\times 220} \\times 100 = 0.85\\,\\%' },
+  { why: t(`<b>ความเสียหายทั้งหมด</b>: รอยขีดข่วนสามเส้น ตราประทับ และจุดฝุ่น รวม mask ${Q1.D.n.toLocaleString('en-US')} พิกเซล (${pc(100 * Q1.D.n / (W * H))} % ของภาพ) แยกเป็นพิกเซลขาว 255 จำนวน ${Q1.D.nCore.toLocaleString('en-US')} และขอบจางของตราประทับ ${Q1.D.nHalo} พิกเซล ภาพที่เสียหายมี PSNR ${n2(Q1.none.all)} dB เทียบกับภาพเดิม inpainting ซ่อมพิกเซลเพียงไม่กี่เปอร์เซ็นต์นี้เท่านั้น`, `<b>All of the damage</b>: three scratches, the stamp and the dust make a mask of ${Q1.D.n.toLocaleString('en-US')} pixels (${pc(100 * Q1.D.n / (W * H))} % of the picture): ${Q1.D.nCore.toLocaleString('en-US')} white pixels of 255 and ${Q1.D.nHalo} pixels of the stamp's soft edge. The damaged picture has a PSNR of ${n2(Q1.none.all)} dB against the original. Inpainting repairs only these few per cent`) },
+  { why: t(`<b>เติมด้วยค่าเฉลี่ย</b> ของพิกเซลที่ดีทั้งภาพ (${Q1.mv}): สีขาวหายไป แต่เห็นเป็นแถบเทาเรียบผ่านชิปสีเข้มและลายทองแดงที่สว่าง PSNR ใน mask ${n2(Q1.mean.inMask)} dB เพราะค่าที่เติมไม่ได้มาจากพิกเซลข้าง ๆ`, `<b>Fill with the mean</b> of the good pixels of the whole picture (${Q1.mv}): the white goes, but flat gray bands now cross dark chips and bright copper traces. PSNR inside the mask ${n2(Q1.mean.inMask)} dB, since the value does not come from the neighbours`) },
+  { why: t(`<b>median blur ทั้งภาพ</b> (หน้า 6.4): ขนาด 5 × 5 ยังเหลือพิกเซลขาว ${Q1.m5} จาก 600 ของรอยกว้าง 3 พิกเซล เพราะหน้าต่าง 5 × 5 ที่คร่อมรอยมีค่าขาว 15 จาก 25 ค่า เกินครึ่ง ต้อง 7 × 7 (21 จาก 49) จึงเหลือ ${Q1.m7} แต่ median เปลี่ยนพิกเซลที่ดีไปด้วย ${pc(Q1.med7.pct)} % ของภาพ ตัวหนังสือบนแผงวงจรเลือน PSNR ทั้งภาพ ${n2(Q1.med7.all)} dB และใน mask ${n2(Q1.med7.inMask)} dB (ตราประทับหนาแน่นเกินกว่าที่ 7 × 7 จะลบได้หมด)`, `<b>A median blur of the whole picture</b> (page 6.4): 5 × 5 still leaves ${Q1.m5} of the 600 pixels of the 3-pixel scratch white, since a 5 × 5 window across it holds 15 white values out of 25, more than half; 7 × 7 (21 of 49) leaves ${Q1.m7}. But the median also changes ${pc(Q1.med7.pct)} % of the good pixels: the board's lettering smears. PSNR ${n2(Q1.med7.all)} dB over the whole picture, ${n2(Q1.med7.inMask)} dB inside the mask (the stamp is too dense for 7 × 7 to remove)`), tex: '5 \\times 5:\\ \\tfrac{15}{25} > \\tfrac12 \\;\\text{(stays white)}, \\qquad 7 \\times 7:\\ \\tfrac{21}{49} < \\tfrac12' },
+  { why: t(`<b>cv.inpaint</b> แบบ Telea รัศมี 3: เติมเฉพาะใน mask จากพิกเซลรอบ ๆ ชิป ลายทองแดง และพื้นต่อเข้าไปในรอย PSNR ใน mask ${n2(Q1.tel.inMask)} dB ทั้งภาพ ${n2(Q1.tel.all)} dB และ<b>พิกเซลนอก mask เปลี่ยน 0 ตัว</b> แบบ NS ได้ ${n2(Q1.ns.inMask)} และ ${n2(Q1.ns.all)} dB ใกล้กัน ลองระบายความเสียหายเพิ่มเองแล้วดูผล`, `<b>cv.inpaint</b>, Telea, radius 3: it fills only inside the mask, from the pixels around: chips, traces and background continue into the damage. PSNR ${n2(Q1.tel.inMask)} dB inside the mask, ${n2(Q1.tel.all)} dB over the whole picture, and <b>0 pixels outside the mask change</b>. NS gives ${n2(Q1.ns.inMask)} and ${n2(Q1.ns.all)} dB, about the same. Try painting more damage yourself`) }],
+  answer: t('mask มี <b>600</b> พิกเซล = <b>0.85 %</b> ของภาพ', 'the mask has <b>600</b> pixels = <b>0.85 %</b> of the picture') });
+
+/* ================= 2: the order and the weights ================= */
+const S2 = { mode: 'patch', R: 3, method: 'telea', view: 'val', n: 0, step: 0 }; let V2 = {}, timer2 = null;
+const pal = (T, hi) => { const a = Math.max(0, Math.min(1, T / hi)), c0 = [255, 226, 140], c1 = [98, 36, 160]; return `rgb(${c0.map((v, i) => Math.round(v + (c1[i] - v) * a)).join(',')})`; };
+const calc2 = () => { if (S2.mode === 'patch') { const pt = P.patch(S2.R, S2.method); S2.n = Math.min(S2.n, pt.order.length); V2 = { pt, N: pt.order.length, hi: Math.max(...pt.order.map(i => pt.T[i])) }; }
+  else { const h = P.hole1(S2.R, S2.method); V2 = { h, N: 1 }; S2.n = Math.min(S2.n, 1); } sn2.el.max = V2.N; sn2.set(S2.n); p2.redraw(); read2(); code2(); };
+const p2 = IPW.stage(el('cv2'), { aspect: w => w >= 520 ? 0.62 : 0.66, maxH: 380, minH: 200, draw: (c, Wc, Hc) => { const CC = C();
+  c.fillStyle = CC.panel2; c.fillRect(0, 0, Wc, Hc);
+  if (S2.mode === 'patch' && V2.pt) { const pt = V2.pt, w = pt.img.w, h = pt.img.h, B = IPW.fit(w, h, 6, 50, Wc - 12, Hc - 56), k = B.k;
+    for (let r = 0; r < h; r++) for (let x = 0; x < w; x++) { const i = r * w + x, X = B.x + x * k, Y = B.y + r * k; let fill;
+      if (!pt.mask.d[i]) { const v = pt.img.d[i]; fill = `rgb(${v},${v},${v})`; }
+      else if (pt.rank[i] >= 0 && pt.rank[i] < S2.n) { if (S2.view === 'T') fill = pal(pt.T[i], V2.hi); else { const v = pt.out.d[i]; fill = `rgb(${v},${v},${v})`; } }
+      else fill = '#f08aa0';
+      c.fillStyle = fill; c.fillRect(X, Y, Math.ceil(k) - (k > 8 ? 1 : 0), Math.ceil(k) - (k > 8 ? 1 : 0)); }
+    if (S2.n > 0) { const i = pt.order[S2.n - 1], r = (i / w) | 0, x = i % w, cx = B.x + (x + 0.5) * k, cy = B.y + (r + 0.5) * k;
+      c.strokeStyle = CC.accent; c.lineWidth = 2.5; c.strokeRect(B.x + x * k - 1, B.y + r * k - 1, k + 1, k + 1);
+      c.setLineDash([5, 4]); c.lineWidth = 1.8; c.beginPath(); c.arc(cx, cy, (S2.R + 0.5) * k, 0, 7); c.stroke(); c.setLineDash([]); }
+    IPW.chip(c, 6, 2, `${S2.n} / ${V2.N} ${t('พิกเซลที่เติมแล้ว', 'pixels filled')}${S2.n ? ` · T = ${pt.T[pt.order[S2.n - 1]].toFixed(2)}` : ''}`, { px: 11.5 });
+    /* second row: the colour key of T, or the key of the cells */
+    c.font = IPW.font(11, 600); c.textBaseline = 'middle'; c.textAlign = 'left'; const yk = 37;
+    if (S2.view === 'T') { const L = Math.min(140, Wc - 120), x1 = 34; c.fillStyle = CC.muted; c.fillText('T = 0', 8, yk); const gr = c.createLinearGradient(x1 + 6, 0, x1 + 6 + L, 0); gr.addColorStop(0, pal(0, 1)); gr.addColorStop(1, pal(1, 1)); c.fillStyle = gr; c.fillRect(x1 + 6, yk - 5, L, 10);
+      c.fillStyle = CC.muted; c.fillText(V2.hi.toFixed(2), x1 + L + 10, yk); }
+    else { c.fillStyle = '#f08aa0'; c.fillRect(8, yk - 6, 12, 12); c.fillStyle = CC.muted; c.fillText(t('ยังไม่เติม', 'not filled yet'), 25, yk); } }
+  else if (V2.h) { const pl = P.plane(), n = 5, k = Math.min((Wc - 24) / n, (Hc - 58) / n), x0 = (Wc - n * k) / 2, y0 = 52;
+    for (let r = 0; r < n; r++) for (let x = 0; x < n; x++) { const i = r * n + x, X = x0 + x * k, Y = y0 + r * k, hole = i === 12, nb = Math.abs(r - 2) + Math.abs(x - 2) === 1;
+      const inWin = (r - 2) ** 2 + (x - 2) ** 2 <= S2.R * S2.R && !hole; const v = hole ? (S2.n ? V2.h.v : null) : pl.d[i];
+      c.fillStyle = v === null ? '#f08aa0' : `rgb(${v},${v},${v})`; c.globalAlpha = inWin || hole ? 1 : 0.35; c.fillRect(X + 1, Y + 1, k - 2, k - 2); c.globalAlpha = 1;
+      if (nb && S2.R === 1) { c.strokeStyle = CC.accent2; c.lineWidth = 2.5; c.strokeRect(X + 2, Y + 2, k - 4, k - 4); }
+      c.fillStyle = v === null ? '#111' : v < 128 ? '#fff' : '#111'; c.font = IPW.mono(Math.max(11, Math.min(18, k * 0.3))); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(v === null ? '?' : String(v), X + k / 2, Y + k / 2); }
+    c.strokeStyle = CC.accent; c.setLineDash([5, 4]); c.lineWidth = 1.8; c.beginPath(); c.arc(x0 + 2.5 * k, y0 + 2.5 * k, (S2.R + 0.5) * k, 0, 7); c.stroke(); c.setLineDash([]);
+    IPW.chip(c, 6, 2, t(`รูหนึ่งพิกเซล ε = ${S2.R}`, `a one-pixel hole, ε = ${S2.R}`), { px: 11.5 });
+    c.fillStyle = CC.muted; c.font = IPW.mono(11); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t('ระนาบ', 'plane') + ' f = 90 + 10(c − 2) + 30(r − 2)', 8, 38); } } });
+const read2 = () => { if (S2.mode === 'patch') { const pt = V2.pt; if (!pt) return; const k = S2.n, i = k ? pt.order[k - 1] : -1;
+    el('ro2').innerHTML = `${t('พิกเซลในรู', 'pixels in the hole')} <b>${V2.N}</b> · ${t('T สูงสุด', 'largest T')} <b>${V2.hi.toFixed(2)}</b> · ${S2.method === 'telea' ? 'TELEA' : 'NS'}, ε = ${S2.R}` + (k ? ` · ${t('พิกเซลล่าสุด', 'latest pixel')} (${t('แถว', 'row')} ${P.CROP[0] + ((i / pt.img.w) | 0)}, ${t('คอลัมน์', 'column')} ${P.CROP[2] + i % pt.img.w}): T = <b>${pt.T[i].toFixed(2)}</b>, ${t('พิกเซลที่รู้ค่าในหน้าต่าง', 'known pixels in its window')} <b>${P.known(pt, k - 1)}</b>, ${t('ค่าที่เติม', 'value')} <b>${pt.out.d[i]}</b> (${t('ภาพเดิม', 'original')} ${pt.ref.d[i]})` : ''); }
+  else { el('ro2').innerHTML = `${t('เพื่อนบ้าน', 'neighbours')} 60, 80, 100, 120 · ${t('ค่าเฉลี่ย', 'mean')} <b>90</b> · T = ${V2.h.T.toFixed(3)} · ${S2.n ? `${S2.method === 'telea' ? 'TELEA' : 'NS'} ${t('เติม', 'fills')} <b>${V2.h.v}</b>` : t('ยังไม่เติม', 'not filled yet')}`; } };
+const code2 = IPW.code(el('code2'), () => S2.mode === 'patch' ? [`patch = img[92:114, 114:150]; m = mask[92:114, 114:150]`, `out = cv.inpaint(patch, m, ⟦${S2.R}⟧, cv.⟦INPAINT_${S2.method === 'telea' ? 'TELEA' : 'NS'}⟧)   # ${V2.N || ''} ${t('พิกเซล', 'pixels')}`, `# Telea: w = dir * dst * lev,  dst = 1 / |r|**3,  lev = 1 / (1 + |T(q) - T(p)|)`]
+  : [`f = 90 + 10 * (np.arange(5) - 2)[None, :] + 30 * (np.arange(5) - 2)[:, None]`, `f = f.astype(np.uint8); m = np.zeros((5, 5), np.uint8); m[2, 2] = 255; f[2, 2] = 255`, `print(cv.inpaint(f, m, ⟦${S2.R}⟧, cv.INPAINT_${S2.method === 'telea' ? 'TELEA' : 'NS'})[2, 2])   # ${V2.h ? V2.h.v : ''}`]);
+const ctl2 = el('ctl2');
+const sn2 = ui.slider(ctl2, { id: 's2n', label: t('จำนวนพิกเซลที่เติม', 'pixels filled'), min: 0, max: 400, step: 1, value: 0, fmt: v => String(v), oninput: v => { stop2(); S2.n = v; p2.redraw(); read2(); } });
+const tb2 = ui.buttons(ctl2, [{ id: 'p2-play', label: t('▶ เล่น', '▶ Play'), onclick: () => play2() }, { id: 'p2-step', label: t('+1 พิกเซล', '+1 pixel'), onclick: () => { stop2(); S2.n = Math.min(V2.N, S2.n + 1); sn2.set(S2.n); p2.redraw(); read2(); } }]);
+const rmode2 = ui.radio(ctl2, [{ id: 'p2-patch', label: t('ตราประทับ', 'the stamp'), on: true }, { id: 'p2-hole', label: t('รูหนึ่งพิกเซล', 'a one-pixel hole') }], id => { stop2(); S2.mode = id.slice(3); calc2(); });
+const rR2 = ui.radio(ctl2, [1, 3, 5].map(r => ({ id: 'p2-r' + r, label: `ε = ${r}`, on: r === S2.R })), id => { stop2(); S2.R = +id.slice(4); calc2(); });
+const rme2 = ui.radio(ctl2, [{ id: 'p2-telea', label: 'TELEA', on: true }, { id: 'p2-ns', label: 'NS' }], id => { stop2(); S2.method = id.slice(3); calc2(); });
+const rv2 = ui.radio(ctl2, [{ id: 'p2-val', label: t('ค่าที่เติม', 'values'), on: true }, { id: 'p2-T', label: t('สีตามระยะ T', 'colour by T') }], id => { S2.view = id.slice(3); p2.redraw(); });
+const stop2 = () => { if (timer2) { clearInterval(timer2); timer2 = null; } tb2['p2-play'].textContent = t('▶ เล่น', '▶ Play'); };
+const play2 = () => { if (timer2) { stop2(); return; } if (S2.n >= V2.N) S2.n = 0; tb2['p2-play'].textContent = t('■ หยุด', '■ Stop');
+  timer2 = setInterval(() => { S2.n = Math.min(V2.N, S2.n + Math.max(1, Math.round(V2.N / 120))); sn2.set(S2.n); p2.redraw(); read2(); if (S2.n >= V2.N) stop2(); }, 50); };
+wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('(ก) อัตราส่วน =', '(a) ratio ='), ok: x => Math.abs(x - 8) < 0.01, w: 4 }, { label: t('(ข) ค่าที่เติม =', '(b) value ='), ok: x => Math.abs(x - 90) < 0.6, w: 4 }],
+  check: v => Math.abs(v[0] - 2) < 0.01 ? t('OpenCV ใช้ 1/|r|³ ไม่ใช่ 1/|r|', 'OpenCV uses 1/|r|³, not 1/|r|') : Math.abs(v[0] - 4) < 0.01 ? t('1/|r|² ได้ 4 เท่า แต่ OpenCV ใช้กำลังสาม', '1/|r|² gives 4; OpenCV uses the cube') : Math.abs(v[0] - 0.125) < 0.001 ? t('กลับด้าน: ถามว่าตัวที่ใกล้มีน้ำหนักเป็นกี่เท่าของตัวที่ไกล', 'Upside down: how many times the near one counts compared with the far one') : Math.abs(v[1] - 255) < 0.6 ? t('ค่าเดิมในรู (255) ไม่ถูกใช้ ใช้แต่เพื่อนบ้านที่รู้ค่า', 'The old value in the hole (255) is not used, only the known neighbours') : null });
+const PT3 = P.patch(3, 'telea'), front = PT3.order.filter(i => PT3.T[i] <= 1.0001).length, Tm3 = Math.max(...PT3.order.map(i => PT3.T[i])), H1 = P.hole1(1, 'telea'), H1n = P.hole1(1, 'ns');
+const put2 = k => { stop2(); S2.mode = k === 5 ? 'hole' : 'patch'; rmode2.set('p2-' + S2.mode); S2.R = k === 5 ? 1 : 3; rR2.set('p2-r' + S2.R); S2.method = 'telea'; rme2.set('p2-telea'); S2.view = k <= 2 ? 'T' : 'val'; rv2.set('p2-' + S2.view);
+  S2.n = k === 1 ? front : k === 2 ? 1e9 : k === 5 ? 1 : Math.round(PT3.order.length * 0.55); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { stop2(); Object.assign(S2, { mode: 'patch', R: 3, method: 'telea', view: 'val', n: 0 }); rmode2.set('p2-patch'); rR2.set('p2-r3'); rme2.set('p2-telea'); rv2.set('p2-val'); calc2(); } }, steps: [
+  { why: t(`<b>ลำดับการเติม (FMM)</b>: พิกเซลที่ติดกับรูเป็น "ขอบ" มี T = 0 พิกเซลในรูได้ T จากเพื่อนบ้านที่รู้ค่าแล้ว ถ้าติดกับเพื่อนบ้านสองตัวที่ T = 0 (แนวตั้งหนึ่ง แนวนอนหนึ่ง) ได้ T = 0.707 ถ้าติดตัวเดียวได้ T = 1 รอบแรกนี้มี ${front} พิกเซลจาก ${PT3.order.length} (สีอ่อนในภาพจำลอง)`, `<b>The fill order (FMM)</b>: the pixels next to the hole are the band, T = 0. A hole pixel gets T from neighbours already known: touching two at T = 0 (one vertical, one horizontal) gives T = 0.707, touching one gives T = 1. This first front holds ${front} of the ${PT3.order.length} pixels (light in the simulation)`), tex: '\\begin{aligned} T &= \\tfrac12\\left(a + b + \\sqrt{2 - (a - b)^2}\\right) \\\\ &= \\tfrac12\\left(0 + 0 + \\sqrt2\\right) = 0.707 \\end{aligned}' },
+  { why: t(`<b>จากขอบเข้าไป</b>: พิกเซลถูกเติมตามลำดับ T จากน้อยไปมาก (เท่ากันใครเข้าคิวก่อนเติมก่อน) พิกเซลที่เติมแล้วกลายเป็นพิกเซลที่รู้ค่าของพิกเซลถัดไป เส้นของตัวอักษรกว้าง 2 พิกเซลจึงเติมเสร็จที่ T ราว 1–1.7 ส่วนที่หนากว่า (เส้นรวมขอบจาง) ไปถึง T = ${Tm3.toFixed(2)} ความผิดพลาดของพิกเซลแรก ๆ จึงส่งต่อไปถึงกลางรู: รูยิ่งบาง ผลยิ่งดี`, `<b>From the edge inwards</b>: pixels are filled in order of T, smallest first (ties: first in the queue, first filled), and every filled pixel becomes known for the next. The 2-pixel strokes are done by T ≈ 1–1.7; thicker parts (strokes plus soft edge) reach T = ${Tm3.toFixed(2)}. Errors of the first pixels travel to the middle of the hole, so the thinner the hole, the better`) },
+  { why: t('<b>น้ำหนักตามระยะ</b>: OpenCV ใช้ dst = 1/(|r|²·√|r|²) = 1/|r|³ พิกเซลที่ห่าง 1 มีน้ำหนัก 1 ห่าง √2 (แนวทแยง) 0.354 ห่าง 2 มีน้ำหนัก 0.125 พิกเซลใกล้จึงสำคัญกว่าพิกเซลไกลมาก (ภาพจำลองแสดงหน้าต่างรัศมี 3 ของพิกเซลกลางทาง)', '<b>Weight by distance</b>: OpenCV uses dst = 1/(|r|²·√|r|²) = 1/|r|³. A pixel 1 away weighs 1, one √2 away (diagonal) 0.354, one 2 away 0.125, so near pixels count far more than distant ones (the simulation shows the radius-3 window of a pixel half way through)'), tex: '\\frac{\\text{dst}(1)}{\\text{dst}(2)} = \\frac{1/1^3}{1/2^3} = 8, \\qquad \\frac{\\text{dst}(1)}{\\text{dst}(\\sqrt2)} = 2^{3/2} = 2.83' },
+  { why: t('<b>พจน์ทิศและพจน์ระดับ</b>: dir = r · ∇T ให้น้ำหนักกับพิกเซลที่อยู่ตรงออกไปตามทิศที่การเติมเดินมา (ถ้า |dir| ≤ 0.01 ใช้ 10⁻⁶) lev = 1/(1 + |T(q) − T(p)|) ให้น้ำหนักกับพิกเซลบนแนวหน้าเดียวกัน แล้ว OpenCV บวกพจน์ของ gradient ของภาพ ซึ่งเปลี่ยนค่าได้ไม่เกินราว ±1.4 ระดับเทา ก่อนปัดเศษ', '<b>Direction and level</b>: dir = r · ∇T favours pixels straight out along the way the fill came (if |dir| ≤ 0.01 it becomes 10⁻⁶); lev = 1/(1 + |T(q) − T(p)|) favours pixels on the same front. OpenCV then adds a term from the image gradient, which moves the value by at most about ±1.4 gray levels before rounding'), tex: '\\hat f(p) = \\frac{\\sum_q w(p, q)\\, f(q)}{\\sum_q w(p, q)}, \\qquad w = \\text{dir}\\cdot\\text{dst}\\cdot\\text{lev}' },
+  { why: t(`<b>รูหนึ่งพิกเซล รัศมี 1</b>: หน้าต่างมีแค่เพื่อนบ้านสี่ตัวที่ห่าง 1 เท่ากันหมด และ ∇T = 0 (รอบรูเป็นขอบ T = 0 ทั้งหมด) น้ำหนักจึงเท่ากัน ค่าที่เติมคือค่าเฉลี่ย 90 บนระนาบนี้พจน์ gradient หักล้างกันเป็นศูนย์ OpenCV จึงเติม ${H1.v} (Telea) และ ${H1n.v} (NS) ตรงกับค่าจริงของระนาบที่ตำแหน่งนั้น`, `<b>A one-pixel hole, radius 1</b>: the window holds only the four neighbours, all 1 away, and ∇T = 0 (the whole edge is at T = 0), so the weights are equal and the value is the mean, 90. On this plane the gradient terms cancel, so OpenCV fills ${H1.v} (Telea) and ${H1n.v} (NS), the plane's true value there`), tex: '\\hat f = \\frac{60 + 80 + 100 + 120}{4} = 90' }],
+  answer: t('(ก) <b>8 เท่า</b> (1/1³ เทียบกับ 1/2³) · (ข) <b>90</b>', '(a) <b>8 times</b> (1/1³ against 1/2³) · (b) <b>90</b>') });
+
+/* ================= 3: radius, method and limits ================= */
+const CN = { edge: ['รอยบางตัดผ่านขอบ', 'thin scratch across edges'], hole: ['รูใหญ่ 30 × 30', 'big 30 × 30 hole'], halo: ['ตราประทับขอบจาง', 'stamp with a soft edge'] };
+const S3 = { cs: 'edge', method: 'telea', R: 3, dil: 0, mask: false, step: 0 }; let V3 = {};
+const MK = {}; const mask3 = (cs, n) => MK[cs + n] || (MK[cs + n] = P.dilate(P.thresh(P.caseD(cs).img, 250), n));
+const calc3 = () => { const D = P.caseD(S3.cs), m = mask3(S3.cs, S3.dil), out = P.fill(D, S3.method, S3.R, 7, m);
+  V3 = { D, m, out, inD: P.psnrSel(out, BD, D.mask), inM: P.psnrSel(out, BD, m), all: IP.psnr(BD, out), missed: P.missed(D, m), mc: maskCanvas(m) }; w3.redraw(); read3(); code3(); };
+let w3;
+w3 = IPW.wipe(el('cv3w'), { aspect: 0.69, maxH: 340, sideLoupe: true, get: () => V3.out ? { a: V3.D.img, b: V3.out, la: t('เสียหาย', 'damaged'), lb: `inpaint ${S3.method === 'telea' ? 'TELEA' : 'NS'}, ε ${S3.R}` } : null,
+  overlay: (c, B) => { if (S3.mask) leftOverlay(() => w3, () => V3.mc)(c, B); if (S3.cs === 'hole') { const [r0, r1, c0, c1] = P.HOLE; c.strokeStyle = '#f5b700'; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.strokeRect(B.x + (c0 - 3) * B.k, B.y + (r0 - 3) * B.k, (c1 - c0 + 7) * B.k, (r1 - r0 + 7) * B.k); c.setLineDash([]); } } });
+const read3 = () => { if (!V3.out) return; el('ro3').innerHTML = `${t(CN[S3.cs][0], CN[S3.cs][1])} · ${t('ความเสียหาย', 'damage')} <b>${V3.D.n.toLocaleString('en-US')}</b> px · mask <b>${P.count(V3.m).toLocaleString('en-US')}</b> px${S3.dil ? ` (dilate × ${S3.dil})` : ''} · ${t('ความเสียหายที่อยู่นอก mask', 'damage left outside the mask')} <b>${V3.missed}</b> px · PSNR ${t('ในส่วนที่เสียหาย', 'inside the damage')} <b>${n2(V3.inD)} dB</b> · ${t('ทั้งภาพ', 'whole picture')} <b>${n2(V3.all)} dB</b>`; };
+const code3 = IPW.code(el('code3'), () => ['_, mask = cv.threshold(img, 250, 255, cv.THRESH_BINARY)', `mask = cv.dilate(mask, np.ones((3, 3), np.uint8), iterations=⟦${S3.dil}⟧)   # ${V3.m ? P.count(V3.m) : ''} ${t('พิกเซล', 'pixels')}`, `out = cv.inpaint(img, mask, ⟦${S3.R}⟧, cv.⟦INPAINT_${S3.method === 'telea' ? 'TELEA' : 'NS'}⟧)`]);
+const ctl3 = el('ctl3');
+const rc3 = ui.radio(ctl3, ['edge', 'hole', 'halo'].map(k => ({ id: 'p3-' + k, label: t(CN[k][0], CN[k][1]), on: k === S3.cs })), id => { S3.cs = id.slice(3); calc3(); });
+const rme3 = ui.radio(ctl3, [{ id: 'p3-telea', label: 'TELEA', on: true }, { id: 'p3-ns', label: 'NS' }], id => { S3.method = id.slice(3); calc3(); });
+const sR3 = ui.slider(ctl3, { id: 's3R', label: t('รัศมี ε', 'radius ε'), min: 1, max: 10, step: 1, value: S3.R, fmt: v => String(v), oninput: v => { S3.R = v; later('c3', calc3); } });
+const rd3 = ui.radio(ctl3, [0, 1, 2].map(n => ({ id: 'p3-d' + n, label: n ? t(`dilate ${n} ครั้ง`, `dilate × ${n}`) : t('threshold อย่างเดียว', 'threshold only'), on: n === S3.dil })), id => { S3.dil = +id.slice(4); calc3(); });
+const tm3 = ui.buttons(ctl3, [{ id: 'p3-mask', label: t('แสดง mask', 'show the mask'), onclick: b => { S3.mask = !S3.mask; b.classList.toggle('on', S3.mask); w3.redraw(); } }]);
+wrapCols(ctl3); calc3();
+LS.choose(el('ask3'), { options: [t('ขอบจางถูกเฉลี่ยจนหายไปเอง', 'the soft edge is averaged away'), t('ขอบจางถูกนับเป็นพิกเซลที่รู้ค่า ค่าที่สว่างของมันลามเข้าไปในรู เหลือเงาของตัวหนังสือ', 'the soft edge counts as known: its bright values bleed into the fill and a ghost of the letters stays'), t('cv.inpaint หาขอบจางเองแล้วซ่อมให้', 'cv.inpaint finds the soft edge itself and repairs it'), t('cv.inpaint แจ้ง error เพราะ mask ไม่ครบ', 'cv.inpaint stops with an error because the mask is incomplete')], answer: 1,
+  onPick: () => { S3.cs = 'halo'; rc3.set('p3-halo'); S3.dil = 0; rd3.set('p3-d0'); calc3(); } });
+const Q3 = (() => { const E = P.caseD('edge'), Hh = P.caseD('hole'), Ha = P.caseD('halo'), ps = (D, m, meth, R) => P.psnrSel(P.fill(D, meth, R, 7, m), BD, D.mask);
+  const me = mask3('edge', 0), mh = mask3('hole', 0), r = { t1: ps(E, me, 'telea', 1), t3: ps(E, me, 'telea', 3), t10: ps(E, me, 'telea', 10), n1: ps(E, me, 'ns', 1), n3: ps(E, me, 'ns', 3), h1: ps(Hh, mh, 'telea', 1), h3: ps(Hh, mh, 'telea', 3), h10: ps(Hh, mh, 'telea', 10), hn3: ps(Hh, mh, 'ns', 3), nE: E.n, nHa: Ha.n };
+  [0, 1, 2].forEach(n => { const m = mask3('halo', n); r['a' + n] = ps(Ha, m, 'telea', 3); r['c' + n] = P.count(m); r['m' + n] = P.missed(Ha, m); }); return r; })();
+const put3 = k => { S3.cs = ['edge', 'edge', 'edge', 'hole', 'halo', 'halo'][k]; rc3.set('p3-' + S3.cs); S3.method = k === 2 ? 'ns' : 'telea'; rme3.set('p3-' + S3.method); S3.R = k === 1 ? 1 : 3; sR3.set(S3.R); S3.dil = k === 5 ? 1 : 0; rd3.set('p3-d' + S3.dil); S3.mask = k >= 4; tm3['p3-mask'].classList.toggle('on', S3.mask); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { Object.assign(S3, { cs: 'edge', method: 'telea', R: 3, dil: 0, mask: false }); rc3.set('p3-edge'); rme3.set('p3-telea'); sR3.set(3); rd3.set('p3-d0'); tm3['p3-mask'].classList.remove('on'); calc3(); } }, steps: [
+  { why: t(`<b>รัศมี ε</b> บอกว่าใช้พิกเซลที่รู้ค่าไกลแค่ไหน รอยขีดข่วนกว้าง 2 พิกเซล (${Q3.nE} พิกเซล) ตัดผ่านชิปและลายทองแดง: Telea ε = 1 ได้ ${n2(Q3.t1)} dB ε = 3 ได้ ${n2(Q3.t3)} dB ε = 10 ได้ ${n2(Q3.t10)} dB ความเสียหายที่บางใช้รัศมีเล็กก็พอ รัศมีใหญ่ดึงพิกเซลที่ไกลและไม่เกี่ยวข้องมาเฉลี่ย ภาพในรอยจึงเบลอขึ้น เอกสารของ OpenCV ใช้ 3`, `<b>The radius ε</b> says how far the known pixels may be. A 2-pixel scratch (${Q3.nE} pixels) across chips and traces: Telea with ε = 1 gives ${n2(Q3.t1)} dB, ε = 3 ${n2(Q3.t3)} dB, ε = 10 ${n2(Q3.t10)} dB. Thin damage needs only a small radius; a large one averages in distant, unrelated pixels, so the repair gets blurrier. OpenCV's documentation uses 3`) },
+  { why: t(`<b>Telea กับ NS</b> บนรอยเดียวกัน ε = 3: NS ได้ ${n2(Q3.n3)} dB (Telea ${n2(Q3.t3)} dB) NS ให้น้ำหนักกับพิกเซลที่อยู่ตามแนว isophote จึงต่อขอบของชิปและลายทองแดงข้ามรอยได้ดีกว่าเล็กน้อย บนรอยบางทั้งสองแบบต่างกันไม่มาก ลองสลับดูที่ขอบของชิป`, `<b>Telea and NS</b> on the same scratch, ε = 3: NS gives ${n2(Q3.n3)} dB (Telea ${n2(Q3.t3)} dB). NS weighs pixels along the isophotes, so it carries the edges of chips and traces across the scratch a little better. On thin damage the two differ little: switch between them at a chip edge`) },
+  { why: t(`<b>รูใหญ่ 30 × 30</b> (900 พิกเซล) ที่มุมชิป U1 มีลายทองแดงและตัว U อยู่ใต้รู: Telea ε = 3 ได้ ${n2(Q3.h3)} dB (NS ${n2(Q3.hn3)} dB) มุมชิปกลับมาเป็นแถบเบลอ ลายทองแดงขาด ตัวหนังสือหายไปเลย inpainting สร้างผิวเรียบจากขอบ ไม่ได้สร้างลายหรือตัวหนังสือ ε = 1 ได้ ${n2(Q3.h1)} dB ε = 10 ได้ ${n2(Q3.h10)} dB รูใหญ่ต้องใช้วิธีที่คัดลอกลายจากที่อื่น (exemplar-based) หรือแก้ที่ต้นเหตุ เช่น ทำความสะอาดเลนส์แล้วถ่ายใหม่`, `<b>A big 30 × 30 hole</b> (900 pixels) at the corner of chip U1, with a trace and the letter U under it: Telea, ε = 3, gives ${n2(Q3.h3)} dB (NS ${n2(Q3.hn3)} dB). The chip corner comes back as a blur, the trace breaks and the letter is simply gone: inpainting builds a smooth surface from the edge, not texture or text. ε = 1 gives ${n2(Q3.h1)} dB, ε = 10 ${n2(Q3.h10)} dB. Big holes need methods that copy texture from elsewhere (exemplar-based) or a fix at the source, such as cleaning the lens and shooting again`) },
+  { why: t(`<b>mask ที่ไม่ครบ</b>: threshold ที่ 250 จับแกนสีขาวของตราประทับได้ ${Q3.c0} พิกเซล ขอบจาง ${Q3.m0} พิกเซลอยู่นอก mask จึงถูกนับเป็นพิกเซลที่รู้ค่า ค่าที่สว่างของมันถูกเฉลี่ยเข้าไปในรู เหลือเงาของตัวหนังสือ PSNR ในส่วนที่เสียหายเพียง ${n2(Q3.a0)} dB (ดู mask สีแดงทางซ้าย)`, `<b>An incomplete mask</b>: the threshold at 250 catches ${Q3.c0} pixels of the stamp's white core; the ${Q3.m0} pixels of its soft edge stay outside the mask, so they count as known and their bright values are averaged into the hole: a ghost of the letters stays. PSNR inside the damage only ${n2(Q3.a0)} dB (the red mask on the left)`) },
+  { why: t(`<b>ขยาย mask ด้วย cv.dilate</b> (3 × 3 หนึ่งครั้ง): mask โตเป็น ${Q3.c1} พิกเซล ความเสียหายนอก mask เหลือ ${Q3.m1} PSNR ${n2(Q3.a1)} dB ขยายสองครั้ง (${Q3.c2} พิกเซล) ได้ ${n2(Q3.a2)} dB ลดลง เพราะพิกเซลที่ดีถูกแทนด้วยค่าที่เดา สูตรที่ใช้จริง: threshold → dilate 1–2 ครั้ง → ตรวจ mask ด้วยตา → inpaint ε = 3`, `<b>Grow the mask with cv.dilate</b> (3 × 3, once): it becomes ${Q3.c1} pixels, the damage outside it drops to ${Q3.m1} and the PSNR rises to ${n2(Q3.a1)} dB. Twice (${Q3.c2} pixels) gives ${n2(Q3.a2)} dB, less, because good pixels are replaced by guesses. The working recipe: threshold → dilate once or twice → check the mask by eye → inpaint with ε = 3`) }],
+  answer: t('(ข) ขอบจางนอก mask ถูกนับเป็นพิกเซลที่รู้ค่า ค่าที่สว่างลามเข้าไปในรู เหลือเงาของตัวหนังสือ แก้ด้วย <code>cv.dilate</code> mask', '(b) the soft edge outside the mask counts as known; its bright values bleed into the fill and a ghost of the letters stays. Cure: <code>cv.dilate</code> the mask') });
+
+/* ================= the program, block by block ================= */
+const DMG = P.damage(), isS = im => im === DMG.img;
+const psIn = (a, m) => P.psnrSel(a, BD, m);
+const grid = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * w + x]; }); return o; };
+const cnt255 = im => { let n = 0; for (const v of im.d) if (v === 255) n++; return n; };
+IPW.prog(el('prog1'), { file: 'damaged.png', input: () => DMG.img, start: 3, blocks: [
+  { t: ['อ่านภาพที่เสียหาย', 'Read the damaged picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('damaged.png', cv.IMREAD_GRAYSCALE)", "ref = cv.imread('board.png', cv.IMREAD_GRAYSCALE)     # " + t('ภาพที่ไม่เสียหาย ใช้วัดผลเท่านั้น', 'the undamaged picture, only to measure'), 'print(img.shape, int((img == 255).sum()))'],
+    run: p => ({ img: p.img }), plain: true,
+    out: s => [`(${s.img.h}, ${s.img.w}) ${cnt255(s.img)}`], nums: s => [{ k: ['พิกเซลที่เป็น 255 พอดี', 'pixels at exactly 255'], a: null, b: cnt255(s.img), f: 0 }],
+    does: ['อ่านภาพเป็นภาพเทา และอ่านภาพแผงวงจรที่ไม่เสียหายไว้วัดผล (งานจริงไม่มีภาพนี้ ต้องดูด้วยตา) นับพิกเซลที่เป็น 255 พอดี', 'Reads the picture in gray, and the undamaged board to measure the repair (real work has no such picture: you judge by eye). Counts the pixels that are exactly 255'],
+    change: s => [isS(s.img) ? `ภาพยังเหมือนเดิม: รอยขีดข่วนสามเส้น ตราประทับ "PASS 2026-12" และจุดฝุ่นเป็นสีขาว 255 รวม ${DMG.nCore.toLocaleString('en-US')} พิกเซล รอบตัวหนังสือมีขอบจางอีก ${DMG.nHalo} พิกเซลที่ไม่ใช่ 255` : 'ภาพยังเหมือนเดิม จำนวนพิกเซลที่เป็น 255 คือส่วนที่น่าจะเสียหาย (ถ้าภาพของคุณมีพื้นที่ขาวจริงด้วย ต้องเลือก mask แบบอื่น)', isS(s.img) ? `The picture is unchanged: three scratches, the stamp "PASS 2026-12" and the dust are white 255, ${DMG.nCore.toLocaleString('en-US')} pixels in all; round the letters a soft edge of another ${DMG.nHalo} pixels is not 255` : 'The picture is unchanged; the pixels at 255 are what is probably damaged (if your picture has truly white areas, the mask needs another rule)'],
+    use: ['ก่อนซ่อม ดูให้รู้ว่าความเสียหายมีลักษณะอย่างไร สีขาวพอดี สีดำพอดี หรือเป็นจุดที่ไม่มีสีเฉพาะ เพื่อเลือกวิธีสร้าง mask', 'Before repairing, look at what the damage is like: exactly white, exactly black, or with no colour of its own, to choose how to make the mask'] },
+  { t: ['สร้าง mask ด้วย threshold', 'Make the mask with a threshold'], params: [{ k: 'T', label: ['ค่า threshold', 'threshold'], min: 200, max: 254, step: 1, v: 250 }],
+    code: P0 => [`_, mask = cv.threshold(img, ⟦${P0.T}⟧, 255, cv.THRESH_BINARY)   # f > T → 255`, 'print(cv.countNonZero(mask))'],
+    run: (p, P0) => ({ img: p.img, mask: P.thresh(p.img, P0.T) }), show: s => s.mask, plain: true,
+    out: s => [String(P.count(s.mask))],
+    nums: s => isS(s.img) ? [{ k: ['พิกเซลใน mask', 'pixels in the mask'], a: null, b: P.count(s.mask), f: 0 }, { k: ['ความเสียหายนอก mask', 'damage outside the mask'], a: DMG.n, b: P.missed(DMG, s.mask), f: 0 }] : [{ k: ['พิกเซลใน mask', 'pixels in the mask'], a: null, b: P.count(s.mask), f: 0 }],
+    does: ['<code>cv.threshold</code> ให้ 255 กับพิกเซลที่สว่างกว่า T และ 0 กับที่เหลือ ได้ mask แบบ 8 บิตขนาดเท่าภาพ ซึ่งเป็นรูปแบบที่ <code>cv.inpaint</code> ต้องการ', '<code>cv.threshold</code> gives 255 to pixels brighter than T and 0 to the rest: an 8-bit mask the size of the picture, the form <code>cv.inpaint</code> wants'],
+    change: (s, p, P0) => [isS(s.img) ? `ภาพกลายเป็น mask ขาวดำ ที่ T = ${P0.T} จับได้ ${P.count(s.mask).toLocaleString('en-US')} พิกเซล แต่ขอบจางของตัวหนังสือ ${P.missed(DMG, s.mask)} พิกเซลยังอยู่นอก mask${P0.T < 236 ? ' (T ต่ำพอที่จะจับขอบจางบางส่วนแล้ว)' : ''}` : 'ภาพกลายเป็น mask ขาวดำ สีขาวคือส่วนที่จะซ่อม', isS(s.img) ? `The picture becomes a black-and-white mask: at T = ${P0.T} it catches ${P.count(s.mask).toLocaleString('en-US')} pixels, but ${P.missed(DMG, s.mask)} pixels of the letters' soft edge are still outside it${P0.T < 236 ? ' (T is low enough to catch part of the soft edge now)' : ''}` : 'The picture becomes a black-and-white mask; white is what will be repaired'],
+    use: ['ความเสียหายที่มีสีเฉพาะ (ขาวจ้าหรือดำสนิท) ใช้ threshold ได้ ความเสียหายอื่นใช้ inRange ของสี (หน้า 3.2) หรือระบาย mask เอง', 'Damage with a colour of its own (glaring white or pitch black) suits a threshold; other damage needs a colour inRange (page 3.2) or a mask painted by hand'] },
+  { t: ['ขยาย mask ด้วย cv.dilate', 'Grow the mask with cv.dilate'], params: [{ k: 'n', label: ['จำนวนครั้ง (iterations)', 'iterations'], min: 0, max: 3, step: 1, v: 1 }],
+    code: P0 => [`mask = cv.dilate(mask, np.ones((3, 3), np.uint8), iterations=⟦${P0.n}⟧)`, 'print(cv.countNonZero(mask))'],
+    run: (p, P0) => ({ img: p.img, mask: P.dilate(p.mask, P0.n), m0: p.mask }), show: s => s.mask, plain: true,
+    out: s => [String(P.count(s.mask))],
+    nums: s => isS(s.img) ? [{ k: ['พิกเซลใน mask', 'pixels in the mask'], a: P.count(s.m0), b: P.count(s.mask), f: 0 }, { k: ['ความเสียหายนอก mask', 'damage outside the mask'], a: P.missed(DMG, s.m0), b: P.missed(DMG, s.mask), f: 0 }] : [{ k: ['พิกเซลใน mask', 'pixels in the mask'], a: P.count(s.m0), b: P.count(s.mask), f: 0 }],
+    does: ['<code>cv.dilate</code> ด้วยสี่เหลี่ยม 3 × 3 ขยายทุกส่วนของ mask ออกไปรอบละ 1 พิกเซล (morphology บทที่ 10) ให้ครอบขอบจางที่ threshold ไม่ติด', '<code>cv.dilate</code> with a 3 × 3 square grows every part of the mask by 1 pixel per iteration (morphology, chapter 10), to cover the soft edge the threshold missed'],
+    change: (s, p, P0) => [isS(s.img) ? `เส้นใน mask หนาขึ้น ${P0.n ? `ความเสียหายที่อยู่นอก mask ลดจาก ${P.missed(DMG, s.m0)} เหลือ ${P.missed(DMG, s.mask)} พิกเซล` : 'ไม่ได้ขยาย ขอบจางยังอยู่นอก mask'}` : `เส้นใน mask หนาขึ้น ${P0.n} พิกเซลต่อด้าน`, isS(s.img) ? `The lines of the mask thicken: ${P0.n ? `the damage outside the mask drops from ${P.missed(DMG, s.m0)} to ${P.missed(DMG, s.mask)} pixels` : 'no growth, so the soft edge stays outside the mask'}` : `The lines of the mask thicken by ${P0.n} pixel(s) on each side`],
+    use: ['ขยาย 1–2 ครั้งพอ ขยายมากไปพิกเซลที่ดีจะถูกแทนด้วยค่าที่เดา (ข้อ 3) ตรวจ mask ด้วยตาทุกครั้งก่อนซ่อม', 'Once or twice is enough; more replaces good pixels by guesses (problem 3). Always check the mask by eye before repairing'] },
+  { t: ['ซ่อมด้วย cv.inpaint แบบ Telea', 'Repair with cv.inpaint, Telea'], params: [{ k: 'R', label: ['รัศมี ε', 'radius ε'], min: 1, max: 10, step: 1, v: 3 }],
+    code: P0 => [`out_t = cv.inpaint(img, mask, ⟦${P0.R}⟧, cv.INPAINT_TELEA)`],
+    run: (p, P0) => ({ img: p.img, mask: p.mask, out: IP.inpaint(p.img, p.mask, P0.R, 'telea').out }), show: s => s.out, plain: true,
+    nums: s => isS(s.img) ? [{ k: ['PSNR ใน mask (dB)', 'PSNR inside the mask (dB)'], a: psIn(s.img, s.mask), b: psIn(s.out, s.mask), f: 2 }, { k: ['PSNR ทั้งภาพ (dB)', 'PSNR, whole picture (dB)'], a: IP.psnr(BD, s.img), b: IP.psnr(BD, s.out), f: 2 }] : [],
+    does: ['<code>cv.inpaint</code> เติมพิกเซลใน mask จากขอบเข้าไปตามระยะ T (fast marching method) แต่ละพิกเซลเป็นค่าเฉลี่ยถ่วงน้ำหนักของพิกเซลที่รู้ค่าภายในรัศมี ε พิกเซลนอก mask คงเดิม', '<code>cv.inpaint</code> fills the pixels of the mask from the edge inwards in order of T (the fast marching method); each is a weighted mean of the known pixels within the radius ε. Pixels outside the mask stay as they were'],
+    change: s => [isS(s.img) ? `รอยขาวหายไป ชิป ลายทองแดง และพื้นต่อเข้าไปในรอย PSNR ใน mask ขึ้นจาก ${n2(psIn(s.img, s.mask))} เป็น ${n2(psIn(s.out, s.mask))} dB` : 'ส่วนที่ขาวใน mask ถูกเติมด้วยค่าจากรอบ ๆ', isS(s.img) ? `The white marks are gone; chips, traces and background run on into them. PSNR inside the mask rises from ${n2(psIn(s.img, s.mask))} to ${n2(psIn(s.out, s.mask))} dB` : 'The white parts in the mask are filled with values from around them'],
+    use: ['ลบรอยขีดข่วน จุดฝุ่นบนเลนส์ พิกเซลเสียของกล้อง ตัวหนังสือหรือวันที่ที่ทับภาพ ก่อนนำภาพไปวัดหรือแบ่งส่วน', 'Removes scratches, dust on the lens, dead camera pixels, text or dates over the picture before measuring or segmenting it'] },
+  { t: ['ซ่อมด้วย cv.inpaint แบบ NS', 'Repair with cv.inpaint, NS'], params: [{ k: 'R', label: ['รัศมี ε', 'radius ε'], min: 1, max: 10, step: 1, v: 3 }],
+    code: P0 => [`out_n = cv.inpaint(img, mask, ⟦${P0.R}⟧, cv.INPAINT_NS)`],
+    run: (p, P0) => ({ img: p.img, mask: p.mask, out_t: p.out, out: IP.inpaint(p.img, p.mask, P0.R, 'ns').out }), show: s => s.out, plain: true,
+    nums: s => isS(s.img) ? [{ k: ['PSNR ใน mask (dB): Telea → NS', 'PSNR inside the mask (dB): Telea → NS'], a: psIn(s.out_t, s.mask), b: psIn(s.out, s.mask), f: 2 }] : [],
+    does: ['แบบ Navier–Stokes (Bertalmío และคณะ 2001) ใช้ลำดับการเติมเดียวกัน แต่ให้น้ำหนักกับพิกเซลที่อยู่ตามแนวเส้นความสว่างเท่ากัน (isophote) จึงต่อขอบที่ตัดผ่านรูได้ดี', 'The Navier–Stokes method (Bertalmío et al. 2001) fills in the same order but favours pixels along the lines of equal brightness (isophotes), so it carries edges across the hole well'],
+    change: s => [isS(s.img) ? `ผลใกล้กับ Telea มาก PSNR ใน mask ${n2(psIn(s.out_t, s.mask))} → ${n2(psIn(s.out, s.mask))} dB เลื่อนเส้นแบ่งที่ขอบของชิปเพื่อเทียบ` : 'ผลใกล้กับ Telea เลื่อนเส้นแบ่งที่ขอบวัตถุเพื่อเทียบ', isS(s.img) ? `Very close to Telea: PSNR inside the mask ${n2(psIn(s.out_t, s.mask))} → ${n2(psIn(s.out, s.mask))} dB. Move the divider over a chip edge to compare` : 'Close to Telea; move the divider over an edge to compare'],
+    use: ['ลองทั้งสองแบบแล้วดูด้วยตา NS มักดีกว่าเมื่อรอยตัดผ่านขอบตรง ๆ Telea เป็นค่าเริ่มต้นที่ใช้บ่อย', 'Try both and judge by eye: NS often does better where the damage crosses straight edges; Telea is the usual default'] },
+  { t: ['เทียบกับ median blur', 'Compare with a median blur'], params: [{ k: 'k', label: ['ขนาด', 'size'], min: 3, max: 11, step: 2, v: 7, fmt: v => `${v} × ${v}` }],
+    code: P0 => [`med = cv.medianBlur(img, ⟦${P0.k}⟧)`, 'm = mask > 0', 'print(int(((med != img) & ~m).sum()))       # ' + t('พิกเซลที่ดีที่ถูกเปลี่ยน', 'good pixels changed')],
+    run: (p, P0) => ({ img: p.img, mask: p.mask, out_t: p.out_t, out_n: p.out, med: IP.medianBlur(p.img, P0.k) }), show: s => s.med, plain: true,
+    out: s => { let n = 0; for (let i = 0; i < s.img.d.length; i++) if (!s.mask.d[i] && s.med.d[i] !== s.img.d[i]) n++; return [String(n)]; },
+    nums: s => isS(s.img) ? [{ k: ['PSNR ทั้งภาพ (dB): inpaint → median', 'PSNR, whole picture (dB): inpaint → median'], a: IP.psnr(BD, s.out_t), b: IP.psnr(BD, s.med), f: 2 }] : [],
+    does: ['<code>cv.medianBlur</code> ไม่รู้จัก mask ทำทั้งภาพ ลบจุดหรือเส้นที่แคบกว่าครึ่งหน้าต่างได้ แต่เปลี่ยนพิกเซลที่ดีไปด้วย', '<code>cv.medianBlur</code> knows no mask and works on the whole picture: it removes dots or lines narrower than half its window, but changes good pixels too'],
+    change: s => { let n = 0; for (let i = 0; i < s.img.d.length; i++) if (!s.mask.d[i] && s.med.d[i] !== s.img.d[i]) n++; const pr = pc(100 * n / (s.img.d.length - P.count(s.mask)));
+      return [`พิกเซลที่ดีถูกเปลี่ยน ${n.toLocaleString('en-US')} ตัว (${pr} %) ตัวหนังสือบนแผงวงจรเลือนและลายเล็ก ๆ หายไป ส่วนตราประทับที่หนาแน่นยังเหลือบางส่วน`, `${n.toLocaleString('en-US')} good pixels change (${pr} %): the board's lettering smears and fine detail goes, while parts of the dense stamp remain`]; },
+    use: ['median เหมาะกับ noise แบบเกลือพริกไทยที่กระจายทั่วภาพ (หน้า 6.4, 9.2) ถ้ารู้ตำแหน่งความเสียหาย ใช้ inpaint ดีกว่า', 'A median suits salt-and-pepper noise spread over the whole picture (pages 6.4, 9.2); when you know where the damage is, inpaint does better'] },
+  { t: ['วัดผลเฉพาะใน mask', 'Measure inside the mask'],
+    code: () => ['def psnr_in(a):', '    return 10 * np.log10(255**2 / np.mean((a[m].astype(np.float64) - ref[m])**2))', 'print(round(psnr_in(out_t), 2), round(psnr_in(out_n), 2), round(psnr_in(med), 2))', 'print(round(cv.PSNR(ref, out_t), 2), round(cv.PSNR(ref, med), 2))', 'err = cv.absdiff(out_t, ref)                  # ' + t('ความผิดพลาดทีละพิกเซล', 'error, pixel by pixel')],
+    run: p => { const e = IP.absdiff(p.out_t, BD), v = IP.img(e.w, e.h); for (let i = 0; i < e.d.length; i++) v.d[i] = Math.min(255, 4 * e.d[i]); return { ...p, err: v }; }, show: s => s.err, plain: true,
+    out: s => isS(s.img) ? [`${psIn(s.out_t, s.mask).toFixed(2)} ${psIn(s.out_n, s.mask).toFixed(2)} ${psIn(s.med, s.mask).toFixed(2)}`, `${IP.psnr(BD, s.out_t).toFixed(2)} ${IP.psnr(BD, s.med).toFixed(2)}`] : [t('(ภาพของคุณไม่มีภาพอ้างอิง ข้ามบล็อกนี้)', '(your picture has no reference: skip this block)')],
+    does: ['PSNR ทั้งภาพเจือจางเพราะพิกเซลส่วนใหญ่ไม่ได้ถูกซ่อม จึงวัดเฉพาะพิกเซลใน mask ด้วย <code>a[m]</code> (บทที่ 6: PSNR = 10 log₁₀(255²/MSE)) และดูภาพความผิดพลาด |out − ref|', 'A whole-picture PSNR is diluted by the many pixels nobody repaired, so measure only inside the mask with <code>a[m]</code> (chapter 6: PSNR = 10 log₁₀(255²/MSE)) and look at the error picture |out − ref|'],
+    change: () => ['ภาพแสดงความผิดพลาด ×4: นอก mask ดำสนิท (ศูนย์) ใน mask เห็นเส้นจาง ๆ ตามรอยขีดข่วนและตัวหนังสือ ที่ผิดมากคือที่ลายเล็กหรือขอบผ่านรอย', 'The error picture ×4: outside the mask it is pitch black (zero); inside, faint lines follow the scratches and letters, worst where fine detail or edges pass under the damage'],
+    use: ['ใช้ทดสอบเลือกวิธีและรัศมีกับภาพตัวอย่างที่สร้างความเสียหายเอง แล้วนำค่าที่ดีที่สุดไปใช้กับภาพจริง', 'Use it to choose the method and radius on a sample you damaged yourself, then use the best setting on real pictures'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(img, 'damaged'), (mask, 'mask'), (out_t, 'INPAINT_TELEA'), (out_n, 'INPAINT_NS')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: p => ({ img: grid([p.img, p.mask, p.out_t, p.out_n]) }), plain: true,
+    does: ['วางภาพที่เสียหาย mask และผลของทั้งสองวิธีเป็นตาราง 2 × 2 เพื่อเทียบกัน', 'Lays out the damaged picture, the mask and both repairs as a 2 × 2 grid to compare'],
+    change: () => ['แถวบนคือภาพที่เสียหายกับ mask แถวล่างคือผล Telea และ NS ที่แทบแยกไม่ออก', 'Top row: the damaged picture and the mask; bottom row: Telea and NS, hard to tell apart'],
+    use: ['ใส่ <code>vmin=0, vmax=255</code> เสมอเมื่อเทียบภาพ uint8 หลายภาพ', 'Always pass <code>vmin=0, vmax=255</code> when comparing several uint8 pictures'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

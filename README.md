@@ -17,6 +17,7 @@ Interactive Thai/English teaching site for an image processing course: every pic
 | 6 Convolution, noise, smoothing | `ch6_1_convolution` convolution ทีละขั้น · `ch6_2_noise` noise และ PSNR · `ch6_3_average_gaussian` ค่าเฉลี่ยและ Gaussian · `ch6_4_median_bilateral` median และ bilateral |
 | 7 Sharpening, edges | `ch7_1_derivatives` อนุพันธ์ของภาพ · `ch7_2_laplacian` Laplacian และกับดัก uint8 · `ch7_3_unsharp` unsharp masking และ high-boost · `ch7_4_gradient_canny` Sobel และ Canny |
 | 8 Frequency domain | `ch8_1_frequency` ความถี่ของภาพ · `ch8_2_dft2` DFT สองมิติ ขนาดและเฟส · `ch8_3_lowpass` ตัวกรองความถี่ต่ำ · `ch8_4_highpass` ความถี่สูงและ homomorphic |
+| 9 Image restoration | `ch9_1_degradation` แบบจำลองความเสื่อม · `ch9_2_noise_filters` ตัวกรองเมื่อมีแต่ noise · `ch9_3_periodic_notch` noise เป็นคาบและ notch filter · `ch9_4_inverse_wiener` inverse, Wiener, CLS · `ch9_5_inpainting` inpainting |
 
 บทอื่นจะเพิ่มทีละบท (แผนที่การเรียนใน `index.html` แสดงเป็น "ตามแผน")
 

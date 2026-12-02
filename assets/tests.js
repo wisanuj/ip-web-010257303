@@ -230,11 +230,61 @@ ALL.push(T => {
   /* the convolution theorem: an unpadded product equals filter2D with a wrapped border, even for a kernel that is not symmetric */
   const K = [[1, 2, 3], [4, 5, 6], [7, 8, 9]].map(r => r.map(v => v / 45)), S0 = IP.spectrum(B, false), HK = IP.kernelH(K, S0.P, S0.Q), G = IP.cimg(S0.Q, S0.P);
   for (let i = 0; i < G.re.length; i++) { G.re[i] = S0.F.re[i] * HK.re[i] - S0.F.im[i] * HK.im[i]; G.im[i] = S0.F.re[i] * HK.im[i] + S0.F.im[i] * HK.re[i]; }
-  const gc = IP.ifft2(IP.ifftshift(G)), sp = IP.filterF(B, K, 'wrap'); let ec = 0; sp.forEach((v, i) => { ec = Math.max(ec, Math.abs(gc.re[i] - v)); }); T('convolution theorem: H·F (no padding) = cv.filter2D with BORDER_WRAP', ec, 0, 1e-8);
+  const gc = IP.ifft2(IP.ifftshift(G)), sp = IP.filterF(B, K, 'wrap'); let ec = 0; sp.forEach((v, i) => { ec = Math.max(ec, Math.abs(gc.re[i] - v)); }); T('convolution theorem: H·F (no padding) = filter2D on a wrapped border (copyMakeBorder BORDER_WRAP)', ec, 0, 1e-8);
   /* a 1 × 3 box: H(u) = (1 + 2cos(2πu/N))/3, so 0 at a period of 3 pixels and −1/3 at a period of 2 */
   const bx = IP.fft([1 / 3, 1 / 3, 0, 0, 0, 1 / 3]); T('1 × 3 box: H at u = N/3 (period 3 pixels) is 0', bx.re[2], 0, 1e-12); T('1 × 3 box: H at u = N/2 (period 2 pixels) is −1/3', bx.re[3], -1 / 3, 1e-12);
   T('specView: the largest value shows as 255', Math.max(...IP.specView(IP.fftshift(FB)).d), 255, 0);
   T('phaseView: −π → 0, 0 → 128, π → 255', Array.from(IP.phaseView(IP.fimg(3, 1, Float64Array.from([-Math.PI, 0, Math.PI]))).d).join(','), '0,128,255');
   T('roundU8 rounds half to even and clips', Array.from(IP.roundU8(IP.fimg(4, 1, Float64Array.from([-3, 2.5, 3.5, 300]))).d).join(','), '0,2,4,255');
+});
+/* chapter 9: restoration */
+ALL.push(T => {
+  const m45 = IP.psf.motion(5, 45), m0 = IP.psf.motion(5, 0), m90 = IP.psf.motion(5, 90);
+  T('motion PSF L 5 at 0°: one row of 0.2', m0[2].join(',') + '|' + m0.flat().filter(v => v).length, '0.2,0.2,0.2,0.2,0.2|5');
+  T('motion PSF L 5 at 90°: one column', m90.map(r => r[2]).join(','), '0.2,0.2,0.2,0.2,0.2');
+  T('motion PSF L 5 at 45°: 0.4, 0.2, 0.4 on the diagonal (two samples share a pixel)', [m45[1][3], m45[2][2], m45[3][1]].map(v => v.toFixed(2)).join(','), '0.40,0.20,0.40');
+  T('motion PSF of an even length grows to the next odd one', IP.psf.motion(4, 0).length, 5, 0);
+  T('disk PSF R 2: 13 pixels of 1/13', IP.psf.disk(2).flat().filter(v => v).length + ' ' + IP.psf.disk(2)[2][2].toFixed(4), '13 0.0769');
+  const B = IP.synth.board(), K9 = IP.psf.motion(9, 0), g = IP.blurC(B, K9), sp = IP.filterF(B, K9, 'wrap'); let e = 0; sp.forEach((v, i) => { e = Math.max(e, Math.abs(v - g.f[i])); });
+  T('blurC = filter2D on a wrapped border', e, 0, 1e-8);
+  const H9 = IP.otf(K9, B.h, B.w); T('OTF at the centre = the sum of the PSF', H9.re[(B.h >> 1) * B.w + (B.w >> 1)], 1, 1e-12);
+  let mn = 1, mi = 0; for (let i = 0; i < H9.re.length; i++) { const a = Math.hypot(H9.re[i], H9.im[i]); if (a < mn) mn = a; mi = Math.max(mi, Math.abs(H9.im[i])); }
+  T('motion L 9 on 320 columns: smallest |H| ≈ 0.0017 (no exact zero)', mn, 0.0017, 5e-5); T('… a symmetric PSF has a real OTF', mi, 0, 1e-12);
+  T('a 1 × 5 motion blur on 320 columns: H = 0 at 64 columns from the centre', Math.abs(IP.otf(IP.psf.motion(5, 0), 4, 320).re[2 * 320 + 160 + 64]), 0, 1e-12);
+  const K2 = [[0.1, 0.8, 0.1]], gb = IP.blurC(B, K2), fh = IP.cfilter(IP.specC(gb), IP.Winv(IP.otf(K2, B.h, B.w))); let e2 = 0; fh.f.forEach((v, i) => { e2 = Math.max(e2, Math.abs(v - B.d[i])); });
+  T('inverse filter without noise gives the picture back', e2, 0, 1e-8);
+  const W0 = IP.Wwiener(H9, 0), Wi = IP.Winv(H9); let e3 = 0; W0.re.forEach((v, i) => { e3 = Math.max(e3, Math.abs(v - Wi.re[i]), Math.abs(W0.im[i] - Wi.im[i])); }); T('Wiener with K = 0 is the inverse filter', e3, 0, 1e-9);
+  const h1 = IP.cimg(3, 1, Float64Array.from([0.01, 0.1, 1]), new Float64Array(3)), W = IP.Wwiener(h1, 0.01);
+  T('Wiener gain |H|/(|H|² + K) with K 0.01 at |H| 0.01, 0.1, 1', Array.from(W.re).map(v => v.toFixed(3)).join(','), '0.990,5.000,0.990');
+  T('Wiener gain is largest at |H| = √K: 1/(2√K)', IP.Wwiener(IP.cimg(1, 1, Float64Array.from([0.1]), new Float64Array(1)), 0.01).re[0], 5, 1e-12);
+  T('CLS with γ = 0 is the inverse filter', Math.abs(IP.Wcls(h1, 0).re[1] - 10), 0, 1e-12);
+  T('Laplacian OTF is 0 at the centre and 8 at the corner frequency', (() => { const L = IP.cabs2(IP.otf(IP.LAPP, 4, 4)); return L[2 * 4 + 2].toFixed(3) + ' ' + Math.sqrt(L[0]).toFixed(3); })(), '0.000 8.000');
+  const s1 = IP.sineF(320, 220, 20, 0, 40), A1 = IP.cabs(IP.specC(s1)); T('a sine A 20 at (0, 40): spike A·MN/2 at (110, 200)', A1.f[110 * 320 + 200], 704000, 1e-6); T('… and its mirror at (110, 120)', A1.f[110 * 320 + 120], 704000, 1e-6);
+  const Hn = IP.Hnotch(220, 320, [[0, 40]], 6, 'butter', 4); T('notch reject: 0 at both notches, about 1 far away', [Hn.f[110 * 320 + 200], Hn.f[110 * 320 + 120], Hn.f[0]].map(v => v.toFixed(3)).join(','), '0.000,0.000,1.000');
+  T('notch pass = 1 − notch reject', IP.Hnotch(220, 320, [[0, 40]], 6, 'butter', 4, true).f[110 * 320 + 200], 1, 1e-12);
+  T('ideal notch: 0 inside D0, 1 outside', [IP.Hnotch(64, 64, [[5, 0]], 2, 'ideal').f[37 * 64 + 33], IP.Hnotch(64, 64, [[5, 0]], 2, 'ideal').f[37 * 64 + 36]].join(','), '0,1');
+  const w = [10, 20, 30, 40, 50, 60, 70, 80, 90], R = IP.REST;
+  T('window 10…90: arithmetic, geometric, harmonic means', [R.arith(w), R.geo(w), R.harm(w)].map(v => v.toFixed(2)).join(','), '50.00,41.47,31.81');
+  T('… contraharmonic Q 1 = Σg²/Σg', R.contra(w, { Q: 1 }), 28500 / 450, 1e-12); T('… contraharmonic Q 0 = arithmetic mean, Q −1 = harmonic', [R.contra(w, { Q: 0 }), R.contra(w, { Q: -1 })].map(v => v.toFixed(2)).join(','), '50.00,31.81');
+  T('… median, max, min, midpoint, alpha-trimmed d 2', [R.median(w), R.max(w), R.min(w), R.mid(w), R.alpha(w, { d: 2 })].join(','), '50,90,10,50,50');
+  const salt = [100, 100, 100, 100, 255, 100, 100, 100, 100], pep = [100, 100, 100, 100, 0, 100, 100, 100, 100];
+  T('one salt pixel: arithmetic, harmonic, contraharmonic Q −1.5', [R.arith(salt), R.harm(salt), R.contra(salt, { Q: -1.5 })].map(v => v.toFixed(2)).join(','), '117.22,107.24,104.62');
+  T('one pepper pixel: geometric and harmonic give 0, contraharmonic Q 1.5 gives 100', [R.geo(pep), R.harm(pep), R.contra(pep, { Q: 1.5 })].join(','), '0,0,100');
+  T('… contraharmonic Q −1.5 on pepper is 0/0: 0 (nan_to_num)', R.contra(pep, { Q: -1.5 }), 0, 0);
+  T('alpha-trimmed d 2 on 0, 92 … 108, 255', R.alpha([100, 0, 98, 255, 102, 95, 104, 92, 108], { d: 2 }), 699 / 7, 1e-12);
+  const one = IP.fromRows([[100, 100, 100], [100, 120, 100], [100, 100, 100]]);
+  T('adaptive local filter with σ²η 0 leaves the picture alone', IP.adaptLocal(one, 3, 0).f[4], 120, 1e-12);
+  T('… with σ²η larger than the local variance it gives the local mean', IP.adaptLocal(one, 3, 1000).f[4], (800 + 120) / 9, 1e-9);
+  const sn = IP.noise.sp(B, 0.25), am = IP.adaptMedian(sn, 7), p3 = IP.psnr(B, IP.medianBlur(sn, 3)), pa = IP.psnr(B, am.out);
+  T('salt & pepper 0.25: adaptive median (S_max 7) beats a 3 × 3 median by more than 4 dB', pa - p3 > 4 ? 'yes' : 'no', 'yes');
+  T('… some pixels needed a window bigger than 3 × 3', am.size.some(v => v > 3) ? 'yes' : 'no', 'yes');
+  const fl = IP.img(40, 30); fl.d.fill(100); const mk = IP.img(40, 30); for (let y = 10; y < 20; y++) for (let x = 15; x < 22; x++) mk.d[y * 40 + x] = 255;
+  const rn = IP.inpaint(fl, mk, 3, 'ns'), rt = IP.inpaint(fl, mk, 3, 'telea');
+  T('inpaint fills every masked pixel once', rt.order.length + ' ' + new Set(rt.order).size, '70 70');
+  T('inpaint NS on a flat picture gives the same gray', rn.order.every(i => rn.out.d[i] === 100) ? 'yes' : 'no', 'yes');
+  T('inpaint Telea on a flat picture stays within 2 gray levels', rt.order.every(i => Math.abs(rt.out.d[i] - 100) <= 2) ? 'yes' : 'no', 'yes');
+  T('inpaint leaves the pixels outside the mask alone', rt.out.d.every((v, i) => mk.d[i] || v === 100) ? 'yes' : 'no', 'yes');
+  T('inpaint: the first pixels filled are next to the edge of the mask', rt.T[rt.order[0]] <= 1 ? 'yes' : 'no', 'yes');
+  T('inpaint with an empty mask returns the picture', IP.inpaint(fl, IP.img(40, 30), 3).out.d.every(v => v === 100) ? 'yes' : 'no', 'yes');
 });
 })(typeof window !== 'undefined' ? window : globalThis);

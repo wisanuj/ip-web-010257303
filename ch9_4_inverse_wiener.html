@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="9.4 — Inverse, Wiener and constrained least squares filtering">9.4 — Inverse, Wiener และ constrained least squares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=15">
+<script src="assets/stops.js?v=15"></script><script src="assets/shell.js?v=15"></script>
+<script src="assets/ip.js?v=15"></script><script src="assets/lesson.js?v=15"></script><script src="assets/ip3d.js?v=15"></script><script src="assets/ipw.js?v=15"></script><script src="assets/ch9_4.js?v=15"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Inverse, Wiener และ constrained least squares <span class="en">Inverse, Wiener and constrained least squares filtering</span></h1>
+<h1 data-l="en">Inverse, Wiener and constrained least squares filtering <span class="en">Undo the blur without blowing up the noise</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="the gain of the restoring filter against |H| on logarithmic axes: the inverse filter 1/|H| climbs to 588 where |H| is 0.0017, while the Wiener filter with K = 0.01 rises to at most 5 at |H| = 0.1 and falls back to 0 where |H| is small">
+      <g id="fig94"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="700">
+        <text x="98" y="24" fill="var(--bad)" data-l="th">× 588 ที่ |H| = 0.0017</text><text x="98" y="24" fill="var(--bad)" data-l="en">× 588 where |H| = 0.0017</text>
+        <text x="258" y="90" fill="var(--bad)" data-l="th">inverse: 1/|H|</text><text x="258" y="90" fill="var(--bad)" data-l="en">inverse: 1/|H|</text>
+        <text x="150" y="206" fill="var(--accent)">Wiener, K = 0.01</text>
+        <text x="424" y="190" fill="var(--accent)" text-anchor="end" data-l="th">สูงสุด 5 เท่า</text><text x="424" y="190" fill="var(--accent)" text-anchor="end" data-l="en">at most 5 ×</text>
+        <text x="424" y="210" fill="var(--accent)" text-anchor="end" data-l="th">ที่ |H| = √K = 0.1</text><text x="424" y="210" fill="var(--accent)" text-anchor="end" data-l="en">at |H| = √K = 0.1</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--muted)" text-anchor="end">
+        <text x="50" y="221">0.1</text><text x="50" y="174">1</text><text x="50" y="127">10</text><text x="50" y="80">100</text><text x="50" y="33">1000</text></g>
+      <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--muted)" text-anchor="middle">
+        <text x="56" y="234" text-anchor="start">0.001</text><text x="179" y="234">0.01</text><text x="301" y="234">0.1</text><text x="420" y="234">1</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" font-weight="600" fill="var(--ink)">
+        <text x="8" y="16" data-l="th">อัตราขยาย |W|</text><text x="8" y="16" data-l="en">gain |W|</text><text x="424" y="251" text-anchor="end">|H(u, v)|</text></g>
+    </svg>
+    <figcaption data-l="th">อัตราขยายของตัวกรองที่ความถี่ซึ่งการเบลอเหลือ |H| (แกนทั้งสองเป็น log): inverse filter ขยาย 1/|H| ยิ่ง |H| เล็กยิ่งขยายมาก ภาพเบลอจากการเคลื่อนที่ 9 พิกเซลมี |H| เล็กสุด 0.0017 noise ที่ความถี่นั้นจึงโต 588 เท่า Wiener filter ขยายได้มากสุด 5 เท่า (K = 0.01) แล้วยอมแพ้เมื่อ |H| เล็กกว่า √K</figcaption>
+    <figcaption data-l="en">The gain of the filter at a frequency where the blur leaves |H| (both axes logarithmic). The inverse filter multiplies by 1/|H|: the smaller |H|, the bigger the gain. The 9-pixel motion blur has a smallest |H| of 0.0017, so the noise there grows 588 times. The Wiener filter (K = 0.01) never gains more than 5 and gives up where |H| is below √K.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 9.1 สร้างภาพเสื่อม g = h ⋆ f + η หน้านี้ทำกลับ: รู้ h แล้ว<b>หา f คืน</b> ในโดเมนความถี่การเบลอเป็นแค่การคูณ G = HF + N จึงน่าจะหารกลับได้ แต่ที่ความถี่ซึ่ง |H| เล็กมาก การหารขยาย noise จนท่วมภาพ ตัวกรองที่ดีต้องรู้ว่าเมื่อใดควรหยุดขยาย</p>
+    <p class="sub" data-l="th">ข้อ 1 inverse filter ได้ภาพคืนครบเมื่อไม่มี noise แต่ระเบิดเมื่อมี noise แม้แค่การปัดเป็น uint8 ข้อ 2 Wiener filter คุมการขยายด้วย K ข้อ 3 constrained least squares (CLS) คุมด้วย γ และ Laplacian เทียบสามวิธี และดูว่าขอบภาพจริงทำให้แบบจำลองผิดอย่างไร ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Page 9.1 made the degraded picture g = h ⋆ f + η. This page goes back: knowing h, <b>find f again</b>. In the frequency domain the blur is just a product, G = HF + N, so dividing should undo it; but where |H| is tiny the division blows the noise up until it buries the picture. A good filter has to know when to stop amplifying.</p>
+    <p class="sub" data-l="en">Problem 1: the inverse filter gives the picture back exactly without noise, but blows up with noise, even with nothing more than the rounding to uint8. Problem 2: the Wiener filter limits the gain with K. Problem 3: constrained least squares (CLS) limits it with γ and a Laplacian; the three are compared, and the borders of a real picture show where the model breaks. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>แบบจำลอง</b> (หน้า 9.1): การเบลอแบบวนรอบในโดเมนความถี่คือการคูณ \(G(u, v) = H(u, v)F(u, v) + N(u, v)\) โดย H คือ OTF (optical transfer function) = DFT ของ PSF (point spread function)</li>
+  <li><b>inverse filter</b> (Gonzalez 4e หัวข้อ 5.7): \(\hat F = G/H = F + N/H\) ไม่มี noise ได้ภาพคืนพอดี มี noise พจน์ \(N/H\) โตเป็น \(1/|H|\) เท่า แก้ได้บ้างด้วยการตั้ง W = 0 เมื่อ \(|H| < \varepsilon\) หรือจำกัดรัศมี \(D_0\) ด้วย Butterworth lowpass</li>
+  <li><b>Wiener filter</b> (หัวข้อ 5.8): \(\hat F = \dfrac{H^*}{|H|^2 + K}\,G\) อัตราขยาย \(|H|/(|H|^2 + K)\) สูงสุด \(1/(2\sqrt K)\) ที่ \(|H| = \sqrt K\) และ K = 0 คือ inverse filter ค่าเริ่มต้นของ K ประมาณได้จาก \(\sigma_\eta^2/\mathrm{var}(f)\)</li>
+  <li><b>constrained least squares</b> (หัวข้อ 5.9): \(\hat F = \dfrac{H^*}{|H|^2 + \gamma |P|^2}\,G\) โดย P คือ DFT ของ Laplacian \(|P|^2\) เป็น 0 ที่ความถี่ต่ำและโตที่ความถี่สูง จึงกด noise เฉพาะที่ควรกด</li>
+  <li><b>แบบจำลองต้องตรงกับภาพ</b>: DFT ถือว่าภาพวนซ้ำ ภาพจากกล้องจริงไม่ได้เบลอแบบวนรอบ จึงเกิดระลอกที่ขอบ ต่อภาพแบบสะท้อน (<code>np.pad(..., mode='symmetric')</code>) ก่อนกรองช่วยได้</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The model</b> (page 9.1): a circular blur is a product in the frequency domain, \(G(u, v) = H(u, v)F(u, v) + N(u, v)\), with H the OTF (optical transfer function), the DFT of the PSF (point spread function).</li>
+  <li><b>The inverse filter</b> (Gonzalez 4e section 5.7): \(\hat F = G/H = F + N/H\). Without noise it gives the picture back exactly; with noise the term \(N/H\) grows \(1/|H|\) times. Setting W = 0 where \(|H| < \varepsilon\), or limiting it to a radius \(D_0\) with a Butterworth lowpass, helps a little.</li>
+  <li><b>The Wiener filter</b> (section 5.8): \(\hat F = \dfrac{H^*}{|H|^2 + K}\,G\). Its gain \(|H|/(|H|^2 + K)\) peaks at \(1/(2\sqrt K)\) where \(|H| = \sqrt K\); K = 0 is the inverse filter. A first guess for K is \(\sigma_\eta^2/\mathrm{var}(f)\).</li>
+  <li><b>Constrained least squares</b> (section 5.9): \(\hat F = \dfrac{H^*}{|H|^2 + \gamma |P|^2}\,G\), with P the DFT of the Laplacian. \(|P|^2\) is 0 at low frequencies and grows at high ones, so it damps the noise only where it should.</li>
+  <li><b>The model must fit the picture</b>: the DFT treats a picture as repeating, but a real camera does not blur circularly, so the borders ripple. Mirroring the picture first (<code>np.pad(..., mode='symmetric')</code>) helps.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>inverse filter</a><a href="#ex2"><b>2</b>Wiener filter</a><a href="#ex3"><b>3</b>CLS และขอบภาพ</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The inverse filter</a><a href="#ex2"><b>2</b>The Wiener filter</a><a href="#ex3"><b>3</b>CLS and the borders</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">inverse filter: หารด้วย H</h2><h2 data-l="en">The inverse filter: divide by H</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.7 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 5.7 · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: the blurred board, the plain inverse filter and the inverse filter cut where H is small, with H along the centre row"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1w"></canvas>
+      <canvas id="cv1p"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ซ้ายของเส้นแบ่งคือภาพเสื่อม g (เบลอจากการเคลื่อนที่แนวนอน L พิกเซลแล้วเติม noise) ขวาคือภาพที่คืนด้วย inverse filter ล่าง: ค่าตามแถวกลางของ spectrum จาก v = 0 ออกไปถึงขอบ (แกนตั้งเป็น log) เทา = |H| แดงประ = 1/|H| ของ inverse filter เส้นหนา = อัตราขยายที่ใช้จริง</div>
+      <div class="simnote" data-l="en">Top: left of the divider the degraded picture g (a horizontal motion blur of L pixels, then noise), right the picture restored by the inverse filter. Bottom: values along the centre row of the spectrum from v = 0 out to the edge (logarithmic axis): gray = |H|, dashed red = 1/|H| of the inverse filter, thick = the gain actually used.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพแผงวงจรกว้าง N = 320 คอลัมน์เบลอจากการเคลื่อนที่แนวนอน 9 พิกเซล (motion blur L = 9) แล้วมี noise เติมเข้ามา เราคืนภาพด้วย inverse filter \(\hat F = G/H\) ถ้าที่ความถี่หนึ่ง \(|H| = 0.01\) noise ที่ความถี่นั้นถูกขยายกี่เท่า และที่ความถี่ซึ่ง \(|H|\) เล็กที่สุดของการเบลอนี้ (\(|H| = 0.0017\)) ถูกขยายกี่เท่า</div>
+        <div data-l="en">The circuit board, N = 320 columns wide, is blurred by a horizontal motion of 9 pixels (motion blur L = 9) and noise is added. We restore it with the inverse filter \(\hat F = G/H\). Where \(|H| = 0.01\), how many times is the noise at that frequency amplified? And where \(|H|\) is smallest for this blur (\(|H| = 0.0017\))?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">Wiener filter: ขยายเท่าที่คุ้ม</h2><h2 data-l="en">The Wiener filter: amplify only where it pays</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.8 · ลาก K แล้วดูกราฟ PSNR และอัตราขยาย</div><div class="src" data-l="en">Gonzalez 4e section 5.8 · move K and watch the PSNR and the gain</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: the gain of the inverse and Wiener filters against the size of H, and the board restored by a Wiener filter"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพเสื่อม g | ภาพที่คืนด้วย Wiener filter ล่างซ้าย: PSNR ของภาพที่คืนเทียบกับ K (แกน log) จุดคือ K ที่ดีที่สุด เส้นประคือ PSNR ของ g ล่างขวา: อัตราขยายเทียบกับ |H| (แกน log ทั้งคู่) แดงประ = inverse 1/|H| น้ำเงิน = Wiener ที่ K ปัจจุบัน</div>
+      <div class="simnote" data-l="en">Top: the degraded g | the Wiener restoration. Bottom left: the PSNR of the restored picture against K (logarithmic); the dot is the best K, the dashed line the PSNR of g. Bottom right: the gain against |H| (both logarithmic); dashed red = the inverse 1/|H|, blue = Wiener at the current K.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">Wiener filter \(W = H^*/(|H|^2 + K)\) มีอัตราขยาย \(|W| = |H|/(|H|^2 + K)\) เมื่อ \(K = 0.01\) หาอัตราขยายที่ความถี่ซึ่ง \(|H| = 0.01,\ 0.1\) และ \(1\) (ทศนิยม 2 ตำแหน่ง) แล้วเทียบกับ inverse filter</div>
+        <div data-l="en">The Wiener filter \(W = H^*/(|H|^2 + K)\) has the gain \(|W| = |H|/(|H|^2 + K)\). With \(K = 0.01\), find the gain where \(|H| = 0.01,\ 0.1\) and \(1\) (two decimal places), and compare it with the inverse filter.</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch9/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: PSNR against K for the Wiener filter, a table of the best K for three noise levels, and the rule for K"></figure>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">constrained least squares และขอบของภาพจริง</h2><h2 data-l="en">Constrained least squares, and the borders of a real picture</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.9 · เลือกวิธีและแบบจำลองขอบ ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 5.9 · pick a method and a border model, drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch9/s26.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 26: constrained least squares, a PSNR table of the filters, and the error of each column for a real-camera blur"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <canvas id="cv3p"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพเสื่อม g | ภาพที่คืนด้วยวิธีที่เลือก กรอบประเหลืองคือแถบกว้าง 10 พิกเซลรอบขอบที่ใช้วัดความผิดพลาดที่ขอบ ล่าง: PSNR เทียบกับค่าของตัวกรอง (ε ของ inverse, K ของ Wiener, γ ของ CLS; แกน log) เส้นหนาคือวิธีที่เลือก</div>
+      <div class="simnote" data-l="en">Top: the degraded g | the picture restored by the chosen method; the dashed yellow frame is the 10-pixel band round the border where the border error is measured. Bottom: the PSNR against the filter's value (ε of the inverse, K of Wiener, γ of CLS; logarithmic); the thick curve is the chosen method.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">CLS ใช้ \(W = H^*/(|H|^2 + \gamma |P|^2)\) ซึ่งให้ภาพแผงวงจร (L = 9, σ = 1) ดีที่สุดในสามวิธี แต่เมื่อนำไปใช้กับภาพจากกล้องจริง ภาพที่คืนมีระลอกเป็นแถบรอบขอบภาพ ทั้งที่กลางภาพยังดีอยู่ เพราะเหตุใด</div>
+        <div data-l="en">CLS uses \(W = H^*/(|H|^2 + \gamma |P|^2)\) and restores the board (L = 9, σ = 1) best of the three. But on a picture from a real camera, the restored picture ripples in a band round its border while its middle is still good. Why?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้ทำให้ภาพแผงวงจร (<code>board.png</code>) เบลอจากการเคลื่อนที่และมี noise แล้วคืนภาพสามวิธี: inverse filter, Wiener filter (พร้อมหา K ที่ดีที่สุดด้วย <code>cv.PSNR</code>) และ constrained least squares โดยใช้ NumPy ทำ DFT และ OpenCV อ่านภาพกับวัด PSNR (noise จาก <code>np.random.default_rng(0)</code> เป็นคนละชุดกับของหน้าเว็บ ตัวเลข PSNR ของเครื่องคุณจึงต่างไปเล็กน้อย)</p>
+  <p class="sub" data-l="en">The program blurs the circuit board (<code>board.png</code>) with a motion blur, adds noise, and restores it three ways: the inverse filter, the Wiener filter (finding the best K with <code>cv.PSNR</code>) and constrained least squares. NumPy does the DFT; OpenCV reads the picture and measures the PSNR. (The noise from <code>np.random.default_rng(0)</code> is not the same draw as the page's, so your PSNR values will differ a little.)</p>
+  <figure class="slide q wide"><img src="slides/ch9/s27.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 27: the NumPy code for the inverse, Wiener and constrained least squares filters and a scan of K"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ทั้งสามวิธีต้องรู้ h (หน้า 9.1 บอกวิธีหาจากจุดสว่างหรือเส้นมืดบน spectrum) และต้องรู้ระดับ noise คร่าว ๆ ถ้ารู้แค่ว่าพิกเซลไหนเสีย แต่ไม่มีแบบจำลองให้หารกลับ เช่น รอยขีดข่วนหรือตัวหนังสือที่ทับภาพ ต้องเติมจากพิกเซลรอบข้างแทน: <a href="ch9_5_inpainting.html">หน้า 9.5 Inpainting</a> ส่วน noise ที่เป็นคาบซึ่งเห็นเป็นจุดสว่างบน spectrum อยู่ใน <a href="ch9_3_periodic_notch.html">หน้า 9.3</a></p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>All three methods need h (page 9.1 shows how to find it from a bright point or the dark lines of the spectrum) and a rough noise level. When we only know which pixels are damaged and there is no model to divide by, such as scratches or text over the picture, the pixels have to be filled from the ones around them instead: <a href="ch9_5_inpainting.html">page 9.5, inpainting</a>. Periodic noise, which shows as bright spikes on the spectrum, is on <a href="ch9_3_periodic_notch.html">page 9.3</a>.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), W9 = CH9.wien, E = W9.EX;
+const n2 = v => LS.u(v, 2), n3 = v => LS.u(v, 3), n4 = v => LS.u(v, 4);
+const dB = v => v > 100 ? t('ภาพเดิมทุกพิกเซล (361 dB)', 'the original, every pixel (361 dB)') : `${n2(v)} dB`;
+const kfmt = x => x >= 0.01 ? String(+x.toPrecision(3)) : x >= 1e-4 ? String(+x.toPrecision(3)) : x.toExponential(2).replace('-', '−');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const BD = W9.board(), FB = W9.spec(BD), NUM = W9.nums();
+
+/* ---------- small plots: a box with log or linear axes ---------- */
+const box = (c, B) => { const CC = C(); c.fillStyle = CC.panel2; c.fillRect(B.x0, B.y0, B.x1 - B.x0, B.y1 - B.y0); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(B.x0 + 0.5, B.y0 + 0.5, B.x1 - B.x0 - 1, B.y1 - B.y0 - 1); };
+const axes = (B, xl, xh, yl, yh) => ({ X: x => B.x0 + (x - xl) / (xh - xl) * (B.x1 - B.x0), Y: y => B.y1 - (Math.max(yl, Math.min(yh, y)) - yl) / (yh - yl) * (B.y1 - B.y0) });
+const poly = (c, pts, col, lw = 2, dash = [], a = 1) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; };
+const hline = (c, B, y, col, dash = [4, 4]) => { c.strokeStyle = col; c.lineWidth = 1; c.setLineDash(dash); c.beginPath(); c.moveTo(B.x0, Math.round(y) + 0.5); c.lineTo(B.x1, Math.round(y) + 0.5); c.stroke(); c.setLineDash([]); };
+const vline = (c, B, x, col, dash = [5, 4]) => { c.strokeStyle = col; c.lineWidth = 1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(Math.round(x) + 0.5, B.y0); c.lineTo(Math.round(x) + 0.5, B.y1); c.stroke(); c.setLineDash([]); };
+const ytick = (c, B, y, s) => { const CC = C(); c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(s, B.x0 - 4, y); c.strokeStyle = CC.line; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(B.x0, Math.round(y) + 0.5); c.lineTo(B.x1, Math.round(y) + 0.5); c.stroke(); c.setLineDash([]); };
+const xtick = (c, B, x, s) => { const CC = C(); c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(s, x, B.y1 + 3); };
+const label = (c, x, y, s, col, align = 'left', base = 'top', px = 11.5) => { c.fillStyle = col; c.font = IPW.font(px, 700); c.textAlign = align; c.textBaseline = base; c.fillText(s, x, y); };
+const dot = (c, x, y, col, r = 4) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI); c.fill(); };
+const L10 = ['0.001', '0.01', '0.1', '1', '10', '100', '1000'];
+
+/* ---------- the intro figure, drawn from the same formulas ---------- */
+(() => { const x0 = 56, x1 = 424, yb = 218, yt = 30, X = a => x0 + (Math.log10(a) + 3) / 3 * (x1 - x0), Y = g => yb - (Math.log10(g) + 1) / 4 * (yb - yt);
+  const pts = f => Array.from({ length: 151 }, (_, i) => { const a = Math.pow(10, -3 + 3 * i / 150); return `${X(a).toFixed(1)},${Math.max(yt, Math.min(yb, Y(f(a)))).toFixed(1)}`; }).join(' ');
+  let s = `<rect x="${x0}" y="${yt}" width="${x1 - x0}" height="${yb - yt}" fill="var(--panel2)" stroke="var(--line)"/>`;
+  [1, 10, 100].forEach(g => { s += `<line x1="${x0}" y1="${Y(g)}" x2="${x1}" y2="${Y(g)}" stroke="var(--line)" stroke-dasharray="3 3"/>`; });
+  [0.01, 0.1].forEach(a => { s += `<line x1="${X(a)}" y1="${yt}" x2="${X(a)}" y2="${yb}" stroke="var(--line)" stroke-dasharray="3 3"/>`; });
+  s += `<polyline fill="none" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="7 4" points="${pts(a => 1 / a)}"/>`;
+  s += `<polyline fill="none" stroke="var(--accent)" stroke-width="2.6" points="${pts(a => a / (a * a + 0.01))}"/>`;
+  const hm = NUM.hmin; s += `<circle cx="${X(hm).toFixed(1)}" cy="${Y(1 / hm).toFixed(1)}" r="4.5" fill="var(--bad)"/>`;
+  s += `<line x1="${X(0.1)}" y1="${Y(5)}" x2="${X(0.1)}" y2="${yb}" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/><circle cx="${X(0.1)}" cy="${Y(5).toFixed(1)}" r="4.5" fill="var(--accent)"/>`;
+  el('fig94').innerHTML = s; })();
+
+/* ================= 1: the inverse filter ================= */
+const NZ = { n0: 0, nr: 'r', n1: 1, n5: 5 };
+const NZname = k => ({ n0: t('ไม่มี noise (float)', 'no noise (float)'), nr: t('ปัดเป็น uint8 อย่างเดียว', 'rounded to uint8 only'), n1: 'σ = 1', n5: 'σ = 5' }[k]);
+const S1 = { L: 7, nz: 'n0', rem: 'inv', eps: 0.05, D0: 80, step: 0 }; let V1 = {};
+const W1 = () => S1.rem === 'eps' ? W9.Winv(V1.H, S1.eps) : S1.rem === 'D0' ? W9.Winv(V1.H, 0, S1.D0) : W9.Winv(V1.H);
+const calc1 = () => { const D = W9.degrade(BD, S1.L, 0, NZ[S1.nz]), H = W9.H(S1.L, 0); V1 = { D, H, hmin: W9.hmin(H), row: W9.row(H) }; const f = W9.apply(D, W1());
+  V1.f = f; V1.view = IP.roundU8(f); V1.pg = W9.psnr(BD, D.g); V1.pf = W9.psnr(BD, f); w1.redraw(); p1.redraw(); read1(); code1(); };
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V1.view ? { a: V1.D.view, b: V1.view, la: 'g', lb: S1.rem === 'inv' ? 'f̂ = G / H' : S1.rem === 'eps' ? `f̂, ε = ${n3(S1.eps)}` : `f̂, D₀ = ${S1.D0}` } : null });
+const p1 = IPW.stage(el('cv1p'), { aspect: w => w >= 520 ? 0.36 : 0.62, maxH: 240, minH: 170, draw: (c, Wc, Hc) => { if (!V1.row) return; const CC = C(), B = { x0: 40, y0: 6, x1: Wc - 8, y1: Hc - 20 }, n = V1.row.length - 1;
+  box(c, B); const A = axes(B, 0, n, -3, 3); [-3, -2, -1, 0, 1, 2, 3].forEach(e => ytick(c, B, A.Y(e), L10[e + 3])); [0, 40, 80].filter(v => v <= n).forEach(v => xtick(c, B, A.X(v), String(v)));
+  const lg = v => Math.log10(Math.max(1e-3, v)), Dc = v => v, wgain = (a, v) => S1.rem === 'eps' ? (a > S1.eps ? 1 / a : 1e-3) : S1.rem === 'D0' ? (1 / (1 + Math.pow(Dc(v) / S1.D0, 2 * E.n))) / a : 1 / a;
+  if (S1.rem === 'eps') hline(c, B, A.Y(lg(S1.eps)), CC.warn, [6, 3]);
+  if (S1.rem === 'D0') vline(c, B, A.X(Math.min(n, S1.D0)), CC.warn);
+  poly(c, V1.row.map((a, v) => [A.X(v), A.Y(lg(a))]), CC.muted, 1.6);
+  poly(c, V1.row.map((a, v) => [A.X(v), A.Y(lg(1 / a))]), CC.bad, 1.6, [6, 4], 0.8);
+  poly(c, V1.row.map((a, v) => [A.X(v), A.Y(lg(wgain(a, v)))]), CC.accent, 2.6);
+  let im = 0; V1.row.forEach((a, v) => { if (a < V1.row[im]) im = v; }); const gx = A.X(im), gy = A.Y(lg(1 / V1.row[im])), rt = gx > (B.x0 + B.x1) / 2; dot(c, gx, gy, CC.bad);
+  label(c, gx + (rt ? -9 : 9), Math.max(B.y0 + 9, gy), `× ${LS.u(1 / V1.row[im], 1)}`, CC.bad, rt ? 'right' : 'left', 'middle');
+  label(c, B.x1, B.y1 + 3, t('v (คอลัมน์จากจุดศูนย์กลาง)', 'v (columns from the centre)'), CC.muted, 'right', 'top', 11);
+  label(c, B.x0 + 6, B.y1 - 4, '|H|', CC.muted, 'left', 'bottom'); } });
+const read1 = () => { if (!V1.D) return; el('ro1').innerHTML = `L = <b>${S1.L}</b> · ${NZname(S1.nz)} · ${t('|H| เล็กสุด', 'smallest |H|')} = <b>${n4(V1.hmin)}</b> → ${t('inverse ขยาย noise ได้ถึง', 'the inverse amplifies noise up to')} <b>× ${LS.u(1 / V1.hmin, 1)}</b> · PSNR g ${dB(V1.pg)} → f̂ <b>${dB(V1.pf)}</b>`; };
+const code1 = IPW.code(el('code1'), () => [`h = motion_psf(⟦${S1.L}⟧, 0)                 # ${t('แนวนอน', 'horizontal')}`, `H = psf2otf(h, img.shape)               # min |H| = ${V1.hmin ? n4(V1.hmin) : ''}`,
+  S1.nz === 'n0' ? `G = np.fft.fft2(g)                      # ${t('g แบบ float ไม่ปัด', 'g as floats, not rounded')}` : `G = np.fft.fft2(g8.astype(np.float64))  # ${S1.nz === 'nr' ? t('g8 = ปัด g เป็น uint8', 'g8 = g rounded to uint8') : t(`g8 = g + noise σ ${NZ[S1.nz]} แล้วปัด`, `g8 = g + noise σ ${NZ[S1.nz]}, rounded`)}`,
+  ...(S1.rem === 'inv' ? ['W = 1 / H                               # inverse filter'] : S1.rem === 'eps' ? [`W = np.where(np.abs(H) > ⟦${n3(S1.eps)}⟧, 1 / H, 0)    # ${t('ตัดที่ |H| < ε', 'cut where |H| < ε')}`] :
+    ["u, v = np.meshgrid(np.arange(M) - M // 2, np.arange(N) - N // 2, indexing='ij')", `B = np.fft.ifftshift(1 / (1 + (np.hypot(u, v) / ⟦${S1.D0}⟧)**20))   # Butterworth n = 10`, 'W = B / H']),
+  'f_hat = np.real(np.fft.ifft2(W * G))', `print(cv.PSNR(img, np.uint8(np.clip(np.round(f_hat), 0, 255))))   # ${V1.pf ? n2(Math.min(V1.pf, 361.2)) : ''}`]);
+const ctl1 = el('ctl1');
+const sL1 = ui.slider(ctl1, { id: 's1L', label: t('ความยาว L (พิกเซล)', 'length L (pixels)'), min: 3, max: 21, step: 2, value: S1.L, fmt: v => String(v), oninput: v => { S1.L = v; later('c1', calc1); } });
+const se1 = ui.slider(ctl1, { id: 's1e', label: t('ε (ตัดที่ |H| < ε)', 'ε (cut where |H| < ε)'), min: 0.005, max: 0.3, step: 0.005, value: S1.eps, fmt: v => n3(v), oninput: v => { S1.eps = v; later('c1', calc1); } });
+const sD1 = ui.slider(ctl1, { id: 's1D', label: t('D₀ (จำกัดรัศมี)', 'D₀ (radius limit)'), min: 10, max: 160, step: 5, value: S1.D0, fmt: v => String(v), oninput: v => { S1.D0 = v; later('c1', calc1); } });
+const rn1 = ui.radio(ctl1, Object.keys(NZ).map(k => ({ id: 'p1-' + k, label: NZname(k), on: k === S1.nz })), id => { S1.nz = id.slice(3); calc1(); });
+const rr1 = ui.radio(ctl1, [{ id: 'p1-inv', label: t('inverse ตรง ๆ', 'plain inverse'), on: true }, { id: 'p1-eps', label: t('ตัดที่ |H| < ε', 'cut where |H| < ε') }, { id: 'p1-D0', label: t('จำกัดรัศมี D₀', 'limit the radius D₀') }], id => { S1.rem = id.slice(3); calc1(); });
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('ที่ |H| = 0.01: ×', 'at |H| = 0.01: ×'), ok: x => Math.abs(x - 100) < 0.6, w: 4.4 }, { label: t('ที่ |H| = 0.0017: ×', 'at |H| = 0.0017: ×'), ok: x => Math.abs(x - 588) < 10, w: 4.4 }],
+  check: v => Math.abs(v[0] - 0.01) < 1e-3 ? t('ภาพคืน = F + N/H: noise ถูก<b>หาร</b>ด้วย |H| อัตราขยายจึงเป็น 1/|H|', 'The restored picture is F + N/H: the noise is <b>divided</b> by |H|, so the gain is 1/|H|') : Math.abs(v[0] - 10) < 0.1 ? t('1/0.01 = 100 ไม่ใช่ 10', '1/0.01 is 100, not 10') : null });
+const put1 = k => { const st = [[9, 'n0', 'inv'], [9, 'n1', 'inv'], [9, 'nr', 'inv'], [9, 'n1', 'eps'], [9, 'n1', 'D0']][k - 1];
+  [S1.L, S1.nz, S1.rem] = st; sL1.set(S1.L); rn1.set('p1-' + S1.nz); rr1.set('p1-' + S1.rem); S1.eps = E.eps; se1.set(E.eps); S1.D0 = E.D0; sD1.set(E.D0); calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.L = 7; sL1.set(7); S1.nz = 'n0'; rn1.set('p1-n0'); S1.rem = 'inv'; rr1.set('p1-inv'); S1.eps = 0.05; se1.set(0.05); S1.D0 = 80; sD1.set(80); calc1(); } }, steps: [
+  { why: t('<b>หารด้วย H</b>: ในโดเมนความถี่ ภาพเสื่อมคือ G = HF + N การหารด้วย H ได้ F กลับมา บวกกับ noise ที่ถูกหารด้วย H ถ้าไม่มี noise (N = 0) และการเบลอเป็นแบบวนรอบตามแบบจำลอง จะได้ภาพเดิม<b>ทุกพิกเซล</b> (PSNR 361 dB คือค่าที่ cv.PSNR ให้กับภาพที่เหมือนกันทุกพิกเซล)', '<b>Divide by H</b>: in the frequency domain the degraded picture is G = HF + N. Dividing by H gives F back, plus the noise divided by H. Without noise (N = 0), and with a circular blur as in the model, the result is the original <b>to the last pixel</b> (361 dB is what cv.PSNR gives for identical pictures)'), tex: '\\hat F = \\frac{G}{H} = \\frac{HF + N}{H} = F + \\frac{N}{H}' },
+  { why: t(`<b>noise ถูกขยาย 1/|H| เท่า</b>: ที่ |H| = 0.01 ขยาย 100 เท่า การเบลอ 9 พิกเซลบนภาพกว้าง 320 คอลัมน์มี H(v) = sin(9πv/320) / (9 sin(πv/320)) ซึ่งไม่เป็นศูนย์พอดีที่ v ใดเลย (320/9 ไม่ลงตัว) แต่เล็กสุด 0.0017 จึงขยาย 1/0.0017 ≈ 588 เท่า (ค่าละเอียด 1/${LS.u(NUM.hmin, 7)} = ${LS.u(NUM.gmax, 1)}) แค่ noise σ = 1 ก็ทำให้ PSNR ตกจาก ${n2(NUM.deg1)} dB เหลือ <b>${n2(NUM.inv1)} dB</b> ภาพจมอยู่ใต้ลายของ noise (ถ้า L = 5 หรือ 15 จะมี |H| = 0 พอดี การหารทำไม่ได้เลย)`, `<b>The noise grows 1/|H| times</b>: 100 times where |H| = 0.01. The 9-pixel blur on a 320-column picture has H(v) = sin(9πv/320) / (9 sin(πv/320)), which is exactly zero at no v (320/9 is not whole), but its smallest value is 0.0017, a gain of 1/0.0017 ≈ 588 (more precisely 1/${LS.u(NUM.hmin, 7)} = ${LS.u(NUM.gmax, 1)}). Noise of only σ = 1 drops the PSNR from ${n2(NUM.deg1)} dB to <b>${n2(NUM.inv1)} dB</b>: the picture sinks under a pattern of noise (with L = 5 or 15, |H| is exactly 0 somewhere and the division cannot be done at all)`), tex: '\\left|\\frac{N}{H}\\right| = \\frac{|N|}{0.01} = 100\\,|N|, \\qquad \\frac{1}{|H|_{\\min}} = \\frac{1}{0.0017} \\approx 588' },
+  { why: t(`<b>แม้แค่ปัดเป็น uint8</b> ก็เป็น noise: การปัดเพิ่มความผิดพลาดไม่เกิน ±0.5 กระจายสม่ำเสมอ σ = 1/√12 ≈ 0.29 inverse filter ขยายมันจน PSNR เหลือ ${n2(NUM.invR)} dB <b>แย่กว่าภาพเบลอ</b> (${n2(NUM.degR)} dB) ภาพที่บันทึกเป็นไฟล์จึงคืนด้วย inverse filter ตรง ๆ ไม่ได้`, `<b>Even the rounding to uint8</b> is noise: it adds an error of at most ±0.5, spread evenly, σ = 1/√12 ≈ 0.29. The inverse filter amplifies it until the PSNR is ${n2(NUM.invR)} dB, <b>worse than the blurred picture</b> (${n2(NUM.degR)} dB). A picture saved to a file cannot be restored by the plain inverse filter`), tex: '\\sigma_{\\text{round}} = \\frac{1}{\\sqrt{12}} \\approx 0.29' },
+  { why: t(`<b>ทางแก้ที่ 1: ไม่หารเมื่อ |H| เล็ก</b> ตั้ง W = 0 ที่ |H| < ε ความถี่เหล่านั้นหายไป (เสียรายละเอียดเล็กน้อย) แต่ noise ไม่ระเบิด σ = 1 กับ ε = ${E.eps}: PSNR <b>${n2(NUM.eps1)} dB</b> ดีกว่าภาพเบลอ ${n2(NUM.deg1)} dB`, `<b>Cure 1: do not divide where |H| is small</b>: set W = 0 where |H| < ε. Those frequencies are lost (a little detail goes), but the noise no longer explodes. σ = 1 with ε = ${E.eps}: PSNR <b>${n2(NUM.eps1)} dB</b>, better than the blurred ${n2(NUM.deg1)} dB`), tex: 'W(u, v) = \\begin{cases} 1/H(u, v) & |H| > \\varepsilon \\\\ 0 & \\text{otherwise} \\end{cases}' },
+  { why: t(`<b>ทางแก้ที่ 2: จำกัดรัศมี</b> คูณ 1/H ด้วย Butterworth lowpass อันดับ 10 รัศมี D₀ (แบบตัวอย่าง inverse filtering ของ Gonzalez ที่ใช้ภาพเบลอจากความปั่นป่วนของอากาศ ซึ่ง |H| ลดลงตามระยะ D) σ = 1 กับ D₀ = ${E.D0}: PSNR ${n2(NUM.D01)} dB แทบไม่ดีขึ้น เพราะจุดที่ |H| เล็กของการเบลอจากการเคลื่อนที่อยู่บนเส้นตั้งที่พาดทั้ง spectrum (กราฟล่าง) ไม่ได้อยู่ไกลจากจุดศูนย์กลาง วิธีนี้จึงเหมาะกับการเบลอที่ |H| ลดลงตาม D ส่วนการเบลอจากการเคลื่อนที่ ข้อ 2 มีวิธีที่ดีกว่า`, `<b>Cure 2: limit the radius</b>: multiply 1/H by a Butterworth lowpass of order 10 and radius D₀ (as in Gonzalez's inverse-filtering example, a blur by atmospheric turbulence, whose |H| falls with the distance D). σ = 1 with D₀ = ${E.D0}: PSNR ${n2(NUM.D01)} dB, hardly better, because a motion blur's small values of |H| lie on vertical lines across the whole spectrum (the plot), not far from the centre. This cure suits blurs whose |H| falls with D; for motion blur problem 2 has a better one`) }],
+  answer: t('ที่ |H| = 0.01 noise ถูกขยาย <b>100 เท่า</b> · ที่ |H| เล็กสุด 0.0017 ขยาย <b>≈ 588 เท่า</b>', 'Where |H| = 0.01 the noise is amplified <b>100 times</b> · where |H| is smallest, 0.0017, about <b>588 times</b>') });
+
+/* ================= 2: the Wiener filter ================= */
+const S2 = { lk: -3, sig: 1, step: 0 }; let V2 = {}; const SCAN2 = {};
+const scan2 = s => SCAN2[s] || (SCAN2[s] = (() => { const D = W9.degrade(BD, E.L, E.th, s), sc = W9.scan(FB, D.G, W9.H(E.L, E.th), 'wiener', -5, 0, 51), b = W9.best(sc); sc.u8 = W9.psnr(BD, W9.restore(D, 'wiener', b.x)); return sc; })());
+const calc2 = () => { const D = W9.degrade(BD, E.L, E.th, S2.sig), K = Math.pow(10, S2.lk), f = W9.restore(D, 'wiener', K), sc = scan2(S2.sig), b = W9.best(sc);
+  V2 = { D, K, f, view: IP.roundU8(f), pg: W9.psnr(BD, D.g), pf: W9.psnr(BD, f), sc, b, rule: W9.rule(S2.sig) }; w2.redraw(); p2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V2.view ? { a: V2.D.view, b: V2.view, la: 'g', lb: `Wiener, K = ${kfmt(V2.K)}` } : null });
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.42 : 1.05, maxH: 420, minH: 200, draw: (c, Wc, Hc) => { if (!V2.sc) return; const CC = C(), side = Wc >= 520;
+  const B1 = side ? { x0: 40, y0: 22, x1: Wc / 2 - 10, y1: Hc - 20 } : { x0: 40, y0: 22, x1: Wc - 8, y1: Hc / 2 - 22 }, B2 = side ? { x0: Wc / 2 + 34, y0: 22, x1: Wc - 8, y1: Hc - 20 } : { x0: 40, y0: Hc / 2 + 22, x1: Wc - 8, y1: Hc - 20 };
+  /* PSNR against log10 K */
+  box(c, B1); const ps = V2.sc.map(r => r.p), lo = Math.floor(Math.min(V2.pg, ...ps) / 2) * 2 - 1, hi = Math.ceil(Math.max(V2.pg, ...ps)) + 3, A = axes(B1, -5, 0, lo, hi);
+  for (let y = Math.ceil(lo / 5) * 5; y <= hi; y += 5) ytick(c, B1, A.Y(y), String(y)); [-5, -4, -3, -2, -1, 0].forEach(e => xtick(c, B1, A.X(e), e === 0 ? '1' : `1e${e}`.replace('-', '−')));
+  hline(c, B1, A.Y(V2.pg), CC.muted); label(c, B1.x0 + 6, A.Y(V2.pg) + 3, `g ${n2(V2.pg)} dB`, CC.muted, 'left', 'top', 11);
+  poly(c, V2.sc.map(r => [A.X(r.e), A.Y(r.p)]), CC.accent, 2.4); vline(c, B1, A.X(S2.lk), CC.accent2); dot(c, A.X(S2.lk), A.Y(V2.sc.reduce((a, r) => Math.abs(r.e - S2.lk) < Math.abs(a.e - S2.lk) ? r : a).p), CC.accent2, 3.5);
+  dot(c, A.X(V2.b.e), A.Y(V2.b.p), CC.good, 4.5); label(c, A.X(V2.b.e) + (V2.b.e > -2.5 ? -6 : 6), A.Y(V2.b.p) - 7, t(`ดีสุด K ${kfmt(V2.b.x)}`, `best K ${kfmt(V2.b.x)}`), CC.good, V2.b.e > -2.5 ? 'right' : 'left', 'bottom', 11);
+  label(c, B1.x1 - 6, B1.y1 - 4, 'K', CC.muted, 'right', 'bottom', 11); label(c, B1.x0, B1.y0 - 16, t('PSNR ของภาพที่คืน (dB)', 'PSNR of the restored picture (dB)'), CC.ink, 'left', 'top', 11);
+  /* gain against |H| */
+  box(c, B2); const G = axes(B2, -3, 0, -2, 3); [-1, 0, 1, 2, 3].forEach(e => ytick(c, B2, G.Y(e), L10[e + 3])); [-3, -2, -1, 0].forEach(e => xtick(c, B2, G.X(e), L10[e + 3]));
+  const xs = Array.from({ length: 121 }, (_, i) => -3 + 3 * i / 120);
+  poly(c, xs.map(e => [G.X(e), G.Y(-e)]), CC.bad, 1.8, [6, 4], 0.85);
+  poly(c, xs.map(e => { const a = Math.pow(10, e); return [G.X(e), G.Y(Math.log10(Math.max(1e-2, W9.gain.wiener(a, V2.K))))]; }), CC.accent, 2.6);
+  const pk = W9.peak(V2.K); if (pk.at >= 1e-3 && pk.at <= 1) { const px = G.X(Math.log10(pk.at)), py = G.Y(Math.log10(pk.g)); dot(c, px, py, CC.accent); label(c, Math.max(B2.x0 + 24, Math.min(B2.x1 - 24, px)), py + 9, `× ${pk.g < 10 ? n2(pk.g) : LS.u(pk.g, 1)}`, CC.accent, 'center', 'top'); }
+  label(c, B2.x1 - 6, B2.y1 - 4, '|H|', CC.muted, 'right', 'bottom', 11); label(c, B2.x0, B2.y0 - 16, t('อัตราขยาย |W| เทียบกับ |H|', 'gain |W| against |H|'), CC.ink, 'left', 'top', 11);
+  label(c, B2.x1, B2.y0 - 16, t('ประ: 1/|H|', 'dashed: 1/|H|'), CC.bad, 'right', 'top', 11); } });
+const read2 = () => { if (!V2.D) return; el('ro2').innerHTML = `σ = ${S2.sig} · K = <b>${kfmt(V2.K)}</b> · PSNR g ${n2(V2.pg)} dB → Wiener <b>${n2(V2.pf)} dB</b> · ${t('K ที่ดีที่สุดจากกราฟ', 'best K on the curve')} ${kfmt(V2.b.x)} (${n2(V2.sc.u8)} dB) · ${t('ค่าประมาณ', 'rule of thumb')} σ²/var(f) = ${kfmt(V2.rule)}`; };
+const code2 = IPW.code(el('code2'), () => [`K = ⟦${kfmt(V2.K || 0.001)}⟧`, 'W = np.conj(H) / (np.abs(H)**2 + K)       # Wiener filter', 'f_w = np.real(np.fft.ifft2(W * G))', `print(cv.PSNR(img, np.uint8(np.clip(np.round(f_w), 0, 255))))   # ${V2.pf ? n2(V2.pf) : ''}`,
+  `print(${S2.sig}**2 / img.var())                   # ${t('ค่าประมาณของ K', 'a first guess for K')}: ${V2.rule ? kfmt(V2.rule) : ''}`]);
+const ctl2 = el('ctl2');
+const sk2 = ui.slider(ctl2, { id: 's2k', label: 'K', min: -5, max: 0, step: 0.1, value: S2.lk, fmt: v => kfmt(Math.pow(10, v)), oninput: v => { S2.lk = v; later('c2', calc2); } });
+const rs2 = ui.radio(ctl2, [1, 2, 5].map(s => ({ id: 'p2-s' + s, label: `noise σ = ${s}`, on: s === S2.sig })), id => { S2.sig = +id.slice(4); calc2(); });
+wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: '|H| = 0.01:', ok: x => Math.abs(x - 0.99) < 0.006, w: 3.8 }, { label: '|H| = 0.1:', ok: x => Math.abs(x - 5) < 0.02, w: 3.8 }, { label: '|H| = 1:', ok: x => Math.abs(x - 0.99) < 0.006, w: 3.8 }],
+  check: v => Math.abs(v[0] - 100) < 1 && Math.abs(v[1] - 10) < 0.2 ? t('100, 10, 1 คือ 1/|H| ของ inverse filter: Wiener มี K อยู่ในตัวหาร', '100, 10, 1 are the inverse filter\'s 1/|H|: Wiener has K in the denominator') : Math.abs(v[1] - 10) < 0.2 ? t('ที่ |H| = 0.1: ตัวหารคือ 0.01 + 0.01 = 0.02', 'At |H| = 0.1 the denominator is 0.01 + 0.01 = 0.02') : null });
+const put2 = k => { const st = [[-2, 1], [-2, 1], [-2, 1], [Math.log10(NUM.bK1), 1], [Math.log10(NUM.bK5), 5]][k - 1]; S2.lk = Math.round(st[0] * 10) / 10; sk2.set(S2.lk); S2.sig = st[1]; rs2.set('p2-s' + S2.sig); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.lk = -3; sk2.set(-3); S2.sig = 1; rs2.set('p2-s1'); calc2(); } }, steps: [
+  { why: t('<b>Wiener filter</b> (Gonzalez หัวข้อ 5.8) หาตัวกรองที่ทำให้ความผิดพลาดกำลังสองเฉลี่ยระหว่าง f กับภาพที่คืนน้อยที่สุด เมื่อไม่รู้สเปกตรัมกำลังของ noise และของภาพ ใช้ค่าคงที่ K แทนอัตราส่วนของทั้งสอง ขนาดของ W คืออัตราขยาย และ K = 0 ได้ inverse filter กลับมา', '<b>The Wiener filter</b> (Gonzalez section 5.8) is the filter that makes the mean square error between f and the restored picture smallest. When the power spectra of the noise and of the picture are not known, a constant K stands for their ratio. The size of W is the gain, and K = 0 gives the inverse filter back'), tex: 'W = \\frac{H^*}{|H|^2 + K}, \\qquad |W| = \\frac{|H|}{|H|^2 + K}' },
+  { why: t('<b>แทนค่า K = 0.01</b> ที่ |H| = 1 (ความถี่ต่ำที่การเบลอไม่แตะ) Wiener แทบเท่า inverse ที่ |H| = 0.1 ขยาย 5 เท่าแทน 10 และที่ |H| = 0.01 ซึ่ง inverse ขยาย 100 เท่า Wiener ให้แค่ 0.99', '<b>With K = 0.01</b>: where |H| = 1 (low frequencies the blur leaves alone) Wiener is almost the inverse; where |H| = 0.1 it gains 5 instead of 10; and where |H| = 0.01, where the inverse gains 100, Wiener gives only 0.99'), tex: '\\begin{aligned} |H| = 0.01 &: \\frac{0.01}{0.0001 + 0.01} = 0.99 \\quad (1/|H| = 100) \\\\ |H| = 0.1 &: \\frac{0.1}{0.01 + 0.01} = 5 \\quad (10) \\\\ |H| = 1 &: \\frac{1}{1 + 0.01} = 0.99 \\quad (1) \\end{aligned}' },
+  { why: t('<b>ขยายได้มากสุดเท่าไร</b>: อนุพันธ์ของ a/(a² + K) เป็นศูนย์ที่ a = √K อัตราขยายสูงสุดจึงเป็น 1/(2√K) = 5 ที่ |H| = 0.1 ต่ำกว่า √K Wiener "ยอมแพ้" (อัตราขยาย ≈ |H|/K → 0) แทนที่จะขยาย noise K จึงเป็นเส้นแบ่งว่าความถี่ใดยังมีภาพมากกว่า noise (กราฟขวา)', '<b>The largest gain</b>: the derivative of a/(a² + K) is zero at a = √K, so the gain peaks at 1/(2√K) = 5 where |H| = 0.1. Below √K Wiener "gives up" (gain ≈ |H|/K → 0) instead of amplifying the noise: K marks which frequencies still hold more picture than noise (right plot)'), tex: '\\max_{a} \\frac{a}{a^2 + K} = \\frac{1}{2\\sqrt K} = \\frac{1}{2 \\times 0.1} = 5 \\quad \\text{at } a = \\sqrt K = 0.1' },
+  { why: t(`<b>K ที่ดีที่สุดของภาพนี้</b> (L = 9, σ = 1): ลองทุก K แล้ววัด PSNR (กราฟซ้าย) ได้ K = ${kfmt(NUM.bK1)} พอดีกับตัวอย่าง PSNR <b>${n2(NUM.w1)} dB</b> เทียบกับภาพเบลอ ${n2(NUM.deg1)} dB และ inverse ${n2(NUM.inv1)} dB ตัวหนังสือบนแผงวงจรกลับมาอ่านได้`, `<b>The best K for this picture</b> (L = 9, σ = 1): try every K and measure the PSNR (left plot): K = ${kfmt(NUM.bK1)}, the very value of the example, PSNR <b>${n2(NUM.w1)} dB</b> against ${n2(NUM.deg1)} dB for the blurred picture and ${n2(NUM.inv1)} dB for the inverse. The letters on the board can be read again`) },
+  { why: t(`<b>เลือก K เมื่อไม่มีภาพต้นฉบับ</b>: K ≈ σ²/var(f) คือกำลังของ noise หารด้วยกำลังของภาพไม่นับค่าเฉลี่ย (σ หาจากพื้นเรียบของภาพ หน้า 9.1 และ var(f) ≈ var(g)) σ = 1: 1/${LS.u(NUM.var, 0)} = ${kfmt(NUM.rule1)} ได้ ${n2(NUM.wRule1)} dB เป็นจุดเริ่มที่ดีแล้วค่อยปรับด้วยตา σ = 2: K ดีสุด ${kfmt(NUM.bK2)} (สูตร ${kfmt(NUM.rule2)}) ${n2(NUM.deg2)} → ${n2(NUM.w2)} dB และ σ = 5: K ดีสุด ${kfmt(NUM.bK5)} ใกล้สูตร ${kfmt(NUM.rule5)} แต่ได้ ${n2(NUM.w5)} dB <b>ไม่ดีกว่าภาพเบลอ</b> (${n2(NUM.deg5)} dB): เมื่อ noise แรง รายละเอียดที่การเบลอกดลงไปจมอยู่ใต้ noise แล้ว ไม่มีตัวกรองเชิงเส้นใดดึงกลับมาได้`, `<b>Choosing K without the original</b>: K ≈ σ²/var(f), the noise power over the picture's power without its mean (σ from a flat patch of the picture, page 9.1, and var(f) ≈ var(g)). σ = 1: 1/${LS.u(NUM.var, 0)} = ${kfmt(NUM.rule1)} gives ${n2(NUM.wRule1)} dB, a good start to refine by eye. σ = 2: best K ${kfmt(NUM.bK2)} (rule ${kfmt(NUM.rule2)}), ${n2(NUM.deg2)} → ${n2(NUM.w2)} dB. σ = 5: best K ${kfmt(NUM.bK5)}, close to the rule's ${kfmt(NUM.rule5)}, but only ${n2(NUM.w5)} dB, <b>no better than the blurred picture</b> (${n2(NUM.deg5)} dB): with strong noise the detail the blur pressed down is already under the noise, and no linear filter can pull it back`), tex: 'K \\approx \\frac{\\sigma_\\eta^2}{\\mathrm{var}(f)}' }],
+  answer: t('|H| = 0.01: <b>0.99</b> (inverse 100) · |H| = 0.1: <b>5</b> (inverse 10) · |H| = 1: <b>0.99</b> (inverse 1)', '|H| = 0.01: <b>0.99</b> (inverse 100) · |H| = 0.1: <b>5</b> (inverse 10) · |H| = 1: <b>0.99</b> (inverse 1)') });
+
+/* ================= 3: constrained least squares, and the borders ================= */
+const MTH = { inv: ['inverse (ε)', 'inverse (ε)'], wie: ['Wiener (K)', 'Wiener (K)'], cls: ['CLS (γ)', 'CLS (γ)'] }, KIND = { inv: 'eps', wie: 'wiener', cls: 'cls' }, SYM = { inv: 'ε', wie: 'K', cls: 'γ' };
+const BRD = { circ: ['แบบจำลองวนรอบ (หน้านี้)', 'circular model (this page)'], real: ['กล้องจริง (ขอบ reflect101)', 'real camera (reflect101 border)'], mir: ['กล้องจริง + ต่อแบบสะท้อน', 'real camera + mirrored padding'] };
+const S3 = { m: 'cls', lx: -4.5, brd: 'circ', step: 0 }; let V3 = {}; const SCAN3 = {};
+const scans3 = b => SCAN3[b] || (SCAN3[b] = (() => { const D = W9.degrade(BD, E.L, E.th, E.sigma, b === 'circ' ? 'circ' : 'real'), H = W9.H(E.L, E.th);
+  const o = { inv: W9.scan(FB, D.G, H, 'eps', -3, 0, 31), wie: W9.scan(FB, D.G, H, 'wiener', -6, 0, 61), cls: W9.scan(FB, D.G, H, 'cls', -6, 0, 61), pg: W9.psnr(BD, D.g) };
+  o.u8 = Object.fromEntries(['inv', 'wie', 'cls'].map(m => [m, W9.psnr(BD, W9.restore(D, KIND[m], W9.best(o[m]).x))])); return o; })());
+const xOf = () => Math.pow(10, S3.m === 'inv' ? Math.max(-3, S3.lx) : S3.lx);
+const calc3 = () => { const D = W9.degrade(BD, E.L, E.th, E.sigma, S3.brd === 'circ' ? 'circ' : 'real'), x = xOf(), f = S3.brd === 'mir' ? W9.mirror(D, KIND[S3.m], x) : W9.restore(D, KIND[S3.m], x), sc = scans3(S3.brd === 'circ' ? 'circ' : 'real');
+  V3 = { D, x, f, view: IP.roundU8(f), pg: sc.pg, pf: W9.psnr(BD, f), fr: W9.frame(BD, f), sc, best: { inv: W9.best(sc.inv), wie: W9.best(sc.wie), cls: W9.best(sc.cls) } }; w3.redraw(); p3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V3.view ? { a: V3.D.view, b: V3.view, la: 'g', lb: `${t(MTH[S3.m][0], MTH[S3.m][1])}, ${SYM[S3.m]} = ${kfmt(V3.x)}` } : null,
+  overlay: (c, B) => { c.strokeStyle = '#f5b700'; c.lineWidth = 1.5; c.setLineDash([5, 4]); c.strokeRect(B.x + 10 * B.k, B.y + 10 * B.k, (BD.w - 20) * B.k, (BD.h - 20) * B.k); c.setLineDash([]); } });
+const p3 = IPW.stage(el('cv3p'), { aspect: w => w >= 520 ? 0.38 : 0.66, maxH: 260, minH: 180, draw: (c, Wc, Hc) => { if (!V3.sc) return; const CC = C(), B = { x0: 40, y0: 6, x1: Wc - 8, y1: Hc - 20 }, sc = V3.sc;
+  box(c, B); const all = [...sc.inv, ...sc.wie, ...sc.cls].map(r => r.p), lo = Math.max(10, Math.floor(Math.min(sc.pg, ...all) / 2) * 2 - 1), hi = Math.ceil(Math.max(sc.pg, ...all, V3.pf)) + 4, A = axes(B, -6, 0, lo, hi);
+  for (let y = Math.ceil(lo / 5) * 5; y <= hi; y += 5) ytick(c, B, A.Y(y), String(y)); [-6, -5, -4, -3, -2, -1, 0].forEach(e => xtick(c, B, A.X(e), e === 0 ? '1' : `1e${e}`.replace('-', '−')));
+  hline(c, B, A.Y(sc.pg), CC.muted); label(c, B.x0 + 6, A.Y(sc.pg) + 3, `g ${n2(sc.pg)} dB`, CC.muted, 'left', 'top', 11);
+  const col = { inv: CC.bad, wie: CC.accent, cls: CC.purple };
+  ['inv', 'wie', 'cls'].forEach(m => { poly(c, sc[m].map(r => [A.X(r.e), A.Y(r.p)]), col[m], m === S3.m ? 3 : 1.4, [], m === S3.m ? 1 : 0.55); const b = V3.best[m]; dot(c, A.X(b.e), A.Y(b.p), col[m], m === S3.m ? 4.5 : 3); });
+  vline(c, B, A.X(Math.log10(V3.x)), CC.accent2); if (S3.brd === 'mir') { dot(c, A.X(Math.log10(V3.x)), A.Y(V3.pf), CC.good, 5); label(c, A.X(Math.log10(V3.x)) - 8, A.Y(V3.pf) - 4, t('ต่อแบบสะท้อน', 'mirrored'), CC.good, 'right', 'bottom', 11); }
+  let x = B.x1 - 6; c.font = IPW.font(11, 700); ['cls', 'wie', 'inv'].forEach(m => { label(c, x, B.y0 + 4, t(MTH[m][0], MTH[m][1]), col[m], 'right', 'top', 11); x -= c.measureText(t(MTH[m][0], MTH[m][1])).width + 12; });
+  label(c, B.x1 - 6, B.y1 - 4, 'ε, K, γ', CC.muted, 'right', 'bottom', 11); } });
+const read3 = () => { if (!V3.D) return; const b = V3.best; el('ro3').innerHTML = `${t(BRD[S3.brd][0], BRD[S3.brd][1])} · ${t(MTH[S3.m][0], MTH[S3.m][1])} ${SYM[S3.m]} = <b>${kfmt(V3.x)}</b> → <b>${n2(V3.pf)} dB</b> · ${t('ดีสุดของแต่ละวิธี', 'best of each')}: g ${n2(V3.pg)}, inverse ${n2(V3.sc.u8.inv)}, Wiener ${n2(V3.sc.u8.wie)}, CLS ${n2(V3.sc.u8.cls)} dB · ${t('ความผิดพลาดเฉลี่ยที่ขอบ 10 พิกเซล', 'mean error in the 10-pixel border')} <b>${n2(V3.fr.frame)}</b> ${t('กลางภาพ', 'inside')} ${n2(V3.fr.inside)}`; };
+const code3 = IPW.code(el('code3'), () => [...(S3.brd === 'circ' ? ['g = np.real(np.fft.ifft2(H * np.fft.fft2(img)))       # ' + t('เบลอแบบวนรอบ', 'circular blur')] : ['g = cv.filter2D(img.astype(np.float64), -1, h)        # ' + t('กล้องจริง: ขอบ reflect101', 'real camera: reflect101 border')]),
+  ...(S3.m === 'inv' ? [`W = np.where(np.abs(H) > ⟦${kfmt(V3.x || 0.1)}⟧, 1 / H, 0)`] : S3.m === 'wie' ? [`W = np.conj(H) / (np.abs(H)**2 + ⟦${kfmt(V3.x || 0.01)}⟧)`] : ['lap = np.array([[0, -1, 0], [-1, 4, -1], [0, -1, 0]], float)', 'P = psf2otf(lap, img.shape)', `W = np.conj(H) / (np.abs(H)**2 + ⟦${kfmt(V3.x || 0.001)}⟧ * np.abs(P)**2)   # CLS`]),
+  ...(S3.brd === 'mir' ? ["gp = np.pad(g8, ((0, M), (0, N)), mode='symmetric')   # 2M × 2N", t('# H และ W สร้างใหม่บนขนาด 2M × 2N: psf2otf(h, gp.shape)', '# H and W built again on 2M × 2N: psf2otf(h, gp.shape)'), 'f_hat = np.real(np.fft.ifft2(W * np.fft.fft2(gp)))[:M, :N]'] : ['f_hat = np.real(np.fft.ifft2(W * np.fft.fft2(g8)))']),
+  `print(cv.PSNR(img, np.uint8(np.clip(np.round(f_hat), 0, 255))))   # ${V3.pf ? n2(V3.pf) : ''}`]);
+const ctl3 = el('ctl3');
+const sx3 = ui.slider(ctl3, { id: 's3x', label: t('ค่า ε, K หรือ γ', 'ε, K or γ'), min: -6, max: 0, step: 0.1, value: S3.lx, fmt: v => `${SYM[S3.m]} = ${kfmt(Math.pow(10, S3.m === 'inv' ? Math.max(-3, v) : v))}`, oninput: v => { S3.lx = v; later('c3', calc3); } });
+const rm3 = ui.radio(ctl3, ['inv', 'wie', 'cls'].map(m => ({ id: 'p3-' + m, label: t(MTH[m][0], MTH[m][1]), on: m === S3.m })), id => { S3.m = id.slice(3); sx3.set(S3.lx); calc3(); });
+const rb3 = ui.radio(ctl3, Object.keys(BRD).map(b => ({ id: 'p3-' + b, label: t(BRD[b][0], BRD[b][1]), on: b === S3.brd })), id => { S3.brd = id.slice(3); calc3(); });
+wrapCols(ctl3); calc3();
+const EX3 = [t('ถูกต้อง: DFT ถือว่าภาพวนซ้ำ ขอบซ้ายจึงควรเบลอเข้ากับขอบขวา แต่กล้องจริงเห็นพิกเซลนอกกรอบ แบบจำลองผิดเฉพาะแถบที่ห่างขอบไม่เกินขนาดของ PSF', 'Right: the DFT treats the picture as repeating, so its left edge should be blurred with its right edge; a real camera saw pixels outside the frame. The model is wrong only within about a PSF\'s width of the border'),
+  t('noise กระจายเท่ากันทั้งภาพ (σ เท่ากันทุกพิกเซล) ระลอกเกิดเฉพาะที่ขอบเพราะเหตุอื่น', 'The noise is the same everywhere (the same σ at every pixel); the ripples at the border have another cause'),
+  t('|P|² คำนวณจาก psf2otf ของ Laplacian บนทั้งภาพ ไม่มีปัญหาที่ขอบ และ Wiener ก็มีระลอกที่ขอบเช่นกัน', '|P|² comes from psf2otf of the Laplacian over the whole picture, with no trouble at the border; and Wiener ripples at the border too')];
+LS.choose(el('ask3'), { options: [t('แบบจำลองผิดที่ขอบ: DFT ถือว่าภาพวนซ้ำ แต่กล้องจริงเบลอด้วยพิกเซลนอกกรอบ', 'The model is wrong at the border: the DFT treats the picture as repeating, but a real camera blurred in pixels from outside the frame'), t('noise ที่ขอบภาพแรงกว่ากลางภาพ', 'The noise is stronger near the border'), t('Laplacian ของ CLS คำนวณที่ขอบไม่ได้', 'The Laplacian of CLS cannot be computed at the border')], answer: 0,
+  onPick: i => { el('ask3').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX3[i]); } });
+const put3 = k => { const st = [['cls', Math.log10(NUM.bG1), 'circ'], ['cls', Math.log10(NUM.bG1), 'circ'], ['wie', Math.log10(NUM.bK1), 'circ'], ['wie', -2, 'real'], ['wie', -2, 'mir']][k - 1];
+  S3.m = st[0]; rm3.set('p3-' + S3.m); S3.lx = Math.round(st[1] * 10) / 10; sx3.set(S3.lx); S3.brd = st[2]; rb3.set('p3-' + S3.brd); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.m = 'cls'; rm3.set('p3-cls'); S3.lx = -4.5; sx3.set(-4.5); S3.brd = 'circ'; rb3.set('p3-circ'); calc3(); } }, steps: [
+  { why: t('<b>constrained least squares</b> (Gonzalez หัวข้อ 5.9) หาภาพที่<b>เรียบที่สุด</b> (Laplacian ของภาพเล็กที่สุด) ในบรรดาภาพที่อธิบาย g ได้ภายในระดับ noise ผลคือตัวกรองแบบ Wiener ที่ K ถูกแทนด้วย γ|P|² โดย P คือ DFT ของ Laplacian ซึ่ง |P|² เป็น 0 ที่จุดศูนย์กลางและโตถึง 64 ที่ความถี่สูงสุด ต้องการแค่ γ ค่าเดียว ไม่ต้องรู้สเปกตรัมกำลังของภาพ', '<b>Constrained least squares</b> (Gonzalez section 5.9) looks for the <b>smoothest</b> picture (smallest Laplacian) among those that explain g to within the noise. The result is a Wiener-like filter in which K is replaced by γ|P|², P the DFT of the Laplacian: |P|² is 0 at the centre and grows to 64 at the highest frequency. It needs only γ, not the picture\'s power spectrum'), tex: '\\begin{aligned} W &= \\frac{H^*}{|H|^2 + \\gamma |P|^2}, \\quad p = \\begin{bmatrix} 0 & -1 & 0 \\\\ -1 & 4 & -1 \\\\ 0 & -1 & 0 \\end{bmatrix} \\\\ |P|^2 &= \\left(4 - 2\\cos\\tfrac{2\\pi u}{M} - 2\\cos\\tfrac{2\\pi v}{N}\\right)^2 \\in [0, 64] \\end{aligned}' },
+  { why: t(`<b>เทียบสามวิธีที่ค่าดีที่สุดของแต่ละวิธี</b> (L = 9, σ = 1; กราฟล่าง): ภาพเบลอ ${n2(NUM.deg1)} dB · inverse ตรง ๆ ${n2(NUM.inv1)} · inverse ตัดที่ ε = ${kfmt(NUM.bE1)}: ${n2(NUM.e1)} · Wiener K = ${kfmt(NUM.bK1)}: ${n2(NUM.w1)} · CLS γ = ${kfmt(NUM.bG1)}: <b>${n2(NUM.c1)} dB</b> CLS ชนะ`, `<b>The three methods, each at its best value</b> (L = 9, σ = 1; the plot): blurred ${n2(NUM.deg1)} dB · plain inverse ${n2(NUM.inv1)} · inverse cut at ε = ${kfmt(NUM.bE1)}: ${n2(NUM.e1)} · Wiener K = ${kfmt(NUM.bK1)}: ${n2(NUM.w1)} · CLS γ = ${kfmt(NUM.bG1)}: <b>${n2(NUM.c1)} dB</b>. CLS wins`) },
+  { why: t('<b>เหตุที่ CLS ชนะ</b>: K ของ Wiener เท่ากันทุกความถี่ ส่วน γ|P|² ของ CLS เล็กที่ความถี่ต่ำ (คืนโครงสร้างใหญ่เกือบเท่า inverse) และโตที่ความถี่สูง (ซึ่ง noise มากกว่าภาพ) จึงกดตรงที่ควรกด ทั้งสองวิธีต้องเลือกค่าหนึ่งค่า Gonzalez ยังให้วิธีปรับ γ ซ้ำ ๆ จนผลต่าง ‖g − h ⋆ f̂‖² เท่ากับพลังงานของ noise MNσ² ซึ่งใช้ได้เมื่อรู้ σ', '<b>Why CLS wins</b>: Wiener\'s K is the same at every frequency, while CLS\'s γ|P|² is small at low frequencies (the large structure comes back almost as with the inverse) and large at high ones (where the noise outweighs the picture), so it damps where it should. Both need one value chosen; Gonzalez also gives a way to adjust γ step by step until the residual ‖g − h ⋆ f̂‖² equals the noise energy MNσ², which works when σ is known'), tex: '\\|g - h \\star \\hat f\\|^2 = \\|\\eta\\|^2 \\approx MN\\sigma_\\eta^2' },
+  { why: t(`<b>ภาพจากกล้องจริง</b>: เบลอด้วย <code>cv.filter2D</code> (ขอบ reflect101 ไม่ใช่วนรอบ) แล้วคืนด้วย Wiener K = 0.01 ตัวเดิม PSNR ตกจาก ${n2(NUM.circW)} เหลือ ${n2(NUM.realW)} dB ความผิดพลาดเฉลี่ยในแถบ 10 พิกเซลรอบขอบเป็น <b>${n2(NUM.realF.frame)}</b> เทียบกับกลางภาพ ${n2(NUM.realF.inside)} (แบบจำลองวนรอบ: ${n2(NUM.circF.frame)} กับ ${n2(NUM.circF.inside)}) DFT ถือว่าภาพวนซ้ำ ขอบซ้ายจึง "ควร" เบลอเข้ากับขอบขวา แต่กล้องเห็นพิกเซลนอกกรอบ ตัวกรองจึงแก้ผิดและเกิดระลอกที่ขอบ`, `<b>A real camera's picture</b>: blurred with <code>cv.filter2D</code> (a reflect101 border, not circular), then restored with the same Wiener K = 0.01, the PSNR falls from ${n2(NUM.circW)} to ${n2(NUM.realW)} dB. The mean error in the 10-pixel band round the border is <b>${n2(NUM.realF.frame)}</b> against ${n2(NUM.realF.inside)} inside (circular model: ${n2(NUM.circF.frame)} and ${n2(NUM.circF.inside)}). The DFT treats the picture as repeating, so the left edge "should" have been blurred with the right edge; the camera saw pixels outside the frame instead, the filter corrects the wrong thing and the border ripples`) },
+  { why: t(`<b>ทางแก้</b>: ต่อภาพแบบสะท้อนเป็น 2M × 2N (<code>np.pad(g8, ((0, M), (0, N)), mode='symmetric')</code>) สร้าง H บนขนาดเดียวกัน กรอง แล้วตัดมุมซ้ายบน M × N ขอบที่ต่อกันจึงไม่มีรอยกระโดด PSNR กลับเป็น <b>${n2(NUM.mirW)} dB</b> ความผิดพลาดที่ขอบเหลือ ${n2(NUM.mirF.frame)} อีกวิธีคือค่อย ๆ ลดความต่างที่ขอบให้เรียบก่อน (เช่น edgetaper ของ MATLAB)`, `<b>The cure</b>: mirror the picture to 2M × 2N (<code>np.pad(g8, ((0, M), (0, N)), mode='symmetric')</code>), build H on the same size, filter, and crop the top-left M × N. The borders then join without a jump: the PSNR is back to <b>${n2(NUM.mirW)} dB</b> and the border error down to ${n2(NUM.mirF.frame)}. Another way is to smooth the borders first (MATLAB's edgetaper, for example)`) }],
+  answer: t('<b>(a)</b> แบบจำลองผิดที่ขอบ: DFT ถือว่าภาพวนซ้ำ แต่ภาพจริงเบลอด้วยพิกเซลนอกกรอบ แก้ด้วยการต่อภาพแบบสะท้อนก่อนกรอง', '<b>(a)</b> The model is wrong at the border: the DFT treats the picture as repeating, but a real picture was blurred with pixels from outside the frame. Mirror the picture before filtering') });
+
+/* ================= the program, block by block ================= */
+const py = v => String(Math.round(v * 100) / 100);
+const grid = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * w + x]; }); return o; };
+const isB = im => im === BD;
+IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 4, blocks: [
+  { t: ['อ่านภาพและสร้าง PSF ของการเบลอ', 'Read the picture and build the blur\'s PSF'], params: [{ k: 'L', label: ['ความยาว L (พิกเซล, คี่)', 'length L (pixels, odd)'], min: 3, max: 21, step: 2, v: E.L }, { k: 'th', label: ['มุม θ (องศา)', 'angle θ (degrees)'], min: 0, max: 180, step: 15, v: 0 }],
+    code: P => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'M, N = img.shape', 'def motion_psf(L, theta):            # L odd, theta in degrees', '    c = L // 2; h = np.zeros((L, L)); t = np.deg2rad(theta)', '    for k in range(-c, c + 1):',
+      '        h[c - int(np.round(k * np.sin(t))), c + int(np.round(k * np.cos(t)))] += 1', '    return h / h.sum()', `h = motion_psf(⟦${P.L}⟧, ⟦${P.th}⟧)`, 'print(M, N, h.shape)'],
+    run: (p, P) => ({ img: p.img, L: P.L, th: P.th, h: IP.psf.motion(P.L, P.th) }), plain: true, out: s => [`${s.img.h} ${s.img.w} (${s.h.length}, ${s.h.length})`],
+    does: ['อ่านภาพเป็นภาพเทา แล้วสร้าง PSF ของการเบลอจากการเคลื่อนที่: L ตัวอย่างบนเส้นตรงผ่านจุดกลางที่มุม θ ปัดไปพิกเซลที่ใกล้ที่สุด แต่ละตัวหนัก 1/L ผลรวมของ h เป็น 1 ความสว่างเฉลี่ยจึงไม่เปลี่ยน', 'Reads the picture in gray and builds the PSF of a motion blur: L samples on a straight line through the centre at the angle θ, each rounded to the nearest pixel and weighing 1/L. h sums to 1, so the mean brightness does not change'],
+    change: s => [`ภาพยังเหมือนเดิม บล็อกนี้แค่เตรียม h ขนาด ${s.L} × ${s.L} (เส้น ${s.L} พิกเซลที่มุม ${s.th}°)`, `The picture is unchanged; this block only prepares h, ${s.L} × ${s.L} (a line of ${s.L} pixels at ${s.th}°)`],
+    use: ['ความยาวและมุมของการเบลอหาได้จากภาพเอง: จุดสว่างเล็กในภาพหรือระยะห่างของเส้นมืดบน spectrum (หน้า 9.1) หรือคำนวณจากความเร็วสายพาน × เวลาเปิดชัตเตอร์ / ขนาดพิกเซล', 'The length and angle can be read from the picture (a small bright point, or the spacing of the dark lines on the spectrum, page 9.1) or worked out as belt speed × exposure time / pixel size'] },
+  { t: ['OTF และการเบลอแบบวนรอบ', 'The OTF and the circular blur'],
+    code: () => ['def psf2otf(h, shape):               # the PSF\'s centre moved to (0, 0)', '    H = np.zeros(shape); H[:h.shape[0], :h.shape[1]] = h', '    return np.fft.fft2(np.roll(H, (-(h.shape[0] // 2), -(h.shape[1] // 2)), axis=(0, 1)))', 'H = psf2otf(h, img.shape)', 'g = np.real(np.fft.ifft2(H * np.fft.fft2(img)))   # g = h ⋆ f', 'print(round(np.abs(H).min(), 4))'],
+    run: (p) => { const im = p.img, H = W9.H(p.L, p.th, im.h, im.w), g = IP.cfilter(W9.spec(im), H); return { ...p, H, hmin: W9.hmin(H), g, img: IP.roundU8(g) }; },
+    out: s => [String(Math.round(s.hmin * 1e4) / 1e4)], nums: s => [{ k: ['|H| เล็กสุด', 'smallest |H|'], a: null, b: s.hmin, f: 4 }],
+    does: ['<code>psf2otf</code> วาง h ลงในตารางขนาดเท่าภาพแล้วเลื่อนจุดกลางของ h ไปที่ (0, 0) ก่อนหา DFT ได้ H = OTF การคูณ H กับ DFT ของภาพแล้วย้อนกลับคือ convolution แบบวนรอบ (ทฤษฎี convolution หน้า 8.3)', '<code>psf2otf</code> puts h into a grid the size of the picture and moves its centre to (0, 0) before the DFT, giving H, the OTF. Multiplying H by the picture\'s DFT and transforming back is a circular convolution (the convolution theorem, page 8.3)'],
+    change: s => [`ภาพเบลอตามแนวการเคลื่อนที่ ขอบแนวตั้งกลายเป็นทางลาดกว้าง ${s.L} พิกเซล ตัวหนังสืออ่านยาก |H| เล็กสุด ${n4(s.hmin)}`, `The picture smears along the motion: vertical edges become ramps ${s.L} pixels wide and the letters are hard to read. The smallest |H| is ${n4(s.hmin)}`],
+    use: ['การเบลอแบบวนรอบคือแบบจำลองที่การคืนภาพของหน้านี้ใช้ ภาพจากกล้องจริงเบลอด้วยพิกเซลนอกกรอบ (ข้อ 3)', 'The circular blur is the model this page\'s restoration assumes; a real camera blurs with pixels outside the frame (problem 3)'] },
+  { t: ['เติม noise และบันทึกเป็น uint8', 'Add noise and save as uint8'], params: [{ k: 's', label: ['σ ของ noise', 'noise σ'], min: 0, max: 5, step: 0.5, v: E.sigma }],
+    code: P => ['rng = np.random.default_rng(0)', `g8 = np.uint8(np.clip(np.round(g + rng.normal(0, ⟦${P.s}⟧, g.shape)), 0, 255))`, 'print(round(cv.PSNR(img, g8), 2))'],
+    run: (p, P, S) => { const s = S[2], g8 = IP.roundU8(P.s ? IP.gaussF(s.g, P.s, E.seed) : s.g), G = IP.specC(IP.toF(g8));
+      return { ...s, sigma: P.s, img: g8, g8, G, pg: IP.psnr(S[0].img, g8) }; },
+    out: s => [py(s.pg)], nums: s => [{ k: ['PSNR เทียบภาพเดิม (dB)', 'PSNR against the original (dB)'], a: null, b: s.pg, f: 2 }],
+    does: ['เติม noise แบบ Gaussian σ ที่เลือก แล้วปัดและตัดเป็น uint8 เหมือนภาพที่กล้องบันทึก แม้ σ = 0 การปัดก็ยังเป็น noise เล็ก ๆ (σ ≈ 0.29)', 'Adds Gaussian noise of the chosen σ, then rounds and clips to uint8, as a camera saves a picture. Even with σ = 0 the rounding is a little noise (σ ≈ 0.29)'],
+    change: s => [`ภาพเบลอมีเม็ด noise เพิ่มขึ้นเล็กน้อย PSNR เทียบภาพเดิม ${n2(s.pg)} dB`, `The blurred picture gets a light grain of noise; PSNR against the original ${n2(s.pg)} dB`],
+    use: ['ประมาณ σ ของภาพจริงได้จากส่วนเบี่ยงเบนมาตรฐานของพื้นเรียบ (หน้า 9.1) ค่านี้ใช้เลือก K ของ Wiener', 'Estimate σ of a real picture from the standard deviation of a flat patch (page 9.1); it guides the Wiener K'] },
+  { t: ['inverse filter', 'The inverse filter'], params: [{ k: 'eps', label: ['ε (0 = หารทุกความถี่)', 'ε (0 = divide everywhere)'], min: 0, max: 0.3, step: 0.01, v: 0, fmt: v => n2(v) }],
+    code: P => ['G = np.fft.fft2(g8.astype(np.float64))', `W = np.where(np.abs(H) > ⟦${n2(P.eps)}⟧, 1 / H, 0)`, 'f_inv = np.real(np.fft.ifft2(W * G))', 'inv8 = np.uint8(np.clip(np.round(f_inv), 0, 255))', 'print(round(cv.PSNR(img, inv8), 2))'],
+    run: (p, P, S) => { const s = S[3], f = IP.cfilter(s.G, W9.Winv(s.H, P.eps)), inv8 = IP.roundU8(f); return { ...s, img: inv8, inv8, pi: IP.psnr(S[0].img, inv8) }; },
+    out: s => [py(s.pi)], nums: s => [{ k: ['PSNR (dB)', 'PSNR (dB)'], a: s.pg, b: s.pi, f: 2 }],
+    does: ['หาร spectrum ของภาพเสื่อมด้วย H เฉพาะที่ |H| > ε (ที่เหลือตั้งเป็น 0) แล้วย้อนกลับ <code>np.where</code> ยังคำนวณ 1/H ทุกที่ ถ้า H = 0 พอดี NumPy จะเตือน แต่ผลที่เลือกยังถูก', 'Divides the degraded spectrum by H only where |H| > ε (0 elsewhere) and transforms back. <code>np.where</code> still computes 1/H everywhere; where H is exactly 0 NumPy warns, but the chosen values are right'],
+    change: (s, p, P) => [P.eps ? `ตัดความถี่ที่ |H| < ${n2(P.eps)}: noise ไม่ระเบิด ภาพคมขึ้น PSNR ${n2(s.pg)} → ${n2(s.pi)} dB` : `หารทุกความถี่: noise ถูกขยายสูงสุด ${Math.round(1 / s.hmin)} เท่า ภาพจมใต้ลายของ noise PSNR ${n2(s.pg)} → ${n2(s.pi)} dB ลองเพิ่ม ε`, P.eps ? `Frequencies with |H| < ${n2(P.eps)} are cut: the noise no longer explodes and the picture sharpens, PSNR ${n2(s.pg)} → ${n2(s.pi)} dB` : `Dividing everywhere: the noise is amplified up to ${Math.round(1 / s.hmin)} times and the picture sinks under its pattern, PSNR ${n2(s.pg)} → ${n2(s.pi)} dB. Try raising ε`],
+    use: ['ใช้ได้จริงเฉพาะภาพที่ noise น้อยมาก หรือเมื่อตัดความถี่ที่ |H| เล็กทิ้ง ไม่ควรหารด้วย H ตรง ๆ กับภาพที่บันทึกเป็นไฟล์', 'Works only with very little noise, or with the small-|H| frequencies cut away; never divide a saved picture by H as it is'] },
+  { t: ['Wiener filter', 'The Wiener filter'], params: [{ k: 'lk', label: ['K', 'K'], min: -5, max: 0, step: 0.5, v: -2, fmt: v => kfmt(Math.pow(10, v)) }],
+    code: P => [`K = ⟦${kfmt(Math.pow(10, P.lk))}⟧`, 'W = np.conj(H) / (np.abs(H)**2 + K)', 'f_w = np.real(np.fft.ifft2(W * G))', 'w8 = np.uint8(np.clip(np.round(f_w), 0, 255))', 'print(round(cv.PSNR(img, w8), 2))'],
+    run: (p, P, S) => { const s = S[4], K = Math.pow(10, P.lk), w8 = IP.roundU8(IP.cfilter(s.G, W9.Wwiener(s.H, K))); return { ...s, img: w8, w8, K, pw: IP.psnr(S[0].img, w8) }; },
+    out: s => [py(s.pw)], nums: (s, p, P, S) => [{ k: ['PSNR (dB)', 'PSNR (dB)'], a: S[3].pg, b: s.pw, f: 2 }],
+    does: ['Wiener filter H*/(|H|² + K): <code>np.conj</code> คือ H* ตัวหารมี K กันไม่ให้ขยายเกิน 1/(2√K) เท่า', 'The Wiener filter H*/(|H|² + K): <code>np.conj</code> is H*; the K in the denominator keeps the gain below 1/(2√K)'],
+    change: (s, p, P, S) => [`เทียบกับภาพเสื่อม (เส้นแบ่ง): ขอบกลับมาคม ตัวหนังสืออ่านได้ มี noise เพิ่มเล็กน้อย PSNR ${n2(S[3].pg)} → ${n2(s.pw)} dB (K เล็กไป = noise มาก, K ใหญ่ไป = ยังเบลอ)`, `Against the degraded picture (the divider): edges are sharp again and the letters readable, with a little more noise; PSNR ${n2(S[3].pg)} → ${n2(s.pw)} dB (K too small = noisy, too large = still blurred)`],
+    use: ['ตัวกรองคืนภาพที่ใช้บ่อยที่สุด: เร็ว (FFT สองครั้ง) ต้องรู้ h และเลือก K ค่าเดียว (เริ่มจาก σ²/var(g))', 'The restoring filter used most: fast (two FFTs), it needs h and one value of K (start from σ²/var(g))'] },
+  { t: ['หา K ที่ดีที่สุดด้วย cv.PSNR', 'Find the best K with cv.PSNR'],
+    code: () => ['Ks = np.logspace(-5, 0, 51)                # 1e-5 … 1', 'ps = []', 'for Kt in Ks:                             # not K: K of block 5 is kept', '    fk = np.real(np.fft.ifft2(np.conj(H) / (np.abs(H)**2 + Kt) * G))', '    ps.append(cv.PSNR(img, np.uint8(np.clip(np.round(fk), 0, 255))))', 'Kb = Ks[int(np.argmax(ps))]', 'print(round(Kb, 5), round(max(ps), 2))'],
+    run: (p, P, S) => { const s = S[5], sc = W9.scan(W9.spec(S[0].img), s.G, s.H, 'wiener', -5, 0, 51), b = W9.best(sc), wb = IP.roundU8(IP.cfilter(s.G, W9.Wwiener(s.H, b.x))); return { ...s, img: wb, Kb: b.x, pb: IP.psnr(S[0].img, wb) }; },
+    out: s => [`${+s.Kb.toPrecision(3)} ${py(s.pb)}`], nums: (s, p, P, S) => [{ k: ['PSNR (dB)', 'PSNR (dB)'], a: S[3].pg, b: s.pb, f: 2 }, { k: ['K ที่ดีที่สุด', 'best K'], a: null, b: s.Kb, f: 4 }],
+    does: ['ลอง K 51 ค่าจาก 10⁻⁵ ถึง 1 (ห่างกันสิบส่วนของหนึ่งหลัก) วัด PSNR เทียบภาพเดิมแล้วเลือกค่าที่ดีที่สุด (ทำได้เพราะเรามีภาพเดิม: เป็นการทดลองเพื่อเรียนรู้ ใช้กับภาพจริงต้องเลือกด้วยตาหรือสูตร)', 'Tries 51 values of K from 10⁻⁵ to 1 (a tenth of a decade apart), measures the PSNR against the original and keeps the best (possible because we have the original: an experiment to learn from; on real pictures choose by eye or by the rule)'],
+    change: s => [`ได้ K = ${+s.Kb.toPrecision(3)} PSNR ${n2(s.pb)} dB ภาพแสดงคือผลที่ K นี้ (หน้าเว็บหาค่าสูงสุดจากผลลัพธ์แบบ float ซึ่งให้ K เดียวกัน)`, `K = ${+s.Kb.toPrecision(3)}, PSNR ${n2(s.pb)} dB; the picture is the result at this K (the page finds the maximum from the float results, which give the same K)`],
+    use: ['ใช้กับภาพทดสอบที่รู้คำตอบเพื่อตั้งค่าให้ระบบ แล้วใช้ K เดิมกับภาพจากกล้องตัวเดียวกันที่ σ ใกล้กัน', 'Use it on a test picture whose answer you know to set a system up, then keep that K for pictures from the same camera at a similar σ'] },
+  { t: ['constrained least squares', 'Constrained least squares'], params: [{ k: 'lg', label: ['γ', 'γ'], min: -6, max: 0, step: 0.5, v: -3, fmt: v => kfmt(Math.pow(10, v)) }],
+    code: P => ['lap = np.array([[0, -1, 0], [-1, 4, -1], [0, -1, 0]], float)', 'P = psf2otf(lap, img.shape)', `gamma = ⟦${kfmt(Math.pow(10, P.lg))}⟧`, 'W = np.conj(H) / (np.abs(H)**2 + gamma * np.abs(P)**2)', 'f_cls = np.real(np.fft.ifft2(W * G))', 'cls8 = np.uint8(np.clip(np.round(f_cls), 0, 255))', 'print(round(cv.PSNR(img, cls8), 2))'],
+    run: (p, P, S) => { const s = S[3], c8 = IP.roundU8(IP.cfilter(s.G, W9.Wcls(s.H, Math.pow(10, P.lg)))); return { ...S[6], img: c8, cls8: c8, pc: IP.psnr(S[0].img, c8) }; },
+    out: s => [py(s.pc)], nums: (s, p, P, S) => [{ k: ['PSNR (dB)', 'PSNR (dB)'], a: S[3].pg, b: s.pc, f: 2 }],
+    does: ['เหมือน Wiener แต่ใช้ γ|P|² แทน K โดย P คือ DFT ของ Laplacian (<code>psf2otf</code> ตัวเดียวกับบล็อก 2) จึงกดความถี่สูงมากกว่าความถี่ต่ำ', 'Like Wiener, but with γ|P|² in place of K, P the DFT of the Laplacian (the same <code>psf2otf</code> as block 2), so it damps high frequencies more than low ones'],
+    change: (s, p, P, S) => [`ภาพคมใกล้เคียงกับ Wiener แต่พื้นเรียบกว่า PSNR ${n2(S[3].pg)} → ${n2(s.pc)} dB (เทียบ Wiener K ดีสุด ${n2(S[6].pb)} dB)`, `About as sharp as Wiener, with smoother flat areas; PSNR ${n2(S[3].pg)} → ${n2(s.pc)} dB (Wiener at its best K: ${n2(S[6].pb)} dB)`],
+    use: ['เลือก CLS เมื่อภาพมีพื้นเรียบกว้างและ noise ชัด ต้องเลือก γ ค่าเดียวเหมือน K', 'Choose CLS for pictures with large flat areas and visible noise; like K, it needs one value, γ'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(g8, 'blurred + noise'), (inv8, 'inverse'), (w8, f'Wiener, K = {K:g}'), (cls8, f'CLS, gamma = {gamma:g}')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid([S[3].g8, S[4].inv8, S[5].w8, S[7].cls8]) }), plain: true,
+    does: ['วางภาพเสื่อม ผลของ inverse, Wiener และ CLS เป็นตาราง 2 × 2 เพื่อเทียบกัน', 'Lays out the degraded picture and the inverse, Wiener and CLS results as a 2 × 2 grid to compare'],
+    change: () => ['ซ้ายบนเบลอ ขวาบน (inverse) มี noise ท่วมถ้า ε = 0 แถวล่าง Wiener และ CLS คมและอ่านตัวหนังสือได้', 'Top left blurred, top right (inverse) buried in noise when ε = 0, bottom row Wiener and CLS sharp, with readable letters'],
+    use: ['ใส่ <code>vmin=0, vmax=255</code> เสมอเมื่อเทียบภาพ uint8 หลายภาพ matplotlib จะได้ไม่ยืดแต่ละภาพเอง', 'Always pass <code>vmin=0, vmax=255</code> when comparing several uint8 pictures, so matplotlib does not stretch each one on its own'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>
