@@ -362,6 +362,54 @@ IP.normalize = im => { const D = IP.describe(im); return IP.lut(im, IP.L.minmax(
 IP.montage = (ims, gap = 8, bg = 255) => { const col = ims.some(m => m.c === 3), w = ims.reduce((a, m) => a + m.w, 0) + gap * (ims.length - 1), h = Math.max(...ims.map(m => m.h)), o = col ? IP.rgb(w, h) : IP.img(w, h); o.d.fill(bg); let x0 = 0;
   for (const m of ims) { for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const i = y * m.w + x, j = y * w + x0 + x;
       if (col) { for (let k = 0; k < 3; k++) o.d[3 * j + k] = m.c === 3 ? m.d[3 * i + k] : m.d[i]; } else o.d[j] = m.d[i]; } x0 += m.w + gap; } return o; };
+/* ---------- chapter 7: derivatives, Laplacian, Sobel, gradient magnitude and direction, addWeighted, Canny ----------
+   Results that can be negative are float pictures { w, h, f: Float64Array } — what ddepth = cv.CV_16S or cv.CV_64F keeps. */
+IP.fimg = (w, h, f) => ({ w, h, f: f || new Float64Array(w * h) });
+IP.toF = im => IP.fimg(im.w, im.h, Float64Array.from(im.d));
+IP.filterFI = (im, K, border = 'reflect101') => IP.fimg(im.w, im.h, IP.filterF(im, K, border));
+/* cv.convertScaleAbs(src, alpha, beta): saturate(round(|α·v + β|)) of a float picture (the usual way to look at a signed result) */
+IP.convertScaleAbs = (F, a = 1, b = 0) => { const o = IP.img(F.w, F.h); for (let i = 0; i < F.f.length; i++) o.d[i] = Math.min(255, IP.rint(Math.abs(a * F.f[i] + b))); return o; };
+/* a signed picture around mid-gray: 128 + k·v clipped (negative darker, positive brighter) — for looking only */
+IP.signedView = (F, k = 1) => { const o = IP.img(F.w, F.h); for (let i = 0; i < F.f.length; i++) o.d[i] = Math.max(0, Math.min(255, IP.rint(128 + k * F.f[i]))); return o; };
+/* a float picture to uint8 the way np.clip(x, 0, 255).astype(np.uint8) does (whole numbers here, so no rounding question) */
+IP.clipU8 = F => { const o = IP.img(F.w, F.h); for (let i = 0; i < F.f.length; i++) o.d[i] = Math.max(0, Math.min(255, Math.trunc(F.f[i]))); return o; };
+/* the 1-D derivative and smoothing kernels of cv.getDerivKernels / cv.Sobel: coefficients of (1 + z)^(n−1−d)·(z − 1)^d (n = ksize; ksize 1 → n = 3 for d ≥ 1, no smoothing) */
+IP.derivKernel = (n, d) => { let p = [1]; const mul = q => { const o = new Array(p.length + q.length - 1).fill(0); p.forEach((a, i) => q.forEach((b, j) => { o[i + j] += a * b; })); p = o; };
+  for (let k = 0; k < n - 1 - d; k++) mul([1, 1]); for (let k = 0; k < d; k++) mul([-1, 1]); return p; };
+IP.sobelKernels = (dx, dy, ksize = 3) => { if (ksize === -1) return { kx: dx ? [-3, 0, 3] : [3, 10, 3], ky: dy ? [-3, 0, 3] : [3, 10, 3] };   /* Scharr */
+  const k1 = (d) => ksize === 1 ? (d === 0 ? [1] : d === 1 ? [-1, 0, 1] : [1, -2, 1]) : IP.derivKernel(ksize, d); return { kx: k1(dx), ky: k1(dy) }; };
+IP.outer = (ky, kx) => ky.map(a => kx.map(b => a * b));
+/* cv.Sobel(src, cv.CV_16S, dx, dy, ksize): a correlation with ky (down) × kx (across); dx = 1 is bright on the right minus bright on the left */
+IP.Sobel = (im, dx, dy, ksize = 3, border = 'reflect101') => { const { kx, ky } = IP.sobelKernels(dx, dy, ksize); return IP.filterFI(im, IP.outer(ky, kx), border); };
+/* cv.Laplacian(src, ddepth, ksize): ksize 1 → [[0, 1, 0], [1, −4, 1], [0, 1, 0]] (Gonzalez eq. 3-53); ksize 3 → [[2, 0, 2], [0, −8, 0], [2, 0, 2]] */
+IP.LAP = { 1: [[0, 1, 0], [1, -4, 1], [0, 1, 0]], 3: [[2, 0, 2], [0, -8, 0], [2, 0, 2]] };
+IP.LAP8 = [[1, 1, 1], [1, -8, 1], [1, 1, 1]];   /* the 8-neighbour Laplacian (Gonzalez fig. 3.45(b)) — the notebook's kernel */
+IP.Laplacian = (im, ksize = 1, border = 'reflect101') => IP.filterFI(im, IP.LAP[ksize] || IP.LAP[1], border);
+/* cv.magnitude(gx, gy) and cv.phase(gx, gy, angleInDegrees=True) (0…360; OpenCV's own atan is approximate to about 0.3°) */
+IP.magnitude = (A, B) => { const o = IP.fimg(A.w, A.h); for (let i = 0; i < A.f.length; i++) o.f[i] = Math.hypot(A.f[i], B.f[i]); return o; };
+IP.phase = (A, B) => { const o = IP.fimg(A.w, A.h); for (let i = 0; i < A.f.length; i++) { let a = Math.atan2(B.f[i], A.f[i]) * 180 / Math.PI; if (a < 0) a += 360; o.f[i] = a; } return o; };
+/* cv.addWeighted(a, α, b, β, γ) on uint8: saturate(round(α·a + β·b + γ)) — unsharp masking is addWeighted(img, 1 + k, blurred, −k, 0) */
+IP.addWeighted = (a, al, b, be, ga = 0) => { const o = IP.img(a.w, a.h); for (let i = 0; i < a.d.length; i++) o.d[i] = Math.max(0, Math.min(255, IP.rint(al * a.d[i] + be * b.d[i] + ga))); return o; };
+/* cv.Canny(img, low, high, apertureSize = 3, L2gradient = False), following OpenCV: Sobel dx, dy with a replicated border (no blur inside:
+   blur first yourself), magnitude |dx| + |dy| (or dx² + dy² against low², high²), non-maximum suppression along one of four directions
+   (tan 22.5° in 15-bit fixed point; horizontal: m > left and m ≥ right; vertical: m > above and m ≥ below; diagonals: both strict), then
+   hysteresis: pixels above high are edges, pixels above low that pass suppression are kept when 8-connected to an edge.
+   Returns { edges, dx, dy, mag, nms, strong, weak } (nms, strong, weak: uint8 0/255 maps for the stages). */
+IP.Canny = (im, low, high, ksize = 3, L2 = false) => { if (low > high) [low, high] = [high, low]; const W = im.w, H = im.h, dx = IP.Sobel(im, 1, 0, ksize, 'replicate'), dy = IP.Sobel(im, 0, 1, ksize, 'replicate');
+  const mag = IP.fimg(W, H); for (let i = 0; i < W * H; i++) mag.f[i] = L2 ? dx.f[i] * dx.f[i] + dy.f[i] * dy.f[i] : Math.abs(dx.f[i]) + Math.abs(dy.f[i]);
+  const lo = L2 ? Math.min(32767 * 32767, low * low) : low, hi = L2 ? Math.min(32767 * 32767, high * high) : high, TG22 = 13573;
+  const M = (y, x) => y < 0 || x < 0 || y >= H || x >= W ? 0 : mag.f[y * W + x];
+  const nms = IP.img(W, H), strong = IP.img(W, H), weak = IP.img(W, H), map = new Uint8Array(W * H), stack = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, m = mag.f[i]; if (!(m > lo)) continue;
+    const xs = dx.f[i], ys = dy.f[i], ax = Math.abs(xs), ay = Math.abs(ys) * 32768, t22 = ax * TG22; let ok;
+    if (ay < t22) ok = m > M(y, x - 1) && m >= M(y, x + 1);
+    else if (ay > t22 + ax * 65536) ok = m > M(y - 1, x) && m >= M(y + 1, x);
+    else { const s = (xs < 0) !== (ys < 0) ? -1 : 1; ok = m > M(y - 1, x - s) && m > M(y + 1, x + s); }
+    if (!ok) continue; nms.d[i] = 255; if (m > hi) { strong.d[i] = 255; map[i] = 2; stack.push(i); } else { weak.d[i] = 255; map[i] = 1; } }
+  while (stack.length) { const i = stack.pop(), x = i % W, y = (i - x) / W;
+    for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const yy = y + j, xx = x + k; if (yy < 0 || xx < 0 || yy >= H || xx >= W) continue; const q = yy * W + xx; if (map[q] === 1) { map[q] = 2; stack.push(q); } } }
+  const edges = IP.img(W, H); for (let i = 0; i < W * H; i++) if (map[i] === 2) edges.d[i] = 255;
+  return { edges, dx, dy, mag, nms, strong, weak }; };
 /* ---------- binary/gray morphology with a k × k square (cv.erode / cv.dilate with the default border: outside counts as "no effect") ---------- */
 IP.erode = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let m = 255;
     for (let j = -r; j <= r; j++) { const yy = y + j; if (yy < 0 || yy >= im.h) continue; for (let i = -r; i <= r; i++) { const xx = x + i; if (xx < 0 || xx >= im.w) continue; const v = im.d[yy * im.w + xx]; if (v < m) m = v; } }

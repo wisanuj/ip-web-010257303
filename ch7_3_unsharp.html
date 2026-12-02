@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="7.3 — Unsharp masking and high-boost filtering">7.3 — Unsharp masking และ high-boost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=12">
+<script src="assets/stops.js?v=12"></script><script src="assets/shell.js?v=12"></script>
+<script src="assets/ip.js?v=12"></script><script src="assets/lesson.js?v=12"></script><script src="assets/ip3d.js?v=12"></script><script src="assets/ipw.js?v=12"></script><script src="assets/ch7_1.js?v=12"></script><script src="assets/ch7_3.js?v=12"></script>
+<style>
+/* page 7.3: the hand table of the 1-D example */
+table.usm{border-collapse:collapse;font:500 13.5px "IBM Plex Mono",monospace;margin:4px auto;min-width:100%}
+table.usm th,table.usm td{border:1px solid var(--line);padding:2px 6px;text-align:center}
+table.usm th{background:var(--panel2);font-family:"IBM Plex Sans Thai",sans-serif;font-weight:600}
+table.usm td.on{outline:2px solid var(--accent2);outline-offset:-2px;font-weight:700}
+table.usm td.neg{color:var(--bad)} table.usm td.clip{color:var(--bad);font-weight:700}
+.tbwrap{overflow-x:auto;padding:0 6px}
+@media (max-width:480px){table.usm{font-size:12px} table.usm th,table.usm td{padding:2px 3px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Unsharp masking และ high-boost <span class="en">Unsharp masking and high-boost filtering</span></h1>
+<h1 data-l="en">Unsharp masking and high-boost <span class="en">Sharpening with the picture's own blur</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="four small plots of a step: the original f, its blur, the mask f minus blur which is a minus and a plus blip at the step, and the result f plus k times the mask, which dips below the dark side and rises above the bright side">
+      <defs><marker id="a73" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <g id="fig73"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" font-weight="700">
+        <text x="20" y="27" fill="var(--ink)" data-l="th">① f (ภาพเดิม)</text><text x="20" y="27" fill="var(--ink)" data-l="en">① f (original)</text>
+        <text x="244" y="27" fill="var(--accent)" data-l="th">② f̄ = ภาพที่เบลอ</text><text x="244" y="27" fill="var(--accent)" data-l="en">② f̄ = the blurred f</text>
+        <text x="20" y="153" fill="var(--purple)">③ mask = f − f̄</text>
+        <text x="244" y="153" fill="var(--accent2)">④ g = f + k · mask</text></g>
+      <line x1="210" y1="66" x2="230" y2="66" stroke="var(--muted)" stroke-width="2" marker-end="url(#a73)"/>
+      <line x1="210" y1="194" x2="230" y2="194" stroke="var(--muted)" stroke-width="2" marker-end="url(#a73)"/>
+      <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="var(--accent2)" text-anchor="middle">
+        <text x="356" y="176">140</text><text x="326" y="246">20</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" fill="var(--muted)" text-anchor="end">
+        <text x="425" y="246" data-l="th">เกินทั้งสองฝั่ง</text><text x="425" y="246" data-l="en">overshoot</text></g>
+    </svg>
+    <figcaption data-l="th">เบลอภาพ (②) แล้วเอาภาพเดิมลบออก ได้ mask (③) ซึ่งมีค่าเฉพาะตรงขอบและรายละเอียด บวก mask กลับเข้าไป k เท่า (④) ขอบจึงชันขึ้น ฝั่งมืดมืดลง (20) ฝั่งสว่างสว่างขึ้น (140) ตามแถว 40 | 120 ที่ใช้ในข้อ 1 (k = 1)</figcaption>
+    <figcaption data-l="en">Blur the picture (②) and subtract it from the original: the mask (③) is non-zero only at edges and details. Add the mask back k times (④): the edge gets steeper, its dark side darker (20) and its bright side brighter (140), on the row 40 | 120 of problem 1 (k = 1).</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 7.2 ทำภาพให้คมด้วย Laplacian หน้านี้ใช้วิธีที่ช่างภาพใช้มานานตั้งแต่ยุคฟิล์ม: <b>unsharp masking</b> คือเอาภาพที่เบลอ (unsharp) มาลบออกจากภาพเดิม เหลือเฉพาะรายละเอียด แล้วบวกกลับเข้าไป โปรแกรมแต่งภาพทุกตัวมีคำสั่งนี้ ปรับได้สองค่าคือ radius (ความกว้างของการเบลอ = σ ของ Gaussian) และ amount (k)</p>
+    <p class="sub" data-l="th">ข้อ 1 คิดทีละพิกเซลบนแถวเดียว ข้อ 2 ใช้กับภาพแผงวงจรที่ไม่คมด้วย <code>cv.GaussianBlur</code> และ <code>cv.addWeighted</code> ดูว่า radius ใหญ่เกินทำให้เกิด halo ข้อ 3 ดู high-boost (k > 1) กับ noise และเทียบกับ Laplacian ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Page 7.2 sharpens with the Laplacian. This page uses the method photographers have used since the days of film: <b>unsharp masking</b> subtracts a blurred (unsharp) copy from the picture, which leaves only the detail, and adds that back. Every photo editor has it, with two settings: the radius (how wide the blur is: the Gaussian's σ) and the amount (k).</p>
+    <p class="sub" data-l="en">Problem 1 works pixel by pixel on one row. Problem 2 sharpens a soft picture of the circuit board with <code>cv.GaussianBlur</code> and <code>cv.addWeighted</code>, and shows the halos of a radius that is too large. Problem 3 looks at high-boost filtering (k > 1) and noise, and compares it with the Laplacian. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>mask</b> (Gonzalez 4e สมการ 3-55): \(g_{\text{mask}}(x, y) = f(x, y) - \bar f(x, y)\) โดย \(\bar f\) คือภาพที่เบลอ (มักใช้ Gaussian) mask เป็นศูนย์บนพื้นเรียบ มีค่าบวกและลบคู่กันที่ขอบ</li>
+  <li><b>ผลลัพธ์</b> (สมการ 3-56): \(g = f + k\,g_{\text{mask}}\) k = 1 คือ unsharp masking k &gt; 1 คือ <b>high-boost</b> k &lt; 1 ลดการเน้นขอบ ขอบชันขึ้นเพราะฝั่งมืดถูกกดลง ฝั่งสว่างถูกยกขึ้น (overshoot)</li>
+  <li><b>ใน OpenCV</b> ไม่มีคำสั่งเดียว เขียนสองบรรทัด: <code>blurred = cv.GaussianBlur(img, (0, 0), σ)</code> แล้ว <code>sharp = cv.addWeighted(img, 1 + k, blurred, -k, 0)</code> ซึ่งเท่ากับ (1 + k)f − k f̄ ผลเป็น uint8 ที่ปัดและตัดให้อยู่ใน 0–255 ให้</li>
+  <li><b>radius</b> (σ): เล็ก (0.5–2) เน้นรายละเอียดละเอียด ใหญ่ (เช่น 20 ใน notebook เดิม) เน้นความต่างระดับใหญ่และเกิด <b>halo</b> กว้างรอบขอบ <b>amount</b> มากเกินทำให้ halo เข้มและค่าถูกตัดที่ 0 หรือ 255</li>
+  <li><b>noise</b> ถูกขยายด้วย: บนพื้นเรียบ noise ละเอียดโตราว (1 + k) เท่า ใช้ threshold (เน้นเฉพาะที่ |mask| ≥ T) หรือลด noise ก่อน <code>skimage.filters.unsharp_mask</code> คืนภาพ float ช่วง 0–1 ต้องคูณ 255 แล้วปัดก่อนบันทึก</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The mask</b> (Gonzalez 4e, eq. 3-55): \(g_{\text{mask}}(x, y) = f(x, y) - \bar f(x, y)\), where \(\bar f\) is the blurred picture (usually a Gaussian). It is zero on flat areas and has a plus and a minus side by side at edges.</li>
+  <li><b>The result</b> (eq. 3-56): \(g = f + k\,g_{\text{mask}}\). k = 1 is unsharp masking, k &gt; 1 is <b>high-boost</b> filtering, k &lt; 1 tones edges down. The edge gets steeper because its dark side is pushed down and its bright side lifted (overshoot).</li>
+  <li><b>In OpenCV</b> there is no single command; it takes two lines: <code>blurred = cv.GaussianBlur(img, (0, 0), σ)</code> and <code>sharp = cv.addWeighted(img, 1 + k, blurred, -k, 0)</code>, which is (1 + k)f − k f̄. The uint8 result is rounded and clipped to 0–255 for you.</li>
+  <li><b>The radius</b> (σ): small (0.5–2) brings out fine detail; large (such as the old notebook's 20) boosts large-scale contrast and leaves wide <b>halos</b> round edges. Too large an <b>amount</b> darkens the halos and clips values at 0 or 255.</li>
+  <li><b>Noise</b> is amplified too: on flat areas fine noise grows about (1 + k) times. Use a threshold (sharpen only where |mask| ≥ T) or reduce the noise first. <code>skimage.filters.unsharp_mask</code> returns a float picture in 0–1: multiply by 255 and round before saving.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ทีละพิกเซลบนแถวเดียว</a><a href="#ex2"><b>2</b>radius, amount และ halo</a><a href="#ex3"><b>3</b>high-boost และ noise</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Pixel by pixel on one row</a><a href="#ex2"><b>2</b>Radius, amount and halos</a><a href="#ex3"><b>3</b>High-boost and noise</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ทีละพิกเซลบนแถวเดียว</h2><h2 data-l="en">Pixel by pixel on one row</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 29 · Gonzalez 4e หัวข้อ 3.6 สมการ 3-55, 3-56 และรูป 3.48 (ตัวเลขชุดใหม่) · คลิกกราฟเพื่อเลือกตำแหน่ง x</div><div class="src" data-l="en">Pre-processing slide 29 · Gonzalez 4e section 3.6, eqs. 3-55 and 3-56 and fig. 3.48 (new numbers) · click the plots to pick a position x</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: a step row with its blur, mask and sharpened values, the question about three values, and a chart of the overshoot"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1" class="grab"></canvas>
+      <div class="tbwrap" id="tb1"></div>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: f (เทา) กับภาพที่เบลอ f̄ (น้ำเงินประ) กลาง: mask = f − f̄ (ม่วงเป็นบวก แดงเป็นลบ) ล่าง: g = f + k·mask (ชมพู) เส้นเทาประคือ f เดิม จุดแดงคือค่าที่หลุดช่วง 0–255 และจะถูกตัดในภาพ uint8 ขอบที่ปลายแถวใช้ค่าซ้ำของพิกเซลปลาย (replicate)</div>
+      <div class="simnote" data-l="en">Top: f (gray) and the blurred f̄ (dashed blue). Middle: the mask f − f̄ (purple positive, red negative). Bottom: g = f + k·mask (pink), with the old f dashed; red dots are values outside 0–255, which a uint8 picture clips. The ends of the row repeat their last pixel (replicate).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">แถว f = 40, 40, 40, 40, 40, 120, 120, 120, 120, 120 (x = 0, 1, …, 9) เบลอด้วย kernel [1 2 1] / 4 ได้ f̄ หา (ก) f̄(5) (ข) g(5) เมื่อ k = 2 (high-boost) และ (ค) g(4) เมื่อ k = 3 หลังเก็บเป็นภาพ uint8</div>
+        <div data-l="en">The row f = 40, 40, 40, 40, 40, 120, 120, 120, 120, 120 (x = 0, 1, …, 9) is blurred with the kernel [1 2 1] / 4 to give f̄. Find (a) f̄(5), (b) g(5) with k = 2 (high-boost) and (c) g(4) with k = 3 once it is stored in a uint8 picture.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">radius, amount และ halo</h2><h2 data-l="en">Radius, amount and halos</h2>
+    <div class="src" data-l="th">notebook §6.5 (skimage unsharp_mask: radius 1, 5, 20) · Gonzalez 4e หัวข้อ 3.6 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Notebook §6.5 (skimage unsharp_mask: radius 1, 5, 20) · Gonzalez 4e section 3.6 · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: the soft board, sharpened with radius 1.5 and amount 1.5, and with the notebook radius 20, with PSNR, steepness and halo, and the addWeighted question"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพแผงวงจรที่ไม่คม (เบลอด้วย σ 1.5 แบบภาพถ่ายที่โฟกัสพลาดเล็กน้อย) ซ้ายของเส้นแบ่งคือภาพนั้น ขวาคือผลของ unsharp masking กรอบชมพูคือแถบที่ตัดกราฟ ล่าง: ค่าเฉลี่ยของแถบนั้น (แถว 50–66) จากคอลัมน์ 60 ถึง 179 เทา = ภาพไม่คม ชมพู = ผลลัพธ์ เส้นประ = ภาพแผงวงจรคมต้นฉบับ</div>
+      <div class="simnote" data-l="en">Top: the circuit board made soft (blurred with σ 1.5, like a photo slightly out of focus); left of the divider is that picture, right is the result of unsharp masking; the pink frame is the band the plot cuts. Bottom: the mean of that band (rows 50–66) from column 60 to 179: gray = the soft picture, pink = the result, dashed = the original sharp board.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">เขียน unsharp masking ด้วย <code>cv.addWeighted(img, α, blurred, β, 0)</code> เมื่อ amount = 1.5 ต้องใช้ α และ β เท่าไร และพิกเซลที่ img = 100, blurred = 80 จะได้ค่าเท่าไร</div>
+        <div data-l="en">Unsharp masking is written as <code>cv.addWeighted(img, α, blurred, β, 0)</code>. With amount = 1.5, what are α and β, and what does a pixel with img = 100 and blurred = 80 become?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">high-boost และ noise</h2><h2 data-l="en">High-boost filtering and noise</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 3.6 (high-boost, k &gt; 1) · threshold แบบโปรแกรมแต่งภาพ · เทียบกับหน้า 7.2 · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 3.6 (high-boost, k &gt; 1) · the threshold of photo editors · compared with page 7.2 · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: a noisy two-level picture after high-boost, Laplacian sharpening and high-boost with a threshold, with the noise left in each"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <canvas id="cv3p"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพสองระดับ 60 | 180 ที่มี Gaussian noise σ = 4 ซ้ายของเส้นแบ่งคือภาพนั้น ขวาคือผลที่เลือก ล่าง: แถวกลางภาพ เทา = ภาพที่มี noise ชมพู = ผลลัพธ์ noise บนพื้นเรียบวัดห่างจากขอบ (คอลัมน์ 10–70 และ 130–190)</div>
+      <div class="simnote" data-l="en">Top: a two-level picture 60 | 180 with Gaussian noise σ = 4; left of the divider is that picture, right the chosen result. Bottom: the middle row; gray = the noisy picture, pink = the result. The flat-area noise is measured away from the edge (columns 10–70 and 130–190).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">พื้นเรียบของภาพมี noise σ = 4 ทำ high-boost ด้วย k = 2 และ radius σ = 2 (ภาพเบลอแทบไม่มี noise เหลือ) noise บนพื้นเรียบหลังทำจะเป็นประมาณเท่าไร และถ้าใช้ Laplacian sharpening g = f − ∇²f ของหน้า 7.2 แทน (kernel 4 เพื่อนบ้าน) จะเป็นประมาณเท่าไร</div>
+        <div data-l="en">The flat parts of a picture carry noise σ = 4. High-boost filtering with k = 2 and radius σ = 2 (the blurred copy keeps almost no noise): about how large is the flat-area noise afterwards? And with the Laplacian sharpening g = f − ∇²f of page 7.2 (4-neighbour kernel) instead?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">notebook §6.5 (แก้ใหม่ให้รันใน Colab ได้ และใช้ OpenCV) · เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Notebook §6.5 (rewritten to run in Colab, with OpenCV) · pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้ทำภาพแผงวงจรให้ไม่คมก่อน (แทนภาพถ่ายที่โฟกัสพลาด) เบลอเพื่อทำ mask ดู mask แบบมีเครื่องหมาย บวกกลับด้วย <code>cv.addWeighted</code> ลองใส่ threshold แล้วเทียบกับ <code>skimage.filters.unsharp_mask</code> ที่ notebook เดิมใช้ เพราะภาพต้นฉบับคมอยู่แล้ว จึงวัดได้ด้วย PSNR ว่าภาพที่ทำให้คมกลับมาใกล้ต้นฉบับแค่ไหน</p>
+  <p class="sub" data-l="en">The program first makes the circuit board soft (standing in for a photo slightly out of focus), blurs it again for the mask, looks at the signed mask, adds it back with <code>cv.addWeighted</code>, tries a threshold, and compares with <code>skimage.filters.unsharp_mask</code>, which the old notebook used. Since the original is sharp, PSNR tells how close the sharpened picture comes back to it.</p>
+  <figure class="slide q wide"><img src="slides/ch7/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: the OpenCV and skimage code for unsharp masking, the threshold, and how to choose radius and amount"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>unsharp masking ทำให้ขอบเด่นโดยไม่ต้องรู้ว่าขอบอยู่ตรงไหน <a href="ch7_4_gradient_canny.html">หน้า 7.4</a> หาตำแหน่งของขอบจริง ๆ ด้วย gradient (อนุพันธ์อันดับหนึ่งสองทิศด้วย Sobel) และ Canny ซึ่งให้เส้นขอบบางหนึ่งพิกเซลพร้อมใช้วัดขนาดชิ้นงาน</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Unsharp masking makes edges stand out without knowing where they are. <a href="ch7_4_gradient_canny.html">Page 7.4</a> finds the edges themselves with the gradient (first derivatives in two directions, by Sobel) and with Canny, which gives one-pixel-wide edge lines ready for measuring parts.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), U = CH7.usm;
+const sgn = v => (Number.isInteger(v) ? String(v) : LS.u(v, 2)).replace('-', '−');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const SIGMAS = [0.5, 1, 1.5, 2, 3, 5, 8, 12, 20];
+
+/* ---------- the intro figure: four small plots of the step, drawn from the same numbers ---------- */
+(() => { const R = U.usm1(U.ROW, 'b3', 1), cards = [[8, 8], [232, 8], [8, 136], [232, 136]], n = U.ROW.length; let s = '';
+  cards.forEach(([x, y]) => { s += `<rect x="${x}" y="${y}" width="200" height="118" rx="10" fill="var(--panel2)" stroke="var(--line)"/>`; });
+  const X = (cx, i) => cx + 18 + i * 164 / (n - 1), Yv = (cy, v) => cy + 104 - v * 0.42, Ym = (cy, v) => cy + 74 - v * 1.1;
+  const line = (cx, cy, vals, col, dash, w = 2.2) => `<polyline fill="none" stroke="${col}" stroke-width="${w}"${dash ? ' stroke-dasharray="4 3"' : ''} points="${vals.map((v, i) => `${X(cx, i).toFixed(1)},${Yv(cy, v).toFixed(1)}`).join(' ')}"/>`;
+  s += line(8, 8, U.ROW, 'var(--ink)') + U.ROW.map((v, i) => `<circle cx="${X(8, i).toFixed(1)}" cy="${Yv(8, v).toFixed(1)}" r="2.4" fill="var(--ink)"/>`).join('');
+  s += line(232, 8, U.ROW, 'var(--muted)', true, 1.4) + line(232, 8, R.fb, 'var(--accent)') + R.fb.map((v, i) => `<circle cx="${X(232, i).toFixed(1)}" cy="${Yv(8, v).toFixed(1)}" r="2.4" fill="var(--accent)"/>`).join('');
+  s += `<line x1="${8 + 14}" y1="${136 + 74}" x2="${8 + 186}" y2="${136 + 74}" stroke="var(--muted)" stroke-width=".8"/>` + R.mask.map((v, i) => v ? `<rect x="${(X(8, i) - 6).toFixed(1)}" y="${(v > 0 ? Ym(136, v) : 136 + 74).toFixed(1)}" width="12" height="${Math.abs(v * 1.1).toFixed(1)}" fill="${v > 0 ? 'var(--purple)' : 'var(--bad)'}"/>` : '').join('');
+  s += line(232, 136, U.ROW, 'var(--muted)', true, 1.4) + line(232, 136, R.g, 'var(--accent2)') + R.g.map((v, i) => `<circle cx="${X(232, i).toFixed(1)}" cy="${Yv(136, v).toFixed(1)}" r="2.4" fill="var(--accent2)"/>`).join('');
+  el('fig73').innerHTML = s; })();
+
+/* ---------- stacked plots for problem 1 ---------- */
+const S1 = { key: 'b5', k: 1, x: 7, step: 0 }; let L1 = null;
+const c1 = IPW.stage(el('cv1'), { aspect: w => w >= 520 ? 0.62 : 0.95, maxH: 420, minH: 260, draw: (c, W, H) => { const CC = C(), R = U.usm1(U.ROW, S1.key, S1.k), n = U.ROW.length, x0 = 40, x1 = W - 10, dx = (x1 - x0) / n, X = i => x0 + (i + 0.5) * dx, gap = 10, ph = (H - 26 - 2 * gap) / 3;
+  L1 = { x0, dx };
+  const panel = (k, lab, col) => { const y0 = 4 + k * (ph + gap); c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, ph); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, ph - 1);
+    c.fillStyle = col; c.font = IPW.font(12.5, 700); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(lab, x0 - 5, y0 + ph / 2); return y0; };
+  const poly = (vals, Y, col, w, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); vals.forEach((v, i) => { const p = [X(i), Y(v)]; if (i) c.lineTo(...p); else c.moveTo(...p); }); c.stroke(); c.setLineDash([]); };
+  const dots = (vals, Y, col, bad) => vals.forEach((v, i) => { c.fillStyle = bad && bad(v) ? CC.bad : col; c.beginPath(); c.arc(X(i), Y(v), bad && bad(v) ? 4 : 3, 0, 7); c.fill(); });
+  const lab = (vals, Y, col, y0, off = -9) => { if (dx < 24) return; c.font = IPW.mono(dx > 34 ? 10.5 : 9.5); c.textAlign = 'center'; c.fillStyle = col; vals.forEach((v, i) => { c.fillText(sgn(Math.round(v * 100) / 100), X(i), Math.max(y0 + 8, Math.min(y0 + ph - 6, Y(v) + off))); }); };
+  /* panel 1: f and f̄ (0…160) */
+  let y0 = panel(0, 'f, f̄', CC.ink); const Y1 = v => y0 + ph - 6 - v / 160 * (ph - 14); poly(U.ROW, Y1, CC.muted, 2); dots(U.ROW, Y1, CC.muted); poly(R.fb, Y1, CC.accent, 2, [5, 4]); dots(R.fb, Y1, CC.accent); lab(R.fb, Y1, CC.accent, y0, 13);
+  /* panel 2: the mask (−40…40) */
+  const y2 = panel(1, 'mask', CC.purple), ym = y2 + ph / 2; c.strokeStyle = CC.muted; c.beginPath(); c.moveTo(x0, ym + 0.5); c.lineTo(x1, ym + 0.5); c.stroke();
+  R.mask.forEach((v, i) => { if (!v) return; const h = v / 40 * (ph / 2 - 6); c.fillStyle = v > 0 ? CC.purple : CC.bad; c.fillRect(X(i) - dx * 0.3, Math.min(ym, ym - h), dx * 0.6, Math.abs(h)); });
+  if (dx >= 24) { c.font = IPW.mono(dx > 34 ? 10.5 : 9.5); c.textAlign = 'center'; R.mask.forEach((v, i) => { if (!v) return; c.fillStyle = CC.ink; c.fillText(sgn(Math.round(v * 100) / 100), X(i), v > 0 ? ym + 10 : ym - 9); }); }
+  /* panel 3: g (−60…240) with the 0 and 255 limits */
+  const y3 = panel(2, 'g', CC.accent2), Y3 = v => y3 + ph - 6 - (v + 60) / 300 * (ph - 12); [0, 255].forEach(v => { c.strokeStyle = CC.bad; c.globalAlpha = 0.45; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x0, Y3(v)); c.lineTo(x1, Y3(v)); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; });
+  poly(U.ROW, Y3, CC.muted, 1.4, [4, 3]); poly(R.g, Y3, CC.accent2, 2.2); dots(R.g, Y3, CC.accent2, v => v < 0 || v > 255); lab(R.g, Y3, CC.accent2, y3, -10);
+  c.fillStyle = CC.muted; c.font = IPW.mono(9.5); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText('0', x1 - 3, Y3(0) - 6);
+  /* the chosen x */
+  [0, 1, 2].forEach(k => { const yy = 4 + k * (ph + gap); c.strokeStyle = CC.accent2; c.lineWidth = 2; c.strokeRect(x0 + S1.x * dx + 1, yy + 1, dx - 2, ph - 2); });
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; for (let i = 0; i < n; i++) c.fillText(String(i), X(i), H - 18); } });
+el('cv1').addEventListener('click', e => { if (!L1) return; const r = el('cv1').getBoundingClientRect(), i = Math.floor((e.clientX - r.left - L1.x0) / L1.dx); if (i >= 0 && i < U.ROW.length) { S1.x = i; sx1.set(i); up1(); } });
+const tb1 = () => { const R = U.usm1(U.ROW, S1.key, S1.k), f2 = v => sgn(Math.round(v * 100) / 100), cell = (v, i, cls = '') => `<td class="${i === S1.x ? 'on ' : ''}${cls}">${v}</td>`;
+  el('tb1').innerHTML = `<table class="usm"><tr><th>x</th>${U.ROW.map((_, i) => `<th>${i}</th>`).join('')}</tr><tr><th>f</th>${U.ROW.map((v, i) => cell(v, i)).join('')}</tr>` +
+    `<tr><th>f̄</th>${R.fb.map((v, i) => cell(f2(v), i)).join('')}</tr><tr><th>mask</th>${R.mask.map((v, i) => cell(f2(v), i, v < 0 ? 'neg' : '')).join('')}</tr>` +
+    `<tr><th>g</th>${R.g.map((v, i) => cell(f2(v), i, v < 0 || v > 255 ? 'clip' : '')).join('')}</tr><tr><th>uint8</th>${R.g8.map((v, i) => cell(v, i)).join('')}</tr></table>`; };
+const read1 = () => { const R = U.usm1(U.ROW, S1.key, S1.k), x = S1.x, K = U.KER[S1.key], r = (K.w.length - 1) >> 1, f2 = v => sgn(Math.round(v * 100) / 100), terms = K.w.map((w, i) => `${w}·${U.ROW[Math.max(0, Math.min(9, x + i - r))]}`).join(' + ');
+  el('ro1').innerHTML = `x = <b>${x}</b> · f̄ = (${terms}) / ${K.div} = <b>${f2(R.fb[x])}</b> · mask = ${U.ROW[x]} − ${f2(R.fb[x])} = <b>${f2(R.mask[x])}</b><br>g = ${U.ROW[x]} + ${LS.u(S1.k, 2)}·(${f2(R.mask[x])}) = <b>${f2(R.g[x])}</b>${R.g[x] !== R.g8[x] ? ` → uint8 <b>${R.g8[x]}</b> <span class="pill warn">${t('ถูกตัด', 'clipped')}</span>` : ''}`; };
+const code1 = IPW.code(el('code1'), () => { const R = U.usm1(U.ROW, S1.key, S1.k); return [`f = np.array([${U.ROW.join(', ')}], np.float32)`, `k1 = np.array([⟦${U.KER[S1.key].w.join(', ')}⟧], np.float32) / ⟦${U.KER[S1.key].div}⟧`,
+  `fb = cv.filter2D(f[None, :], -1, k1, borderType=cv.BORDER_REPLICATE)[0]`, `mask = f - fb`, `g = f + ⟦${LS.u(S1.k, 2)}⟧ * mask`, `print(fb[⟦${S1.x}⟧], g[⟦${S1.x}⟧], np.clip(np.round(g), 0, 255).astype(np.uint8)[⟦${S1.x}⟧])   # ⟦${sgn(Math.round(R.fb[S1.x] * 100) / 100)} ${sgn(Math.round(R.g[S1.x] * 100) / 100)} ${R.g8[S1.x]}⟧`]; });
+const up1 = () => { c1.redraw(); tb1(); read1(); code1(); };
+const ctl1 = el('ctl1');
+const sk1 = ui.slider(ctl1, { id: 'sk1', label: t('k (amount)', 'k (amount)'), min: 0, max: 4, step: 0.5, value: S1.k, fmt: v => LS.u(v, 1), oninput: v => { S1.k = v; up1(); } });
+const sx1 = ui.slider(ctl1, { id: 'sx1', label: t('ตำแหน่ง x', 'position x'), min: 0, max: 9, step: 1, value: S1.x, fmt: v => String(v), oninput: v => { S1.x = v; up1(); } });
+const rb1 = ui.radio(ctl1, Object.entries(U.KER).map(([id, K]) => ({ id: 'k-' + id, label: t('เบลอ ' + K.th, 'blur ' + K.en), on: id === S1.key })), id => { S1.key = id.slice(2); up1(); });
+wrapCols(ctl1); up1();
+LS.ask(el('ask1'), { fields: [{ label: t('(ก) f̄(5) =', '(a) f̄(5) ='), ok: x => x === 100, w: 3.6 }, { label: t('(ข) g(5) =', '(b) g(5) ='), ok: x => x === 160, w: 3.6 }, { label: t('(ค) g(4) =', '(c) g(4) ='), ok: x => x === 0, w: 3.6 }],
+  check: v => v[2] === -20 ? t('ค่าจริงคือ −20 แต่ภาพ uint8 เก็บค่าติดลบไม่ได้ จึงถูกตัดเป็น 0', 'The real value is −20, but a uint8 picture cannot hold negatives: it is clipped to 0') : v[1] === 140 ? t('นั่นคือ k = 1 โจทย์ใช้ k = 2: 120 + 2·20', 'That is k = 1; the problem uses k = 2: 120 + 2·20') : v[0] === 80 ? t('kernel ถ่วงน้ำหนัก 1, 2, 1 ไม่ใช่ค่าเฉลี่ยของสองค่า', 'The kernel weighs 1, 2, 1; it is not the mean of two values') : v[0] === 95 ? t('นั่นคือ kernel 5 ช่อง โจทย์ใช้ [1 2 1] / 4', 'That is the 5-tap kernel; the problem uses [1 2 1] / 4') : null });
+const put1 = k => { S1.key = 'b3'; rb1.set('k-b3'); S1.k = [1, 1, 2, 3, 3][k - 1]; sk1.set(S1.k); S1.x = [5, 5, 5, 4, 4][k - 1]; sx1.set(S1.x); up1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.key = 'b5'; rb1.set('k-b5'); S1.k = 1; sk1.set(1); S1.x = 7; sx1.set(7); up1(); } }, steps: [
+  { why: t('<b>เบลอ</b> ด้วย [1 2 1] / 4: ค่าที่ x = 5 ใช้ f(4), f(5), f(6)', '<b>Blur</b> with [1 2 1] / 4: the value at x = 5 uses f(4), f(5), f(6)'), tex: '\\bar f(5) = \\frac{1\\cdot 40 + 2\\cdot 120 + 1\\cdot 120}{4} = \\frac{400}{4} = 100' },
+  { why: t('<b>mask</b> (สมการ 3-55) คือภาพเดิมลบภาพเบลอ: ศูนย์บนพื้นเรียบ −20 ที่ x = 4 และ +20 ที่ x = 5 (ฝั่งมืดและฝั่งสว่างของขอบ)', '<b>The mask</b> (eq. 3-55) is the original minus the blur: zero on flat parts, −20 at x = 4 and +20 at x = 5 (the dark and the bright side of the edge)'), tex: 'g_{\\text{mask}}(5) = 120 - 100 = 20, \\qquad g_{\\text{mask}}(4) = 40 - 60 = -20' },
+  { why: t('<b>high-boost</b> k = 2 (สมการ 3-56) ที่ x = 5 ฝั่งสว่างถูกยกขึ้นเหนือ 120 (overshoot)', '<b>High-boost</b>, k = 2 (eq. 3-56): at x = 5 the bright side is lifted above 120 (overshoot)'), tex: 'g(5) = f(5) + k\\,g_{\\text{mask}}(5) = 120 + 2 \\times 20 = 160' },
+  { why: t('<b>k = 3 ที่ x = 4</b> ฝั่งมืดถูกกดลงจนติดลบ', '<b>k = 3 at x = 4</b>: the dark side is pushed below zero'), tex: 'g(4) = 40 + 3 \\times (-20) = -20' },
+  { why: t('<b>เก็บเป็น uint8</b> ค่าติดลบถูกตัดเป็น 0 (และค่าเกิน 255 ถูกตัดเป็น 255) ขอบที่เน้นมากเกินจึงกลายเป็นเส้นดำหรือขาวสนิท <code>cv.addWeighted</code> ทำการปัดและตัดนี้ให้เอง', '<b>Stored as uint8</b>, negative values become 0 (and values above 255 become 255): an edge boosted too much turns into a solid black or white line. <code>cv.addWeighted</code> does this rounding and clipping for you'), tex: 'g_{\\text{uint8}}(4) = \\max(0, -20) = 0' }],
+  answer: t('(ก) f̄(5) = <b>100</b> (ข) g(5) = <b>160</b> (ค) g(4) = <b>0</b> (ค่าจริง −20 ถูกตัด)', '(a) f̄(5) = <b>100</b>, (b) g(5) = <b>160</b>, (c) g(4) = <b>0</b> (the real −20, clipped)') });
+
+/* ================= 2: radius, amount and halos ================= */
+const SOFT = U.soft(1.5), BD = U.board(), S2 = { si: 4, a: 0.5, step: 0 }; let D2 = {};
+const sig2 = () => SIGMAS[S2.si];
+const calc2 = () => { const S = U.sharpen(SOFT, sig2(), S2.a); D2 = { ...S, psnr0: IP.psnr(BD, SOFT), psnr: IP.psnr(BD, S.sharp), e0: U.edge(SOFT), e: U.edge(S.sharp, SOFT), halo: U.halo(S.sharp, SOFT) }; w2.redraw(); p2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => D2.sharp ? { a: SOFT, b: D2.sharp, la: t('ไม่คม', 'soft'), lb: t('unsharp masking', 'unsharp masking') } : null,
+  overlay: (c, B) => { const E = U.EDGE; c.strokeStyle = C().accent2; c.lineWidth = 1.5; c.strokeRect(B.x + U.WIDE.x0 * B.k, B.y + E.y0 * B.k, (U.WIDE.x1 - U.WIDE.x0) * B.k, (E.y1 - E.y0 + 1) * B.k); } });
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.36 : 0.6, maxH: 240, minH: 150, draw: (c, W, H) => { if (!D2.sharp) return; const CC = C(), A = U.wide(SOFT), Bv = U.wide(D2.sharp), O = U.wide(BD), n = A.length, x0 = 34, x1 = W - 8, y0 = 6, y1 = H - 20, X = i => x0 + i * (x1 - x0) / (n - 1), Y = v => y1 - v / 200 * (y1 - y0);
+  c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); [50, 100, 150].forEach(v => { c.strokeStyle = CC.line; c.beginPath(); c.moveTo(x0, Y(v) + 0.5); c.lineTo(x1, Y(v) + 0.5); c.stroke(); c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(v), x0 - 4, Y(v)); });
+  const ln = (v, col, w, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); v.forEach((q, i) => { const p = [X(i), Y(Math.max(0, Math.min(200, q)))]; if (i) c.lineTo(...p); else c.moveTo(...p); }); c.stroke(); c.setLineDash([]); };
+  ln(O, CC.ink, 1.2, [4, 3]); ln(A, CC.muted, 2); ln(Bv, CC.accent2, 2.2);
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; for (let x = U.WIDE.x0; x < U.WIDE.x1; x += 20) c.fillText(String(x), X(x - U.WIDE.x0), y1 + 4); } });
+const read2 = () => { el('ro2').innerHTML = `PSNR ${t('เทียบกับภาพคมต้นฉบับ', 'against the sharp original')}: ${t('ไม่คม', 'soft')} <b>${D2.psnr0.toFixed(2)}</b> → <b>${D2.psnr.toFixed(2)}</b> dB${D2.psnr < D2.psnr0 ? ` <span class="pill bad">${t('แย่ลง', 'worse')}</span>` : ''} · ${t('ความชันขอบชิป', 'chip-edge steepness')} ${(100 * D2.e0.steep).toFixed(0)} % → <b>${(100 * D2.e.steep).toFixed(0)} %</b> · halo <b>${D2.halo}</b> ${t('คอลัมน์', 'columns')} (${t('จาก', 'of')} 120)`; };
+const code2 = IPW.code(el('code2'), () => [`blurred = cv.GaussianBlur(img, (0, 0), ⟦${LS.u(sig2(), 1)}⟧)   # radius = σ`, `sharp = cv.addWeighted(img, ⟦${LS.u(1 + S2.a, 2)}⟧, blurred, ⟦${LS.u(-S2.a, 2)}⟧, 0)   # (1 + a)·img − a·blurred`, `print(cv.PSNR(orig, img), cv.PSNR(orig, sharp))   # ${D2.psnr ? `${D2.psnr0.toFixed(2)} ${D2.psnr.toFixed(2)}` : ''}`]);
+const ctl2 = el('ctl2');
+const ss2 = ui.slider(ctl2, { id: 'ss2', label: t('radius (σ)', 'radius (σ)'), min: 0, max: SIGMAS.length - 1, step: 1, value: S2.si, fmt: v => LS.u(SIGMAS[v], 1), oninput: v => { S2.si = v; calc2(); } });
+const sa2 = ui.slider(ctl2, { id: 'sa2', label: t('amount (k)', 'amount (k)'), min: 0, max: 3, step: 0.25, value: S2.a, fmt: v => LS.u(v, 2), oninput: v => { S2.a = v; calc2(); } });
+calc2();
+LS.ask(el('ask2'), { fields: [{ label: 'α =', ok: x => Math.abs(x - 2.5) < 1e-9, w: 3.6 }, { label: 'β =', ok: x => Math.abs(x + 1.5) < 1e-9, w: 3.6 }, { label: t('ผล =', 'result ='), ok: x => x === 130, w: 3.6 }],
+  check: v => Math.abs(v[0] - 1.5) < 1e-9 ? t('α คือ 1 + amount ไม่ใช่ amount', 'α is 1 + amount, not amount') : Math.abs(v[1] - 1.5) < 1e-9 ? t('β ต้องติดลบ: ลบภาพเบลอออก', 'β must be negative: the blur is subtracted') : v[2] === 120 ? t('นั่นคือ amount = 1', 'That is amount = 1') : null });
+const put2 = k => { S2.si = k >= 4 ? (k === 4 ? 8 : 2) : 2; ss2.set(S2.si); S2.a = k === 4 ? 1 : 1.5; sa2.set(S2.a); calc2(); };
+const P15 = (() => { const S = U.sharpen(SOFT, 1.5, 1.5); return { p: IP.psnr(BD, S.sharp), h: U.halo(S.sharp, SOFT), st: U.edge(S.sharp, SOFT).steep }; })(), P20 = (() => { const S = U.sharpen(SOFT, 20, 1); return { p: IP.psnr(BD, S.sharp), h: U.halo(S.sharp, SOFT) }; })();
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.si = 4; ss2.set(4); S2.a = 0.5; sa2.set(0.5); calc2(); } }, steps: () => [
+  { why: t('<b>จัดรูปสมการ</b> 3-56 ใหม่ให้เป็นผลรวมถ่วงน้ำหนักของสองภาพ ซึ่งคือสิ่งที่ <code>cv.addWeighted</code> ทำ', '<b>Rearrange</b> eq. 3-56 into a weighted sum of two pictures, which is what <code>cv.addWeighted</code> does'), tex: 'g = f + a\\,(f - \\bar f) = (1 + a)\\,f + (-a)\\,\\bar f' },
+  { why: t('<b>amount = 1.5</b>', '<b>amount = 1.5</b>'), tex: '\\alpha = 1 + 1.5 = 2.5, \\qquad \\beta = -1.5' },
+  { why: t('<b>พิกเซลหนึ่ง</b> (img = 100, blurred = 80: อยู่ฝั่งสว่างของขอบ) ถูกยกขึ้นอีก 30', '<b>One pixel</b> (img = 100, blurred = 80: on the bright side of an edge) is lifted by 30'), tex: '2.5 \\times 100 - 1.5 \\times 80 = 250 - 120 = 130' },
+  { why: t(`<b>radius ใหญ่เกิน</b> (σ = 20 แบบ notebook เดิม amount 1): mask กลายเป็นความต่างระดับใหญ่ เกิด halo กว้าง ${P20.h} จาก 120 คอลัมน์ในกราฟ PSNR ลดลงเหลือ ${P20.p.toFixed(2)} dB แย่กว่าภาพไม่คมเดิม`, `<b>Too large a radius</b> (σ = 20 as in the old notebook, amount 1): the mask becomes large-scale contrast, with halos ${P20.h} of the 120 columns wide, and PSNR drops to ${P20.p.toFixed(2)} dB, worse than the soft picture`) },
+  { why: t(`<b>radius ใกล้ความเบลอของภาพ</b> (σ = 1.5, amount 1.5): ขอบชิปชันขึ้นจาก ${(100 * D2.e0.steep).toFixed(0)} % เป็น ${(100 * P15.st).toFixed(0)} % ของขั้นในพิกเซลเดียว และ PSNR เพิ่มเป็น ${P15.p.toFixed(2)} dB: ภาพกลับมาใกล้ต้นฉบับคมขึ้น`, `<b>A radius near the picture's own blur</b> (σ = 1.5, amount 1.5): the chip edge rises from ${(100 * D2.e0.steep).toFixed(0)} % to ${(100 * P15.st).toFixed(0)} % of the step within one pixel, and PSNR climbs to ${P15.p.toFixed(2)} dB: the picture comes back closer to the sharp original`) }],
+  answer: t('α = <b>2.5</b>, β = <b>−1.5</b>, ผล = <b>130</b>', 'α = <b>2.5</b>, β = <b>−1.5</b>, result = <b>130</b>') });
+
+/* ================= 3: high-boost and noise ================= */
+const NZ = U.stepPic(4), S3 = { mode: 'usm', k: 1, si: 1, T: 0, step: 0 }; let D3 = {};
+const sig3 = () => SIGMAS[S3.si];
+const calc3 = () => { const out = S3.mode === 'lap' ? { sharp: U.lapSharp(NZ), share: 1 } : S3.T > 0 ? U.thresh(NZ, sig3(), S3.k, S3.T) : { ...U.sharpen(NZ, sig3(), S3.k), share: 1 };
+  D3 = { out: out.sharp, share: out.share, n0: U.flatStd(NZ), n1: U.flatStd(out.sharp), gain: U.edgeGain(out.sharp) }; w3.redraw(); p3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.5, maxH: 240, sideLoupe: true, get: () => D3.out ? { a: NZ, b: D3.out, la: 'noise σ 4', lb: S3.mode === 'lap' ? 'f − ∇²f' : `k = ${LS.u(S3.k, 2)}` } : null });
+const p3 = IPW.stage(el('cv3p'), { aspect: w => w >= 520 ? 0.34 : 0.55, maxH: 220, minH: 150, draw: (c, W, H) => { if (!D3.out) return; const CC = C(), S = U.STEP, row = 60, x0 = 34, x1 = W - 8, y0 = 6, y1 = H - 18, X = i => x0 + i * (x1 - x0) / (S.w - 1), Y = v => y1 - v / 255 * (y1 - y0);
+  c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); [0, 60, 180, 255].forEach(v => { c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(v), x0 - 4, Y(v)); });
+  const ln = (im, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); for (let x = 0; x < S.w; x++) { const p = [X(x), Y(im.d[row * S.w + x])]; if (x) c.lineTo(...p); else c.moveTo(...p); } c.stroke(); };
+  ln(NZ, CC.muted, 1.4); ln(D3.out, CC.accent2, 1.6); } });
+const read3 = () => { el('ro3').innerHTML = `${t('noise บนพื้นเรียบ', 'flat-area noise')}: <b>${D3.n0.toFixed(2)}</b> → <b>${D3.n1.toFixed(2)}</b> (${(D3.n1 / D3.n0).toFixed(2)}×) · ${t('คอลัมน์แรกฝั่งสว่างสูงเกินพื้น', 'first bright column above its plateau')} <b>+${D3.gain.toFixed(0)}</b>${S3.mode === 'usm' && S3.T > 0 ? ` · ${t('ทำให้คมเฉพาะ', 'sharpened only')} ${(100 * D3.share).toFixed(1)} % ${t('ของพิกเซล', 'of the pixels')}` : ''}`; };
+const code3 = IPW.code(el('code3'), () => S3.mode === 'lap' ? [`lap = cv.Laplacian(noisy, cv.CV_16S, ksize=1)`, `sharp = np.clip(noisy.astype(np.int16) - lap, 0, 255).astype(np.uint8)   # ${t('หน้า 7.2', 'page 7.2')}`] :
+  [`blurred = cv.GaussianBlur(noisy, (0, 0), ⟦${LS.u(sig3(), 1)}⟧)`, `mask = noisy.astype(np.float32) - blurred`, ...(S3.T > 0 ? [`mask[np.abs(mask) < ⟦${S3.T}⟧] = 0   # ${t('ไม่แตะส่วนที่ต่างน้อย (noise)', 'leave small differences (noise) alone')}`] : []), `sharp = np.clip(np.round(noisy + ⟦${LS.u(S3.k, 2)}⟧ * mask), 0, 255).astype(np.uint8)`]);
+const ctl3 = el('ctl3');
+const rm3 = ui.radio(ctl3, [{ id: 'usm', label: 'unsharp / high-boost', on: true }, { id: 'lap', label: t('Laplacian (หน้า 7.2)', 'Laplacian (page 7.2)') }], id => { S3.mode = id; calc3(); });
+const sk3 = ui.slider(ctl3, { id: 'sk3', label: 'k', min: 0, max: 3, step: 0.25, value: S3.k, fmt: v => LS.u(v, 2), oninput: v => { S3.k = v; calc3(); } });
+const ss3 = ui.slider(ctl3, { id: 'ss3', label: t('radius (σ)', 'radius (σ)'), min: 0, max: 5, step: 1, value: S3.si, fmt: v => LS.u(SIGMAS[v], 1), oninput: v => { S3.si = v; calc3(); } });
+const st3 = ui.slider(ctl3, { id: 'st3s', label: 'threshold T', min: 0, max: 20, step: 1, value: S3.T, fmt: v => v ? String(v) : t('ไม่ใช้', 'off'), oninput: v => { S3.T = v; calc3(); } });
+wrapCols(ctl3); calc3();
+const N2 = (() => { const g = U.sharpen(NZ, 2, 2).sharp; return U.flatStd(g); })(), NL = U.flatStd(U.lapSharp(NZ)), NT = U.flatStd(U.thresh(NZ, 2, 2, 12).sharp);
+LS.ask(el('ask3'), { fields: [{ label: t('unsharp k = 2: σ ≈', 'unsharp k = 2: σ ≈'), ok: x => x >= 11 && x <= 13, w: 4 }, { label: t('Laplacian: σ ≈', 'Laplacian: σ ≈'), ok: x => x >= 20 && x <= 23, w: 4 }],
+  check: v => v[0] >= 7.5 && v[0] <= 8.5 ? t('k = 2 คูณ mask ด้วย 2 แต่ noise ในภาพเดิมก็ยังอยู่: (1 + k) เท่า', 'k = 2 doubles the mask, but the noise in f itself is still there: (1 + k) times') : v[1] >= 7.5 && v[1] <= 10 ? t('Laplacian ใช้ห้าพิกเซล: 5f − ผลรวมเพื่อนบ้านสี่ตัว ความแปรปรวนรวม 25 + 4 = 29 เท่า', 'The Laplacian uses five pixels: 5f minus four neighbours; the variance grows 25 + 4 = 29 times') : v[1] >= 19 && v[1] < 20 ? t('ใกล้แล้ว: √29 × 4 ≈ 21.5', 'Close: √29 × 4 ≈ 21.5') : null });
+const put3 = k => { S3.mode = k === 3 ? 'lap' : 'usm'; rm3.set(S3.mode); S3.k = 2; sk3.set(2); S3.si = 3; ss3.set(3); S3.T = k === 4 ? 12 : 0; st3.set(S3.T); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.mode = 'usm'; rm3.set('usm'); S3.k = 1; sk3.set(1); S3.si = 1; ss3.set(1); S3.T = 0; st3.set(0); calc3(); } }, steps: () => [
+  { why: t('<b>noise ผ่าน unsharp masking</b>: ภาพเบลอแทบไม่มี noise เหลือ (σ = 2 เฉลี่ยหลายสิบพิกเซล) mask จึงเก็บ noise ไว้เกือบทั้งหมด', '<b>Noise through unsharp masking</b>: the blurred copy keeps almost no noise (σ = 2 averages dozens of pixels), so the mask keeps nearly all of it'), tex: 'g = (1 + k)\\,f - k\\,\\bar f \\;\\approx\\; (1 + k)\\,n \\;\\Rightarrow\\; \\sigma_g \\approx (1 + k)\\,\\sigma = 3 \\times 4 = 12' },
+  { why: t(`<b>ภาพจำลองวัดได้</b> ${N2.toFixed(2)} (ไม่ถึง 12 พอดี เพราะภาพเบลอยังเหลือ noise นิดหน่อย) ขอบสูงเกินพื้นที่ +${U.edgeGain(U.sharpen(NZ, 2, 2).sharp).toFixed(0)}: ขอบและ noise ถูกขยายพร้อมกัน`, `<b>The simulation measures</b> ${N2.toFixed(2)} (a little under 12, since the blur keeps a little noise). The edge rises +${U.edgeGain(U.sharpen(NZ, 2, 2).sharp).toFixed(0)} above its plateau: edge and noise are boosted together`) },
+  { why: t(`<b>Laplacian sharpening</b> g = 5f − (สี่เพื่อนบ้าน) (หน้า 7.2): ความแปรปรวน (25 + 4)σ² วัดได้ ${NL.toFixed(2)} noise ละเอียดถูกขยายแรงกว่ามาก เพราะ Laplacian ไม่มีการเฉลี่ยเลย`, `<b>Laplacian sharpening</b> g = 5f − (four neighbours) (page 7.2): variance (25 + 4)σ², measured ${NL.toFixed(2)}. Fine noise is boosted far more, since the Laplacian averages nothing`), tex: '\\sigma_g = \\sqrt{25 + 4}\\,\\sigma = 5.39 \\times 4 \\approx 21.5' },
+  { why: t(`<b>threshold</b> T = 12 (≈ 3σ ของ noise): ทำให้คมเฉพาะพิกเซลที่ |mask| ≥ 12 noise บนพื้นเรียบเหลือ ${NT.toFixed(2)} ใกล้ภาพเดิม แต่ขอบยังสูงเกินพื้น +${U.edgeGain(U.thresh(NZ, 2, 2, 12).sharp).toFixed(0)} เท่าเดิม (โปรแกรมแต่งภาพมีค่านี้ในคำสั่ง Unsharp Mask) อีกวิธีคือลด noise ก่อน (บทที่ 6)`, `<b>A threshold</b> T = 12 (≈ 3σ of the noise): only pixels with |mask| ≥ 12 are sharpened. The flat-area noise stays at ${NT.toFixed(2)}, close to the start, while the edge still rises +${U.edgeGain(U.thresh(NZ, 2, 2, 12).sharp).toFixed(0)} as before (photo editors have this setting in Unsharp Mask). The other way is to reduce the noise first (chapter 6)`) }],
+  answer: t('unsharp k = 2: σ ≈ <b>12</b> (3 × 4) · Laplacian: σ ≈ <b>21.5</b> (√29 × 4)', 'unsharp k = 2: σ ≈ <b>12</b> (3 × 4) · Laplacian: σ ≈ <b>21.5</b> (√29 × 4)') });
+
+/* ================= the program, block by block ================= */
+const sv = F2 => IP.signedView(F2, 2), isBoard = im => im.w === BD.w && im.h === BD.h;
+IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 3, blocks: [
+  { t: ['อ่านภาพและทำให้ไม่คม', 'Read the picture and make it soft'], params: [{ k: 'ss', label: ['ความไม่คม σ', 'softness σ'], choices: [[0, 'ไม่มี', 'none'], [1, '1'], [1.5, '1.5'], [2, '2'], [3, '3']], v: 1.5 }],
+    code: P => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "orig = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", P.ss ? `img = cv.GaussianBlur(orig, (0, 0), ⟦${P.ss}⟧)   # ${t('แทนภาพถ่ายที่โฟกัสพลาด', 'stands in for a photo slightly out of focus')}` : 'img = orig.copy()', 'print(cv.PSNR(orig, img))'],
+    run: (p, P) => ({ img: P.ss ? (p.img === BD ? U.soft(P.ss) : IP.GaussianBlur(p.img, 0, P.ss)) : p.img, orig: p.img }), out: s => [IP.psnr(s.orig, s.img) > 300 ? '361.20199909921956' : IP.psnr(s.orig, s.img).toFixed(2)],
+    does: ['อ่านภาพแผงวงจร (คม) แล้วเบลอด้วย Gaussian เพื่อจำลองภาพที่ไม่คม การเก็บภาพต้นฉบับ <code>orig</code> ไว้ทำให้วัดได้ด้วย <code>cv.PSNR</code> ว่าการทำให้คมช่วยให้กลับมาใกล้ต้นฉบับแค่ไหน', 'Reads the (sharp) circuit board and blurs it with a Gaussian to stand in for a soft photo. Keeping the original <code>orig</code> lets <code>cv.PSNR</code> measure how far sharpening brings the picture back'],
+    change: (s, p, P) => [P.ss ? `ขอบทุกเส้นนุ่มลง PSNR เทียบกับต้นฉบับ ${IP.psnr(s.orig, s.img).toFixed(2)} dB` : 'ภาพคมเดิม (PSNR 361.2 dB คือเหมือนกันทุกพิกเซล)', P.ss ? `Every edge softens; PSNR against the original ${IP.psnr(s.orig, s.img).toFixed(2)} dB` : 'The sharp original (PSNR 361.2 dB: identical in every pixel)'],
+    use: ['ในงานจริงไม่มีภาพคมต้นฉบับ ให้ตัดสินด้วยตาหรือวัดความชันของขอบที่รู้จัก เช่น ขอบของชิ้นงานมาตรฐาน', 'Real work has no sharp original: judge by eye, or measure the steepness of a known edge such as that of a reference part'] },
+  { t: ['เบลอเพื่อทำ mask', 'Blur to make the mask'], params: [{ k: 'si', label: ['radius (σ)', 'radius (σ)'], min: 0, max: SIGMAS.length - 1, step: 1, v: 2, fmt: v => LS.u(SIGMAS[v], 1) }],
+    code: P => [`sigma = ⟦${LS.u(SIGMAS[P.si], 1)}⟧   # radius`, 'blurred = cv.GaussianBlur(img, (0, 0), sigma)'],
+    run: (p, P) => ({ img: p.img, orig: p.orig, blurred: IP.GaussianBlur(p.img, 0, SIGMAS[P.si]) }), show: s => s.blurred,
+    does: ['<code>cv.GaussianBlur</code> กับขนาด (0, 0) ให้ OpenCV เลือกขนาด kernel จาก σ เอง (ประมาณ 6σ + 1) σ นี้คือ radius ของคำสั่ง Unsharp Mask ในโปรแกรมแต่งภาพ และ radius ของ skimage', '<code>cv.GaussianBlur</code> with size (0, 0) lets OpenCV choose the kernel size from σ (about 6σ + 1). This σ is the radius of the Unsharp Mask command in photo editors, and of skimage'],
+    change: (s, p, P) => [`ภาพเบลอยิ่งขึ้น (σ = ${SIGMAS[P.si]}): รายละเอียดที่เล็กกว่าราว ${(2 * SIGMAS[P.si]).toFixed(0)} พิกเซลหายไป ส่วนนี้คือสิ่งที่จะถูกลบออกจากภาพ`, `An even blurrier picture (σ = ${SIGMAS[P.si]}): detail smaller than about ${(2 * SIGMAS[P.si]).toFixed(0)} pixels is gone. This is what will be subtracted`],
+    use: ['เลือก σ ใกล้ความเบลอของภาพ (มักเป็น 0.5–2) σ ใหญ่เน้นความต่างระดับใหญ่ (local contrast) แต่เกิด halo', 'Choose σ near the picture\'s own blur (often 0.5–2); a large σ boosts large-scale (local) contrast, with halos'] },
+  { t: ['mask = ภาพ − ภาพเบลอ', 'The mask = picture − blur'],
+    code: () => ['mask = img.astype(np.int16) - blurred.astype(np.int16)   # ' + t('ติดลบได้', 'may be negative'), 'print(mask.min(), mask.max())'],
+    run: p => { const m = IP.fimg(p.img.w, p.img.h); for (let i = 0; i < m.f.length; i++) m.f[i] = p.img.d[i] - p.blurred.d[i]; return { ...p, mask: m, view: sv(m) }; }, show: s => s.view, plain: true,
+    out: s => { let mn = 0, mx = 0; s.mask.f.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); }); return [`${mn} ${mx}`]; },
+    does: ['ลบภาพเบลอออกจากภาพ (Gonzalez สมการ 3-55) ต้องทำใน int16 เพราะ mask ติดลบทุกครั้งที่พิกเซลมืดกว่าเพื่อนบ้าน ถ้าใช้ <code>cv.subtract</code> บน uint8 ค่าลบจะกลายเป็น 0 และ mask ครึ่งหนึ่งหายไป', 'Subtracts the blur from the picture (Gonzalez eq. 3-55), in int16, since the mask is negative wherever a pixel is darker than its neighbours. With <code>cv.subtract</code> on uint8 the negatives become 0 and half of the mask is lost'],
+    change: () => ['ภาพเป็นเทากลาง (= 0) เกือบทั้งหมด เหลือแต่ขอบและรายละเอียด ด้านสว่างของขอบเป็นบวก (สว่าง) ด้านมืดเป็นลบ (มืด) คู่กันทุกขอบ (แสดงแบบ 128 + 2·mask)', 'Almost all mid-gray (= 0) except edges and details: the bright side of each edge is positive (bright), the dark side negative (dark), in pairs (shown as 128 + 2·mask)'],
+    use: ['mask คือภาพรายละเอียด (high-pass) ใช้ต่อได้ เช่น หารอยขีดข่วนหรือวัดความคมของภาพ', 'The mask is a detail (high-pass) picture in its own right: find scratches with it, or measure how sharp a picture is'] },
+  { t: ['บวกกลับด้วย cv.addWeighted', 'Add it back with cv.addWeighted'], params: [{ k: 'a', label: ['amount (k)', 'amount (k)'], min: 0, max: 3, step: 0.25, v: 1.5, fmt: v => LS.u(v, 2) }],
+    code: P => [`a = ⟦${LS.u(P.a, 2)}⟧   # amount`, 'sharp = cv.addWeighted(img, 1 + a, blurred, -a, 0)   # (1 + a)·img − a·blurred', 'print(cv.PSNR(orig, img), cv.PSNR(orig, sharp))'],
+    run: (p, P) => ({ ...p, img: IP.addWeighted(p.img, 1 + P.a, p.blurred, -P.a, 0), soft: p.img, a: P.a }), out: s => [`${IP.psnr(s.orig, s.soft).toFixed(2)} ${IP.psnr(s.orig, s.img).toFixed(2)}`],
+    nums: s => [{ k: ['PSNR เทียบต้นฉบับ (dB)', 'PSNR against the original (dB)'], a: IP.psnr(s.orig, s.soft), b: IP.psnr(s.orig, s.img), f: 2 }, ...(isBoard(s.img) ? [{ k: ['ความชันขอบชิป (%)', 'chip-edge steepness (%)'], a: 100 * U.edge(s.soft).steep, b: 100 * U.edge(s.img, s.soft).steep, f: 0 }, { k: ['halo (คอลัมน์)', 'halo (columns)'], a: 0, b: U.halo(s.img, s.soft), f: 0 }] : [])],
+    does: ['<code>cv.addWeighted(a, α, b, β, γ)</code> คำนวณ α·a + β·b + γ แล้วปัดและตัดให้อยู่ใน 0–255 ใส่ α = 1 + k, β = −k ได้ f + k(f − f̄) ตรงตามสมการ 3-56 ในบรรทัดเดียว', '<code>cv.addWeighted(a, α, b, β, γ)</code> computes α·a + β·b + γ, rounded and clipped to 0–255. With α = 1 + k and β = −k it gives f + k(f − f̄), eq. 3-56, in one line'],
+    change: (s) => { const p0 = IP.psnr(s.orig, s.soft), p1 = IP.psnr(s.orig, s.img), h = isBoard(s.img) ? U.halo(s.img, s.soft) : null; return [`ขอบชันขึ้น ตัวหนังสือและรายละเอียดชัดขึ้น PSNR ${p0.toFixed(2)} → ${p1.toFixed(2)} dB${p1 < p0 ? ' (แย่ลง: เน้นมากเกินหรือ radius ใหญ่เกิน)' : ''}${h === null ? '' : ` halo ${h} คอลัมน์`}`, `Edges get steeper, letters and details clearer: PSNR ${p0.toFixed(2)} → ${p1.toFixed(2)} dB${p1 < p0 ? ' (worse: too much amount or too large a radius)' : ''}${h === null ? '' : `, halo ${h} columns`}`]; },
+    use: ['ทำให้ภาพถ่ายชิ้นงานคมขึ้นก่อนวัดขอบหรืออ่านตัวอักษร (OCR) เริ่มที่ σ ≈ 1–1.5 และ amount ≈ 1', 'Sharpen photos of parts before measuring edges or reading text (OCR); start near σ 1–1.5 and amount 1'] },
+  { t: ['threshold: ไม่แตะส่วนที่ต่างน้อย', 'A threshold: leave small differences alone'], params: [{ k: 'T', label: ['threshold T', 'threshold T'], min: 0, max: 20, step: 1, v: 0, fmt: v => v ? String(v) : t('ไม่ใช้', 'off') }],
+    code: (P) => [`m = mask.copy()`, `m[np.abs(m) < ⟦${P.T}⟧] = 0`, `sharp_t = np.clip(np.round(img + a * m), 0, 255).astype(np.uint8)`, `print((np.abs(mask) >= ${P.T}).mean())   # ${t('สัดส่วนพิกเซลที่ถูกทำให้คม', 'share of pixels sharpened')}`],
+    run: (p, P, S) => { const s3 = S[3], a = S[4].a, o = IP.img(s3.img.w, s3.img.h); let n = 0; for (let i = 0; i < o.d.length; i++) { const m = s3.mask.f[i]; if (Math.abs(m) >= P.T) { n++; o.d[i] = Math.max(0, Math.min(255, IP.rint(s3.img.d[i] + a * m))); } else o.d[i] = s3.img.d[i]; } return { ...p, img: o, share: n / o.d.length }; },
+    out: s => [s.share.toFixed(3)], nums: (s, p) => [{ k: ['PSNR เทียบต้นฉบับ (dB)', 'PSNR against the original (dB)'], a: IP.psnr(s.orig, p.img), b: IP.psnr(s.orig, s.img), f: 2 }],
+    does: ['ตั้งค่า mask ที่เล็กกว่า T เป็นศูนย์ก่อนบวกกลับ: พื้นเรียบที่มีแต่ noise เล็ก ๆ ไม่ถูกเน้น ขอบที่ต่างมากยังถูกทำให้คมเต็มที่ เหมือนค่า Threshold ในคำสั่ง Unsharp Mask ของโปรแกรมแต่งภาพ', 'Sets the mask to zero wherever it is smaller than T before adding it back: flat areas holding only small noise are left alone, while strong edges are still fully sharpened, like the Threshold of the Unsharp Mask command in photo editors'],
+    change: (s, p, P) => [P.T ? `ทำให้คมเฉพาะ ${(100 * s.share).toFixed(1)} % ของพิกเซล ภาพนี้แทบไม่มี noise จึงต่างจากบล็อก 4 ไม่มาก (ข้อ 3 แสดงผลกับภาพที่มี noise)` : 'T = 0: ผลเหมือนบล็อก 4 ทุกพิกเซล', P.T ? `Only ${(100 * s.share).toFixed(1)} % of the pixels are sharpened. This picture has almost no noise, so it differs little from block 4 (problem 3 shows a noisy picture)` : 'T = 0: the same as block 4 in every pixel'],
+    use: ['ใช้กับภาพจากกล้องที่มี noise: ตั้ง T ประมาณ 2–3 เท่าของ σ ของ noise', 'Use it on noisy camera pictures: set T at about 2–3 times the noise σ'] },
+  { t: ['เทียบกับ skimage (notebook เดิม)', 'Compare with skimage (the old notebook)'],
+    code: (P, A) => ['from skimage.filters import unsharp_mask', `sk = unsharp_mask(img, radius=⟦${LS.u(SIGMAS[A[1].si], 1)}⟧, amount=⟦${LS.u(A[3].a, 2)}⟧)`, 'print(sk.dtype, sk.min(), sk.max())   # ' + t('float 0…1 ไม่ใช่ 0…255', 'float 0…1, not 0…255'), 'sk8 = np.round(sk * 255).astype(np.uint8)   # ' + t('แปลงก่อนบันทึก', 'convert before saving'), 'print(np.abs(sk8.astype(int) - sharp.astype(int)).max())   # ≈'],
+    run: (p, P, S, A) => { const R = U.skimage(S[3].img, SIGMAS[A[1].si], A[3].a); let mn = 1, mx = 0; R.f.f.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); }); return { ...p, img: R.u8, mn, mx, diff: U.maxDiff(R.u8, S[4].img) }; },
+    out: s => [`float64 ${s.mn.toFixed(4)} ${s.mx.toFixed(4)}`, `≈ ${s.diff}`], plain: true,
+    does: ['notebook เดิมใช้ <code>skimage.filters.unsharp_mask</code> ซึ่งแปลงภาพเป็น float ช่วง 0–1 ก่อน (img_as_float) ผลจึงเป็น float 0–1 ถ้าบันทึกตรง ๆ ด้วย <code>cv.imwrite</code> จะได้ภาพเกือบดำ (ค่า 0 หรือ 1) ต้องคูณ 255 แล้วปัดก่อน', 'The old notebook used <code>skimage.filters.unsharp_mask</code>, which turns the picture into floats in 0–1 first (img_as_float), so its result is a float in 0–1. Saving it straight with <code>cv.imwrite</code> gives an almost black picture (values 0 or 1); multiply by 255 and round first'],
+    change: s => [`หลังแปลงกลับเป็น uint8 ภาพเกือบเหมือนผลของ OpenCV ต่างกันมากสุดราว ${s.diff} ระดับ (skimage เบลอแบบ float และใช้ kernel กว้าง 4σ ค่าบนหน้าเว็บจำลองวิธีของ skimage จึงอาจต่างจากที่รันจริงเล็กน้อย)`, `Once back in uint8 it is almost the same as OpenCV's result, about ${s.diff} level${s.diff === 1 ? '' : 's'} apart at most (skimage blurs in floats with a 4σ-wide kernel; the page imitates skimage, so a real run may differ slightly)`],
+    use: ['เลือกใช้ทางเดียวทั้งโปรแกรม: ถ้าใช้ OpenCV ต่อให้ทำทั้งหมดใน uint8 ด้วย GaussianBlur + addWeighted ถ้าใช้ skimage ให้จำไว้ว่าผลเป็น float', 'Pick one way for the whole program: if OpenCV follows, stay in uint8 with GaussianBlur + addWeighted; with skimage, remember the result is a float'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name, lo, hi) in enumerate([(img, 'soft', 0, 255), (sharp, 'unsharp masking', 0, 255), (mask, 'mask', -128, 128)]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=lo, vmax=hi)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[4].img, IP.signedView(S[3].mask, 1)], 10) }), plain: true,
+    does: ['แสดงภาพไม่คม ภาพที่ทำให้คม และ mask (vmin = −128, vmax = 128 ให้ 0 เป็นเทากลาง) เรียงกัน', 'Shows the soft picture, the sharpened one and the mask (vmin = −128, vmax = 128, so that 0 is mid-gray) side by side'],
+    change: () => ['สามภาพเรียงกันแบบที่ matplotlib แสดง ขยายดูขอบชิปและตัวหนังสือเพื่อเทียบความคม', 'The three pictures side by side as matplotlib shows them; zoom in on the chip edges and the letters to compare sharpness'],
+    use: ['ดูภาพที่ทำให้คมที่ขนาดจริง (100 %) เสมอ ภาพย่อซ่อน halo และ noise ที่ถูกขยาย', 'Always judge sharpening at full size (100 %); a reduced picture hides halos and boosted noise'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

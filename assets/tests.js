@@ -183,5 +183,22 @@ ALL.push(T => {
   T('speckle is multiplicative: black stays black', IP.noise.speckle(IP.img(20, 20), 0.5).d.every(v => v === 0) ? 'yes' : 'no', 'yes');
   T('PSNR of one pixel off by 3: 20·log10(255/3) = 38.59 dB', IP.psnr(IP.fromRows([[10]]), IP.fromRows([[13]])), 38.588, 0.001);
   T('PSNR of identical pictures (cv.PSNR): 361.2 dB', IP.psnr(BD, BD), 361.2, 0.01);
+  /* ---------- chapter 7 tools ---------- */
+  T('derivative kernel ksize 5, order 1: −1 −2 0 2 1', IP.derivKernel(5, 1).join(' '), '-1 -2 0 2 1'); T('… ksize 3, order 2: 1 −2 1', IP.derivKernel(3, 2).join(' '), '1 -2 1');
+  T('… ksize 5, order 0 (smoothing): 1 4 6 4 1', IP.derivKernel(5, 0).join(' '), '1 4 6 4 1');
+  T('Laplacian ksize 3 = second Sobel in x + in y = [[2,0,2],[0,−8,0],[2,0,2]]', (() => { const a = IP.sobelKernels(2, 0, 3), b = IP.sobelKernels(0, 2, 3), A = IP.outer(a.ky, a.kx), B = IP.outer(b.ky, b.kx); return A.map((r, i) => r.map((v, j) => v + B[i][j]).join(' ')).join(' / '); })(), '2 0 2 / 0 -8 0 / 2 0 2');
+  const stepV = IP.img(8, 5); for (let y = 0; y < 5; y++) for (let x = 3; x < 8; x++) stepV.d[y * 8 + x] = 255;
+  T('Sobel dx of a 0 | 255 step (between columns 2 and 3): 0 0 1020 1020 0 …', Array.from(IP.Sobel(stepV, 1, 0).f.slice(16, 24)).join(' '), '0 0 1020 1020 0 0 0 0');
+  T('Sobel dy of the same vertical step is 0 everywhere', IP.Sobel(stepV, 0, 1).f.every(v => v === 0) ? 'yes' : 'no', 'yes');
+  T('Laplacian of a 1-pixel bright dot is the kernel (centre −4, neighbours 1)', Array.from(IP.Laplacian(IP.fromRows([[0, 0, 0], [0, 1, 0], [0, 0, 0]]), 1, 'constant').f).join(' '), '0 1 0 1 -4 1 0 1 0');
+  T('convertScaleAbs: −100 → 100, −300 → 255, 12.5 → 12 (ties to even)', Array.from(IP.convertScaleAbs(IP.fimg(3, 1, Float64Array.from([-100, -300, 12.5]))).d).join(' '), '100 255 12');
+  T('phase (degrees): (1, 0) → 0, (0, 1) → 90, (−1, 0) → 180, (0, −1) → 270', Array.from(IP.phase(IP.fimg(4, 1, Float64Array.from([1, 0, -1, 0])), IP.fimg(4, 1, Float64Array.from([0, 1, 0, -1]))).f).join(' '), '0 90 180 270');
+  T('magnitude of (3, 4) = 5', IP.magnitude(IP.fimg(1, 1, Float64Array.from([3])), IP.fimg(1, 1, Float64Array.from([4]))).f[0], 5, 1e-12);
+  T('addWeighted(a, 1.5, b, −0.5, 0): 2·… 100 with blur 80 → 110', IP.addWeighted(IP.fromRows([[100]]), 1.5, IP.fromRows([[80]]), -0.5).d[0], 110, 0);
+  const cs = IP.img(16, 6); for (let y = 0; y < 6; y++) for (let x = 8; x < 16; x++) cs.d[y * 16 + x] = 200;
+  T('Canny on a clean 0 | 200 step: exactly one column of edge pixels, column 7', (() => { const e = IP.Canny(cs, 100, 300).edges, cols = new Set(); let n = 0; e.d.forEach((v, i) => { if (v) { n++; cols.add(i % 16); } }); return n + ' ' + [...cols].join(','); })(), '6 7');
+  const hy = IP.img(40, 20); for (let y = 0; y < 20; y++) for (let x = 0; x < 40; x++) hy.d[y * 40 + x] = x >= 10 ? (y < 10 ? 200 : 60) : 0;
+  T('Canny hysteresis: the faint half of an edge is kept when it touches the strong half', (() => { const e = IP.Canny(hy, 150, 500).edges; let n = 0; for (let y = 12; y < 20; y++) if (e.d[y * 40 + 9]) n++; return n; })(), 8, 0);
+  T('… and a faint 0 | 60 edge alone (no strong pixel anywhere) is dropped', (() => { const f = IP.img(16, 6); for (let y = 0; y < 6; y++) for (let x = 8; x < 16; x++) f.d[y * 16 + x] = 60; const e = IP.Canny(f, 150, 500); return e.weak.d.filter(Boolean).length + ' ' + e.edges.d.filter(Boolean).length; })(), '6 0');
 });
 })(typeof window !== 'undefined' ? window : globalThis);

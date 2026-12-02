@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="7.2 — Sharpening with the Laplacian">7.2 — ทำภาพให้คมด้วย Laplacian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=12">
+<script src="assets/stops.js?v=12"></script><script src="assets/shell.js?v=12"></script>
+<script src="assets/ip.js?v=12"></script><script src="assets/lesson.js?v=12"></script><script src="assets/ip3d.js?v=12"></script><script src="assets/ipw.js?v=12"></script><script src="assets/ch7_1.js?v=12"></script><script src="assets/ch7_2.js?v=12"></script>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">ทำภาพให้คมด้วย Laplacian <span class="en">Sharpening with the Laplacian</span></h1>
+<h1 data-l="en">Sharpening with the Laplacian <span class="en">g = f − ∇²f, and the uint8 trap</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 236" role="img" aria-label="three cards: a ramp edge f; its Laplacian, positive at the foot of the ramp and negative at its top; and f minus the Laplacian, a steeper edge that dips below the dark side and rises above the bright side">
+      <g id="fig72"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="13" font-weight="700" text-anchor="middle">
+        <text x="76" y="26" fill="var(--ink)">f</text><text x="220" y="26" fill="var(--accent2)">∇²f</text><text x="364" y="26" fill="var(--accent)">g = f − ∇²f</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" text-anchor="middle" fill="var(--muted)">
+        <text x="76" y="196" data-l="th">ขอบเป็น ramp</text><text x="76" y="196" data-l="en">a ramp edge</text>
+        <text x="220" y="196" data-l="th">บวกที่ตีน ลบที่หัว</text><text x="220" y="196" data-l="en">+ at the foot, − at the top</text>
+        <text x="364" y="196" data-l="th">ชันขึ้น มี overshoot</text><text x="364" y="196" data-l="en">steeper, overshoots</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" text-anchor="middle" fill="var(--ink)">
+        <text x="220" y="222" data-l="th">ลบ ∇²f ออกจากภาพ: ด้านมืดมืดลง ด้านสว่างสว่างขึ้น</text><text x="220" y="222" data-l="en">take ∇²f away: the dark side darker, the bright side brighter</text></g>
+    </svg>
+    <figcaption data-l="th">หน้า 7.1 แสดงว่า f″ เป็นบวกที่ตีนขอบและเป็นลบที่หัวขอบ ถ้าลบ Laplacian (f″ สองมิติ) ออกจากภาพ ตีนขอบจะมืดลงและหัวขอบจะสว่างขึ้น ขอบจึงดูชันขึ้น ภาพดูคมขึ้น</figcaption>
+    <figcaption data-l="en">Page 7.1 showed that f″ is positive at the foot of an edge and negative at its top. Take the Laplacian (f″ in 2-D) away from the picture and the foot gets darker while the top gets brighter: the edge looks steeper and the picture sharper.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">วิธีทำภาพให้คมที่ง่ายที่สุดคือใช้ Laplacian (อนุพันธ์อันดับสองในสองทิศ) แล้วลบออกจากภาพเดิม: \(g = f - \nabla^2 f\) แต่ Laplacian ติดลบได้ครึ่งหนึ่ง ถ้าคำนวณในภาพ uint8 ค่าลบทั้งหมดจะถูกตัดเป็น 0 ซึ่งเป็นข้อผิดพลาดที่อยู่ใน notebook เดิม (cell 69) ผลที่ได้เป็นภาพขอบมืด ๆ ไม่ใช่ภาพที่คมขึ้น</p>
+    <p class="sub" data-l="th">ข้อ 1 ทำให้คมด้วยมือบนภาพ 6 × 6 ข้อ 2 ดูกับดัก uint8 และวิธีที่ถูกต้องสองวิธี ข้อ 3 ปรับความแรงและชนิดของ kernel แล้ววัดว่าขอบชันขึ้นเท่าไร และ noise เพิ่มขึ้นเท่าไร ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">The simplest way to sharpen is to take the Laplacian (the second derivative in both directions) away from the picture: \(g = f - \nabla^2 f\). But half of the Laplacian is negative, and computed in a uint8 picture every negative value is cut to 0. That is the mistake in the old notebook (cell 69): its result is a dark edge picture, not a sharper one.</p>
+    <p class="sub" data-l="en">Problem 1 sharpens a 6 × 6 picture by hand. Problem 2 shows the uint8 trap and two correct ways. Problem 3 changes the strength and the kernel and measures how much steeper the edge gets and how much the noise grows. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch7/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: the 4- and 8-neighbour Laplacian kernels, the sharpening formula g = f minus the Laplacian, and a ramp edge that dips and overshoots after sharpening"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>Laplacian</b> (Gonzalez 4e สมการ 3-53): \(\nabla^2 f = f(x + 1, y) + f(x - 1, y) + f(x, y + 1) + f(x, y - 1) - 4f(x, y)\) คือ kernel \(\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}\) แบบ 8 เพื่อนบ้านคือ \(\begin{bmatrix}1&1&1\\1&-8&1\\1&1&1\end{bmatrix}\) (รูป 3.45)</li>
+  <li><b>ทำให้คม</b> (สมการ 3-54): \(g = f + c\,\nabla^2 f\) โดย c = −1 เมื่อจุดกลางของ kernel ติดลบ คือ \(g = f - \nabla^2 f\) ค่า c ที่เล็กกว่า 1 ให้ผลอ่อนลง</li>
+  <li><b>กับดัก uint8</b>: <code>cv.filter2D(img, -1, lap)</code> ตัดค่าลบของ Laplacian เป็น 0 (ราว 42 % ของภาพแผงวงจร) ได้แค่ภาพขอบครึ่งเดียว ต้องใช้ <code>cv.CV_16S</code> แล้ว <code>np.clip(img.astype(np.int16) - lap, 0, 255)</code></li>
+  <li><b>ทางลัด</b>: รวมสองขั้นเป็น kernel เดียว จุดกลาง 5 (หรือ 9 สำหรับ 8 เพื่อนบ้าน) ผลคือภาพที่คมแล้ว จึงใช้ <code>ddepth=-1</code> ได้ ให้ผลเท่ากันทุกพิกเซล</li>
+  <li><b>ราคาที่ต้องจ่าย</b>: noise ถูกขยาย √29 ≈ 5.4 เท่า (4 เพื่อนบ้าน) หรือ √89 ≈ 9.4 เท่า (8 เพื่อนบ้าน) และขอบที่แรงเกินมี halo ควรเบลอเล็กน้อยก่อน ลด c หรือใช้ unsharp masking (หน้า 7.3)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The Laplacian</b> (Gonzalez 4e, eq. 3-53): \(\nabla^2 f = f(x + 1, y) + f(x - 1, y) + f(x, y + 1) + f(x, y - 1) - 4f(x, y)\), the kernel \(\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}\); with 8 neighbours \(\begin{bmatrix}1&1&1\\1&-8&1\\1&1&1\end{bmatrix}\) (fig. 3.45).</li>
+  <li><b>Sharpening</b> (eq. 3-54): \(g = f + c\,\nabla^2 f\) with c = −1 when the kernel's centre is negative, that is \(g = f - \nabla^2 f\). A smaller c gives a gentler result.</li>
+  <li><b>The uint8 trap</b>: <code>cv.filter2D(img, -1, lap)</code> cuts every negative Laplacian value to 0 (about 42 % of the circuit board) and leaves half an edge picture. Use <code>cv.CV_16S</code>, then <code>np.clip(img.astype(np.int16) - lap, 0, 255)</code>.</li>
+  <li><b>The shortcut</b>: fold both steps into one kernel with centre 5 (or 9 for 8 neighbours). Its result is already the sharpened picture, so <code>ddepth=-1</code> is fine; every pixel comes out the same.</li>
+  <li><b>The price</b>: noise grows √29 ≈ 5.4 times (4 neighbours) or √89 ≈ 9.4 times (8 neighbours), and strong sharpening leaves halos. Blur slightly first, lower c, or use unsharp masking (page 7.3).</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ทำให้คมด้วยมือ</a><a href="#ex2"><b>2</b>กับดัก uint8</a><a href="#ex3"><b>3</b>ความแรง ขอบ และ noise</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Sharpening by hand</a><a href="#ex2"><b>2</b>The uint8 trap</a><a href="#ex3"><b>3</b>Strength, edges and noise</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ทำภาพให้คมด้วยมือ</h2><h2 data-l="en">Sharpening by hand</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 3.6 สมการ 3-53, 3-54 · สไลด์ Pre-processing หน้า 28 (kernel Laplacian) · คลิกช่องของภาพ f เพื่อเลือกพิกเซล</div><div class="src" data-l="en">Gonzalez 4e section 3.6, eqs. 3-53 and 3-54 · Pre-processing slide 28 (the Laplacian kernel) · click a cell of f to pick the pixel</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: a 6 by 6 soft edge and the question about sharpening two pixels by hand"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1" class="grab"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">f: ภาพ 6 × 6 ขอบนุ่มจากมืดไปสว่าง กรอบฟ้าคือเพื่อนบ้านที่ kernel ใช้ ∇²f: ฟ้า = บวก แดง = ลบ g: ผลที่คมแล้ว ช่องที่มีขอบส้มคือค่าที่ถูกตัดให้อยู่ใน 0–255 ช่องว่างคือพิกเซลที่ยังไม่ได้คำนวณ (เลื่อนตำแหน่งเพื่อคิดต่อ)</div>
+      <div class="simnote" data-l="en">f: a 6 × 6 picture with a soft dark-to-bright edge; the blue frame holds the neighbours the kernel uses. ∇²f: blue positive, red negative. g: the sharpened result; cells with an orange rim were clipped to 0–255. Empty cells are pixels not worked out yet (move the position to go on).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ใช้ภาพ f 6 × 6 ในภาพจำลองและ kernel 4 เพื่อนบ้าน \(\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}\) หา \(\nabla^2 f\) ที่พิกเซลแถว 2 คอลัมน์ 2 (ค่า 60) แล้วหา \(g = f - \nabla^2 f\) ที่พิกเซลนั้น และที่แถว 2 คอลัมน์ 4 (ค่า 210) ผลเป็นภาพ uint8</div>
+        <div data-l="en">Take the 6 × 6 picture f of the simulation and the 4-neighbour kernel \(\begin{bmatrix}0&1&0\\1&-4&1\\0&1&0\end{bmatrix}\). Find \(\nabla^2 f\) at row 2, column 2 (value 60), then \(g = f - \nabla^2 f\) there and at row 2, column 4 (value 210). The result is a uint8 picture.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">กับดัก uint8 ใน notebook เดิม</h2><h2 data-l="en">The uint8 trap in the old notebook</h2>
+    <div class="src" data-l="th">notebook §6.4 (cell 69) · Gonzalez 4e หัวข้อ 3.6 · เอกสาร OpenCV ของ filter2D (ddepth) · ลากเส้นแบ่งเพื่อเทียบ แว่นขยายอ่านค่าฝั่งที่ชี้</div><div class="src" data-l="en">Notebook §6.4 (cell 69) · Gonzalez 4e section 3.6 · OpenCV's filter2D documentation (ddepth) · drag the divider to compare; the magnifier reads the side you point at</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: the slightly blurred board, the notebook result that is only an edge map, and the correct sharpened picture, with the question about which code sharpens"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ภาพแผงวงจรที่เบลอเล็กน้อยแบบเลนส์จริง (GaussianBlur 7 × 7) ขวา: ผลของโค้ดที่เลือก kernel 8 เพื่อนบ้านแบบใน notebook ภาพ Laplacian แสดงรอบเทากลาง (128 + ∇²f: เทากลาง = 0)</div>
+      <div class="simnote" data-l="en">Left of the divider: the circuit board slightly blurred as a real lens would (GaussianBlur 7 × 7). Right: the result of the chosen code, with the notebook's 8-neighbour kernel. The Laplacian is shown around mid-gray (128 + ∇²f: mid-gray = 0).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">notebook เดิมเขียน <code>img_sharp = cv.filter2D(img, -1, mask_laplacian)</code> โดย <code>mask_laplacian = [[1,1,1],[1,-8,1],[1,1,1]]</code> และ img เป็น uint8 แล้วเรียกผลว่าภาพที่คมขึ้น โค้ดใดต่อไปนี้ให้ภาพที่คมขึ้นจริง</div>
+        <div data-l="en">The old notebook writes <code>img_sharp = cv.filter2D(img, -1, mask_laplacian)</code> with <code>mask_laplacian = [[1,1,1],[1,-8,1],[1,1,1]]</code> on a uint8 img and calls the result sharpened. Which of these really gives a sharper picture?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ความแรง ขอบ และ noise</h2><h2 data-l="en">Strength, edges and noise</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 3.6 (รูป 3.45–3.46) และ 10.2 (อนุพันธ์กับ noise) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e sections 3.6 (figs. 3.45–3.46) and 10.2 (derivatives and noise) · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: a table of noise gain, edge steepness and overshoot for the two kernels, the noise gain formula and a noisy sharpened picture"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <canvas id="cv3p"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพแผงวงจรที่เบลอเล็กน้อยและมี noise จากเซนเซอร์ ซ้ายของเส้นแบ่งคือก่อน ขวาคือหลังทำให้คม กรอบเหลืองคือบริเวณเรียบในชิป U1 ที่ใช้วัด noise ล่าง: ความสว่างข้ามขอบขวาของชิป U1 (เฉลี่ยแถว 50–66) เส้นเทา = ก่อน เส้นน้ำเงิน = หลัง</div>
+      <div class="simnote" data-l="en">Top: the board slightly blurred, with sensor noise; left of the divider before, right after sharpening. The yellow frame is the flat patch inside chip U1 where noise is measured. Bottom: brightness across the right edge of chip U1 (rows 50–66 averaged); gray before, blue after.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">บริเวณเรียบของภาพมี noise ที่เป็นอิสระต่อกัน ส่วนเบี่ยงเบนมาตรฐาน σ = 3 หลังทำให้คมด้วย \(g = f - \nabla^2 f\) (c = 1) noise ในบริเวณนั้นมีส่วนเบี่ยงเบนมาตรฐานเท่าไร เมื่อใช้ kernel 4 เพื่อนบ้าน และเมื่อใช้ kernel 8 เพื่อนบ้าน (ทศนิยม 1 ตำแหน่ง ไม่คิดการตัดค่า)</div>
+        <div data-l="en">A flat part of the picture carries independent noise with standard deviation σ = 3. After sharpening with \(g = f - \nabla^2 f\) (c = 1), what is the standard deviation of the noise there with the 4-neighbour kernel, and with the 8-neighbour kernel (one decimal place, ignore clipping)?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">notebook §6.4 (แก้ให้ถูกและรันใน Colab ได้) · เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Notebook §6.4 (corrected, runs in Colab) · pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจรและเบลอเล็กน้อยแบบเลนส์ ทำแบบ notebook เดิมให้เห็นว่าผิดตรงไหน หา Laplacian แบบเก็บเครื่องหมาย ทำภาพให้คมด้วย \(g = f - c\,\nabla^2 f\) ตรวจว่า kernel ขั้นเดียวให้ผลเท่ากัน แล้วดูว่า noise เพิ่มขึ้นเท่าไร กด "รันทีละบล็อก" เพื่อดูภาพเปลี่ยนไปตามลำดับ</p>
+  <p class="sub" data-l="en">The program reads the circuit board and blurs it slightly like a lens, repeats the old notebook to show what goes wrong, takes the Laplacian with its sign kept, sharpens with \(g = f - c\,\nabla^2 f\), checks that the one-step kernel gives the same picture, and measures how much the noise grows. Press "Run block by block" to watch the picture change in order.</p>
+  <figure class="slide q wide"><img src="slides/ch7/s15.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 15: the wrong and right OpenCV code for Laplacian sharpening and the one-step kernel"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>Laplacian ทำให้คมได้ง่ายแต่ขยาย noise มากและควบคุมได้แค่ค่าเดียว <a href="ch7_3_unsharp.html">หน้า 7.3</a> ทำให้คมอีกวิธีด้วย unsharp masking: ลบภาพเบลอออกจากภาพเดิมได้ "รายละเอียด" แล้วบวกกลับ ปรับได้ทั้งขนาดรายละเอียด (radius) และความแรง (amount)</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>The Laplacian sharpens easily, but it amplifies noise a lot and has only one knob. <a href="ch7_3_unsharp.html">Page 7.3</a> sharpens another way, by unsharp masking: the picture minus its blur gives the "detail", which is added back, with both the size of the detail (radius) and the strength (amount) to set.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), L = CH7.lap;
+const sgn = v => String(v).replace('-', '−'), wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+
+/* ---------- the intro figure: the ramp row, its second difference, the sharpened row ---------- */
+(() => { const f = L.ROW, d = L.row2(f), g = L.rowSharp(f), n = f.length; let s = '';
+  const card = (x, plot) => { s += `<rect x="${x}" y="36" width="136" height="146" rx="10" fill="var(--panel2)" stroke="var(--line)"/>`; plot(x + 10, 116); };
+  const X = (x0, i) => x0 + 4 + i * 108 / (n - 1), Y = v => 166 - v * 0.6;
+  const line = (x0, vals, col, w = 2, dash = '') => { s += `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ''} points="${vals.map((v, i) => `${X(x0, i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}"/>`; };
+  card(8, x0 => { line(x0, f, 'var(--ink)'); f.forEach((v, i) => { s += `<circle cx="${X(x0, i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.4" fill="var(--ink)"/>`; }); });
+  card(152, x0 => { s += `<line x1="${x0}" y1="109" x2="${x0 + 116}" y2="109" stroke="var(--muted)" stroke-width=".8"/>`; d.forEach((v, i) => { if (!v) return; const h = v * 1.6; s += `<rect x="${(X(x0, i) - 4).toFixed(1)}" y="${(v > 0 ? 109 - h : 109).toFixed(1)}" width="8" height="${Math.abs(h).toFixed(1)}" fill="${v > 0 ? 'var(--accent)' : 'var(--bad)'}"/>`; }); });
+  card(296, x0 => { line(x0, f, 'var(--muted)', 1.5, '4 3'); line(x0, g, 'var(--accent)', 2.4); g.forEach((v, i) => { if (v !== f[i]) s += `<circle cx="${X(x0, i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="3" fill="var(--accent)"/>`; }); });
+  s += `<text x="144" y="114" font-size="16" fill="var(--muted)" text-anchor="middle">→</text><text x="288" y="114" font-size="16" fill="var(--muted)" text-anchor="middle">→</text>`;
+  el('fig72').innerHTML = s; })();
+
+/* ================= 1: sharpening by hand ================= */
+const IM1 = IP.fromRows(L.F), S1 = { kind: 4, pos: 7, step: 0 }; let L1 = null;
+const c1 = IPW.stage(el('cv1'), { aspect: w => w >= 620 ? 0.4 : 1.12, maxH: 520, minH: 240, draw: (c, W, H) => { const CC = C(), r0 = Math.floor(S1.pos / 6), c0 = S1.pos % 6, G = L.grids(S1.kind), wide = W >= 620, K = L.KER[S1.kind];
+  let q, X1, Y1, X2, Y2, X3, Y3; if (wide) { q = Math.min(32, (W - 50) / 18.6); X1 = 8; Y1 = 26; X2 = X1 + 6 * q + 0.3 * q + 14; Y2 = Y1; X3 = X2 + 6 * q + 0.3 * q + 14; Y3 = Y1; }
+  else { q = Math.min(34, (W - 30) / 12.4, (H - 70) / 12.5); X1 = (W - 6 * q) / 2; Y1 = 24; X2 = Math.max(6, (W - 12 * q - 16) / 2); Y2 = Y1 + 6 * q + 34; X3 = X2 + 6 * q + 16; Y3 = Y2; }
+  L1 = { X1, Y1, q };
+  const cell = (x, y, v, o = {}) => { c.fillStyle = o.fill || `rgb(${v},${v},${v})`; c.fillRect(x, y, q, q); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, q - 1, q - 1);
+    if (o.empty) return; c.fillStyle = o.ink || (v < 128 ? '#fff' : '#111'); c.font = IPW.mono(q > 28 ? 11 : 9.5); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sgn(o.text ?? v), x + q / 2, y + q / 2 + 0.5);
+    if (o.clip) { c.strokeStyle = CC.warn; c.lineWidth = 2.5; c.strokeRect(x + 2, y + 2, q - 4, q - 4); } };
+  for (let r = 0; r < 6; r++) for (let cc = 0; cc < 6; cc++) cell(X1 + cc * q, Y1 + r * q, L.F[r][cc]);
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const rr = r0 + j, ci = c0 + i; if (!K[j + 1][i + 1] || rr < 0 || ci < 0 || rr > 5 || ci > 5) continue; c.strokeStyle = CC.accent2; c.lineWidth = 2; c.strokeRect(X1 + ci * q + 2, Y1 + rr * q + 2, q - 4, q - 4); }
+  c.strokeStyle = CC.accent; c.lineWidth = 3; c.strokeRect(X1 + c0 * q + 1.5, Y1 + r0 * q + 1.5, q - 3, q - 3);
+  for (let r = 0; r < 6; r++) for (let cc = 0; cc < 6; cc++) { const i = r * 6 + cc, v = G.lap[r][cc], show = i <= S1.pos, a = Math.min(1, Math.abs(v) / 200);
+    cell(X2 + cc * q, Y2 + r * q, 0, { empty: !show, fill: !show ? CC.panel2 : v > 0 ? `rgba(11,111,184,${0.15 + 0.6 * a})` : v < 0 ? `rgba(192,57,43,${0.15 + 0.6 * a})` : CC.panel2, ink: CC.ink, text: v });
+    const g = G.g[r][cc], raw = L.F[r][cc] - v; cell(X3 + cc * q, Y3 + r * q, g, { empty: !show, fill: show ? undefined : CC.panel2, clip: show && (raw < 0 || raw > 255) }); }
+  [[X2, Y2], [X3, Y3]].forEach(([x, y]) => { c.strokeStyle = CC.accent; c.lineWidth = 3; c.strokeRect(x + c0 * q + 1.5, y + r0 * q + 1.5, q - 3, q - 3); });
+  c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = CC.ink; c.fillText('f', X1, Y1 - 5); c.fillStyle = CC.accent2; c.fillText(`∇²f (${S1.kind} ${t('เพื่อนบ้าน', 'neighbours')})`, X2, Y2 - 5); c.fillStyle = CC.accent; c.fillText('g = f − ∇²f', X3, Y3 - 5); } });
+el('cv1').addEventListener('click', e => { if (!L1) return; const r = el('cv1').getBoundingClientRect(), cc = Math.floor((e.clientX - r.left - L1.X1) / L1.q), rr = Math.floor((e.clientY - r.top - L1.Y1) / L1.q); if (rr >= 0 && rr < 6 && cc >= 0 && cc < 6) { S1.pos = rr * 6 + cc; sp1.set(S1.pos); up1(); } });
+const up1 = () => { c1.redraw(); read1(); code1(); };
+const read1 = () => { const r0 = Math.floor(S1.pos / 6), c0 = S1.pos % 6, A = L.at(L.F, r0, c0, S1.kind), w = A.win, nb = S1.kind === 4 ? [w[0][1], w[2][1], w[1][0], w[1][2]] : [w[0][0], w[0][1], w[0][2], w[1][0], w[1][2], w[2][0], w[2][1], w[2][2]];
+  el('ro1').innerHTML = `(${r0}, ${c0}) · ∇²f = ${nb.join(' + ')} − ${S1.kind}·${A.f} = <b>${sgn(A.lap)}</b> · g = ${A.f} − (${sgn(A.lap)}) = ${A.raw !== A.g ? `${sgn(A.raw)} → <b>${A.g}</b> <span class="pill warn">${t('ตัดให้อยู่ใน 0–255', 'clipped to 0–255')}</span>` : `<b>${A.g}</b>`}`; };
+const code1 = IPW.code(el('code1'), () => { const r0 = Math.floor(S1.pos / 6), c0 = S1.pos % 6, A = L.at(L.F, r0, c0, S1.kind);
+  return [`f = np.array(F, np.uint8)   # ${t('ภาพ 6 × 6 ในภาพจำลอง', 'the 6 × 6 picture of the simulation')}`, S1.kind === 4 ? 'lap = cv.Laplacian(f, ⟦cv.CV_16S⟧, ksize=1)          # [[0,1,0],[1,-4,1],[0,1,0]]' : 'lap8 = np.array([[1, 1, 1], [1, -8, 1], [1, 1, 1]], np.float32)\nlap = cv.filter2D(f, ⟦cv.CV_16S⟧, lap8)               # 8 neighbours',
+    'g = np.clip(f.astype(np.int16) - lap, 0, 255).astype(np.uint8)', `print(lap[⟦${r0}⟧, ⟦${c0}⟧], g[${r0}, ${c0}])   # ⟦${sgn(A.lap)}⟧ ⟦${A.g}⟧`].join('\n').split('\n'); });
+const ctl1 = el('ctl1');
+const rk1 = ui.radio(ctl1, [{ id: 'k4', label: t('4 เพื่อนบ้าน (−4)', '4 neighbours (−4)'), on: true }, { id: 'k8', label: t('8 เพื่อนบ้าน (−8)', '8 neighbours (−8)') }], id => { S1.kind = id === 'k8' ? 8 : 4; up1(); });
+const sp1 = ui.slider(ctl1, { id: 'sp1', label: t('ตำแหน่ง', 'position'), min: 0, max: 35, step: 1, value: S1.pos, fmt: v => `(${Math.floor(v / 6)}, ${v % 6})`, oninput: v => { S1.pos = v; up1(); } });
+wrapCols(ctl1); up1();
+LS.ask(el('ask1'), { fields: [{ label: '∇²f(2, 2) =', ok: x => x === 50, w: 3.6 }, { label: 'g(2, 2) =', ok: x => x === 10, w: 3.6 }, { label: 'g(2, 4) =', ok: x => x === 255, w: 3.6 }],
+  check: v => v[1] === 110 ? t('สูตรคือ g = f − ∇²f (จุดกลางของ kernel ติดลบ) ไม่ใช่ f + ∇²f', 'The formula is g = f − ∇²f (the kernel\'s centre is negative), not f + ∇²f') : v[2] === 290 ? t('ภาพ uint8 มีค่าได้ถึง 255 เท่านั้น ค่าเกินถูกตัด', 'A uint8 picture stops at 255; larger values are clipped') : v[0] === -50 ? t('ระวังเครื่องหมาย: เพื่อนบ้านรวม 290 มากกว่า 4·60 = 240', 'Mind the sign: the neighbours add up to 290, more than 4·60 = 240') : null });
+const put1 = k => { S1.kind = 4; rk1.set('k4'); S1.pos = k >= 4 ? 16 : 14; sp1.set(S1.pos); up1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.kind = 4; rk1.set('k4'); S1.pos = 7; sp1.set(7); up1(); } }, steps: [
+  { why: t('<b>เพื่อนบ้านทั้งสี่</b>ของพิกเซล (2, 2) ค่า 60: บน 50, ล่าง 60, ซ้าย 40, ขวา 140 (kernel 4 เพื่อนบ้านไม่ใช้มุม)', '<b>The four neighbours</b> of pixel (2, 2), value 60: up 50, down 60, left 40, right 140 (the 4-neighbour kernel skips the corners)') },
+  { why: t('<b>Laplacian</b> (สมการ 3-53): ผลรวมเพื่อนบ้านลบสี่เท่าของจุดกลาง เป็นบวกเพราะพิกเซลนี้อยู่ด้านมืดของขอบ (เพื่อนบ้านสว่างกว่า)', '<b>The Laplacian</b> (eq. 3-53): the neighbours minus four times the centre. It is positive because this pixel lies on the dark side of the edge (its neighbours are brighter)'), tex: '\\nabla^2 f(2, 2) = 50 + 60 + 40 + 140 - 4 \\times 60 = 290 - 240 = 50' },
+  { why: t('<b>ทำให้คม</b> (สมการ 3-54 กับ c = −1): ด้านมืดของขอบถูกกดให้มืดลง', '<b>Sharpen</b> (eq. 3-54 with c = −1): the dark side of the edge is pushed darker'), tex: 'g(2, 2) = f - \\nabla^2 f = 60 - 50 = 10' },
+  { why: t('<b>ด้านสว่าง</b> (2, 4) ค่า 210: เพื่อนบ้าน 200, 220, 140, 200 ได้ ∇²f ติดลบ g จึงสว่างขึ้นเกิน 255 และถูกตัด', '<b>The bright side</b>, (2, 4) with value 210: neighbours 200, 220, 140, 200 give a negative ∇²f, so g rises past 255 and is clipped'), tex: '\\begin{aligned} \\nabla^2 f(2, 4) &= 760 - 840 = -80 \\\\ g(2, 4) &= 210 + 80 = 290 \\to 255 \\end{aligned}' },
+  { why: t('<b>ผลทั้งภาพ</b>: คอลัมน์ด้านมืดของขอบกลายเป็นเกือบ 0 คอลัมน์ด้านสว่างกลายเป็น 255 ขอบที่เคยไล่ระดับดูชันขึ้นมาก ภาพจริงจึงดูคมขึ้น แต่ค่าจำนวนมากชนขอบ 0 หรือ 255 (ลอง kernel 8 เพื่อนบ้าน: g(2, 2) = 60 − 175 → 0)', '<b>The whole picture</b>: the column on the dark side of the edge drops to almost 0 and the bright side jumps to 255. The gradual edge looks much steeper, which is what makes a photo look sharper, but many values hit 0 or 255 (try the 8-neighbour kernel: g(2, 2) = 60 − 175 → 0)') }],
+  answer: t('∇²f(2, 2) = <b>50</b>, g(2, 2) = <b>10</b>, g(2, 4) = 290 → <b>255</b>', '∇²f(2, 2) = <b>50</b>, g(2, 2) = <b>10</b>, g(2, 4) = 290 → <b>255</b>') });
+
+/* ================= 2: the uint8 trap ================= */
+const BL = L.blurred(), CNT = L.counts(BL), LAP8 = IP.filterFI(BL, IP.LAP8), LMM = (() => { let a = 0, b = 0; for (const v of LAP8.f) { if (v < a) a = v; if (v > b) b = v; } return [a, b]; })(), V2 = { wrong: L.wrong(BL), lap: IP.signedView(LAP8, 1), sharp: L.sharpen(BL, 8, 1), one: L.oneStep(BL, 8) }, S2 = { view: 'lap', step: 0 };
+const NAME2 = { wrong: t('filter2D(img, -1, lap8) แบบ notebook', 'filter2D(img, -1, lap8), the notebook'), lap: t('∇²f แบบ int16 (128 + ∇²f)', '∇²f as int16 (128 + ∇²f)'), sharp: t('f − ∇²f (clip)', 'f − ∇²f (clipped)'), one: t('kernel ขั้นเดียว จุดกลาง 9', 'one-step kernel, centre 9') };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.62, maxH: 320, sideLoupe: true, get: () => ({ a: BL, b: V2[S2.view], la: 'img', lb: { wrong: 'filter2D(-1)', lap: '128 + ∇²f', sharp: 'f − ∇²f', one: t('ขั้นเดียว', 'one step') }[S2.view] }) });
+const read2 = () => { const D = IP.describe(V2[S2.view]);
+  el('ro2').innerHTML = S2.view === 'wrong' ? `${t('Laplacian ติดลบ', 'negative Laplacian')} <b>${(100 * CNT.negShare).toFixed(1)} %</b> ${t('ของพิกเซล ถูกตัดเป็น 0', 'of the pixels, cut to 0')} · ${t('ผลเป็น 0 ทั้งหมด', 'result exactly 0')} <b>${(100 * CNT.zeroShare).toFixed(1)} %</b> · ${t('ค่าเฉลี่ย', 'mean')} <b>${CNT.mean.toFixed(1)}</b> (${t('ภาพเดิม', 'original')} ${IP.describe(BL).mean.toFixed(1)})`
+    : S2.view === 'one' ? `${t('ต่างจาก f − ∇²f มากที่สุด', 'largest difference from f − ∇²f')} <b>${L.maxDiff(V2.one, V2.sharp)}</b> · ${t('ค่าเฉลี่ย', 'mean')} ${D.mean.toFixed(1)}`
+    : S2.view === 'lap' ? `∇²f ${t('ตั้งแต่', 'from')} <b>${sgn(LMM[0])}</b> ${t('ถึง', 'to')} <b>${LMM[1]}</b> · ${t('ติดลบ', 'negative')} ${(100 * CNT.negShare).toFixed(1)} %, ${t('บวก', 'positive')} ${(100 * CNT.pos / CNT.n).toFixed(1)} %`
+    : `${t('ค่าเฉลี่ย', 'mean')} <b>${D.mean.toFixed(1)}</b> (${t('ภาพเดิม', 'original')} ${IP.describe(BL).mean.toFixed(1)}) · ${t('ส่วนเบี่ยงเบนมาตรฐาน', 'standard deviation')} ${IP.describe(BL).std.toFixed(1)} → <b>${D.std.toFixed(1)}</b>`; };
+const code2 = IPW.code(el('code2'), () => ['lap8 = np.array([[1, 1, 1], [1, -8, 1], [1, 1, 1]], np.float32)', ...({
+  wrong: [`out = cv.filter2D(img, ⟦-1⟧, lap8)   # ${t('ผิด: uint8 ตัดค่าลบเป็น 0', 'wrong: uint8 cuts negatives to 0')}`],
+  lap: [`lap = cv.filter2D(img, ⟦cv.CV_16S⟧, lap8)   # ${t('เก็บเครื่องหมายไว้', 'keeps the sign')}`, "plt.imshow(lap, cmap='gray', vmin=-128, vmax=128)"],
+  sharp: ['lap = cv.filter2D(img, cv.CV_16S, lap8)', `out = np.clip(⟦img.astype(np.int16) - lap⟧, 0, 255).astype(np.uint8)`],
+  one: ['k = np.array([[-1, -1, -1], [-1, ⟦9⟧, -1], [-1, -1, -1]], np.float32)', `out = cv.filter2D(img, -1, k)   # ${t('ผลคือภาพที่คมแล้ว ใช้ -1 ได้', 'already the sharpened picture: -1 is fine')}`] })[S2.view]]);
+const rv2 = ui.radio(el('ctl2'), Object.entries(NAME2).map(([id, lab]) => ({ id: 'v2-' + id, label: lab, on: id === S2.view })), id => { S2.view = id.slice(3); w2.redraw(); read2(); code2(); });
+wrapCols(el('ctl2')); read2();
+const EX2 = [t('นี่คือโค้ดของ notebook: ค่าลบราว 42 % ถูกตัดเป็น 0 ได้ภาพขอบที่มืดเกือบทั้งภาพ', 'This is the notebook\'s code: about 42 % of the values are negative and cut to 0, leaving an almost black edge picture'), t('cv.Laplacian กับ ddepth −1 ก็ตัดค่าลบเหมือนกัน และยังไม่ได้ลบออกจากภาพเดิม ผลจึงเป็นแค่ขอบ', 'cv.Laplacian with ddepth −1 cuts the negatives too, and nothing is taken away from the picture: it is only edges'), t('ถูก: เก็บเครื่องหมายด้วย CV_16S แล้วค่อยลบจากภาพและตัดให้อยู่ใน 0–255', 'Right: keep the sign with CV_16S, then subtract from the picture and clip to 0–255')];
+LS.choose(el('ask2'), { options: ['<code>cv.filter2D(img, -1, lap8)</code>', '<code>cv.Laplacian(img, -1)</code>', '<code>np.clip(img.astype(np.int16) - cv.filter2D(img, cv.CV_16S, lap8), 0, 255).astype(np.uint8)</code>'], answer: 2,
+  onPick: i => { el('ask2').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX2[i]); } });
+const put2 = k => { S2.view = ['wrong', 'wrong', 'lap', 'sharp', 'one'][k - 1]; rv2.set('v2-' + S2.view); w2.redraw(); read2(); code2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.view = 'lap'; rv2.set('v2-lap'); w2.redraw(); read2(); code2(); } }, steps: () => [
+  { why: t(`<b>ddepth = −1</b> แปลว่าผลเป็นชนิดเดียวกับภาพ (uint8) ผลรวมของ kernel ที่ติดลบทุกตัวจึงถูกตัดเป็น 0 บนภาพแผงวงจร Laplacian ติดลบ ${(100 * CNT.negShare).toFixed(1)} % ของพิกเซล`, `<b>ddepth = −1</b> means the result has the picture's type (uint8), so every negative kernel sum is cut to 0. On the board the Laplacian is negative at ${(100 * CNT.negShare).toFixed(1)} % of the pixels`) },
+  { why: t(`<b>ที่เหลือคือครึ่งบวก</b>: ด้านมืดของแต่ละขอบ (ที่เพื่อนบ้านสว่างกว่า) ผลเป็น 0 ถึง ${(100 * CNT.zeroShare).toFixed(1)} % ของภาพ ค่าเฉลี่ย ${CNT.mean.toFixed(1)} เป็นภาพขอบเส้นบาง ๆ บนพื้นดำ ไม่ใช่ภาพที่คมขึ้น notebook ไม่ได้ลบผลนี้ออกจากภาพเดิมด้วย`, `<b>What is left is the positive half</b>: the dark side of each edge (where the neighbours are brighter). ${(100 * CNT.zeroShare).toFixed(1)} % of the result is 0 and its mean is ${CNT.mean.toFixed(1)}: thin edge lines on black, not a sharper picture. The notebook never takes this away from the picture either`) },
+  { why: t('<b>เก็บเครื่องหมายไว้</b>ด้วย <code>cv.CV_16S</code> (จำนวนเต็ม 16 บิตติดลบได้) ภาพ Laplacian แสดงรอบเทากลาง: ขอบทุกเส้นเป็นคู่สว่าง–มืด', '<b>Keep the sign</b> with <code>cv.CV_16S</code> (signed 16-bit integers). Shown around mid-gray, every edge of the Laplacian is a bright–dark pair') },
+  { why: t('<b>ลบออกจากภาพแล้วค่อยตัดค่า</b> (สมการ 3-54): ภาพที่ได้คมขึ้นจริง ความสว่างเฉลี่ยเท่าเดิม (ผลรวมของ kernel เป็น 0)', '<b>Subtract from the picture, then clip</b> (eq. 3-54): the result really is sharper, and its mean brightness is unchanged (the kernel adds up to 0)'), tex: 'g = \\operatorname{clip}\\big(f - \\nabla^2 f,\\; 0,\\; 255\\big)' },
+  { why: t(`<b>ทางลัด</b>: f − ∇²f คือ kernel เดียว จุดกลาง 1 + 8 = 9 รอบข้าง −1 ผลของ kernel นี้คือภาพที่คมแล้ว (ไม่ติดลบเป็นส่วนใหญ่) จึงใช้ ddepth −1 ได้ ต่างจากวิธีสองขั้นมากที่สุด ${L.maxDiff(V2.one, V2.sharp)} ระดับ`, `<b>The shortcut</b>: f − ∇²f is a single kernel with centre 1 + 8 = 9 and −1 around it. Its result is the sharpened picture itself (mostly not negative), so ddepth −1 is fine; the largest difference from the two-step way is ${L.maxDiff(V2.one, V2.sharp)}`), tex: '\\begin{bmatrix}-1&-1&-1\\\\-1&9&-1\\\\-1&-1&-1\\end{bmatrix} = \\begin{bmatrix}0&0&0\\\\0&1&0\\\\0&0&0\\end{bmatrix} - \\begin{bmatrix}1&1&1\\\\1&-8&1\\\\1&1&1\\end{bmatrix}' }],
+  answer: t('<b>ข้อ (c)</b>: คำนวณ Laplacian แบบ CV_16S ลบออกจากภาพ แล้วตัดให้อยู่ใน 0–255 (หรือใช้ kernel ขั้นเดียวจุดกลาง 9)', '<b>(c)</b>: the Laplacian in CV_16S, taken away from the picture, then clipped to 0–255 (or the one-step kernel with centre 9)') });
+
+/* ================= 3: strength, edges and noise ================= */
+const S3 = { kind: 4, c: 0.5, sigma: 3, step: 0 }; let D3 = {};
+const calc3 = () => { const N = L.noisy(S3.sigma), out = L.sharpen(N, S3.kind, S3.c); D3 = { N, out, e0: L.edge(N), e1: L.edge(out), p0: L.patchStd(N), p1: L.patchStd(out), fg: L.flatGain(S3.kind, S3.c, S3.sigma || 0.0001) }; w3.redraw(); p3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.62, maxH: 320, sideLoupe: true, get: () => D3.N ? { a: D3.N, b: D3.out, la: t('ก่อน', 'before'), lb: `c = ${S3.c} · ${S3.kind}` } : null,
+  overlay: (c, B) => { const P = L.PATCH; c.strokeStyle = C().warn; c.lineWidth = 2; c.strokeRect(B.x + P.x0 * B.k, B.y + P.y0 * B.k, (P.x1 - P.x0 + 1) * B.k, (P.y1 - P.y0 + 1) * B.k); } });
+const p3 = IPW.stage(el('cv3p'), { aspect: w => w >= 520 ? 0.34 : 0.55, maxH: 220, minH: 150, draw: (c, W, H) => { if (!D3.N) return; const CC = C(), a = L.profile(D3.N), b = L.profile(D3.out), n = a.length, x0 = 34, x1 = W - 8, y0 = 8, y1 = H - 20, X = i => x0 + i * (x1 - x0) / (n - 1), Y = v => y1 - (v / 160) * (y1 - y0);
+  c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.strokeStyle = CC.line; c.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+  [[a, CC.muted, 1.6], [b, CC.accent, 2.2]].forEach(([v, col, lw]) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); v.forEach((u, i) => { const p = [X(i), Math.max(y0, Math.min(y1, Y(u)))]; if (i) c.lineTo(...p); else c.moveTo(...p); }); c.stroke(); });
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 80, 160].forEach(v => c.fillText(String(v), x0 - 4, Y(v)));
+  c.textBaseline = 'top'; for (let i = 0; i < n; i += 5) { c.textAlign = i >= n - 1 ? 'right' : i === 0 ? 'left' : 'center'; c.fillText(String(L.EDGE.x0 + i), X(i), y1 + 4); } } });
+const read3 = () => { el('ro3').innerHTML = `${t('ความชันของขอบ (ขั้นใหญ่สุด)', 'edge steepness (largest step)')}: <b>${D3.e0.steep.toFixed(1)}</b> → <b>${D3.e1.steep.toFixed(1)}</b> · overshoot <b>${D3.e1.over.toFixed(1)}</b>, undershoot <b>${D3.e1.under.toFixed(1)}</b><br>noise ${t('ในกรอบเหลือง', 'in the yellow patch')}: <b>${D3.p0.toFixed(2)}</b> → <b>${D3.p1.toFixed(2)}</b> · ${t('บนภาพเรียบ', 'on a flat picture')}: ${D3.fg.before.toFixed(2)} → <b>${D3.fg.after.toFixed(2)}</b> (${t('ทฤษฎี', 'theory')} ×${L.gain(S3.kind, S3.c).toFixed(2)})`; };
+const code3 = IPW.code(el('code3'), () => [S3.kind === 4 ? 'lap = cv.Laplacian(img, cv.CV_16S, ksize=1).astype(np.float32)' : 'lap = cv.filter2D(img, cv.CV_32F, lap8)', `c = ⟦${S3.c}⟧`, 'out = np.clip(np.round(img - c * lap), 0, 255).astype(np.uint8)', `print(out[62:74, 88:107].std())   # ≈ ${(D3.p1 || 0).toFixed(1)}`]);
+const ctl3 = el('ctl3');
+const rk3 = ui.radio(ctl3, [{ id: 'p3-k4', label: t('4 เพื่อนบ้าน', '4 neighbours'), on: true }, { id: 'p3-k8', label: t('8 เพื่อนบ้าน', '8 neighbours') }], id => { S3.kind = id === 'p3-k8' ? 8 : 4; calc3(); });
+const sc3 = ui.slider(ctl3, { id: 'sc3', label: t('ความแรง c', 'strength c'), min: 0, max: 2, step: 0.25, value: S3.c, fmt: v => v.toFixed(2), oninput: v => { S3.c = v; calc3(); } });
+const ss3 = ui.slider(ctl3, { id: 'ss3', label: t('noise σ ของเซนเซอร์', 'sensor noise σ'), min: 0, max: 8, step: 1, value: S3.sigma, fmt: v => String(v), oninput: v => { S3.sigma = v; calc3(); } });
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('4 เพื่อนบ้าน: σ ≈', '4 neighbours: σ ≈'), ok: x => Math.abs(x - 16.16) < 0.35, w: 4 }, { label: t('8 เพื่อนบ้าน: σ ≈', '8 neighbours: σ ≈'), ok: x => Math.abs(x - 28.3) < 0.45, w: 4 }],
+  check: v => Math.abs(v[0] - 24) < 0.5 || Math.abs(v[1] - 30) < 0.6 ? t('ความแปรปรวน (σ²) บวกกัน ไม่ใช่ σ: ใช้ (สัมประสิทธิ์)² ทุกตัว', 'Variances (σ²) add, not σ: use every (coefficient)²') : Math.abs(v[0] - 15) < 0.5 || Math.abs(v[0] - 12.4) < 0.4 ? t('จุดกลางของ g = f − ∇²f มีน้ำหนัก 1 + 4 = 5 ไม่ใช่ 4', 'The centre of g = f − ∇²f weighs 1 + 4 = 5, not 4') : null });
+const put3 = k => { S3.sigma = 3; ss3.set(3); S3.c = k === 5 ? 2 : 1; sc3.set(S3.c); S3.kind = k === 2 || k === 4 || k === 5 ? 8 : 4; rk3.set(S3.kind === 8 ? 'p3-k8' : 'p3-k4'); calc3(); };
+const FG4 = L.flatGain(4, 1, 3), FG8 = L.flatGain(8, 1, 3), E0 = L.edge(L.blurred()), E4 = L.edge(L.sharpen(L.blurred(), 4, 1)), E8 = L.edge(L.sharpen(L.blurred(), 8, 1)), E82 = L.edge(L.sharpen(L.blurred(), 8, 2));
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.kind = 4; rk3.set('p3-k4'); S3.c = 0.5; sc3.set(0.5); S3.sigma = 3; ss3.set(3); calc3(); } }, steps: [
+  { why: t('<b>g = f − ∇²f เป็น kernel เดียว</b> (4 เพื่อนบ้าน): จุดกลาง 1 + 4 = 5 เพื่อนบ้านสี่ตัว −1 noise ของแต่ละพิกเซลเป็นอิสระต่อกัน ความแปรปรวนจึงเป็นผลรวมของ (น้ำหนัก)² × σ²', '<b>g = f − ∇²f is one kernel</b> (4 neighbours): centre 1 + 4 = 5, four neighbours −1. The pixels\' noise is independent, so the variance is the sum of (weight)² × σ²'), tex: '\\sigma_g = \\sqrt{5^2 + 4 \\times 1^2}\\;\\sigma = \\sqrt{29} \\times 3 = 5.39 \\times 3 = 16.16' },
+  { why: t('<b>8 เพื่อนบ้าน</b>: จุดกลาง 1 + 8 = 9 เพื่อนบ้านแปดตัว −1', '<b>8 neighbours</b>: centre 1 + 8 = 9, eight neighbours −1'), tex: '\\sigma_g = \\sqrt{9^2 + 8 \\times 1^2}\\;\\sigma = \\sqrt{89} \\times 3 = 9.43 \\times 3 = 28.30' },
+  { why: t(`<b>วัดจริง</b>บนภาพเรียบที่มี noise σ ${FG4.before.toFixed(2)}: ${FG4.after.toFixed(2)} (4 เพื่อนบ้าน) และ ${FG8.after.toFixed(2)} (8 เพื่อนบ้าน) ตรงกับทฤษฎี (noise สุ่มจึงไม่เท่าพอดี) กรอบเหลืองบนแผงวงจรเล็กกว่าจึงคลาดได้มากกว่า`, `<b>Measured</b> on a flat picture with noise σ ${FG4.before.toFixed(2)}: ${FG4.after.toFixed(2)} (4 neighbours) and ${FG8.after.toFixed(2)} (8 neighbours), as the theory says (random noise: not exact). The yellow patch on the board is smaller, so it strays further`) },
+  { why: t(`<b>สิ่งที่ได้คืน</b>: ขอบชิปชันขึ้นจาก ${E0.steep.toFixed(1)} เป็น ${E4.steep.toFixed(1)} (4 เพื่อนบ้าน) และ ${E8.steep.toFixed(1)} (8 เพื่อนบ้าน) แต่ kernel 8 เพื่อนบ้านเกิน overshoot ${E8.over.toFixed(1)} และ undershoot ${E8.under.toFixed(1)} ระดับ: ขอบสว่างและขอบมืดรอบวัตถุ (halo)`, `<b>What you get back</b>: the chip edge steepens from ${E0.steep.toFixed(1)} to ${E4.steep.toFixed(1)} (4 neighbours) and ${E8.steep.toFixed(1)} (8 neighbours), but the 8-neighbour kernel overshoots by ${E8.over.toFixed(1)} and undershoots by ${E8.under.toFixed(1)} levels: a bright and a dark rim round objects (a halo)`) },
+  { why: t(`<b>แรงเกินไป</b> (8 เพื่อนบ้าน c = 2): ขอบชัน ${E82.steep.toFixed(1)} แต่ halo ${E82.over.toFixed(1)} ระดับ และ noise เกือบ 18 เท่า ในงานจริงใช้ c ราว 0.5–1 กับ kernel 4 เพื่อนบ้าน เบลอเล็กน้อยก่อนถ้าภาพมี noise หรือใช้ unsharp masking (หน้า 7.3) ที่แยกขนาดรายละเอียดกับความแรงได้`, `<b>Too strong</b> (8 neighbours, c = 2): the edge steepens to ${E82.steep.toFixed(1)}, but the halo reaches ${E82.over.toFixed(1)} levels and the noise grows almost 18 times. In practice use c of about 0.5–1 with the 4-neighbour kernel, blur slightly first if the picture is noisy, or use unsharp masking (page 7.3), which separates the size of the detail from the strength`) }],
+  answer: t('4 เพื่อนบ้าน σ ≈ <b>16.2</b> (√29 × 3), 8 เพื่อนบ้าน σ ≈ <b>28.3</b> (√89 × 3)', '4 neighbours σ ≈ <b>16.2</b> (√29 × 3), 8 neighbours σ ≈ <b>28.3</b> (√89 × 3)') });
+
+/* ================= the program, block by block ================= */
+const kOf = A => A[2].k, cOf = A => A[3].c;
+IPW.prog(el('prog1'), { file: 'board.png', input: () => L.board(), start: 3, blocks: [
+  { t: ['อ่านภาพและทำให้เบลอเล็กน้อย', 'Read the picture and blur it slightly'], params: [{ k: 'n', label: ['GaussianBlur (แบบเลนส์)', 'GaussianBlur (lens-like)'], min: 1, max: 9, step: 2, v: 7, fmt: v => v === 1 ? t('ไม่เบลอ', 'none') : `${v} × ${v}` }],
+    code: P => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", P.n > 1 ? `img = cv.GaussianBlur(img, (⟦${P.n}⟧, ⟦${P.n}⟧), 0)   # ${t('ขอบเป็น ramp แบบภาพจริง', 'ramp edges, as in a real photo')}` : `# ${t('ไม่เบลอ: ขอบคมแบบภาพสังเคราะห์', 'no blur: the sharp edges of a synthetic picture')}`],
+    run: (p, P) => ({ img: P.n > 1 ? IP.GaussianBlur(p.img, P.n) : p.img }),
+    does: ['อ่านภาพเป็นภาพเทา แล้วเบลอเล็กน้อยด้วย <code>cv.GaussianBlur</code> เพราะภาพแผงวงจรวาดด้วยโค้ดจึงคมผิดธรรมชาติ ภาพจากกล้องจริงมีขอบเป็น ramp เสมอ และนั่นคือภาพที่ต้องการทำให้คม', 'Reads the picture in gray and blurs it slightly with <code>cv.GaussianBlur</code>: the board is drawn by code and unnaturally sharp, while a real camera always gives ramp edges, which is exactly what sharpening is for'],
+    change: (s, p, P) => [P.n > 1 ? `ขอบทุกเส้นนุ่มลง ส่วนเบี่ยงเบนมาตรฐานลดจาก ${IP.describe(p.img).std.toFixed(1)} เป็น ${IP.describe(s.img).std.toFixed(1)}` : 'ภาพเดิม ขอบเปลี่ยนในพิกเซลเดียว', P.n > 1 ? `Every edge softens; the standard deviation falls from ${IP.describe(p.img).std.toFixed(1)} to ${IP.describe(s.img).std.toFixed(1)}` : 'The original picture: edges change within one pixel'],
+    use: ['ภาพที่ได้จากกล้องจริงข้ามบรรทัดเบลอนี้ได้เลย', 'With a real camera picture, skip the blur line'] },
+  { t: ['แบบ notebook เดิม (ผิด)', 'The old notebook\'s way (wrong)'],
+    code: () => ['lap8 = np.array([[1, 1, 1], [1, -8, 1], [1, 1, 1]], np.float32)', `wrong = cv.filter2D(img, ⟦-1⟧, lap8)   # ${t('uint8: ค่าลบกลายเป็น 0', 'uint8: negatives become 0')}`, 'print((wrong == 0).mean(), wrong.mean())'],
+    run: (p, P, S) => ({ img: S[1].img, out: L.wrong(S[1].img), C: L.counts(S[1].img) }), show: s => s.out, out: s => [`${s.C.zeroShare.toFixed(3)} ${s.C.mean.toFixed(2)}`],
+    nums: s => [{ k: ['พิกเซลที่ Laplacian ติดลบ (%)', 'pixels with a negative Laplacian (%)'], a: null, b: 100 * s.C.negShare, f: 1 }],
+    does: ['ใช้ <code>cv.filter2D</code> กับ kernel Laplacian 8 เพื่อนบ้าน และ <code>ddepth=-1</code> แบบ notebook cell 69 ผลเป็น uint8 จึงเก็บได้แค่ 0–255', 'Uses <code>cv.filter2D</code> with the 8-neighbour Laplacian and <code>ddepth=-1</code>, as notebook cell 69 does. The result is uint8, so it can only hold 0–255'],
+    change: s => [`ภาพเกือบดำทั้งภาพ ${(100 * s.C.zeroShare).toFixed(1)} % เป็น 0 ค่าเฉลี่ยเหลือ ${s.C.mean.toFixed(1)} เหลือแค่เส้นบาง ๆ ด้านมืดของขอบ: นี่คือภาพขอบครึ่งเดียว ไม่ใช่ภาพที่คมขึ้น`, `Almost all black: ${(100 * s.C.zeroShare).toFixed(1)} % is 0 and the mean falls to ${s.C.mean.toFixed(1)}; only thin lines on the dark side of each edge are left. This is half an edge picture, not a sharper one`],
+    use: ['ถ้าเห็นผลของตัวกรองมืดเกือบทั้งภาพ ให้สงสัยว่าค่าลบถูกตัดทิ้ง', 'When a filter\'s result is almost all black, suspect that its negatives were cut off'] },
+  { t: ['Laplacian แบบเก็บเครื่องหมาย', 'The Laplacian with its sign kept'], params: [{ k: 'k', label: ['kernel', 'kernel'], choices: [[4, '4 เพื่อนบ้าน (cv.Laplacian)', '4 neighbours (cv.Laplacian)'], [8, '8 เพื่อนบ้าน (filter2D)', '8 neighbours (filter2D)']], v: 4 }],
+    code: P => [P.k === 4 ? `lap = cv.Laplacian(img, ⟦cv.CV_16S⟧, ksize=1)       # [[0,1,0],[1,-4,1],[0,1,0]]` : `lap = cv.filter2D(img, ⟦cv.CV_16S⟧, lap8)          # ${t('8 เพื่อนบ้าน', '8 neighbours')}`, 'print(lap.dtype, lap.min(), lap.max())'],
+    run: (p, P, S) => { const F = L.lapF(S[1].img, P.k); return { img: S[1].img, F, view: IP.signedView(F, 1) }; }, show: s => s.view, plain: true,
+    out: s => { let mn = 0, mx = 0; s.F.f.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); }); return [`int16 ${mn} ${mx}`]; },
+    does: ['<code>cv.CV_16S</code> เก็บผลเป็นจำนวนเต็ม 16 บิตที่ติดลบได้ cv.Laplacian ไม่มีแบบ 8 เพื่อนบ้าน จึงใช้ filter2D กับ lap8 แทน (ksize = 3 ของ cv.Laplacian เป็นอีก kernel หนึ่ง)', '<code>cv.CV_16S</code> stores the result as signed 16-bit integers. cv.Laplacian has no 8-neighbour version, so filter2D with lap8 does it (cv.Laplacian\'s ksize = 3 is a different kernel)'],
+    change: (s, p, P) => [`ภาพรอบเทากลาง (เทา = 0): ทุกขอบเป็นคู่สว่าง–มืด ${P.k === 8 ? 'แบบ 8 เพื่อนบ้านแรงกว่าและเห็นขอบแนวทแยงชัดกว่า' : ''}`, `A picture around mid-gray (gray = 0): every edge is a bright–dark pair${P.k === 8 ? '; the 8-neighbour kernel is stronger and shows diagonal edges better' : ''}`],
+    use: ['แสดงด้วย <code>plt.imshow(lap, cmap=\'gray\', vmin=-128, vmax=128)</code> ให้ 0 เป็นเทากลาง', 'Show it with <code>plt.imshow(lap, cmap=\'gray\', vmin=-128, vmax=128)</code> so that 0 is mid-gray'] },
+  { t: ['ทำให้คม g = f − c·∇²f', 'Sharpen: g = f − c·∇²f'], params: [{ k: 'c', label: ['ความแรง c', 'strength c'], min: 0.25, max: 2, step: 0.25, v: 1, fmt: v => v.toFixed(2) }],
+    code: P => [`c = ⟦${P.c}⟧`, 'sharp = np.clip(np.round(img - c * lap.astype(np.float32)), 0, 255).astype(np.uint8)', 'print(sharp.mean(), img.mean())'],
+    run: (p, P, S, A) => ({ img: L.sharpen(S[1].img, kOf(A), P.c), e0: L.edge(S[1].img, S[1].img), e1: null }), out: (s, p, P, S) => [`${IP.describe(s.img).mean.toFixed(2)} ${IP.describe(S[1].img).mean.toFixed(2)}`],
+    nums: (s, p, P, S) => { const e0 = L.edge(S[1].img, S[1].img), e1 = L.edge(s.img, S[1].img); return [{ k: ['ความชันขอบชิป', 'chip edge steepness'], a: e0.steep, b: e1.steep }, { k: ['overshoot (ระดับ)', 'overshoot (levels)'], a: e0.over, b: e1.over }]; },
+    does: ['ลบ Laplacian (คูณความแรง c) ออกจากภาพในจำนวนจริง ปัดเศษแล้วตัดให้อยู่ใน 0–255 ก่อนแปลงกลับเป็น uint8 (สมการ 3-54)', 'Takes the Laplacian (times the strength c) away from the picture in floats, rounds, clips to 0–255, then converts back to uint8 (eq. 3-54)'],
+    change: (s, p, P, S) => { const e0 = L.edge(S[1].img, S[1].img), e1 = L.edge(s.img, S[1].img); return [`ภาพคมขึ้น ขอบชิปชันขึ้นจาก ${e0.steep.toFixed(1)} เป็น ${e1.steep.toFixed(1)} ความสว่างเฉลี่ยเท่าเดิม${e1.over > 8 ? ` แต่มี halo เกิน ${e1.over.toFixed(0)} ระดับ` : ''}`, `The picture sharpens: the chip edge steepens from ${e0.steep.toFixed(1)} to ${e1.steep.toFixed(1)} and the mean brightness stays the same${e1.over > 8 ? `, but a halo overshoots by ${e1.over.toFixed(0)} levels` : ''}`]; },
+    use: ['เริ่มที่ c = 0.5–1 กับ kernel 4 เพื่อนบ้าน เพิ่มทีละน้อยจนเริ่มเห็น halo แล้วถอยกลับ', 'Start at c = 0.5–1 with the 4-neighbour kernel; raise it until halos appear, then back off'] },
+  { t: ['ตรวจทางลัด: kernel ขั้นเดียว', 'Check the shortcut: the one-step kernel'],
+    code: (P, A) => [kOf(A) === 4 ? 'k = np.array([[0, -1, 0], [-1, ⟦5⟧, -1], [0, -1, 0]], np.float32)' : 'k = np.array([[-1, -1, -1], [-1, ⟦9⟧, -1], [-1, -1, -1]], np.float32)', 'one = cv.filter2D(img, -1, k)   # c = 1', 'sharp1 = np.clip(img.astype(np.int16) - lap, 0, 255).astype(np.uint8)', 'print(np.abs(one.astype(int) - sharp1.astype(int)).max())'],
+    run: (p, P, S, A) => { const one = L.oneStep(S[1].img, kOf(A)); return { img: one, d: L.maxDiff(one, L.sharpen(S[1].img, kOf(A), 1)) }; }, out: s => [String(s.d)],
+    does: ['รวม "ภาพ − Laplacian" เป็น kernel เดียว (จุดกลาง 1 + 4 = 5 หรือ 1 + 8 = 9) ผลรวมของ kernel นี้คือภาพที่คมแล้วซึ่งแทบไม่ติดลบ จึงใช้ <code>ddepth=-1</code> ได้อย่างปลอดภัย', 'Folds "picture − Laplacian" into one kernel (centre 1 + 4 = 5 or 1 + 8 = 9). Its sums are the sharpened picture, which is hardly ever negative, so <code>ddepth=-1</code> is safe'],
+    change: s => [`ภาพที่คมแล้วแบบ c = 1 ในคำสั่งเดียว ต่างจากวิธีสองขั้นมากที่สุด ${s.d} ระดับ`, `The c = 1 sharpened picture in one call; the largest difference from the two-step way is ${s.d}`],
+    use: ['ใช้เมื่อต้องการความเร็วและ c = 1 ถ้าต้องการปรับ c ให้ใช้วิธีสองขั้นในบล็อก 4', 'Use it for speed when c = 1; to tune c, use the two-step way of block 4'] },
+  { t: ['ราคาที่ต้องจ่าย: noise', 'The price: noise'], params: [{ k: 'sg', label: ['noise σ ของเซนเซอร์', 'sensor noise σ'], min: 0, max: 8, step: 1, v: 3 }],
+    code: (P, A) => ['rng = np.random.default_rng(0)', `noisy = np.clip(np.round(img + rng.normal(0, ⟦${P.sg}⟧, img.shape)), 0, 255).astype(np.uint8)`, kOf(A) === 4 ? 'lapn = cv.Laplacian(noisy, cv.CV_16S, ksize=1)' : 'lapn = cv.filter2D(noisy, cv.CV_16S, lap8)', 'sharpn = np.clip(np.round(noisy - c * lapn.astype(np.float32)), 0, 255).astype(np.uint8)', 'patch = (slice(62, 74), slice(88, 107))   # ' + t('บริเวณเรียบในชิป U1', 'a flat patch inside chip U1'), 'print(noisy[patch].std(), sharpn[patch].std())   # ≈'],
+    run: (p, P, S, A) => { const N = P.sg ? IP.noise.gauss(S[1].img, P.sg, 13) : S[1].img, out = L.sharpen(N, kOf(A), cOf(A)); return { img: out, a: L.patchStd(N), b: L.patchStd(out), N, gain: L.gain(kOf(A), cOf(A)) }; },
+    out: s => [`≈ ${s.a.toFixed(2)} ${s.b.toFixed(2)}`], nums: s => [{ k: ['noise ในบริเวณเรียบ (σ)', 'noise in the flat patch (σ)'], a: s.a, b: s.b, f: 2 }], plain: true,
+    does: ['เติม noise แบบเซนเซอร์ (ค่าสุ่มใน Python ต่างจากหน้าเว็บเล็กน้อย) แล้วทำให้คมด้วยค่า c และ kernel เดิม วัดส่วนเบี่ยงเบนมาตรฐานในบริเวณเรียบของชิป U1', 'Adds sensor-like noise (Python\'s random values differ a little from the page\'s), sharpens with the same c and kernel, and measures the standard deviation in a flat patch of chip U1'],
+    change: (s, p, P) => [P.sg ? `เม็ด noise ชัดขึ้นมาก: σ ในบริเวณเรียบจาก ${s.a.toFixed(2)} เป็น ${s.b.toFixed(2)} (ทฤษฎี × ${s.gain.toFixed(2)})` : 'ไม่มี noise: ผลเหมือนบล็อก 4', P.sg ? `The grain grows a lot: σ in the flat patch from ${s.a.toFixed(2)} to ${s.b.toFixed(2)} (theory × ${s.gain.toFixed(2)})` : 'No noise: the same as block 4'],
+    use: ['ภาพจากกล้องจริงมี noise เสมอ ลด noise ก่อน (บทที่ 6) หรือใช้ unsharp masking (หน้า 7.3) แทน', 'Real camera pictures always carry noise: reduce it first (chapter 6), or use unsharp masking (page 7.3) instead'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(img, 'img'), (wrong, 'filter2D(img, -1, lap8)'), (sharp, 'img - c·lap')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[2].out, S[4].img], 10) }), plain: true,
+    does: ['วางภาพเดิม ผลแบบ notebook และผลที่ถูกต้องเรียงกัน ใส่ <code>vmin=0, vmax=255</code> เพื่อไม่ให้ matplotlib ยืดภาพที่มืดให้ดูสว่าง (ซึ่งจะซ่อนความผิดของแบบ notebook)', 'Puts the picture, the notebook\'s result and the correct result side by side. <code>vmin=0, vmax=255</code> stops matplotlib stretching a dark picture to look bright (which would hide the notebook\'s mistake)'],
+    change: () => ['สามภาพเรียงกัน: ภาพเดิม ภาพขอบมืด ๆ ของ notebook และภาพที่คมขึ้นจริง', 'Three pictures side by side: the original, the notebook\'s dark edge picture and the really sharper picture'],
+    use: ['เทียบภาพ uint8 ด้วย vmin, vmax เดียวกันเสมอ', 'Always compare uint8 pictures with the same vmin, vmax'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

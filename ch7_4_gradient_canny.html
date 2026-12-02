@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="7.4 — The gradient, Sobel and Canny">7.4 — Gradient, Sobel และ Canny</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=12">
+<script src="assets/stops.js?v=12"></script><script src="assets/shell.js?v=12"></script>
+<script src="assets/ip.js?v=12"></script><script src="assets/lesson.js?v=12"></script><script src="assets/ip3d.js?v=12"></script><script src="assets/ipw.js?v=12"></script><script src="assets/ch7_4.js?v=12"></script>
+<style>
+/* page 7.4: the 3 × 3 window of a picked pixel, and the small hysteresis map */
+table.win{border-collapse:collapse;font:500 13px "IBM Plex Mono",monospace;margin:4px 0}
+table.win td{border:1px solid var(--line);padding:2px 7px;text-align:right}
+.winwrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+table.hmap{border-collapse:collapse;font:500 13px "IBM Plex Mono",monospace;margin:6px auto}
+table.hmap td{border:1px solid var(--line);width:2.4em;height:1.9em;text-align:center;padding:0}
+table.hmap td.z{color:var(--muted);background:var(--panel2)}
+table.hmap td.s{background:color-mix(in srgb,var(--bad) 30%,var(--panel));font-weight:700}
+table.hmap td.w{background:color-mix(in srgb,var(--warn) 25%,var(--panel))}
+table.hmap td.k{outline:2.5px solid var(--good);outline-offset:-3px}
+table.hmap td.x{text-decoration:line-through;color:var(--muted)}
+.hwrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Gradient, Sobel และ Canny <span class="en">The gradient, Sobel and Canny</span></h1>
+<h1 data-l="en">The gradient, Sobel and Canny <span class="en">From a slope at every pixel to thin, connected edges</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 252" role="img" aria-label="the four steps of Canny as four cards: smooth the picture, take the Sobel gradient with arrows across the edge, thin the thick band of gradient to one pixel by non-maximum suppression, and keep weak edge pixels only when they touch a strong one">
+      <defs><marker id="a74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent2)"/></marker>
+        <marker id="b74" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+        <linearGradient id="g74" x1="0" x2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".42" stop-color="#3a3a3a"/><stop offset=".58" stop-color="#c8c8c8"/><stop offset="1" stop-color="#c8c8c8"/></linearGradient></defs>
+      <g id="cards74"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" font-weight="700" fill="var(--ink)" text-anchor="middle">
+        <text x="58" y="30" data-l="th">1 ทำให้เรียบ</text><text x="58" y="30" data-l="en">1 smooth</text>
+        <text x="166" y="30">2 gradient</text>
+        <text x="274" y="30">3 NMS</text>
+        <text x="382" y="30">4 hysteresis</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" fill="var(--muted)" text-anchor="middle">
+        <text x="58" y="172">GaussianBlur</text>
+        <text x="166" y="172">Sobel g<tspan baseline-shift="sub" font-size="8">x</tspan>, g<tspan baseline-shift="sub" font-size="8">y</tspan></text>
+        <text x="274" y="172" data-l="th">บางเหลือ 1 พิกเซล</text><text x="274" y="172" data-l="en">thin to one pixel</text>
+        <text x="382" y="172">T<tspan baseline-shift="sub" font-size="8">low</tspan>, T<tspan baseline-shift="sub" font-size="8">high</tspan></text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" text-anchor="middle">
+        <text x="220" y="212" font-size="12.5" fill="var(--ink)" data-l="th">ขอบที่ได้: บาง หนึ่งพิกเซล ต่อเนื่อง และไม่มีจุด noise</text><text x="220" y="212" font-size="12.5" fill="var(--ink)" data-l="en">the result: thin, one pixel wide, connected, free of noise dots</text>
+        <text x="220" y="234" font-size="12" fill="var(--accent)" font-family="IBM Plex Mono, monospace">edges = cv.Canny(blur, T_low, T_high)</text></g>
+    </svg>
+    <figcaption data-l="th">Canny หาขอบสี่ขั้น: ลด noise ก่อน หาความชันและทิศที่ทุกพิกเซลด้วย Sobel เก็บเฉพาะยอดของความชันตามทิศนั้น (non-maximum suppression) แล้วใช้สองเกณฑ์: ขอบแรงเก็บเสมอ ขอบอ่อนเก็บเฉพาะที่ต่อกับขอบแรง</figcaption>
+    <figcaption data-l="en">Canny finds edges in four steps: reduce noise, take the slope and its direction at every pixel with Sobel, keep only the top of the slope along that direction (non-maximum suppression), then use two thresholds: strong edges are always kept, weak ones only when they touch a strong one.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 7.1 หาอนุพันธ์ทีละแกน หน้านี้รวมสองแกนเป็น <b>gradient</b> ∇f = (g<sub>x</sub>, g<sub>y</sub>) ซึ่งเป็นลูกศรที่ชี้ไปทางที่ความสว่างเพิ่มเร็วที่สุด ความยาวของลูกศรบอกความแรงของขอบ ทิศของมันตั้งฉากกับขอบ <b>Sobel</b> หา g<sub>x</sub>, g<sub>y</sub> พร้อมเฉลี่ยในตัว และ <b>Canny</b> ใช้มันหาขอบที่บางและต่อเนื่อง ซึ่งเป็นตัวหาขอบที่ใช้มากที่สุดในงานจริง</p>
+    <p class="sub" data-l="th">ข้อ 1 คิด Sobel ด้วยมือบนหน้าต่าง 3 × 3 ข้อ 2 ดูว่าทำไมเกณฑ์เดียวได้ขอบหนา และ non-maximum suppression ทำให้บางอย่างไร ข้อ 3 ทำ Canny ทีละขั้นบนภาพที่มี noise ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Page 7.1 took derivatives one axis at a time. Here the two are combined into the <b>gradient</b> ∇f = (g<sub>x</sub>, g<sub>y</sub>), an arrow pointing where brightness rises fastest: its length tells how strong the edge is, and its direction is at right angles to the edge. <b>Sobel</b> computes g<sub>x</sub> and g<sub>y</sub> with averaging built in, and <b>Canny</b> uses them to find thin, connected edges; it is the edge detector most used in practice.</p>
+    <p class="sub" data-l="en">Problem 1 works out Sobel by hand on a 3 × 3 window. Problem 2 shows why one threshold gives thick edges and how non-maximum suppression thins them. Problem 3 runs Canny step by step on a noisy picture. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>Sobel</b> (Gonzalez 4e รูป 3.50): \(g_x\) = คอลัมน์ขวาลบคอลัมน์ซ้าย ถ่วง 1 2 1 และ \(g_y\) = แถวล่างลบแถวบน (แกน y ของภาพชี้ลง) <code>cv.Sobel(img, cv.CV_32F, 1, 0)</code> ให้ \(g_x\) ต้องใช้ชนิดที่ติดลบได้</li>
+  <li><b>ขนาด</b> (สมการ 3-58): \(M = \sqrt{g_x^2 + g_y^2}\) หรือแบบเร็ว (สมการ 3-59) \(|g_x| + |g_y|\) ซึ่ง <code>cv.Canny</code> ใช้เป็นค่าเริ่มต้น (<code>L2gradient=False</code>) <b>ทิศ</b>: \(\theta = \operatorname{atan2}(g_y, g_x)\) ชี้ไปทางที่สว่างขึ้น ขอบตั้งฉากกับทิศนี้</li>
+  <li><b>เกณฑ์เดียวไม่พอ</b>: ความชันของขอบจริงเป็นเนินกว้างหลายพิกเซล ตัดด้วยเกณฑ์จะได้ขอบหนา <b>non-maximum suppression</b> เก็บเฉพาะพิกเซลที่ M มากกว่าเพื่อนบ้านสองตัวตามทิศ gradient (ปัดทิศเป็น 0°, 45°, 90°, 135°)</li>
+  <li><b>Hysteresis</b>: M &gt; T<sub>high</sub> เป็นขอบแน่นอน T<sub>low</sub> &lt; M ≤ T<sub>high</sub> เก็บเฉพาะที่ต่อ (8 ทิศ) กับขอบแน่นอน ต่ำกว่า T<sub>low</sub> ทิ้ง Gonzalez แนะนำ T<sub>high</sub> : T<sub>low</sub> ราว 2:1 ถึง 3:1</li>
+  <li><b><code>cv.Canny</code> ไม่ทำให้เรียบเอง</b>: ภาพที่มี noise ต้อง <code>cv.GaussianBlur</code> ก่อน ไม่เช่นนั้นจะได้ขอบปลอมเต็มภาพ ตัวเลขในหน้านี้คำนวณตามขั้นตอนของ OpenCV แต่ยังไม่ได้เทียบกับ cv2 จริง และ <code>cv.phase</code> ของ OpenCV คิดมุมแบบประมาณ (คลาดได้ราว 0.3°)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Sobel</b> (Gonzalez 4e, fig. 3.50): \(g_x\) = right column minus left column, weighted 1 2 1, and \(g_y\) = bottom row minus top row (the image's y axis points down). <code>cv.Sobel(img, cv.CV_32F, 1, 0)</code> gives \(g_x\); it needs a type that can be negative.</li>
+  <li><b>Size</b> (eq. 3-58): \(M = \sqrt{g_x^2 + g_y^2}\), or the faster (eq. 3-59) \(|g_x| + |g_y|\), which <code>cv.Canny</code> uses by default (<code>L2gradient=False</code>). <b>Direction</b>: \(\theta = \operatorname{atan2}(g_y, g_x)\) points towards brighter; the edge runs at right angles to it.</li>
+  <li><b>One threshold is not enough</b>: the slope of a real edge is a hill several pixels wide, so a threshold gives thick edges. <b>Non-maximum suppression</b> keeps only pixels whose M is larger than both neighbours along the gradient direction (rounded to 0°, 45°, 90°, 135°).</li>
+  <li><b>Hysteresis</b>: M &gt; T<sub>high</sub> is surely an edge; T<sub>low</sub> &lt; M ≤ T<sub>high</sub> is kept only when 8-connected to a sure edge; below T<sub>low</sub> it is dropped. Gonzalez suggests T<sub>high</sub> : T<sub>low</sub> of about 2:1 to 3:1.</li>
+  <li><b><code>cv.Canny</code> does not smooth by itself</b>: blur a noisy picture with <code>cv.GaussianBlur</code> first, or false edges fill the picture. The numbers on this page follow OpenCV's algorithm but were not run against a real cv2, and OpenCV's own <code>cv.phase</code> computes angles approximately (to about 0.3°).</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>Sobel ด้วยมือ</a><a href="#ex2"><b>2</b>non-maximum suppression</a><a href="#ex3"><b>3</b>Canny ทีละขั้น</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Sobel by hand</a><a href="#ex2"><b>2</b>Non-maximum suppression</a><a href="#ex3"><b>3</b>Canny step by step</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">Sobel ด้วยมือ: ขนาดและทิศของ gradient</h2><h2 data-l="en">Sobel by hand: the gradient's size and direction</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 3.6 สมการ 3-58, 3-59 และรูป 3.50 (ตัวเลขชุดใหม่) · ลากเส้นแบ่งเพื่อเทียบ คลิกภาพเพื่อเลือกพิกเซล</div><div class="src" data-l="en">Gonzalez 4e section 3.6, eqs. 3-58 and 3-59 and fig. 3.50 (new numbers) · drag the divider to compare, click the picture to pick a pixel</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: the Sobel kernels, the gradient formulas, a 3 by 3 window and the question about its gradient"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1w"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ภาพแผงวงจร (เบลอ 3 × 3 ให้ลูกศรเรียบ) ขวา: ค่าที่เลือก g<sub>x</sub>, g<sub>y</sub> รอบเทากลาง (เทากลาง = 0) ขนาด M หรือทิศ (สีบอกมุม ความสว่างบอกขนาด) ลูกศรชมพูชี้ทิศ gradient ที่จุดที่ขอบแรงที่สุดในแต่ละช่อง 22 × 22 พิกเซล (เฉพาะขอบแรง) วงกลมคือพิกเซลที่เลือก</div>
+      <div class="simnote" data-l="en">Left of the divider: the circuit board (blurred 3 × 3 so the arrows are smooth). Right: the chosen quantity, g<sub>x</sub> or g<sub>y</sub> around mid-gray (mid-gray = 0), the size M, or the direction (hue = angle, brightness = size). Pink arrows show the gradient at the strongest edge pixel of each 22 × 22 block (strong edges only); the circle is the picked pixel.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">หน้าต่าง 3 × 3 รอบพิกเซลหนึ่งคือ \(\begin{bmatrix}20&40&80\\30&110&180\\40&170&160\end{bmatrix}\) ใช้ kernel ของ Sobel (OpenCV, ksize 3) หา \(g_x\), \(g_y\), ขนาด \(M = \sqrt{g_x^2 + g_y^2}\) และทิศ \(\theta = \operatorname{atan2}(g_y, g_x)\) เป็นองศา (แกน y ของภาพชี้ลง)</div>
+        <div data-l="en">The 3 × 3 window around a pixel is \(\begin{bmatrix}20&40&80\\30&110&180\\40&170&160\end{bmatrix}\). With the Sobel kernels (OpenCV, ksize 3), find \(g_x\), \(g_y\), the size \(M = \sqrt{g_x^2 + g_y^2}\) and the direction \(\theta = \operatorname{atan2}(g_y, g_x)\) in degrees (the image's y axis points down).</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">เกณฑ์เดียวได้ขอบหนา: non-maximum suppression</h2><h2 data-l="en">One threshold gives thick edges: non-maximum suppression</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.2 (Canny ขั้นที่ 2: non-maximum suppression) · ลากเส้นแบ่งเพื่อเทียบ คลิกภาพเพื่อเลือกจุดที่ขยาย</div><div class="src" data-l="en">Gonzalez 4e section 10.2 (Canny step 2: non-maximum suppression) · drag the divider to compare, click the picture to pick the spot to enlarge</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: the gradient magnitude above a threshold (thick edges) and after non-maximum suppression (thin), with a row of magnitudes to suppress"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2z"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: แผงวงจรเบลอ 5 × 5 ซ้ายของเส้นแบ่งคือ |g<sub>x</sub>| + |g<sub>y</sub>| &gt; T อย่างเดียว ขวาคือเมื่อทำ non-maximum suppression ด้วย ล่าง: 11 × 11 พิกเซลรอบจุดที่เลือก ความสว่างของช่องคือ M ขีดในช่องคือทิศ gradient ที่ปัดเป็นสี่ทิศ (สีบอกทิศ) กรอบเขียวคือพิกเซลที่ผ่าน suppression</div>
+      <div class="simnote" data-l="en">Top: the board blurred 5 × 5. Left of the divider is |g<sub>x</sub>| + |g<sub>y</sub>| &gt; T alone, right is with non-maximum suppression too. Bottom: 11 × 11 pixels around the picked spot; a cell's brightness is M, its tick the gradient direction rounded to one of four (colour = direction), a green frame marks a pixel that survives suppression.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ตามแนวหนึ่งแถวที่ตัดขอบแนวตั้ง gradient ชี้ไปตามแถว (ทิศ 0°) ขนาด M ที่ x = 0, 1, …, 5 คือ 40, 180, 420, 390, 150, 30 ทุกค่าเกิน T<sub>low</sub> หลัง non-maximum suppression พิกเซลใดยังอยู่ (ตอบค่า x)</div>
+        <div data-l="en">Along one row across a vertical edge the gradient points along the row (0°). Its size M at x = 0, 1, …, 5 is 40, 180, 420, 390, 150, 30, all above T<sub>low</sub>. Which pixel is left after non-maximum suppression (give x)?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">Canny ทีละขั้นบนภาพที่มี noise</h2><h2 data-l="en">Canny step by step on a noisy picture</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.2 (The Canny edge detector) · สไลด์ Pre-processing หน้า 18 · บทเรียน Canny ของ OpenCV · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 10.2 (the Canny edge detector) · Pre-processing slide 18 · OpenCV's Canny tutorial · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch7/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: the five stages of Canny on the noisy board and a small map for the hysteresis question"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: แผงวงจรที่มี Gaussian noise ขวา: ขั้นที่เลือกของ Canny ในขั้นที่ 4 สีแดง = ขอบแรง (M &gt; T<sub>high</sub>) สีส้ม = ขอบอ่อนที่ต่อกับขอบแรง (เก็บ) สีเทา = ขอบอ่อนที่ไม่ต่อ (ทิ้ง) "ขอบปลอม" นับขอบที่ได้ในบริเวณที่ไม่มีขอบจริงเลย "พบขอบจริง" เทียบกับขอบของภาพที่ไม่มี noise</div>
+      <div class="simnote" data-l="en">Left of the divider: the board with Gaussian noise. Right: the chosen stage of Canny. In stage 4, red = strong edge (M &gt; T<sub>high</sub>), orange = weak edge touching a strong one (kept), gray = weak edge touching none (dropped). "False edges" counts edge pixels where the picture has no real edge at all; "true edges found" compares with the edges of the picture without noise.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ตารางคือขนาด M ที่เหลือหลัง non-maximum suppression (0 = ถูกกด) ใช้ T<sub>low</sub> = 100 และ T<sub>high</sub> = 200 หลัง hysteresis (ต่อกันแบบ 8 ทิศ) ภาพขอบสุดท้ายมีกี่พิกเซล</div>
+        <div data-l="en">The table holds the size M left after non-maximum suppression (0 = suppressed). With T<sub>low</sub> = 100 and T<sub>high</sub> = 200, how many pixels does the final edge map have after hysteresis (8-connected)?</div>
+        <div class="hwrap" id="hgiven"></div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch7/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: Canny with no blur, with blur and two threshold pairs, and a table of edge pixels, false edges and edges found"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจร เติม noise แล้วเบลอ หา g<sub>x</sub>, g<sub>y</sub> ด้วย <code>cv.Sobel</code> หาขนาดและทิศ ลองตัดขอบด้วยเกณฑ์เดียว แล้วใช้ <code>cv.Canny</code> และวาดขอบที่ได้เป็นสีแดงทับภาพเดิม ค่าที่ขึ้นกับ noise สุ่มกำกับด้วย ≈ เพราะ Python สุ่มได้ค่าต่างจากหน้าเว็บเล็กน้อย</p>
+  <p class="sub" data-l="en">The program reads the circuit board, adds noise and blurs it, finds g<sub>x</sub> and g<sub>y</sub> with <code>cv.Sobel</code>, their size and direction, tries a single threshold, then runs <code>cv.Canny</code> and draws the edges in red on the picture. Values that depend on the random noise are marked ≈, since Python draws slightly different noise from the page.</p>
+  <figure class="slide q wide"><img src="slides/ch7/s26.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 26: the OpenCV code for Sobel, magnitude, phase and Canny, and the edges drawn in red on the picture"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>บทที่ 6–7 ทำทุกอย่างในโดเมนพื้นที่ด้วย kernel บทที่ 8 (โดเมนความถี่) จะมองภาพเป็นผลรวมของลายคลื่น ตัวกรองทำให้เรียบคือตัวกรองความถี่ต่ำ ตัวกรองหาขอบคือตัวกรองความถี่สูง และ convolution กลายเป็นการคูณ ส่วนขอบจาก Canny จะใช้ต่อในบทการแบ่งส่วนภาพและการวัดขนาดวัตถุ</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Chapters 6–7 did everything in the spatial domain with kernels. Chapter 8 (the frequency domain) sees a picture as a sum of waves: smoothing filters are lowpass filters, edge filters are highpass filters, and convolution becomes multiplication. The edges Canny finds are used again in the chapters on segmentation and on measuring objects.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), E = CH7.edge;
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const sgn = v => String(v).replace('-', '−'), f1 = x => (+x).toFixed(1), f2 = x => (+x).toFixed(2);
+
+/* ---------- the intro figure: four cards ---------- */
+(() => { let s = ''; const X = [8, 116, 224, 332], cw = 100, y0 = 40, ch = 116;
+  X.forEach((x, k) => { s += `<rect x="${x}" y="${y0}" width="${cw}" height="${ch}" rx="10" fill="var(--panel2)" stroke="var(--line)"/>`; if (k < 3) s += `<line x1="${x + cw + 1}" y1="${y0 + ch / 2}" x2="${x + cw + 7}" y2="${y0 + ch / 2}" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#b74)"/>`; });
+  /* 1: a soft edge, with a few noise dots fading */
+  s += `<rect x="20" y="54" width="76" height="76" rx="4" fill="url(#g74)"/>`; const rnd = IP.rng(4); for (let i = 0; i < 26; i++) { const x = 22 + rnd() * 72, y = 56 + rnd() * 72, v = rnd() < 0.5 ? '#111' : '#eee'; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.4" fill="${v}" opacity="${(0.25 + 0.4 * rnd()).toFixed(2)}"/>`; }
+  /* 2: the same edge with gradient arrows across it */
+  s += `<rect x="128" y="54" width="76" height="76" rx="4" fill="url(#g74)"/>`; [66, 84, 102, 120].forEach(y => { s += `<line x1="150" y1="${y}" x2="182" y2="${y}" stroke="var(--accent2)" stroke-width="2.4" marker-end="url(#a74)"/>`; });
+  /* 3: a thick band of M (three columns) → one dark column kept */
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) { const v = [0.12, 0.45, 1, 0.7, 0.2, 0.08][c], keep = c === 2; s += `<rect x="${238 + c * 12}" y="${55 + r * 12}" width="11" height="11" fill="var(--accent)" opacity="${(0.12 + 0.8 * v).toFixed(2)}"/>`; if (keep) s += `<rect x="${238 + c * 12 + 0.5}" y="${55 + r * 12 + 0.5}" width="10" height="10" fill="none" stroke="var(--good)" stroke-width="2"/>`; }
+  /* 4: a strong cell, weak cells touching it (kept) and two weak cells touching nothing (dropped) */
+  const cell = (cx, cy, kind) => { const fill = kind === 's' ? 'var(--bad)' : kind === 'w' ? 'var(--warn)' : 'var(--muted)'; return `<rect x="${cx}" y="${cy}" width="13" height="13" rx="2" fill="${fill}" opacity="${kind === 'x' ? 0.35 : 0.9}"/>`; };
+  s += cell(344, 70, 's') + cell(358, 70, 'w') + cell(372, 84, 'w') + cell(386, 98, 'w') + cell(352, 112, 'x') + cell(366, 126, 'x');
+  s += `<line x1="350" y1="114" x2="363" y2="137" stroke="var(--bad)" stroke-width="1.6"/><line x1="363" y1="114" x2="350" y2="137" stroke="var(--bad)" stroke-width="1.6"/>`;
+  el('cards74').innerHTML = s; })();
+
+/* ================= 1: Sobel by hand ================= */
+const G = E.grad(), S1 = { view: 'mag', arrows: true, pick: { r: 143, c: 190 }, step: 0 }; let V1 = {};
+const views1 = () => { V1 = { gx: IP.signedView(G.gx, 0.2), gy: IP.signedView(G.gy, 0.2), mag: IP.convertScaleAbs(G.mag, 0.45), dir: E.dirView(G.gx, G.gy, 1 / 300) }; };
+views1();
+const LAB1 = { gx: '128 + 0.2·gx', gy: '128 + 0.2·gy', mag: '0.45·M', dir: t('ทิศ (สี)', 'direction (hue)') };
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.66, maxH: 330, sideLoupe: true, get: () => ({ a: G.b, b: V1[S1.view], la: t('ภาพ', 'picture'), lb: LAB1[S1.view] }),
+  pick: q => { S1.pick = q; w1.redraw(); read1(); code1(); },
+  overlay: (c, B) => { const CC = C(), W = G.b.w;
+    if (S1.arrows) for (let Y0 = 0; Y0 < G.b.h; Y0 += 22) for (let X0 = 0; X0 < W; X0 += 22) { let i = -1, m = 0; for (let y = Y0; y < Math.min(G.b.h, Y0 + 22); y++) for (let x = X0; x < Math.min(W, X0 + 22); x++) { const j = y * W + x; if (G.mag.f[j] > m) { m = G.mag.f[j]; i = j; } }
+      if (m < 170) continue; const x = i % W, y = (i - x) / W, ux = G.gx.f[i] / m, uy = G.gy.f[i] / m, L = (8 + 10 * Math.min(1, m / 300)) * Math.max(1, B.k * 0.7), px = B.x + (x + 0.5) * B.k, py = B.y + (y + 0.5) * B.k;
+      const ax = px - ux * L / 2, ay = py - uy * L / 2, bx = px + ux * L / 2, by = py + uy * L / 2; c.lineWidth = 3.4; c.strokeStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+      c.lineWidth = 1.8; c.strokeStyle = CC.accent2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); const hx = -uy, hy = ux; c.fillStyle = CC.accent2; c.beginPath(); c.moveTo(bx + ux * 3, by + uy * 3); c.lineTo(bx - ux * 4 + hx * 3.2, by - uy * 4 + hy * 3.2); c.lineTo(bx - ux * 4 - hx * 3.2, by - uy * 4 - hy * 3.2); c.closePath(); c.fill(); }
+    const p = S1.pick, px = B.x + (p.c + 0.5) * B.k, py = B.y + (p.r + 0.5) * B.k; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(px, py, 8, 0, 7); c.stroke(); c.strokeStyle = CC.accent; c.lineWidth = 2.2; c.beginPath(); c.arc(px, py, 8, 0, 7); c.stroke(); } });
+const at1 = () => { const p = S1.pick, Wn = IP.window(G.b, p.r, p.c, 3), s = E.sobelAt(Wn); return { Wn, s }; };
+const read1 = () => { const { Wn, s } = at1(), p = S1.pick;
+  el('ro1').innerHTML = `<div class="winwrap"><table class="win">${Wn.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table><div>${t('พิกเซล', 'pixel')} (${p.r}, ${p.c}) · g<sub>x</sub> = <b>${sgn(s.gx)}</b> · g<sub>y</sub> = <b>${sgn(s.gy)}</b><br>M = √(g<sub>x</sub>² + g<sub>y</sub>²) = <b>${f1(s.mag)}</b> · |g<sub>x</sub>| + |g<sub>y</sub>| = ${s.l1} · θ = <b>${f1(s.ang)}°</b> (${t('เทียบ', 'compare')} ${t(...E.SECTOR[E.sector(s.ang)])})</div></div>`; };
+const code1 = IPW.code(el('code1'), () => { const { s } = at1(), p = S1.pick; return [`blur = cv.GaussianBlur(img, (3, 3), 0)`, `gx = cv.Sobel(blur, cv.CV_32F, 1, 0, ksize=3)   # ${t('ขวา − ซ้าย, ถ่วง 1 2 1', 'right − left, weights 1 2 1')}`, `gy = cv.Sobel(blur, cv.CV_32F, 0, 1, ksize=3)   # ${t('ล่าง − บน (y ชี้ลง)', 'bottom − top (y down)')}`,
+  `mag, ang = cv.cartToPolar(gx, gy, angleInDegrees=True)`, `print(gx[⟦${p.r}⟧, ⟦${p.c}⟧], gy[⟦${p.r}⟧, ⟦${p.c}⟧], mag[⟦${p.r}⟧, ⟦${p.c}⟧], ang[⟦${p.r}⟧, ⟦${p.c}⟧])   # ⟦${sgn(s.gx)}⟧ ⟦${sgn(s.gy)}⟧ ⟦${f1(s.mag)}⟧ ≈⟦${f1(s.ang)}⟧`]; });
+const ctl1 = el('ctl1');
+const rv1 = ui.radio(ctl1, [{ id: 'v1-gx', label: 'gx' }, { id: 'v1-gy', label: 'gy' }, { id: 'v1-mag', label: t('ขนาด M', 'size M'), on: true }, { id: 'v1-dir', label: t('ทิศ', 'direction') }], id => { S1.view = id.slice(3); w1.redraw(); });
+const ra1 = ui.radio(ctl1, [{ id: 'arr-on', label: t('ลูกศร: แสดง', 'arrows: on'), on: true }, { id: 'arr-off', label: t('ลูกศร: ซ่อน', 'arrows: off') }], id => { S1.arrows = id === 'arr-on'; w1.redraw(); });
+wrapCols(ctl1); read1();
+LS.ask(el('ask1'), { fields: [{ label: 'gx =', ok: x => x === 480, w: 3.6 }, { label: 'gy =', ok: x => x === 360, w: 3.6 }, { label: 'M =', ok: x => Math.abs(x - 600) < 0.6, w: 3.6 }, { label: 'θ ≈', ok: x => Math.abs(x - 36.87) < 0.15, w: 3.6 }],
+  check: v => v[0] === -480 || v[1] === -360 ? t('ระวังเครื่องหมาย: g<sub>x</sub> คือขวาลบซ้าย g<sub>y</sub> คือล่างลบบน', 'Mind the sign: g<sub>x</sub> is right minus left, g<sub>y</sub> bottom minus top') : v[2] === 840 ? t('840 คือ |g<sub>x</sub>| + |g<sub>y</sub>| (แบบเร็ว) โจทย์ถาม √(g<sub>x</sub>² + g<sub>y</sub>²)', '840 is |g<sub>x</sub>| + |g<sub>y</sub>| (the fast form); the problem asks for √(g<sub>x</sub>² + g<sub>y</sub>²)') : Math.abs(v[3] - 53.13) < 0.2 ? t('สลับอาร์กิวเมนต์: θ = atan2(g<sub>y</sub>, g<sub>x</sub>)', 'Arguments swapped: θ = atan2(g<sub>y</sub>, g<sub>x</sub>)') : Math.abs(v[3] + 36.87) < 0.2 || Math.abs(v[3] - 323.13) < 0.2 ? t('แกน y ของภาพชี้ลง g<sub>y</sub> > 0 จึงเป็นมุมบวก (ชี้ลงขวา)', 'The image\'s y axis points down: g<sub>y</sub> > 0 gives a positive angle (down and right)') : null });
+const put1 = k => { S1.view = ['gx', 'gx', 'gy', 'mag', 'dir'][k - 1]; rv1.set('v1-' + S1.view); S1.arrows = k === 5; ra1.set(S1.arrows ? 'arr-on' : 'arr-off'); w1.redraw(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.view = 'mag'; rv1.set('v1-mag'); S1.arrows = true; ra1.set('arr-on'); w1.redraw(); } }, steps: [
+  { why: t('<b>kernel ของ Sobel</b> (OpenCV ksize 3): g<sub>x</sub> เอาคอลัมน์ขวาลบคอลัมน์ซ้าย ถ่วงแถวกลางเป็นสองเท่า ส่วน [1 2 1] คือการเฉลี่ยในแนวตั้งที่ช่วยลด noise (หน้า 7.1 ข้อ 3)', '<b>The Sobel kernels</b> (OpenCV, ksize 3): g<sub>x</sub> takes the right column minus the left, counting the middle row twice; the [1 2 1] part averages down the column, which reduces noise (page 7.1, problem 3)'),
+    tex: 'K_x = \\begin{bmatrix} -1 & 0 & 1 \\\\ -2 & 0 & 2 \\\\ -1 & 0 & 1 \\end{bmatrix}, \\qquad K_y = \\begin{bmatrix} -1 & -2 & -1 \\\\ 0 & 0 & 0 \\\\ 1 & 2 & 1 \\end{bmatrix}' },
+  { why: t('<b>g<sub>x</sub></b>: ขวาลบซ้ายทีละแถว ถ่วง 1, 2, 1', '<b>g<sub>x</sub></b>: right minus left, row by row, weighted 1, 2, 1'), tex: 'g_x = (80 - 20) + 2(180 - 30) + (160 - 40) = 60 + 300 + 120 = 480' },
+  { why: t('<b>g<sub>y</sub></b>: แถวล่างลบแถวบน ถ่วง 1, 2, 1 (y ชี้ลง ค่าบวกแปลว่าข้างล่างสว่างกว่า)', '<b>g<sub>y</sub></b>: bottom row minus top row, weighted 1, 2, 1 (y points down; positive means brighter below)'), tex: 'g_y = (40 + 2\\cdot170 + 160) - (20 + 2\\cdot40 + 80) = 540 - 180 = 360' },
+  { why: t('<b>ขนาด</b> (สมการ 3-58) และแบบเร็ว (สมการ 3-59) ที่ cv.Canny ใช้เป็นค่าเริ่มต้น', '<b>The size</b> (eq. 3-58), and the fast form (eq. 3-59) that cv.Canny uses by default'), tex: 'M = \\sqrt{480^2 + 360^2} = \\sqrt{360000} = 600, \\qquad |g_x| + |g_y| = 840' },
+  { why: t('<b>ทิศ</b>: ลูกศรชี้ขวาและลงล่าง ไปทางมุมล่างขวาที่สว่าง (y ชี้ลง มุมบวกจึงหมุนตามเข็มนาฬิกาบนจอ) ตัวขอบเองตั้งฉากกับลูกศร ลูกศรชมพูบนภาพจำลองชี้ข้ามขอบแบบเดียวกันทุกจุด', '<b>The direction</b>: the arrow points right and down, towards the bright bottom-right corner (y points down, so a positive angle turns clockwise on screen). The edge itself runs at right angles to the arrow; the pink arrows in the simulation cross every edge the same way'),
+    tex: '\\theta = \\operatorname{atan2}(360, 480) = 36.87^{\\circ}' }],
+  answer: t('g<sub>x</sub> = <b>480</b>, g<sub>y</sub> = <b>360</b>, M = <b>600</b>, θ = <b>36.87°</b>', 'g<sub>x</sub> = <b>480</b>, g<sub>y</sub> = <b>360</b>, M = <b>600</b>, θ = <b>36.87°</b>') });
+
+/* ================= 2: non-maximum suppression ================= */
+const S2 = { T: 60, pick: { r: 126, c: 230 }, step: 0 }; let Q2 = null;
+const calc2 = () => { Q2 = E.thickThin(S2.T); w2.redraw(); z2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.6, maxH: 300, sideLoupe: true, get: () => Q2 ? { a: Q2.thick, b: Q2.thin, la: t('M > T เท่านั้น', 'M > T only'), lb: 'NMS + M > T' } : null,
+  pick: q => { S2.pick = q; w2.redraw(); z2.redraw(); read2(); },
+  overlay: (c, B) => { const p = S2.pick, x = B.x + (p.c - 5) * B.k, y = B.y + (p.r - 5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 2; c.strokeRect(x, y, 11 * B.k, 11 * B.k); } });
+const SECCOL = () => { const CC = C(); return { 0: CC.accent, 45: CC.good, 90: CC.accent2, 135: CC.warn }; };
+const z2 = IPW.stage(el('cv2z'), { aspect: w => w >= 520 ? 0.5 : 0.86, maxH: 330, minH: 200, draw: (c, W, H) => { if (!Q2) return; const CC = C(), SC = SECCOL(), n = 11, legend = W >= 520, q = Math.min((legend ? W * 0.62 : W - 16) / n, (H - (legend ? 12 : 40)) / n), x0 = 8, y0 = 6, p = S2.pick, Wd = Q2.b.w, Hd = Q2.b.h, dx = Q2.c.dx, dy = Q2.c.dy;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const r = p.r + j - 5, cc = p.c + i - 5, x = x0 + i * q, y = y0 + j * q; if (r < 0 || cc < 0 || r >= Hd || cc >= Wd) { c.fillStyle = CC.panel2; c.fillRect(x, y, q - 1, q - 1); continue; }
+    const k = r * Wd + cc, m = Math.abs(dx.f[k]) + Math.abs(dy.f[k]), v = Math.min(235, Math.round(m * 1.6)); c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(x, y, q - 1, q - 1);
+    if (m > S2.T) { const a = E.deg(dy.f[k], dx.f[k]), sec = E.sector(a), rad = sec * Math.PI / 180, L = q * 0.36; c.strokeStyle = SC[sec]; c.lineWidth = Math.max(1.5, q * 0.1); c.beginPath(); c.moveTo(x + q / 2 - Math.cos(rad) * L, y + q / 2 - Math.sin(rad) * L); c.lineTo(x + q / 2 + Math.cos(rad) * L, y + q / 2 + Math.sin(rad) * L); c.stroke(); }
+    if (Q2.thin.d[k]) { c.strokeStyle = CC.good; c.lineWidth = 2.4; c.strokeRect(x + 1.5, y + 1.5, q - 4, q - 4); } }
+  c.strokeStyle = CC.accent2; c.lineWidth = 2.5; c.strokeRect(x0 + 5 * q - 1, y0 + 5 * q - 1, q + 1, q + 1);
+  const lg = [[0, t('0°: ซ้าย–ขวา', '0°: left–right')], [45, t('45°: ↖ ↘', '45°: ↖ ↘')], [90, t('90°: บน–ล่าง', '90°: up–down')], [135, t('135°: ↗ ↙', '135°: ↗ ↙')]];
+  c.font = IPW.font(12, 600); c.textBaseline = 'middle'; c.textAlign = 'left';
+  lg.forEach(([s, lab], i) => { const lx = legend ? x0 + n * q + 16 : x0 + (i % 2) * (W / 2), ly = legend ? y0 + 14 + i * 24 : y0 + n * q + 12 + Math.floor(i / 2) * 18; c.fillStyle = SC[s]; c.fillRect(lx, ly - 2, 16, 4); c.fillStyle = CC.ink; c.fillText(lab, lx + 22, ly); });
+  if (legend) { c.fillStyle = CC.muted; c.font = IPW.font(11.5, 500); c.fillText(t('กรอบเขียว = ผ่าน suppression', 'green frame = survives'), x0 + n * q + 16, y0 + 14 + 4 * 24 + 6); } } });
+const read2 = () => { if (!Q2) return; const p = S2.pick, k = p.r * Q2.b.w + p.c, gx = Q2.c.dx.f[k], gy = Q2.c.dy.f[k], m = Math.abs(gx) + Math.abs(gy), a = E.deg(gy, gx), sec = E.sector(a);
+  el('ro2').innerHTML = `${t('พิกเซลที่เกิน T', 'pixels above T')}: <b>${Q2.nThick}</b> → ${t('หลัง suppression', 'after suppression')} <b>${Q2.nThin}</b> (${f2(Q2.nThick / Q2.nThin)}×) · ${t('จุดกลาง', 'centre')} (${p.r}, ${p.c}): M = ${m}, θ = ${f1(a)}° → ${t('เทียบ', 'compare')} ${t(...E.SECTOR[sec])} · <b>${Q2.thin.d[k] ? t('เก็บ', 'kept') : t('ไม่เก็บ', 'not kept')}</b>`; };
+const code2 = IPW.code(el('code2'), () => [`blur = cv.GaussianBlur(img, (5, 5), 0)`, `gx = cv.Sobel(blur, cv.CV_32F, 1, 0, borderType=cv.BORDER_REPLICATE)`, `gy = cv.Sobel(blur, cv.CV_32F, 0, 1, borderType=cv.BORDER_REPLICATE)`, `mag = np.abs(gx) + np.abs(gy)`, `thick = mag > ⟦${S2.T}⟧          # ${t('เกณฑ์เดียว: ขอบหนา', 'one threshold: thick edges')}`,
+  `ang = np.rad2deg(np.arctan2(gy, gx)) % 180`, `m = np.pad(mag, 1)                 # ${t('นอกภาพ = 0', 'outside = 0')}`, `L, R, U, D = m[1:-1, :-2], m[1:-1, 2:], m[:-2, 1:-1], m[2:, 1:-1]`, `UL, DR, UR, DL = m[:-2, :-2], m[2:, 2:], m[:-2, 2:], m[2:, :-2]`,
+  `keep = (((ang < 22.5) | (ang >= 157.5)) & (mag > L) & (mag >= R)) | \\`, `       ((ang >= 67.5) & (ang < 112.5) & (mag > U) & (mag >= D)) | \\`, `       ((ang >= 22.5) & (ang < 67.5) & (mag > UL) & (mag > DR)) | \\`, `       ((ang >= 112.5) & (ang < 157.5) & (mag > UR) & (mag > DL))`,
+  `thin = keep & (mag > ⟦${S2.T}⟧)`, `print(thick.sum(), thin.sum())   # ${Q2 ? `${Q2.nThick} ${Q2.nThin}` : ''}`]);
+const ctl2 = el('ctl2');
+const sT2 = ui.slider(ctl2, { id: 'sT2', label: t('เกณฑ์ T (บน |gx| + |gy|)', 'threshold T (on |gx| + |gy|)'), min: 10, max: 200, step: 5, value: S2.T, fmt: v => String(v), oninput: v => { S2.T = v; calc2(); } });
+calc2();
+LS.ask(el('ask2'), { fields: [{ label: 'x =', ok: x => x === 2, w: 3.4 }],
+  check: v => v[0] === 3 ? t('390 น้อยกว่าเพื่อนบ้าน 420 ทางซ้าย จึงถูกกด', '390 is smaller than its neighbour 420 on the left, so it is suppressed') : v[0] === 1 ? t('180 น้อยกว่า 420 ทางขวา', '180 is smaller than 420 on its right') : null });
+const put2 = k => { S2.T = k <= 1 ? 40 : 40; sT2.set(S2.T); S2.pick = k >= 3 ? { r: 58, c: 109 } : { r: 126, c: 230 }; calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.T = 60; sT2.set(60); S2.pick = { r: 126, c: 230 }; calc2(); } }, steps: () => {
+  const q = E.thickThin(40); return [
+  { why: t(`<b>เกณฑ์เดียว</b> (T = 40): ความชันของขอบจริงเป็นเนินกว้างหลายพิกเซล (หน้า 7.1 ข้อ 2) ทุกพิกเซลบนเนินที่เกินเกณฑ์จึงถูกนับเป็นขอบ ได้เส้นหนา ${q.nThick} พิกเซล (ซ้ายของเส้นแบ่ง)`, `<b>One threshold</b> (T = 40): the slope of a real edge is a hill several pixels wide (page 7.1, problem 2), so every pixel on the hill above the threshold counts as edge: thick lines, ${q.nThick} pixels (left of the divider)`) },
+  { why: t(`<b>non-maximum suppression</b>: เก็บพิกเซลก็ต่อเมื่อ M ของมันไม่น้อยกว่าเพื่อนบ้านสองตัว<b>ตามทิศ gradient</b> คือยอดของเนินพอดี เหลือ ${q.nThin} พิกเซล เส้นบางหนึ่งพิกเซล (ขวาของเส้นแบ่ง)`, `<b>Non-maximum suppression</b>: keep a pixel only when its M is not smaller than its two neighbours <b>along the gradient direction</b>, the very top of the hill: ${q.nThin} pixels left, lines one pixel wide (right of the divider)`) },
+  { why: t('<b>สี่ทิศ</b>: มุมของ gradient ถูกปัดเป็น 0°, 45°, 90° หรือ 135° (เส้นแบ่งที่ 22.5° และ 67.5°) แล้วเทียบกับเพื่อนบ้านคู่นั้น ภาพขยายด้านล่างแสดงทิศเป็นสีและกรอบเขียวที่ยอดเนินตรงขอบขวาของชิป U1', '<b>Four directions</b>: the gradient angle is rounded to 0°, 45°, 90° or 135° (boundaries at 22.5° and 67.5°) and compared with that pair of neighbours. The enlarged view below shows the direction as a colour, and green frames on the ridge at the right edge of chip U1') },
+  { why: t('<b>แถวในโจทย์</b>: gradient ชี้ไปตามแถว (0°) จึงเทียบซ้ายกับขวา x = 2: 420 > 180 และ 420 ≥ 390 → เก็บ ส่วน x = 3: 390 < 420 → กด พิกเซลอื่นก็น้อยกว่าเพื่อนบ้านทั้งหมด เหลือพิกเซลเดียว OpenCV ใช้ "มากกว่าทางซ้าย และไม่น้อยกว่าทางขวา" ถ้าสองตัวเท่ากันจึงเก็บแค่ตัวซ้าย', '<b>The row in the problem</b>: the gradient points along the row (0°), so compare left and right. x = 2: 420 > 180 and 420 ≥ 390 → kept; x = 3: 390 < 420 → suppressed; every other pixel is smaller than a neighbour. One pixel is left. OpenCV uses "greater than the left, not less than the right", so of two equal values only the left one stays'),
+    tex: 'x = 2:\\; 420 > 180 \\;\\text{and}\\; 420 \\ge 390 \\;\\Rightarrow\\; \\text{kept}' }]; },
+  answer: t('<b>x = 2</b> เท่านั้น (M = 420)', '<b>x = 2</b> only (M = 420)') });
+
+/* ================= 3: Canny step by step ================= */
+const S3 = { sg: 12, k: 1, lo: 40, hi: 120, L2: false, stage: 5, step: 0 }; let R3 = null;
+const STG = [[1, t('1 เรียบ', '1 smoothed')], [2, t('2 ขนาด M', '2 size M')], [3, '3 NMS'], [4, t('4 แรง/อ่อน', '4 strong/weak')], [5, t('5 ผลสุดท้าย', '5 final')]];
+const stageImg = () => { const r = R3, c = r.c, n = c.edges.w * c.edges.h; if (S3.stage === 1) return r.blur;
+  if (S3.stage === 2) { const o = IP.img(c.edges.w, c.edges.h); for (let i = 0; i < n; i++) { const m = S3.L2 ? Math.sqrt(c.mag.f[i]) : c.mag.f[i]; o.d[i] = Math.min(255, Math.round(m * 0.6)); } return o; }
+  if (S3.stage === 3) return c.nms; if (S3.stage === 5) return c.edges;
+  const o = IP.rgb(c.edges.w, c.edges.h); for (let i = 0; i < n; i++) { let col = [18, 18, 18]; if (c.strong.d[i]) col = [225, 45, 45]; else if (c.weak.d[i]) col = c.edges.d[i] ? [250, 165, 20] : [105, 105, 105]; o.d[3 * i] = col[0]; o.d[3 * i + 1] = col[1]; o.d[3 * i + 2] = col[2]; } return o; };
+const calc3 = () => { R3 = E.run(S3.sg, S3.k, S3.lo, S3.hi, S3.L2); w3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.66, maxH: 330, sideLoupe: true, get: () => R3 ? { a: R3.noisy, b: stageImg(), la: t('มี noise', 'noisy'), lb: STG[S3.stage - 1][1] } : null });
+const read3 = () => { const r = R3, kept = E.count(r.c.edges) - r.strong, drop = r.weak - kept;
+  el('ro3').innerHTML = `${t('พิกเซลขอบ', 'edge pixels')} <b>${r.edges}</b> · ${t('ขอบปลอม (บริเวณไม่มีขอบจริง)', 'false edges (where there is no real edge)')} <b>${r.fals}</b>${r.fals > 500 ? ` <span class="pill bad">${t('noise', 'noise')}</span>` : ''} · ${t('พบขอบจริง', 'true edges found')} <b>${(100 * r.found).toFixed(1)} %</b><br>${t('แรง', 'strong')} ${r.strong} · ${t('อ่อนที่เก็บ', 'weak kept')} ${kept} · ${t('อ่อนที่ทิ้ง', 'weak dropped')} ${drop} · T<sub>high</sub> : T<sub>low</sub> = ${f1(S3.hi / S3.lo)} : 1`; };
+const code3 = IPW.code(el('code3'), () => [`rng = np.random.default_rng(0)`, `noisy = np.clip(np.round(img + rng.normal(0, ⟦${S3.sg}⟧, img.shape)), 0, 255).astype(np.uint8)`, S3.k > 1 ? `blur = cv.GaussianBlur(noisy, (⟦${S3.k}⟧, ⟦${S3.k}⟧), 0)` : `blur = noisy   # ${t('ไม่เบลอ: cv.Canny ไม่เบลอให้เอง', 'no blur: cv.Canny does not blur by itself')}`,
+  `edges = cv.Canny(blur, ⟦${S3.lo}⟧, ⟦${S3.hi}⟧, L2gradient=⟦${S3.L2 ? 'True' : 'False'}⟧)`, `print(np.count_nonzero(edges))   # ≈ ${R3 ? R3.edges : ''}`]);
+const ctl3 = el('ctl3');
+const ss3 = ui.slider(ctl3, { id: 'ss3', label: 'noise σ', min: 0, max: 25, step: 1, value: S3.sg, fmt: v => String(v), oninput: v => { S3.sg = v; calc3(); } });
+const sk3 = ui.slider(ctl3, { id: 'sk3', label: 'GaussianBlur', min: 1, max: 9, step: 2, value: S3.k, fmt: v => v === 1 ? t('ไม่เบลอ', 'none') : `${v} × ${v}`, oninput: v => { S3.k = v; calc3(); } });
+const sl3 = ui.slider(ctl3, { id: 'sl3', label: 'T_low', min: 5, max: 200, step: 5, value: S3.lo, fmt: v => String(v), oninput: v => { S3.lo = v; if (S3.hi < v) { S3.hi = v; sh3.set(v); } calc3(); } });
+const sh3 = ui.slider(ctl3, { id: 'sh3', label: 'T_high', min: 5, max: 400, step: 5, value: S3.hi, fmt: v => String(v), oninput: v => { S3.hi = v; if (S3.lo > v) { S3.lo = v; sl3.set(v); } calc3(); } });
+const rg3 = ui.radio(ctl3, [{ id: 'norm-l1', label: 'L1 |gx| + |gy|', on: true }, { id: 'norm-l2', label: 'L2gradient=True' }], id => { S3.L2 = id === 'norm-l2'; calc3(); });
+const rs3 = ui.radio(ctl3, STG.map(([k, lab]) => ({ id: 'stage' + k, label: lab, on: k === S3.stage })), id => { S3.stage = +id.slice(5); w3.redraw(); });   /* not 'st3': that is the stepper's id */
+wrapCols(ctl3); calc3();
+/* the hysteresis map of the problem, plain in the problem and coloured in the steps */
+const hmap = (mode) => { const h = E.hyst(); return `<table class="hmap">${E.HYST.map.map((row, y) => `<tr>${row.map((m, x) => { const c = h.cls[y][x]; let cls = m ? '' : 'z';
+    if (mode >= 1 && c === 'strong') cls = 's'; if (mode >= 1 && c === 'weak') cls = 'w'; if (mode >= 2 && h.keep[y][x]) cls += ' k'; if (mode >= 2 && c === 'weak' && !h.keep[y][x]) cls += ' x';
+    return `<td class="${cls}">${m || '·'}</td>`; }).join('')}</tr>`).join('')}</table>`; };
+el('hgiven').innerHTML = hmap(0);
+LS.ask(el('ask3'), { fields: [{ label: t('จำนวนพิกเซล =', 'pixels ='), ok: x => x === 4, w: 3.4 }],
+  check: v => v[0] === 6 ? t('ขอบอ่อน 150 และ 130 ไม่ต่อกับขอบแรงเลย จึงถูกทิ้ง', '150 and 130 are weak and touch no strong pixel, so they are dropped') : v[0] === 1 ? t('ขอบอ่อนที่ต่อกับขอบแรงต้องเก็บด้วย', 'Weak pixels connected to the strong one are kept too') : v[0] === 7 ? t('80 ต่ำกว่า T<sub>low</sub> ทิ้งทันที', '80 is below T<sub>low</sub> and is dropped at once') : null });
+const put3 = k => { S3.sg = 12; ss3.set(12); S3.k = k >= 1 ? 5 : 1; sk3.set(S3.k); S3.lo = 40; sl3.set(40); S3.hi = 120; sh3.set(120); S3.L2 = false; rg3.set('norm-l1'); S3.stage = Math.min(5, k); rs3.set('stage' + S3.stage); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.sg = 12; ss3.set(12); S3.k = 1; sk3.set(1); S3.lo = 40; sl3.set(40); S3.hi = 120; sh3.set(120); S3.L2 = false; rg3.set('norm-l1'); S3.stage = 5; rs3.set('stage5'); calc3(); } }, steps: () => {
+  const r1 = E.run(12, 1, 40, 120), r5 = E.run(12, 5, 40, 120), r8 = E.run(12, 5, 40, 80); return [
+  { why: t(`<b>ขั้น 1 ทำให้เรียบ</b>: <code>cv.Canny</code> ของ OpenCV ไม่เบลอให้เอง ภาพที่ noise σ = 12 ถ้าไม่เบลอได้ขอบปลอม ${r1.fals} พิกเซลในบริเวณที่ไม่มีขอบจริง เบลอด้วย GaussianBlur 5 × 5 ก่อน เหลือ ${r5.fals} พิกเซล`, `<b>Step 1, smooth</b>: OpenCV's <code>cv.Canny</code> does not blur by itself. With noise σ = 12 and no blur there are ${r1.fals} false edge pixels where the picture has no real edge; a 5 × 5 GaussianBlur first leaves ${r5.fals}`) },
+  { why: t('<b>ขั้น 2 gradient</b>: Sobel 3 × 3 หา g<sub>x</sub>, g<sub>y</sub> แล้วขนาด M = |g<sub>x</sub>| + |g<sub>y</sub>| (หรือ √(g<sub>x</sub>² + g<sub>y</sub>²) เมื่อ L2gradient=True) ขอบเป็นแถบสว่างหนาหลายพิกเซล', '<b>Step 2, the gradient</b>: a 3 × 3 Sobel gives g<sub>x</sub> and g<sub>y</sub>, then M = |g<sub>x</sub>| + |g<sub>y</sub>| (or √(g<sub>x</sub>² + g<sub>y</sub>²) with L2gradient=True): the edges are bright bands several pixels wide') },
+  { why: t('<b>ขั้น 3 non-maximum suppression</b> (ข้อ 2): เหลือเฉพาะยอดของแถบ เส้นบางหนึ่งพิกเซล ทุกเส้นที่ M เกิน T<sub>low</sub>', '<b>Step 3, non-maximum suppression</b> (problem 2): only the tops of the bands are left, lines one pixel wide, every one with M above T<sub>low</sub>') },
+  { why: t('<b>ขั้น 4 สองเกณฑ์</b>: M > T<sub>high</sub> = 200 เป็นขอบแรง (แดง) T<sub>low</sub> < M ≤ T<sub>high</sub> เป็นขอบอ่อน (ส้ม) M ≤ 100 ทิ้ง ในตารางของโจทย์: แรง 260 อ่อน 170, 140, 120, 150, 130 และ 80 ทิ้ง', '<b>Step 4, two thresholds</b>: M > T<sub>high</sub> = 200 is strong (red), T<sub>low</sub> < M ≤ T<sub>high</sub> weak (orange), M ≤ 100 dropped. In the problem\'s table: strong 260; weak 170, 140, 120, 150, 130; 80 dropped') + hmap(1) },
+  { why: t(`<b>ขั้น 5 hysteresis</b>: ขอบอ่อนเก็บเฉพาะที่ต่อ (8 ทิศ) กับขอบแรง: 170 → 140 → 120 (แนวทแยง) ต่อเป็นสายจาก 260 จึงเก็บ ส่วน 150 กับ 130 ต่อกันเองแต่ไม่ถึงขอบแรง จึงทิ้ง เหลือ 4 พิกเซล บนภาพจริง T<sub>high</sub> : T<sub>low</sub> = 3:1 (40/120) ได้ขอบปลอม ${r5.fals} พบขอบจริง ${(100 * r5.found).toFixed(1)} % ถ้าใช้ 2:1 (40/80) พบ ${(100 * r8.found).toFixed(1)} % แต่ขอบปลอมเพิ่มเป็น ${r8.fals}`, `<b>Step 5, hysteresis</b>: a weak pixel is kept only when it connects (8 ways) to a strong one: 170 → 140 → 120 (diagonally) form a chain from 260, so they stay; 150 and 130 touch each other but never a strong pixel, so they go. 4 pixels are left. On the real picture, T<sub>high</sub> : T<sub>low</sub> = 3:1 (40/120) gives ${r5.fals} false edges and finds ${(100 * r5.found).toFixed(1)} % of the true edges; 2:1 (40/80) finds ${(100 * r8.found).toFixed(1)} % but the false edges rise to ${r8.fals}`) + hmap(2) }]; },
+  answer: t('<b>4 พิกเซล</b>: 260, 170, 140, 120 (150 และ 130 ถูกทิ้ง)', '<b>4 pixels</b>: 260, 170, 140, 120 (150 and 130 are dropped)') });
+
+/* ================= the program, block by block ================= */
+const cnt = im => E.count(im), sv = (F, k) => IP.signedView(F, k);
+IPW.prog(el('prog1'), { file: 'board.png', input: () => E.board(), start: 5, blocks: [
+  { t: ['อ่านภาพเป็นภาพเทา', 'Read the picture in gray'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape, img.dtype)'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) uint8`],
+    does: ['อ่านไฟล์เป็นภาพเทา uint8 ขนาด (สูง, กว้าง)', 'Reads the file as a uint8 gray picture of shape (height, width)'],
+    change: s => [`ยังไม่ประมวลผล ภาพ ${s.img.w} × ${s.img.h}`, `No processing yet: a ${s.img.w} × ${s.img.h} picture`],
+    use: ['ตรวจ <code>img.shape</code> ทุกครั้ง ถ้าเป็น <code>None</code> แปลว่าเปิดไฟล์ไม่ได้', 'Always check <code>img.shape</code>; <code>None</code> means the file did not open'] },
+  { t: ['เติม noise แล้วเบลอ', 'Add noise, then blur'], params: [{ k: 'sg', label: ['noise σ', 'noise σ'], min: 0, max: 25, step: 1, v: 12 }, { k: 'k', label: ['GaussianBlur', 'GaussianBlur'], min: 1, max: 9, step: 2, v: 5, fmt: v => v === 1 ? t('ไม่เบลอ', 'none') : `${v} × ${v}` }],
+    code: P => ['rng = np.random.default_rng(0)', `noisy = np.clip(np.round(img + rng.normal(0, ⟦${P.sg}⟧, img.shape)), 0, 255).astype(np.uint8)`, P.k > 1 ? `blur = cv.GaussianBlur(noisy, (⟦${P.k}⟧, ⟦${P.k}⟧), 0)` : `blur = noisy   # ${t('ไม่เบลอ', 'no blur')}`],
+    run: (p, P) => { const n = !P.sg ? p.img : p.img === E.board() ? E.noisy(P.sg) : IP.noise.gauss(p.img, P.sg, 5), b = E.blur(n, P.k); return { img: b, noisy: n, clean: p.img }; },
+    nums: (s) => [{ k: ['PSNR เทียบภาพไม่มี noise (dB)', 'PSNR against the clean picture (dB)'], a: IP.psnr(s.clean, s.noisy), b: IP.psnr(s.clean, s.img), f: 2 }],
+    does: ['เติม Gaussian noise (จำลองภาพจากกล้องจริง) แล้วเบลอด้วย <code>cv.GaussianBlur</code> ขั้นนี้คือขั้นที่ 1 ของ Canny ที่ <code>cv.Canny</code> ไม่ทำให้', 'Adds Gaussian noise (like a real camera picture), then blurs with <code>cv.GaussianBlur</code>: Canny\'s step 1, which <code>cv.Canny</code> does not do for you'],
+    change: (s, p, P) => [P.k > 1 ? `noise จางลง ขอบนุ่มลง PSNR เพิ่มจาก ${f2(IP.psnr(s.clean, s.noisy))} เป็น ${f2(IP.psnr(s.clean, s.img))} dB` : 'ภาพมี noise ไม่ได้เบลอ (บล็อก 6 จะได้ขอบปลอมมาก)', P.k > 1 ? `The noise fades and the edges soften: PSNR rises from ${f2(IP.psnr(s.clean, s.noisy))} to ${f2(IP.psnr(s.clean, s.img))} dB` : 'Noisy and not blurred (block 6 will find many false edges)'],
+    use: ['ภาพจากกล้องจริงให้เริ่มที่ (5, 5) ถ้ายังมีขอบปลอมให้เพิ่มขนาด แต่ขอบเล็ก ๆ จะหายไปด้วย', 'For camera pictures start at (5, 5); if false edges remain, go larger, but small edges will go too'] },
+  { t: ['g_x และ g_y ด้วย Sobel', 'g_x and g_y with Sobel'], params: [{ k: 'view', label: ['แสดง', 'show'], choices: [['gx', 'gx'], ['gy', 'gy']], v: 'gx' }],
+    code: P => ['gx = cv.Sobel(blur, cv.CV_32F, 1, 0, ksize=3)   # right − left', 'gy = cv.Sobel(blur, cv.CV_32F, 0, 1, ksize=3)   # bottom − top', `plt.imshow(⟦${P.view}⟧, cmap='gray', vmin=-1020, vmax=1020)`, 'print(gx.min(), gx.max())'],
+    run: (p, P) => { const gx = IP.Sobel(p.img, 1, 0), gy = IP.Sobel(p.img, 0, 1); return { img: p.img, gx, gy, view: sv(P.view === 'gx' ? gx : gy, 127 / 1020) }; }, show: s => s.view, plain: true,
+    out: s => { let mn = 0, mx = 0; s.gx.f.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); }); return [`≈ ${mn} ${mx}`]; },
+    does: ['<code>cv.Sobel(src, ddepth, dx, dy)</code> หาอนุพันธ์ตามแกนที่เลือกพร้อมเฉลี่ย [1 2 1] ในแนวตั้งฉาก ต้องใช้ <code>cv.CV_32F</code> หรือ <code>cv.CV_16S</code> เพื่อเก็บค่าลบ', '<code>cv.Sobel(src, ddepth, dx, dy)</code> takes the derivative along the chosen axis while averaging [1 2 1] across it; it needs <code>cv.CV_32F</code> or <code>cv.CV_16S</code> to keep negatives'],
+    change: (s, p, P) => [P.view === 'gx' ? 'ขอบแนวตั้งเด่น: สว่างที่ความสว่างเพิ่มไปทางขวา มืดที่ลดลง ขอบแนวนอนเกือบหายไป' : 'ขอบแนวนอนเด่น: สว่างที่ข้างล่างสว่างกว่า มืดที่ข้างบนสว่างกว่า ขอบแนวตั้งเกือบหายไป', P.view === 'gx' ? 'Vertical edges stand out: bright where brightness rises to the right, dark where it falls; horizontal edges almost vanish' : 'Horizontal edges stand out: bright where it is brighter below, dark where brighter above; vertical edges almost vanish'],
+    use: ['ใช้ g<sub>x</sub> หรือ g<sub>y</sub> ตัวเดียวเมื่อสนใจขอบทิศเดียว เช่น ขอบบนล่างของแผ่นบนสายพาน', 'Use g<sub>x</sub> or g<sub>y</sub> alone when only one direction matters, such as the top and bottom edges of sheets on a conveyor'] },
+  { t: ['ขนาดและทิศของ gradient', 'The gradient\'s size and direction'],
+    code: () => ['mag = cv.magnitude(gx, gy)                    # √(gx² + gy²)', 'ang = cv.phase(gx, gy, angleInDegrees=True)  # 0 … 360', 'show = cv.convertScaleAbs(mag, alpha=0.45)', 'print(mag.max(), ang[58, 110])'],
+    run: (p, P, S) => { const m = IP.magnitude(S[3].gx, S[3].gy), a = IP.phase(S[3].gx, S[3].gy); return { img: p.img, mag: m, ang: a, view: IP.convertScaleAbs(m, 0.45) }; }, show: s => s.view, plain: true,
+    out: s => { let mx = 0; s.mag.f.forEach(v => { mx = Math.max(mx, v); }); return [`≈ ${f1(mx)} ${f1(s.ang.f[58 * s.mag.w + 110])}`]; },
+    does: ['<code>cv.magnitude</code> ให้ขนาด (Gonzalez สมการ 3-58) <code>cv.phase</code> ให้มุมเป็นองศา (คิดแบบประมาณ คลาดราว 0.3°) <code>cv.convertScaleAbs</code> ย่อค่าให้อยู่ใน 0–255 เพื่อแสดง', '<code>cv.magnitude</code> gives the size (Gonzalez eq. 3-58), <code>cv.phase</code> the angle in degrees (approximate, to about 0.3°), <code>cv.convertScaleAbs</code> scales into 0–255 for display'],
+    change: () => ['ขอบทุกทิศสว่างพร้อมกัน ขอบแรงสว่างมาก (ตัวหนังสือ ชิป) แต่ทุกเส้นยังหนาหลายพิกเซล', 'Edges in every direction light up together, strong ones (letters, chips) brightest, but every line is still several pixels thick'],
+    use: ['ขนาดใช้วัดความคมของภาพ (ภาพเบลอมีค่าเฉลี่ยของขนาดต่ำ) หรือหาบริเวณที่มีรายละเอียด ทิศใช้หาแนวของชิ้นงาน', 'The size measures how sharp a picture is (a blurred picture has a low average) or finds detailed areas; the direction finds how a part is oriented'] },
+  { t: ['ลองเกณฑ์เดียว', 'Try a single threshold'], params: [{ k: 'T', label: ['เกณฑ์ T (บน M)', 'threshold T (on M)'], min: 20, max: 300, step: 10, v: 40 }],
+    code: P => [`thick = np.uint8(mag > ⟦${P.T}⟧) * 255`, 'print(np.count_nonzero(thick))'],
+    run: (p, P, S) => { const m = S[4].mag, o = IP.img(m.w, m.h); for (let i = 0; i < m.f.length; i++) o.d[i] = m.f[i] > P.T ? 255 : 0; return { img: p.img, view: o, n: cnt(o) }; }, show: s => s.view, plain: true, out: s => [`≈ ${s.n}`],
+    nums: s => [{ k: ['พิกเซลขอบ', 'edge pixels'], a: null, b: s.n, f: 0 }],
+    does: ['ตัดขนาดด้วยเกณฑ์เดียวเป็นภาพขาวดำ (บทที่ 5) เป็นวิธีหาขอบที่ง่ายที่สุด ค่าเริ่มต้น 40 เท่ากับ T<sub>low</sub> ของบล็อกถัดไป', 'Thresholds the size into a black-and-white picture (chapter 5): the simplest way to find edges. The default 40 equals the next block\'s T<sub>low</sub>'],
+    change: (s, p, P) => [`ได้ ${s.n} พิกเซล ขอบหนาหลายพิกเซล เกณฑ์ต่ำได้ขอบหนาและจุด noise เกณฑ์สูงได้ขอบขาดเป็นช่วง ไม่มีค่า T ใดได้ทั้งบางและต่อเนื่อง`, `${s.n} pixels: edges several pixels thick. A low T gives thick edges and noise dots, a high T broken edges; no single T gives lines both thin and continuous`],
+    use: ['พอใช้เมื่อต้องการแค่ "มีขอบมากน้อยแค่ไหน" ถ้าต้องการเส้นขอบที่ใช้วัดหรือหาเส้นตรงต่อ ให้ใช้ Canny', 'Good enough to ask "how much edge is there"; for edge lines to measure or to fit lines to, use Canny'] },
+  { t: ['cv.Canny', 'cv.Canny'], params: [{ k: 'lo', label: ['T_low', 'T_low'], min: 10, max: 200, step: 5, v: 40 }, { k: 'hi', label: ['T_high', 'T_high'], min: 20, max: 400, step: 10, v: 120 }, { k: 'l2', label: ['ขนาด', 'size'], choices: [['l1', '|gx| + |gy|'], ['l2', 'L2gradient=True']], v: 'l1' }],
+    code: P => [`edges = cv.Canny(blur, ⟦${P.lo}⟧, ⟦${Math.max(P.hi, P.lo)}⟧, L2gradient=⟦${P.l2 === 'l2' ? 'True' : 'False'}⟧)`, 'print(np.count_nonzero(edges))'],
+    run: (p, P, S) => { const c = IP.Canny(S[2].img, P.lo, Math.max(P.hi, P.lo), 3, P.l2 === 'l2'); let f = null; if (S[0].img === E.board()) { f = 0; const fl = E.flat(); c.edges.d.forEach((v, i) => { if (v && fl.d[i]) f++; }); } return { img: p.img, view: c.edges, n: cnt(c.edges), fals: f }; }, show: s => s.view, plain: true, out: s => [`≈ ${s.n}`],
+    nums: (s, p, P, S) => [{ k: ['พิกเซลขอบ (เกณฑ์เดียว → Canny)', 'edge pixels (one threshold → Canny)'], a: S[5].n, b: s.n, f: 0 }, { k: ['ขอบปลอมในบริเวณเรียบ', 'false edges on flat areas'], a: null, b: s.fals, f: 0 }],
+    does: ['<code>cv.Canny(image, T_low, T_high)</code> ทำขั้น 2–4 ให้: Sobel, non-maximum suppression และ hysteresis ภาพผลเป็น uint8 ขอบ = 255 อื่น ๆ = 0', '<code>cv.Canny(image, T_low, T_high)</code> does steps 2–4: Sobel, non-maximum suppression and hysteresis. The result is uint8: edges 255, everything else 0'],
+    change: (s, p, P, S) => [`ขอบบางหนึ่งพิกเซลและต่อเนื่อง ${s.n} พิกเซล (เกณฑ์เดียวได้ ${S[5].n}) ${s.fals === null ? '' : `ขอบปลอมในบริเวณเรียบ ${s.fals} พิกเซล`}`, `Thin, one-pixel, connected edges: ${s.n} pixels (the single threshold gave ${S[5].n})${s.fals === null ? '' : `; ${s.fals} false edge pixels on flat areas`}`],
+    use: ['เริ่มที่ T<sub>high</sub> = 2–3 เท่าของ T<sub>low</sub> ขอบขาดให้ลด T<sub>low</sub> ขอบปลอมมากให้เพิ่ม T<sub>high</sub> หรือเบลอมากขึ้น', 'Start with T<sub>high</sub> = 2–3 × T<sub>low</sub>. Broken edges: lower T<sub>low</sub>; too many false edges: raise T<sub>high</sub> or blur more'] },
+  { t: ['วาดขอบทับภาพและแสดงผล', 'Draw the edges on the picture and show'],
+    code: () => ['color = cv.cvtColor(img, cv.COLOR_GRAY2RGB)', 'color[edges > 0] = (255, 0, 0)               # red edges', 'plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(blur, 'blur'), (show, '|∇f|'), (color, 'Canny')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => { const b = S[1].img, e = S[6].view, o = IP.rgb(b.w, b.h); for (let i = 0; i < b.w * b.h; i++) { const on = e.d[i]; o.d[3 * i] = on ? 255 : b.d[i]; o.d[3 * i + 1] = on ? 0 : b.d[i]; o.d[3 * i + 2] = on ? 0 : b.d[i]; } return { img: IP.montage([S[2].img, S[4].view, o], 10) }; }, plain: true,
+    does: ['<code>cv.cvtColor(..., cv.COLOR_GRAY2RGB)</code> ทำภาพเทาให้มีสามช่อง แล้วระบายพิกเซลขอบเป็นสีแดงด้วย boolean indexing ของ NumPy (matplotlib ใช้ลำดับ RGB)', '<code>cv.cvtColor(..., cv.COLOR_GRAY2RGB)</code> gives the gray picture three channels; NumPy boolean indexing then paints the edge pixels red (matplotlib uses RGB order)'],
+    change: () => ['ภาพเบลอ ขนาดของ gradient และขอบ Canny สีแดงทับภาพเดิม เรียงกันแบบที่ matplotlib แสดง', 'The blurred picture, the gradient size and the Canny edges in red on the original, side by side as matplotlib shows them'],
+    use: ['การวาดขอบทับภาพช่วยตรวจว่าขอบตรงกับวัตถุจริงไหม ก่อนนำไปวัดขนาดหรือหาเส้นตรง (บทที่ 11–12)', 'Drawing the edges on the picture shows whether they sit on the real objects, before you measure sizes or fit lines (chapters 11–12)'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>
