@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="6.2 — Noise, measured with MSE and PSNR">6.2 — Noise และการวัดผลด้วย MSE, PSNR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=11">
+<script src="assets/stops.js?v=11"></script><script src="assets/shell.js?v=11"></script>
+<script src="assets/ip.js?v=11"></script><script src="assets/lesson.js?v=11"></script><script src="assets/ip3d.js?v=11"></script><script src="assets/ipw.js?v=11"></script><script src="assets/ch6_2.js?v=11"></script>
+<style>
+/* page 6.2: two sliders share one place, only one is shown */
+.slider-block[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Noise และการวัดผลด้วย MSE, PSNR <span class="en">Noise, measured with MSE and PSNR</span></h1>
+<h1 data-l="en">Noise <span class="en">Three kinds, and how to measure them with MSE and PSNR</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 240" role="img" aria-label="three cards: Gaussian noise with a bell-shaped histogram of g minus f; salt and pepper noise with spikes at 0 and 255; speckle noise whose bell is narrow on dark pixels and wide on bright ones">
+      <g id="fig62"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">
+        <text x="74" y="26" fill="var(--accent2)">Gaussian</text>
+        <text x="220" y="26" fill="var(--bad)">salt &amp; pepper</text>
+        <text x="366" y="26" fill="var(--accent)">speckle</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="10" fill="var(--muted)" text-anchor="middle">
+        <text x="74" y="186">g − f</text><text x="220" y="186" data-l="th">ค่าของ g (0 … 255)</text><text x="220" y="186" data-l="en">values of g (0 … 255)</text><text x="366" y="186">g − f</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11.5" fill="var(--ink)" text-anchor="middle">
+        <text x="74" y="206">g = f + n</text>
+        <text x="220" y="206" data-l="th">บางพิกเซล → 0, 255</text><text x="220" y="206" data-l="en">some pixels → 0, 255</text>
+        <text x="366" y="206">g = f + f · n</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="11" fill="var(--muted)" text-anchor="middle">
+        <text x="74" y="223" data-l="th">n สุ่มจากโค้งระฆัง</text><text x="74" y="223" data-l="en">n from a bell curve</text>
+        <text x="220" y="223" data-l="th">ที่เหลือเหมือนเดิม</text><text x="220" y="223" data-l="en">the rest unchanged</text>
+        <text x="366" y="223" data-l="th">ยิ่งสว่างยิ่งแรง</text><text x="366" y="223" data-l="en">stronger where bright</text></g>
+    </svg>
+    <figcaption data-l="th">แถบไล่ความสว่างเดียวกันกับ noise สามชนิด ใต้แต่ละแถบคือ histogram ที่บอกชนิดของ noise ได้: Gaussian เป็นระฆังรอบศูนย์ salt &amp; pepper มีแท่งสูงที่ 0 กับ 255 ส่วน speckle เป็นระฆังที่กว้างขึ้นตามความสว่างของพิกเซล</figcaption>
+    <figcaption data-l="en">The same brightness ramp with three kinds of noise. Under each is the histogram that gives the kind away: Gaussian is a bell around zero, salt &amp; pepper has tall bars at 0 and 255, and speckle is a bell that widens with the pixel's brightness.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า 6.1 เลื่อน kernel บนภาพที่สะอาด ภาพจากกล้องจริงไม่เคยสะอาด: เซนเซอร์ในที่แสงน้อยให้ค่าแกว่ง พิกเซลเสียหรือสัญญาณที่ส่งผิดพลาดให้จุดขาวจุดดำ ก่อนจะเลือกตัวกรอง (หน้า 6.3 และ 6.4) ต้องรู้ว่ากำลังสู้กับ <b>noise ชนิดไหน</b> และต้องมี<b>ตัวเลข</b>ไว้บอกว่ากรองแล้วดีขึ้นจริงหรือไม่</p>
+    <p class="sub" data-l="th">ข้อ 1 เพิ่ม noise แบบ Gaussian และ speckle แล้วดู histogram ของ noise ข้อ 2 โรย salt &amp; pepper แบบใน notebook ข้อ 3 คิด MSE และ PSNR ด้วยมือ แล้วใช้ PSNR เทียบภาพก่อนและหลังกรอง ท้ายหน้ามีโปรแกรมทั้งโปรแกรมให้ดูภาพหลังโค้ดทีละช่วง</p>
+    <p class="sub" data-l="en">Page 6.1 slid kernels over a clean picture. Pictures from real cameras are never clean: a sensor in low light gives values that wobble, and dead pixels or transmission errors give white and black dots. Before choosing a filter (pages 6.3 and 6.4) you need to know <b>which kind of noise</b> you are fighting, and you need a <b>number</b> that says whether filtering really helped.</p>
+    <p class="sub" data-l="en">Problem 1 adds Gaussian and speckle noise and looks at the histogram of the noise. Problem 2 sprinkles salt &amp; pepper as the notebook does. Problem 3 works out MSE and PSNR by hand and then uses PSNR to compare pictures before and after filtering. At the end of the page is the whole program, with the picture after each block of code.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch6/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: three noise models on a brightness ramp: Gaussian (additive), salt and pepper (impulse) and speckle (multiplicative), with their formulas and causes"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>แบบจำลอง</b> (Gonzalez 4e สมการ 5-1 เมื่อไม่มีการเบลอ): \(g(x, y) = f(x, y) + \eta(x, y)\) ภาพที่ได้ = ภาพจริง + noise ที่สุ่มแยกกันทุกพิกเซล</li>
+  <li><b>Gaussian</b> (สมการ 5-3): \(\eta\) มาจากโค้งระฆังค่าเฉลี่ย 0 ส่วนเบี่ยงเบนมาตรฐาน σ ราว 68 % ของพิกเซลห่างจากค่าจริงไม่เกิน σ และราว 95 % ไม่เกิน 2σ เกิดจากวงจรของเซนเซอร์และแสงน้อย</li>
+  <li><b>Salt &amp; pepper</b> (สมการ 5-16): พิกเซลจำนวนหนึ่งกลายเป็น 255 (salt) หรือ 0 (pepper) ที่เหลือไม่เปลี่ยน เกิดจากพิกเซลเสียหรือข้อมูลส่งผิดพลาด พิกเซลที่โดนน้อยแต่แต่ละจุดผิดมาก</li>
+  <li><b>Speckle</b> (<code>skimage</code> mode='speckle'): \(g = f + f\cdot n\) noise คูณกับความสว่าง ส่วนมืดแทบไม่มี ส่วนสว่างแรง พบในภาพอัลตราซาวด์ เรดาร์ และแสงเลเซอร์</li>
+  <li><b>MSE และ PSNR</b>: \(\text{MSE} = \frac{1}{MN}\sum (g - f)^2\) และ \(\text{PSNR} = 10\log_{10}\frac{255^2}{\text{MSE}}\) dB (<code>cv.PSNR(img1, img2)</code>) PSNR ยิ่งสูงยิ่งใกล้ภาพจริง ใช้เทียบตัวกรองได้เมื่อมีภาพสะอาดไว้อ้างอิง noise ใน Python เป็นค่าสุ่ม ตัวเลขที่รันได้จึงต่างจากในหน้านี้เล็กน้อย</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The model</b> (Gonzalez 4e eq. 5-1 with no blur): \(g(x, y) = f(x, y) + \eta(x, y)\). The picture you get is the true picture plus noise drawn at random for every pixel.</li>
+  <li><b>Gaussian</b> (eq. 5-3): \(\eta\) comes from a bell curve with mean 0 and standard deviation σ. About 68 % of the pixels land within σ of their true value and about 95 % within 2σ. It comes from the sensor's electronics and from low light.</li>
+  <li><b>Salt &amp; pepper</b> (eq. 5-16): some pixels become 255 (salt) or 0 (pepper) and the rest do not change. It comes from dead pixels or data errors. Few pixels are hit, but each one is badly wrong.</li>
+  <li><b>Speckle</b> (<code>skimage</code> mode='speckle'): \(g = f + f\cdot n\): the noise is multiplied by the brightness, so dark parts hardly get any and bright parts get a lot. It appears in ultrasound, radar and laser light.</li>
+  <li><b>MSE and PSNR</b>: \(\text{MSE} = \frac{1}{MN}\sum (g - f)^2\) and \(\text{PSNR} = 10\log_{10}\frac{255^2}{\text{MSE}}\) dB (<code>cv.PSNR(img1, img2)</code>). The higher the PSNR, the closer to the true picture; it compares filters whenever a clean reference exists. Noise in Python is random, so the numbers from your own run differ a little from this page's.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>Gaussian และ speckle</a><a href="#ex2"><b>2</b>salt &amp; pepper</a><a href="#ex3"><b>3</b>MSE และ PSNR</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Gaussian and speckle</a><a href="#ex2"><b>2</b>Salt &amp; pepper</a><a href="#ex3"><b>3</b>MSE and PSNR</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">Noise แบบ Gaussian และ speckle</h2><h2 data-l="en">Gaussian and speckle noise</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 5.2 สมการ 5-3 (ตัวเลขชุดใหม่) · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 5.2, eq. 5-3 (new numbers) · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch6/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the histogram of Gaussian noise with sigma 20 against the normal curve, and the question about the 95 percent range"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1w"></canvas>
+      <canvas id="cv1h"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ซ้ายของเส้นแบ่งคือภาพสะอาด ขวาคือภาพที่มี noise ล่าง: histogram ของ noise g − f (นับทุกพิกเซล) เส้นโค้งคือระฆังทางทฤษฎีของ σ ที่ตั้ง แถบสีคือช่วง ±2σ</div>
+      <div class="simnote" data-l="en">Top: left of the divider is the clean picture, right is the noisy one. Bottom: the histogram of the noise g − f (every pixel counted); the curve is the theoretical bell of the σ you set and the shaded band is ±2σ.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพเทาเรียบทุกพิกเซลเท่ากับ 128 ถูกเพิ่ม noise แบบ Gaussian ค่าเฉลี่ย 0 และ σ = 20 พิกเซลราว 95 % จะมีค่าอยู่ระหว่างเท่าไรถึงเท่าไร</div>
+        <div data-l="en">A flat gray picture, every pixel 128, gets Gaussian noise with mean 0 and σ = 20. Between which two values do about 95 % of the pixels land?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">Salt &amp; pepper</h2><h2 data-l="en">Salt &amp; pepper</h2>
+    <div class="src" data-l="th">notebook §6.1 (<code>random_noise</code> ของ skimage) · Gonzalez 4e หัวข้อ 5.2 สมการ 5-16 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Notebook §6.1 (skimage's <code>random_noise</code>) · Gonzalez 4e section 5.2, eq. 5-16 · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch6/s15.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 15: part of the board with salt and pepper noise, and the question about how many pixels change"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2h"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพสะอาด | ภาพที่โรย salt &amp; pepper ล่าง: histogram ของภาพที่มี noise แท่งที่ 0 และ 255 สูงเกินกรอบ (ขีดแดงบอกว่าถูกตัด) ภาพแผงวงจรเดิมไม่มีพิกเซลที่เป็น 0 หรือ 255 เลย</div>
+      <div class="simnote" data-l="en">Top: clean | sprinkled with salt &amp; pepper. Bottom: the histogram of the noisy picture; the bars at 0 and 255 run off the top (the red tick says they are cut). The clean board has no pixel at 0 or 255 at all.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพแผงวงจรขนาด 320 × 220 ถูกโรย salt &amp; pepper ด้วย <code>amount=0.1</code> (salt กับ pepper อย่างละครึ่ง แบบค่าเริ่มต้นของ skimage) คาดว่าจะมีพิกเซลเปลี่ยนค่ากี่พิกเซล และกลายเป็นสีขาว (255) กี่พิกเซล</div>
+        <div data-l="en">The 320 × 220 circuit board gets salt &amp; pepper with <code>amount=0.1</code> (half salt, half pepper, skimage's default). How many pixels do you expect to change, and how many to turn white (255)?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">MSE และ PSNR</h2><h2 data-l="en">MSE and PSNR</h2>
+    <div class="src" data-l="th">เอกสาร OpenCV ของ <code>cv.PSNR</code> · ตัวเลขชุดใหม่ · เลือกชนิด noise และตัวกรอง ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV's <code>cv.PSNR</code> documentation · new numbers · choose the noise and the filter, drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch6/s16.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 16: the formulas of MSE and PSNR and the two by two example to work out"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3p"></canvas>
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: PSNR เทียบกับภาพสะอาด ตามปริมาณ noise เส้นเทา = ภาพที่มี noise เส้นสี = หลังกรอง จุดคือค่าที่ตั้งอยู่ ล่าง: ภาพที่มี noise | หลังกรองด้วยตัวกรองที่เลือก</div>
+      <div class="simnote" data-l="en">Top: PSNR against the clean picture as the noise grows; gray = the noisy picture, coloured = after filtering; the dot is the current setting. Bottom: noisy | after the chosen filter.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพสะอาดขนาด 2 × 2 ทุกพิกเซลเท่ากับ 100 ภาพที่มี noise คือ \(\begin{bmatrix}104 & 96\\ 100 & 108\end{bmatrix}\) หา MSE และ PSNR (ภาพ 8 บิต ค่าสูงสุด 255)</div>
+        <div data-l="en">A clean 2 × 2 picture has every pixel at 100; the noisy one is \(\begin{bmatrix}104 & 96\\ 100 & 108\end{bmatrix}\). Find the MSE and the PSNR (8-bit picture, peak value 255).</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch6/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: PSNR against the amount of Gaussian and salt and pepper noise, for the noisy board, a Gaussian blur and a median"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">notebook §6.1 (เขียนใหม่ด้วย NumPy ไม่ต้องติดตั้ง skimage รันใน Colab ได้) · เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Notebook §6.1 (rewritten with NumPy, no skimage to install, runs in Colab) · pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจร เพิ่ม noise แบบ Gaussian ดูตัว noise วัด MSE และ PSNR โรย salt &amp; pepper แล้วลองกรองทั้งสองภาพ noise สร้างจาก <code>np.random.default_rng(0)</code> จึงได้ค่าเดิมทุกครั้งที่รัน แต่ไม่ใช่ตัวเลขสุ่มชุดเดียวกับในหน้านี้ ผลที่พิมพ์ในเครื่องจึงต่างจากที่แสดง (เครื่องหมาย ≈) เล็กน้อย</p>
+  <p class="sub" data-l="en">The program reads the circuit board, adds Gaussian noise, looks at the noise itself, measures MSE and PSNR, sprinkles salt &amp; pepper, and then tries filtering both noisy pictures. The noise comes from <code>np.random.default_rng(0)</code>, so it is the same on every run, but not the same random numbers as on this page: what your run prints differs a little from what is shown here (marked ≈).</p>
+  <figure class="slide q wide"><img src="slides/ch6/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: adding Gaussian, salt and pepper and speckle noise with NumPy, the notebook skimage way, and the truncation trap"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ตอนนี้มีทั้ง noise และตัวเลขวัดผลแล้ว <a href="ch6_3_average_gaussian.html">หน้า 6.3</a> ลด noise แบบ Gaussian ด้วย kernel ค่าเฉลี่ยและ Gaussian ขนาดต่าง ๆ แล้วใช้ PSNR หาขนาดที่ดีที่สุด <a href="ch6_4_median_bilateral.html">หน้า 6.4</a> ใช้ median กับ salt &amp; pepper ที่ตัวกรองเชิงเส้นเอาไม่อยู่ และ bilateral ที่รักษาขอบ</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Now there is noise and a number to measure it. <a href="ch6_3_average_gaussian.html">Page 6.3</a> fights Gaussian noise with box and Gaussian kernels of several sizes and uses PSNR to find the best size. <a href="ch6_4_median_bilateral.html">Page 6.4</a> uses the median on salt &amp; pepper, which linear filters cannot handle, and the bilateral filter, which keeps edges.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), N = CH6.noise;
+const F = N.clean(), FLAT = N.flat(), wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const pct = x => (100 * x).toFixed(1) + ' %', f1 = x => (+x).toFixed(1), f2 = x => (+x).toFixed(2), sgn = x => String(x).replace('-', '−');
+
+/* ---------- the intro figure: one ramp, three kinds of noise, three small histograms ---------- */
+(() => { const ramp = IP.img(8, 5); for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) ramp.d[r * 8 + c] = 40 + c * 25;
+  const pics = [IP.noise.gauss(ramp, 28, 11), IP.noise.sp(ramp, 0.22, 3), IP.noise.speckle(ramp, 0.35, 9)], q = 13; let s = '';
+  [6, 152, 298].forEach((x, k) => { const cx = x + 68, x0 = cx - 52, y0 = 40, im = pics[k];
+    s += `<rect x="${x}" y="6" width="136" height="228" rx="10" fill="var(--panel2)" stroke="var(--line)"/>`;
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) { const v = im.d[r * 8 + c]; s += `<rect x="${x0 + c * q}" y="${y0 + r * q}" width="${q}" height="${q}" fill="rgb(${v},${v},${v})"/>`; }
+    s += `<rect x="${x0}" y="${y0}" width="${8 * q}" height="${5 * q}" fill="none" stroke="var(--line)"/>`;
+    const bx = cx - 56, bw = 112, by = 172, bh = 50, line = `<line x1="${bx}" y1="${by}" x2="${bx + bw}" y2="${by}" stroke="var(--muted)"/>`;
+    const bell = (sd, amp, col, op) => { let d = ''; for (let i = 0; i <= 56; i++) { const z = (i - 28) / 28 * 3, y = by - amp * Math.exp(-z * z / (2 * sd * sd)); d += (i ? 'L' : 'M') + (bx + i * 2).toFixed(1) + ',' + y.toFixed(1); }
+      return `<path d="${d} L${bx + bw},${by} L${bx},${by} Z" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="1.5"/>`; };
+    if (k === 0) s += bell(0.9, bh, 'var(--accent2)', 0.3) + `<line x1="${cx}" y1="${by}" x2="${cx}" y2="${by - bh - 4}" stroke="var(--muted)" stroke-dasharray="2 3"/>`;
+    if (k === 1) { for (let i = 0; i < 12; i++) { const v = 40 + i * 16, h = 14 + 8 * Math.sin(i * 0.9 + 1) ** 2; s += `<rect x="${bx + 8 + i * 8}" y="${by - h}" width="7" height="${h}" fill="var(--muted)" opacity=".55"/>`; }
+      s += `<rect x="${bx}" y="${by - bh}" width="6" height="${bh}" fill="var(--bad)"/><rect x="${bx + bw - 6}" y="${by - bh}" width="6" height="${bh}" fill="var(--bad)"/>`; }
+    if (k === 2) s += bell(0.45, bh, 'var(--muted)', 0.25) + bell(1.25, bh * 0.45, 'var(--accent)', 0.3);
+    s += line; });
+  el('fig62').innerHTML = s; })();
+
+/* ================= 1: Gaussian and speckle ================= */
+const S1 = { pic: 'board', kind: 'gauss', sg: 10, ss: 0.2, step: 0 }; let D1 = {};
+const amt1 = () => S1.kind === 'gauss' ? S1.sg : S1.ss;
+const calc1 = () => { const f = S1.pic === 'flat' ? FLAT : F, g = N.make(S1.kind, amt1(), f), h = N.noiseHist(f, g);
+  const in2 = S1.kind === 'gauss' ? h.H.slice(255 - 2 * S1.sg, 255 + 2 * S1.sg + 1).reduce((a, b) => a + b, 0) / h.n : null;   /* |g − f| ≤ 2σ */
+  D1 = { f, g, h, psnr: IP.psnr(f, g), sig: S1.kind === 'gauss' ? S1.sg : null, in2 };
+  if (S1.kind === 'speckle') { let d1 = [], d2 = []; for (let i = 0; i < f.d.length; i++) { const e = g.d[i] - f.d[i]; if (f.d[i] < 60) d1.push(e); else if (f.d[i] > 150) d2.push(e); }
+    const sd = a => { if (!a.length) return NaN; const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length); }; D1.dark = sd(d1); D1.bright = sd(d2); }
+  w1.redraw(); h1.redraw(); read1(); code1(); };
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.6, maxH: 300, sideLoupe: true, get: () => ({ a: D1.f, b: D1.g, la: t('สะอาด', 'clean'), lb: t('มี noise', 'noisy') }) });
+const h1 = IPW.stage(el('cv1h'), { aspect: 0.4, maxH: 230, minH: 150, draw: (c, W, H) => { if (!D1.h) return; const CC = C(), sd = Math.max(D1.h.sd, 2), R = Math.min(255, Math.max(24, Math.ceil(4 * (D1.sig || sd))));
+  const x0 = 12, x1 = W - 12, y0 = 26, y1 = H - 30, X = v => x0 + (v + R + 0.5) / (2 * R + 1) * (x1 - x0), bw = (x1 - x0) / (2 * R + 1), Hh = D1.h.H;
+  let top = 1; for (let v = -R; v <= R; v++) top = Math.max(top, Hh[v + 255]); const ref = D1.sig ? D1.h.n / (Math.sqrt(2 * Math.PI) * D1.sig) : 0; top = Math.max(top, ref) * 1.08;
+  if (D1.sig) { c.fillStyle = CC.accent2; c.globalAlpha = 0.12; c.fillRect(X(-2 * D1.sig) - bw / 2, y0, X(2 * D1.sig) - X(-2 * D1.sig) + bw, y1 - y0); c.globalAlpha = 1;
+    c.fillStyle = CC.accent2; c.font = IPW.font(11.5, 700); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(`±2σ: ${pct(D1.in2)}`, (X(-2 * D1.sig) + X(2 * D1.sig)) / 2, y0 + 2); }
+  c.fillStyle = CC.muted; for (let v = -R; v <= R; v++) { const n = Hh[v + 255]; if (!n) continue; const h = Math.min(1, n / top) * (y1 - y0); c.fillRect(X(v) - bw / 2, y1 - h, Math.max(1, bw - 0.3), h); }
+  if (D1.sig) { c.strokeStyle = CC.accent2; c.lineWidth = 2; c.beginPath(); for (let i = 0; i <= 200; i++) { const v = -R + (2 * R) * i / 200, y = y1 - ref * Math.exp(-v * v / (2 * D1.sig * D1.sig)) / top * (y1 - y0); if (i) c.lineTo(X(v), y); else c.moveTo(X(v), y); } c.stroke(); }
+  c.strokeStyle = CC.line; c.beginPath(); c.moveTo(x0, y1 + 0.5); c.lineTo(x1, y1 + 0.5); c.stroke();
+  c.fillStyle = CC.muted; c.font = IPW.mono(11); c.textBaseline = 'top'; const ticks = D1.sig ? [-2 * D1.sig, -D1.sig, 0, D1.sig, 2 * D1.sig] : [-R, -Math.round(R / 2), 0, Math.round(R / 2), R];
+  ticks.forEach(v => { c.textAlign = 'center'; c.fillText(sgn(v), Math.max(x0 + 10, Math.min(x1 - 10, X(v))), y1 + 5); });
+  c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = CC.ink; c.fillText(t('histogram ของ noise g − f', 'histogram of the noise g − f'), x0, 4); } });
+const read1 = () => { const h = D1.h; let s = `${t('noise ที่วัดได้', 'measured noise')}: ${t('ค่าเฉลี่ย', 'mean')} <b>${sgn(f2(h.mean))}</b>, σ = <b>${f2(h.sd)}</b>`;
+  if (D1.sig) s += ` · ${t('อยู่ใน', 'within')} ${S1.pic === 'flat' ? `${128 - 2 * D1.sig}…${128 + 2 * D1.sig}` : '± 2σ'}: <b>${pct(D1.in2)}</b>`;
+  else s += ` · σ ${t('บนส่วนมืด', 'on dark parts')} <b>${f1(D1.dark)}</b>, ${t('บนส่วนสว่าง', 'on bright parts')} <b>${f1(D1.bright)}</b>`;
+  el('ro1').innerHTML = s + ` · PSNR <b>${f2(D1.psnr)}</b> dB`; };
+const code1 = IPW.code(el('code1'), () => ['rng = np.random.default_rng(0)', ...(S1.kind === 'gauss'
+  ? [`n = rng.normal(0, ⟦${S1.sg}⟧, img.shape)        # ${t('ค่าสุ่มหนึ่งค่าต่อพิกเซล', 'one random number per pixel')}`, 'noisy = np.clip(img + n, 0, 255).round().astype(np.uint8)']
+  : [`n = rng.normal(0, ⟦${S1.ss}⟧, img.shape)`, `noisy = np.clip(img + img * n, 0, 255).round().astype(np.uint8)   # speckle: f + f·n`]),
+  `print(round(cv.PSNR(img, noisy), 2))   # ≈ ${f2(D1.psnr || 0)}`]);
+const ctl1 = el('ctl1');
+const rp1 = ui.radio(ctl1, [{ id: 'p1-board', label: t('ภาพแผงวงจร', 'circuit board'), on: true }, { id: 'p1-flat', label: t('ภาพเทาเรียบ 128', 'flat gray 128') }], id => { S1.pic = id.slice(3); calc1(); });
+const rk1 = ui.radio(ctl1, [{ id: 'k1-gauss', label: 'Gaussian', on: true }, { id: 'k1-speckle', label: 'speckle' }], id => { S1.kind = id.slice(3); showSl1(); calc1(); });
+const sg1 = ui.slider(ctl1, { id: 'sg1', label: t('σ (ระดับเทา)', 'σ (gray levels)'), min: 1, max: 50, step: 1, value: S1.sg, fmt: v => String(v), oninput: v => { S1.sg = v; calc1(); } });
+const ss1 = ui.slider(ctl1, { id: 'ss1', label: t('σ ของ speckle (สัดส่วน)', 'speckle σ (relative)'), min: 0.02, max: 0.5, step: 0.02, value: S1.ss, fmt: v => v.toFixed(2), oninput: v => { S1.ss = v; calc1(); } });
+const showSl1 = () => { sg1.block.hidden = S1.kind !== 'gauss'; ss1.block.hidden = S1.kind === 'gauss'; };
+wrapCols(ctl1); showSl1(); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('ต่ำสุด', 'from'), ok: x => x === 88, w: 4 }, { label: t('ถึง', 'to'), ok: x => x === 168, w: 4 }],
+  check: v => v[0] === 108 && v[1] === 148 ? t('นั่นคือช่วง ±1σ ซึ่งมีราว 68 %', 'That is ±1σ, which holds about 68 %') : v[0] === 68 && v[1] === 188 ? t('นั่นคือช่วง ±3σ ซึ่งมีราว 99.7 %', 'That is ±3σ, which holds about 99.7 %') : null });
+const put1 = k => { S1.pic = k >= 2 && k <= 3 ? 'flat' : 'board'; rp1.set('p1-' + S1.pic); S1.kind = k === 4 ? 'speckle' : 'gauss'; rk1.set('k1-' + S1.kind); S1.sg = 20; sg1.set(20); S1.ss = 0.2; ss1.set(0.2); showSl1(); calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.pic = 'board'; rp1.set('p1-board'); S1.kind = 'gauss'; rk1.set('k1-gauss'); S1.sg = 10; sg1.set(10); showSl1(); calc1(); } }, steps: [
+  { why: t('<b>แบบจำลอง noise แบบ Gaussian</b> (Gonzalez 4e สมการ 5-3): ทุกพิกเซลบวกค่าสุ่มจากโค้งระฆังที่มีค่าเฉลี่ย 0 และส่วนเบี่ยงเบนมาตรฐาน σ histogram ของ g − f จึงเป็นระฆัง (ภาพจำลองใช้ σ = 20 กับภาพแผงวงจร)', '<b>The Gaussian noise model</b> (Gonzalez 4e eq. 5-3): every pixel gets a random number from a bell curve with mean 0 and standard deviation σ, so the histogram of g − f is a bell (the simulation uses σ = 20 on the board)'),
+    tex: 'p(z) = \\frac{1}{\\sqrt{2\\pi}\\,\\sigma}\\, e^{-\\frac{(z - \\bar z)^2}{2\\sigma^2}}' },
+  { why: t('<b>กฎ 68–95–99.7</b>: ค่าจากโค้งระฆังอยู่ในช่วง ±σ ราว 68 % ช่วง ±2σ ราว 95 % และ ±3σ ราว 99.7 % (ภาพจำลองเปลี่ยนเป็นภาพเทาเรียบ 128 แถบสีคือช่วง ±2σ)', '<b>The 68–95–99.7 rule</b>: values from a bell lie within ±σ about 68 % of the time, within ±2σ about 95 % and within ±3σ about 99.7 % (the simulation switches to the flat 128 picture; the shaded band is ±2σ)'),
+    tex: 'P(|z - \\bar z| \\le 2\\sigma) \\approx 0.95' },
+  { why: t('<b>ใส่ตัวเลข</b>: ค่าจริง 128 และ 2σ = 40 ภาพจำลองนับได้ราว 95.7 % (มากกว่า 95.4 % เล็กน้อย เพราะค่าถูกปัดเป็นจำนวนเต็มและนับรวมขอบทั้งสองข้าง)', '<b>Put the numbers in</b>: true value 128 and 2σ = 40. The simulation counts about 95.7 % (a little above 95.4 %, because values are rounded to whole numbers and both ends are counted)'),
+    tex: '128 - 2(20) = 88 \\;\\le\\; g \\;\\le\\; 128 + 2(20) = 168' },
+  { why: t('<b>ระวังสองเรื่อง</b>: ค่าที่ใกล้ 0 หรือ 255 ถูกตัด (clip) noise จึงไม่สมมาตรอีกต่อไปตรงส่วนมืดจัดหรือสว่างจัด และ <b>speckle</b> (ภาพจำลองตอนนี้) คูณ noise กับความสว่าง ส่วนมืดของแผงวงจรแทบไม่มี noise ส่วนสว่างมีมากกว่าหลายเท่า histogram จึงไม่ใช่ระฆังเดียว', '<b>Two cautions</b>: values near 0 or 255 are clipped, so the noise is no longer symmetric on very dark or very bright parts; and <b>speckle</b> (in the simulation now) multiplies the noise by the brightness: the board\'s dark parts get almost none, bright parts several times more, so the histogram is not one bell') }],
+  answer: t('ราว 95 % อยู่ระหว่าง <b>88</b> ถึง <b>168</b> (128 ± 2 × 20)', 'About 95 % lie between <b>88</b> and <b>168</b> (128 ± 2 × 20)') });
+
+/* ================= 2: salt & pepper ================= */
+const S2 = { a: 0.05, svp: 0.5, lib: 'np', step: 0 }; let D2 = {};
+const calc2 = () => { const g = IP.noise.sp(F, S2.a, 7, S2.svp), c = N.counts(g); D2 = { g, ...c, ch: N.changed(F, g), psnr: S2.a > 0 ? IP.psnr(F, g) : null }; w2.redraw(); h2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.6, maxH: 300, sideLoupe: true, get: () => ({ a: F, b: D2.g, la: t('สะอาด', 'clean'), lb: 'salt & pepper' }) });
+const h2 = IPW.hist(el('cv2h'), { aspect: 0.36, maxH: 210, get: () => D2.g ? { H: IP.hist(D2.g), T: null, marks: [{ v: 0, text: `pepper ${D2.pepper}`, col: C().bad, side: 1, y: 0.25 }, { v: 255, text: `salt ${D2.salt}`, col: C().bad, side: -1, y: 0.25 }] } : null });
+const read2 = () => { const N0 = F.w * F.h; el('ro2').innerHTML = `${t('พิกเซลที่เปลี่ยน', 'pixels changed')}: <b>${D2.ch}</b> ${t('จาก', 'of')} ${N0} (${pct(D2.ch / N0)}) · ${t('คาดไว้', 'expected')} ${N0} × ${S2.a.toFixed(2)} = ${Math.round(N0 * S2.a)} · salt (255): <b>${D2.salt}</b> · pepper (0): <b>${D2.pepper}</b>` + (D2.psnr ? ` · PSNR <b>${f2(D2.psnr)}</b> dB` : ''); };
+const code2 = IPW.code(el('code2'), () => S2.lib === 'sk' ? ['from skimage.util import random_noise   # pip install scikit-image',
+    `noise_img = random_noise(img, mode='s&p', amount=⟦${S2.a.toFixed(2)}⟧, salt_vs_pepper=⟦${S2.svp.toFixed(2)}⟧)   # ${t('ได้ float 0…1', 'gives floats 0…1')}`,
+    `noise_img = (noise_img * 255).round().astype(np.uint8)   # notebook: np.array(noise_img*255, dtype='uint8')`]
+  : ['rng = np.random.default_rng(0)', `hit = rng.random(img.shape) < ⟦${S2.a.toFixed(2)}⟧       # ${t('พิกเซลที่โดน', 'the pixels that are hit')}`, `salt = rng.random(img.shape) < ⟦${S2.svp.toFixed(2)}⟧      # ${t('ขาวหรือดำ', 'white or black')}`,
+    'sp = img.copy()', 'sp[hit & salt] = 255', 'sp[hit & ~salt] = 0', `print(hit.sum(), (sp == 255).sum(), (sp == 0).sum())   # ≈ ${D2.ch} ${D2.salt} ${D2.pepper}`]);
+const ctl2 = el('ctl2');
+const sa2 = ui.slider(ctl2, { id: 'sa2', label: 'amount', min: 0, max: 0.3, step: 0.01, value: S2.a, fmt: v => v.toFixed(2), oninput: v => { S2.a = v; calc2(); } });
+const sv2 = ui.slider(ctl2, { id: 'sv2', label: 'salt_vs_pepper', min: 0, max: 1, step: 0.05, value: S2.svp, fmt: v => v.toFixed(2), oninput: v => { S2.svp = v; calc2(); } });
+const rl2 = ui.radio(ctl2, [{ id: 'l2-np', label: t('โค้ด NumPy', 'NumPy code'), on: true }, { id: 'l2-sk', label: t('โค้ด skimage (notebook)', 'skimage code (notebook)') }], id => { S2.lib = id.slice(3); code2(); });
+wrapCols(ctl2); calc2();
+const CB = N.castBias(20), SP10 = N.make('sp', 0.1), SP10c = N.counts(SP10), SP10n = N.changed(F, SP10);
+LS.ask(el('ask2'), { fields: [{ label: t('เปลี่ยน', 'changed'), ok: x => x === 7040, w: 5 }, { label: t('เป็นขาว', 'white'), ok: x => x === 3520, w: 5 }],
+  check: v => v[0] === 704 ? t('320 × 220 = 70,400 พิกเซล ไม่ใช่ 7,040', '320 × 220 is 70,400 pixels, not 7,040') : v[0] === 7040 && v[1] === 7040 ? t('พิกเซลที่โดนแบ่งเป็น salt ครึ่งหนึ่ง pepper ครึ่งหนึ่ง', 'The pixels that are hit split half salt, half pepper') : null });
+const put2 = k => { S2.a = 0.1; sa2.set(0.1); S2.svp = 0.5; sv2.set(0.5); S2.lib = k >= 4 ? 'sk' : 'np'; rl2.set('l2-' + S2.lib); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.a = 0.05; sa2.set(0.05); S2.svp = 0.5; sv2.set(0.5); S2.lib = 'np'; rl2.set('l2-np'); calc2(); } }, steps: () => [
+  { why: t('<b>นับพิกเซลทั้งภาพ</b>', '<b>Count the pixels</b>'), tex: 'MN = 320 \\times 220 = 70{,}400' },
+  { why: t('<b>แต่ละพิกเซลโดนด้วยความน่าจะเป็น amount</b> = 0.1 แยกกันทุกพิกเซล (Gonzalez สมการ 5-16: \\(P_s + P_p = 0.1\\)) จำนวนที่คาดไว้คือ', '<b>Each pixel is hit with probability amount</b> = 0.1, independently (Gonzalez eq. 5-16: \\(P_s + P_p = 0.1\\)). The expected number is'), tex: '0.1 \\times 70{,}400 = 7{,}040' },
+  { why: t(`<b>ครึ่งหนึ่งเป็น salt</b> (salt_vs_pepper = 0.5) ภาพจำลองสุ่มได้จริง ${SP10n} พิกเซล salt ${SP10c.salt} พิกเซล: ใกล้ค่าที่คาดไว้แต่ไม่เท่าพอดี เพราะเป็นการสุ่ม`, `<b>Half of them are salt</b> (salt_vs_pepper = 0.5). The simulation's draw hit ${SP10n} pixels, ${SP10c.salt} of them salt: close to the expectation but not exact, because it is random`), tex: 'P_s = P_p = 0.05 \\;\\Rightarrow\\; 0.05 \\times 70{,}400 = 3{,}520 \\text{ salt}' },
+  { why: t(`<b>โค้ดใน notebook</b> (ตอนนี้ภาพจำลองแสดงโค้ด skimage): <code>random_noise</code> คืนค่าเป็น float 0…1 แล้ว <code>np.array(noise_img*255, dtype='uint8')</code> <b>ตัดเศษทิ้ง</b> ไม่ใช่ปัด สำหรับ salt &amp; pepper ไม่เป็นไรเพราะทุกค่าคูณกลับได้จำนวนเต็มพอดี แต่ถ้าใช้ mode='gaussian' ทุกพิกเซลจะมืดลงเฉลี่ยราวครึ่งระดับ (ภาพแผงวงจร σ = 20: ค่าเฉลี่ย ${f2(CB.round)} → ${f2(CB.trunc)}) ให้ปัดก่อน <code>.round().astype(np.uint8)</code> หรือใช้ <code>skimage.util.img_as_ubyte</code>`, `<b>The notebook's code</b> (the simulation now shows the skimage code): <code>random_noise</code> returns floats 0…1, and <code>np.array(noise_img*255, dtype='uint8')</code> <b>truncates</b> instead of rounding. For salt &amp; pepper that is harmless, since every value comes back as an exact whole number; with mode='gaussian' every pixel would drop by about half a level on average (the board with σ = 20: mean ${f2(CB.round)} → ${f2(CB.trunc)}). Round first, <code>.round().astype(np.uint8)</code>, or use <code>skimage.util.img_as_ubyte</code>`) },
+  { why: t(`<b>พิกเซลโดนน้อยแต่เสียหายมาก</b>: แต่ละจุดผิดจากค่าจริงได้ถึงราว 200 ระดับ PSNR ที่ 10 % จึงเหลือ ${f2(IP.psnr(F, N.make('sp', 0.1)))} dB ต่ำกว่า noise แบบ Gaussian σ = 20 ที่กระทบทุกพิกเซล (${f2(IP.psnr(F, N.make('gauss', 20)))} dB) ตัวกรองค่าเฉลี่ยจะเกลี่ยจุดเหล่านี้เป็นรอยด่าง ต้องใช้ median (หน้า 6.4)`, `<b>Few pixels, much damage</b>: each one is off by up to about 200 levels, so at 10 % the PSNR is ${f2(IP.psnr(F, N.make('sp', 0.1)))} dB, lower than Gaussian noise with σ = 20 that touches every pixel (${f2(IP.psnr(F, N.make('gauss', 20)))} dB). An averaging filter smears these dots into blotches; the median is needed (page 6.4)`) }],
+  answer: t('ราว <b>7,040</b> พิกเซลเปลี่ยน ในนั้นราว <b>3,520</b> พิกเซลเป็นสีขาว', 'About <b>7,040</b> pixels change, about <b>3,520</b> of them to white') });
+
+/* ================= 3: MSE and PSNR ================= */
+const S3 = { kind: 'gauss', sg: 10, a: 0.05, filt: 'gb', step: 0 }; let D3 = {};
+const v3 = () => S3.kind === 'gauss' ? S3.sg : S3.a;
+const calc3 = () => { const g = N.make(S3.kind, v3()), out = S3.filt === 'gb' ? IP.GaussianBlur(g, 5) : IP.medianBlur(g, 3);
+  D3 = { g, out, mse: IP.mse(F, g), p0: IP.psnr(F, g), p1: IP.psnr(F, out), curve: N.curve(S3.kind) }; p3.redraw(); w3.redraw(); read3(); code3(); };
+const p3 = IPW.stage(el('cv3p'), { aspect: 0.46, maxH: 250, minH: 170, draw: (c, W, H) => { if (!D3.curve) return; const CC = C(), cu = D3.curve, [lo, hi] = N.RANGE[S3.kind], x0 = 40, x1 = W - 14, y0 = 26, y1 = H - 30, P0 = 8, P1 = 40;
+  const X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0), Y = p => y1 - (Math.min(P1, Math.max(P0, p)) - P0) / (P1 - P0) * (y1 - y0);
+  c.strokeStyle = CC.line; c.lineWidth = 1; c.font = IPW.mono(10.5); c.fillStyle = CC.muted; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (let p = 10; p <= 40; p += 10) { c.globalAlpha = 0.6; c.beginPath(); c.moveTo(x0, Y(p) + 0.5); c.lineTo(x1, Y(p) + 0.5); c.stroke(); c.globalAlpha = 1; c.fillText(String(p), x0 - 5, Y(p)); }
+  c.textAlign = 'center'; c.textBaseline = 'top'; (S3.kind === 'gauss' ? [0, 10, 20, 30, 40, 50] : [0, 0.1, 0.2, 0.3]).forEach(v => { c.fillText(S3.kind === 'gauss' ? String(v) : v.toFixed(1), X(v), y1 + 5); });
+  const line = (key, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); let on = false; cu.forEach(r => { if (r[key] == null) return; const x = X(r.v), y = Y(r[key]); if (on) c.lineTo(x, y); else { c.moveTo(x, y); on = true; } }); c.stroke(); };
+  line('noisy', CC.muted, 2.2); line('gb', S3.filt === 'gb' ? CC.accent2 : CC.line, S3.filt === 'gb' ? 2.6 : 1.4); line('md', S3.filt === 'md' ? CC.accent : CC.line, S3.filt === 'md' ? 2.6 : 1.4);
+  const x = X(v3()); [[D3.p0, CC.muted], [D3.p1, S3.filt === 'gb' ? CC.accent2 : CC.accent]].forEach(([p, col]) => { c.fillStyle = col; c.beginPath(); c.arc(x, Y(p), 5, 0, 7); c.fill(); });
+  c.font = IPW.font(11.5, 700); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = CC.ink; c.fillText('PSNR (dB)', 4, 4);
+  c.fillStyle = CC.muted; c.textAlign = 'right'; c.fillText(t('มี noise', 'noisy'), x1, 4); const lab = S3.filt === 'gb' ? 'GaussianBlur 5' : 'medianBlur 3'; c.fillStyle = S3.filt === 'gb' ? CC.accent2 : CC.accent; c.fillText(lab, x1 - c.measureText(t('มี noise', 'noisy')).width - 12, 4);
+  c.fillStyle = CC.muted; c.font = IPW.font(11, 600); c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(S3.kind === 'gauss' ? 'σ' : 'amount', x1, y1 - 4); } });
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.6, maxH: 300, sideLoupe: true, get: () => ({ a: D3.g, b: D3.out, la: t('มี noise', 'noisy'), lb: S3.filt === 'gb' ? 'GaussianBlur 5' : 'medianBlur 3' }) });
+const read3 = () => { el('ro3').innerHTML = `MSE <b>${f1(D3.mse)}</b> · PSNR ${t('ภาพที่มี noise', 'noisy')} <b>${f2(D3.p0)}</b> dB → ${t('หลังกรอง', 'filtered')} <b>${f2(D3.p1)}</b> dB ` +
+  (D3.p1 > D3.p0 ? `<span class="pill good">+${f2(D3.p1 - D3.p0)} dB</span>` : `<span class="pill bad">${sgn(f2(D3.p1 - D3.p0))} dB</span>`); };
+const code3 = IPW.code(el('code3'), () => [`mse = np.mean((img.astype(np.float64) - noisy) ** 2)   # ≈ ${f1(D3.mse || 0)}`, 'psnr = 10 * np.log10(255 ** 2 / mse)',
+  S3.filt === 'gb' ? 'out = cv.GaussianBlur(noisy, ⟦(5, 5)⟧, 0)' : 'out = cv.medianBlur(noisy, ⟦3⟧)', `print(round(cv.PSNR(img, noisy), 2), round(cv.PSNR(img, out), 2))   # ≈ ${f2(D3.p0 || 0)} ${f2(D3.p1 || 0)}`]);
+const ctl3 = el('ctl3');
+const rk3 = ui.radio(ctl3, [{ id: 'k3-gauss', label: 'Gaussian', on: true }, { id: 'k3-sp', label: 'salt & pepper' }], id => { S3.kind = id.slice(3); showSl3(); calc3(); });
+const sg3 = ui.slider(ctl3, { id: 'sg3', label: 'σ', min: 2.5, max: 50, step: 2.5, value: S3.sg, fmt: v => String(v), oninput: v => { S3.sg = v; calc3(); } });
+const sa3 = ui.slider(ctl3, { id: 'sa3', label: 'amount', min: 0.01, max: 0.3, step: 0.01, value: S3.a, fmt: v => v.toFixed(2), oninput: v => { S3.a = v; calc3(); } });
+const rf3 = ui.radio(ctl3, [{ id: 'f3-gb', label: 'cv.GaussianBlur 5 × 5', on: true }, { id: 'f3-md', label: 'cv.medianBlur 3' }], id => { S3.filt = id.slice(3); calc3(); });
+const showSl3 = () => { sg3.block.hidden = S3.kind !== 'gauss'; sa3.block.hidden = S3.kind === 'gauss'; };
+wrapCols(ctl3); showSl3(); calc3();
+const HD = N.hand();
+LS.ask(el('ask3'), { fields: [{ label: 'MSE =', ok: x => x === 24, w: 4 }, { label: 'PSNR (dB) =', ok: x => Math.abs(x - 34.33) < 0.05, w: 4.5 }],
+  check: v => v[0] === 4 ? t('นั่นคือค่าเฉลี่ยของ |g − f| MSE ต้องยกกำลังสองก่อนแล้วจึงเฉลี่ย', 'That is the mean of |g − f|; MSE squares first, then averages') : v[0] === 32 ? t('หารด้วยจำนวนพิกเซลทั้งหมด 4 พิกเซล รวมพิกเซลที่ไม่มี error ด้วย', 'Divide by all 4 pixels, including the one with no error') : Math.abs(v[1] - 10.26) < 0.05 || Math.abs(v[1] - 20.53) < 0.05 ? t('ใน log ต้องเป็น 255² / MSE (หรือ 20·log10(255 / √MSE))', 'Inside the log goes 255² / MSE (or 20·log10(255 / √MSE))') : null });
+const put3 = k => { S3.kind = k === 5 ? 'sp' : 'gauss'; rk3.set('k3-' + S3.kind); S3.sg = k === 4 ? 5 : 20; sg3.set(S3.sg); S3.a = 0.1; sa3.set(S3.a); S3.filt = k === 5 ? 'md' : 'gb'; rf3.set('f3-' + S3.filt); showSl3(); calc3(); };
+const G20 = IP.psnr(F, N.make('gauss', 20)), G20b = IP.psnr(F, IP.GaussianBlur(N.make('gauss', 20), 5)), G5 = IP.psnr(F, N.make('gauss', 5)), G5b = IP.psnr(F, IP.GaussianBlur(N.make('gauss', 5), 5));
+const SP = N.make('sp', 0.1), SPn = IP.psnr(F, SP), SPg = IP.psnr(F, IP.GaussianBlur(SP, 5)), SPm = IP.psnr(F, IP.medianBlur(SP, 3));
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.kind = 'gauss'; rk3.set('k3-gauss'); S3.sg = 10; sg3.set(10); S3.filt = 'gb'; rf3.set('f3-gb'); showSl3(); calc3(); } }, steps: [
+  { why: t('<b>ความคลาดเคลื่อนทีละพิกเซล</b> e = g − f', '<b>The error of each pixel</b>, e = g − f'), tex: 'e = \\begin{bmatrix} 104 - 100 & 96 - 100 \\\\ 100 - 100 & 108 - 100 \\end{bmatrix} = \\begin{bmatrix} 4 & -4 \\\\ 0 & 8 \\end{bmatrix}' },
+  { why: t('<b>MSE</b>: ยกกำลังสอง (ไม่ให้บวกลบหักล้างกัน และลงโทษค่าที่ผิดมาก) แล้วเฉลี่ยทั้ง 4 พิกเซล', '<b>MSE</b>: square (so that + and − cannot cancel, and big errors count more), then average over all 4 pixels'), tex: '\\text{MSE} = \\frac{4^2 + (-4)^2 + 0^2 + 8^2}{4} = \\frac{96}{4} = 24' },
+  { why: t('<b>PSNR</b>: เทียบกับค่าสูงสุดของภาพ 8 บิต (255) ในหน่วยเดซิเบล', '<b>PSNR</b>: compared with the peak value of an 8-bit picture (255), in decibels'), tex: '\\text{PSNR} = 10\\log_{10}\\frac{255^2}{24} = 10\\log_{10} 2709.4 = 34.33 \\text{ dB}' },
+  { why: t(`<b>อ่านค่า PSNR</b>: ยิ่งสูงยิ่งใกล้ภาพจริง PSNR เพิ่ม 6 dB เมื่อ error เฉลี่ย (√MSE) ลดลงครึ่งหนึ่ง ภาพที่เหมือนกันทุกพิกเซล <code>cv.PSNR</code> คืน 361.2 dB (บวก DBL_EPSILON กันหารด้วยศูนย์) ตัวกรองไม่ได้ช่วยเสมอ: σ = 5 (ภาพจำลองตอนนี้) PSNR ${f2(G5)} → ${f2(G5b)} dB <b>ลดลง</b> เพราะการเบลอลบรายละเอียดจริงมากกว่า noise ที่ลดได้ แต่ที่ σ = 20 PSNR ${f2(G20)} → ${f2(G20b)} dB เพิ่มขึ้น`, `<b>Reading PSNR</b>: higher means closer to the true picture; it gains 6 dB each time the typical error (√MSE) halves. For identical pictures <code>cv.PSNR</code> returns 361.2 dB (it adds DBL_EPSILON so as not to divide by zero). A filter does not always help: at σ = 5 (the simulation now) PSNR goes ${f2(G5)} → ${f2(G5b)} dB, <b>down</b>, because blurring removes more real detail than noise; at σ = 20 it goes ${f2(G20)} → ${f2(G20b)} dB, up`) },
+  { why: t(`<b>เทียบตัวกรองด้วย PSNR</b>: salt &amp; pepper 10 % (ภาพจำลองตอนนี้) ภาพที่มี noise ${f2(SPn)} dB, GaussianBlur 5 ได้ ${f2(SPg)} dB, medianBlur 3 ได้ ${f2(SPm)} dB median ชนะชัดเจน หน้า 6.3 และ 6.4 ใช้วิธีนี้เลือกตัวกรอง (ใช้ได้เมื่อมีภาพสะอาดไว้เทียบเท่านั้น)`, `<b>Compare filters by PSNR</b>: salt &amp; pepper at 10 % (the simulation now): noisy ${f2(SPn)} dB, GaussianBlur 5 ${f2(SPg)} dB, medianBlur 3 ${f2(SPm)} dB: the median clearly wins. Pages 6.3 and 6.4 choose filters this way (it needs a clean picture to compare with)`) }],
+  answer: t('MSE = <b>24</b>, PSNR = <b>34.33 dB</b>', 'MSE = <b>24</b>, PSNR = <b>34.33 dB</b>') });
+
+/* ================= the program, block by block ================= */
+const nshow = (f, g) => { const o = IP.img(f.w, f.h); for (let i = 0; i < f.d.length; i++) o.d[i] = Math.max(0, Math.min(255, g.d[i] - f.d[i] + 128)); return o; };
+IPW.prog(el('prog1'), { file: 'board.png', input: () => F, start: 1, blocks: [
+  { t: ['อ่านภาพเป็นภาพเทา', 'Read the picture in gray'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', `img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)   # ${t('ภาพเทา uint8', 'a uint8 gray picture')}`, 'print(img.shape, img.dtype)'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) uint8`],
+    does: ['<code>cv.imread</code> อ่านไฟล์เป็นภาพเทาช่องเดียว (uint8 0–255) ภาพนี้คือ<b>ภาพสะอาด</b> f ที่จะใช้อ้างอิงตอนวัด MSE และ PSNR', '<code>cv.imread</code> reads the file as a one-channel gray picture (uint8 0–255). This is the <b>clean picture</b> f that MSE and PSNR are measured against'],
+    change: s => { const D = IP.describe(s.img); return [`ยังไม่มี noise ค่าตั้งแต่ ${D.min} ถึง ${D.max} ไม่มีพิกเซลใดเป็น 0 หรือ 255`, `No noise yet: values from ${D.min} to ${D.max}, no pixel at 0 or 255`]; },
+    use: ['ในงานจริงไม่มีภาพสะอาด จึงสร้าง noise เองแบบนี้เพื่อทดสอบและเลือกตัวกรองก่อนใช้กับภาพจากกล้อง', 'Real work has no clean picture, so you add noise yourself like this to test and choose a filter before using it on camera pictures'] },
+  { t: ['เพิ่ม noise แบบ Gaussian', 'Add Gaussian noise'], params: [{ k: 'sigma', label: ['σ (ระดับเทา)', 'σ (gray levels)'], min: 2, max: 50, step: 1, v: 20 }],
+    code: P => ['rng = np.random.default_rng(0)            # ' + t('ได้ noise ชุดเดิมทุกครั้งที่รัน', 'the same noise on every run'), `sigma = ⟦${P.sigma}⟧`, 'n = rng.normal(0, sigma, img.shape)       # ' + t('ค่าสุ่มหนึ่งค่าต่อพิกเซล', 'one random number per pixel'),
+      'noisy = np.clip(img + n, 0, 255).round().astype(np.uint8)', 'print(noisy.dtype, round(n.std(), 2))'],
+    run: (p, P) => ({ img: IP.noise.gauss(p.img, P.sigma) }), out: (s, p, P) => [`uint8 ≈ ${P.sigma.toFixed(1)}`],
+    does: ['<code>rng.normal(0, σ, shape)</code> สุ่มค่าจากโค้งระฆังทุกพิกเซล บวกเข้ากับภาพ (NumPy เปลี่ยนเป็น float ให้เอง) <code>np.clip</code> ตัดให้อยู่ใน 0–255 แล้ว <b>ปัด</b>ก่อนแปลงกลับเป็น uint8 เลขสุ่มของ NumPy ไม่ใช่ชุดเดียวกับในหน้านี้ ผลที่พิมพ์จึงใกล้เคียง (≈) ไม่เท่าพอดี', '<code>rng.normal(0, σ, shape)</code> draws one number from a bell curve per pixel and adds it to the picture (NumPy turns it into floats itself); <code>np.clip</code> keeps 0–255 and the values are <b>rounded</b> before going back to uint8. NumPy\'s random numbers are not the ones this page uses, so what you print is close (≈), not equal'],
+    change: (s, p, P) => [`ภาพเป็นเม็ดทรายทั่วทั้งภาพ ส่วนเบี่ยงเบนมาตรฐานเพิ่มจาก ${f1(IP.describe(p.img).std)} เป็น ${f1(IP.describe(s.img).std)} PSNR เทียบกับภาพเดิม ${f2(IP.psnr(p.img, s.img))} dB`, `The whole picture turns grainy; the standard deviation rises from ${f1(IP.describe(p.img).std)} to ${f1(IP.describe(s.img).std)}; PSNR against the original ${f2(IP.psnr(p.img, s.img))} dB`],
+    use: ['จำลองภาพจากกล้องในที่แสงน้อย หรือเซนเซอร์ที่ตั้ง gain สูง ปรับ σ ให้ใกล้กับ noise ของกล้องจริง (วัดได้จากภาพของพื้นเรียบ)', 'Imitates a camera in low light or a sensor with a high gain. Set σ close to your camera\'s noise (measure it on a picture of a flat surface)'] },
+  { t: ['ดูตัว noise', 'Look at the noise itself'],
+    code: () => ['diff = noisy.astype(int) - img               # ' + t('ติดลบได้ จึงใช้ int', 'can be negative, so int'), 'show = np.clip(diff + 128, 0, 255).astype(np.uint8)   # ' + t('0 → เทากลาง', '0 → mid gray'), 'print(round(diff.mean(), 2), round(diff.std(), 2))'],
+    run: (p, P, S) => ({ img: p.img, noise: nshow(S[1].img, p.img), h: N.noiseHist(S[1].img, p.img) }), show: s => s.noise, out: s => [`≈ ${f2(s.h.mean)} ${f2(s.h.sd)}`],
+    nums: s => [{ k: ['ค่าเฉลี่ยของ noise', 'mean of the noise'], a: 0, b: s.h.mean, f: 2 }, { k: ['σ ของ noise', 'σ of the noise'], a: 0, b: s.h.sd, f: 2 }],
+    does: ['แปลงเป็น <code>int</code> ก่อนลบ (uint8 ลบแล้วติดลบจะวนกลับเป็น 255, 254, …) แล้วเลื่อนให้ 0 อยู่ที่เทากลาง 128 เพื่อดูเป็นภาพ', 'Convert to <code>int</code> before subtracting (uint8 would wrap −1 round to 255), then shift 0 to mid gray 128 to look at it as a picture'],
+    change: s => [`เห็นเฉพาะ noise: เม็ดทรายเทาที่ไม่มีลายวงจรเหลือ ค่าเฉลี่ยราว ${f2(s.h.mean)} (ใกล้ 0) และ σ ราว ${f2(s.h.sd)}`, `Only the noise is left: gray grain with no trace of the board, mean about ${f2(s.h.mean)} (near 0) and σ about ${f2(s.h.sd)}`],
+    use: ['ตรวจว่า noise ไม่ขึ้นกับเนื้อหาภาพ (Gaussian) หรือแรงตามความสว่าง (speckle) และใช้ <code>plt.hist(diff.ravel(), 101)</code> ดูรูปร่าง histogram', 'Check whether the noise is independent of the content (Gaussian) or grows with brightness (speckle); <code>plt.hist(diff.ravel(), 101)</code> shows the shape of its histogram'] },
+  { t: ['วัด MSE และ PSNR', 'Measure MSE and PSNR'],
+    code: () => ['mse = np.mean((img.astype(np.float64) - noisy) ** 2)', 'psnr = 10 * np.log10(255 ** 2 / mse)', 'print(round(mse, 1), round(psnr, 2), round(cv.PSNR(img, noisy), 2))'],
+    run: (p, P, S) => ({ img: S[1].img, shown: p.img, mse: IP.mse(S[1].img, p.img), psnr: IP.psnr(S[1].img, p.img) }), show: s => s.shown, plain: true, out: s => [`≈ ${f1(s.mse)} ${f2(s.psnr)} ${f2(s.psnr)}`],
+    does: ['MSE คือค่าเฉลี่ยของ (g − f)² แปลงเป็น float ก่อน ไม่เช่นนั้น uint8 จะล้น PSNR = 10·log10(255²/MSE) และ <code>cv.PSNR(img1, img2)</code> คิดให้ในบรรทัดเดียว', 'MSE is the mean of (g − f)²; convert to float first, or uint8 overflows. PSNR = 10·log10(255²/MSE), and <code>cv.PSNR(img1, img2)</code> does it in one line'],
+    change: s => [`ไม่มีภาพใหม่ ได้ตัวเลข: MSE ≈ ${f1(s.mse)} และ PSNR ≈ ${f2(s.psnr)} dB PSNR ที่คิดเองกับ cv.PSNR ได้ค่าเดียวกัน`, `No new picture, only numbers: MSE ≈ ${f1(s.mse)} and PSNR ≈ ${f2(s.psnr)} dB; the PSNR worked out by hand and cv.PSNR agree`],
+    use: ['ใช้ PSNR เปรียบเทียบตัวกรองหรือค่าพารามิเตอร์หลายแบบ เลือกแบบที่ PSNR สูงสุด (ต้องมีภาพสะอาดไว้อ้างอิง)', 'Use PSNR to compare filters or settings and keep the one with the highest PSNR (it needs a clean reference)'] },
+  { t: ['โรย salt & pepper', 'Sprinkle salt & pepper'], params: [{ k: 'a', label: 'amount', min: 0.01, max: 0.3, step: 0.01, v: 0.1, fmt: v => v.toFixed(2) }],
+    code: P => [`amount = ⟦${P.a.toFixed(2)}⟧`, 'hit = rng.random(img.shape) < amount      # ' + t('พิกเซลที่โดน', 'the pixels that are hit'), 'salt = rng.random(img.shape) < 0.5        # ' + t('ขาวหรือดำ', 'white or black'),
+      'sp = img.copy()', 'sp[hit & salt] = 255', 'sp[hit & ~salt] = 0', 'print(hit.sum(), (sp == 255).sum(), (sp == 0).sum(), round(cv.PSNR(img, sp), 2))'],
+    run: (p, P) => { const g = IP.noise.sp(p.img, P.a), c = N.counts(g); return { img: g, ...c, ch: N.changed(p.img, g), psnr: IP.psnr(p.img, g) }; },
+    out: s => [`≈ ${s.ch} ${s.salt} ${s.pepper} ${f2(s.psnr)}`], nums: (s, p) => [{ k: ['พิกเซลที่เปลี่ยน', 'pixels changed'], a: 0, b: s.ch, f: 0 }],
+    does: ['เริ่มจากภาพสะอาด <code>rng.random</code> ให้เลข 0…1 ทุกพิกเซล ตัวที่น้อยกว่า amount คือพิกเซลที่โดน แล้วสุ่มอีกครั้งว่าเป็น 255 หรือ 0 ได้ผลเหมือน <code>random_noise(img, mode=\'s&amp;p\', amount=…)</code> ใน notebook โดยไม่ต้องติดตั้ง skimage', 'Starting again from the clean picture: <code>rng.random</code> gives a number 0…1 per pixel; those below amount are hit, and a second draw makes each one 255 or 0. Same as the notebook\'s <code>random_noise(img, mode=\'s&amp;p\', amount=…)</code>, with no skimage to install'],
+    change: s => [`จุดขาวจุดดำกระจายทั่วภาพ ${s.ch} พิกเซล (salt ${s.salt}, pepper ${s.pepper}) ค่าที่เหลือไม่เปลี่ยนเลย แต่ PSNR ตกเหลือ ${f2(s.psnr)} dB`, `White and black dots all over, ${s.ch} pixels (salt ${s.salt}, pepper ${s.pepper}); every other value is untouched, yet PSNR drops to ${f2(s.psnr)} dB`],
+    use: ['จำลองพิกเซลเสียของกล้อง หรือข้อมูลที่ส่งผิดพลาด ถ้าใช้ skimage ให้แปลงกลับด้วย <code>img_as_ubyte</code> หรือ <code>.round()</code> ก่อน <code>astype(np.uint8)</code>', 'Imitates dead camera pixels or data errors. With skimage, convert back with <code>img_as_ubyte</code> or <code>.round()</code> before <code>astype(np.uint8)</code>'] },
+  { t: ['ลองกรองทั้งสองภาพ', 'Try filtering both'], params: [{ k: 'k', label: ['ขนาด kernel', 'kernel size'], choices: [[3, '3 × 3'], [5, '5 × 5'], [7, '7 × 7']], v: 5 }],
+    code: P => [`k = ⟦${P.k}⟧`, 'g1 = cv.GaussianBlur(noisy, (k, k), 0)    # ' + t('สำหรับ noise แบบ Gaussian', 'for the Gaussian noise'), 'g2 = cv.medianBlur(sp, k)                 # ' + t('สำหรับ salt & pepper', 'for salt & pepper'),
+      "print(round(cv.PSNR(img, noisy), 2), '→', round(cv.PSNR(img, g1), 2))", "print(round(cv.PSNR(img, sp), 2), '→', round(cv.PSNR(img, g2), 2))"],
+    run: (p, P, S) => { const f = S[1].img, nz = S[2].img, g1 = IP.GaussianBlur(nz, P.k), g2 = IP.medianBlur(p.img, P.k); return { img: g2, g1, a1: IP.psnr(f, nz), b1: IP.psnr(f, g1), a2: IP.psnr(f, p.img), b2: IP.psnr(f, g2) }; },
+    out: s => [`≈ ${f2(s.a1)} → ${f2(s.b1)}`, `≈ ${f2(s.a2)} → ${f2(s.b2)}`],
+    nums: s => [{ k: ['PSNR noise แบบ Gaussian (dB)', 'PSNR, Gaussian noise (dB)'], a: s.a1, b: s.b1, f: 2 }, { k: ['PSNR salt & pepper (dB)', 'PSNR, salt & pepper (dB)'], a: s.a2, b: s.b2, f: 2 }],
+    does: ['<code>cv.GaussianBlur</code> เฉลี่ยถ่วงน้ำหนัก (หน้า 6.3) และ <code>cv.medianBlur</code> หยิบค่ากลาง (หน้า 6.4) PSNR ก่อนและหลังบอกว่าตัวกรองช่วยแค่ไหน ภาพที่แสดงคือภาพ salt &amp; pepper ก่อนและหลัง median', '<code>cv.GaussianBlur</code> takes a weighted average (page 6.3) and <code>cv.medianBlur</code> takes the middle value (page 6.4); PSNR before and after says how much each helped. The picture shows the salt &amp; pepper one before and after the median'],
+    change: (s, p, P) => [`median ${P.k} × ${P.k} ลบจุดขาวดำเกือบหมด PSNR ${f2(s.a2)} → ${f2(s.b2)} dB ส่วน noise แบบ Gaussian หลัง GaussianBlur ${f2(s.a1)} → ${f2(s.b1)} dB kernel ใหญ่ขึ้นลด noise ได้มากขึ้นแต่ภาพเบลอขึ้นด้วย`, `The ${P.k} × ${P.k} median removes almost every dot, PSNR ${f2(s.a2)} → ${f2(s.b2)} dB; the Gaussian noise after GaussianBlur goes ${f2(s.a1)} → ${f2(s.b1)} dB. A bigger kernel removes more noise but blurs more`],
+    use: ['เลือกตัวกรองตามชนิดของ noise แล้วลองหลายขนาด เก็บขนาดที่ PSNR สูงสุด (หน้า 6.3–6.4 ทำอย่างละเอียด)', 'Choose the filter for the kind of noise, try several sizes and keep the one with the best PSNR (pages 6.3–6.4 do this in detail)'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(14, 3.5))', "pics = [(noisy, 'Gaussian noise'), (g1, 'GaussianBlur'), (sp, 'salt & pepper'), (g2, 'medianBlur')]", 'for i, (im, name) in enumerate(pics):',
+      "    plt.subplot(1, 4, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[2].img, S[6].g1, S[5].img, S[6].img], 10) }), plain: true,
+    does: ['วางสี่ภาพเรียงกัน: noise แบบ Gaussian กับผลของ GaussianBlur และ salt &amp; pepper กับผลของ median <code>vmin=0, vmax=255</code> ไม่ให้ matplotlib ยืดค่าเอง', 'Four pictures side by side: Gaussian noise and its GaussianBlur, salt &amp; pepper and its median. <code>vmin=0, vmax=255</code> stops matplotlib from stretching the values itself'],
+    change: () => ['ภาพสุดท้ายแบบที่ matplotlib แสดง: noise สองชนิดและตัวกรองที่เหมาะกับแต่ละชนิด', 'The final figure as matplotlib shows it: two kinds of noise and the filter that suits each'],
+    use: ['ใช้ <code>plt.subplot</code> เทียบภาพก่อนและหลังทุกครั้ง และเขียนค่า PSNR ไว้ในชื่อภาพ เช่น <code>plt.title(f\'{cv.PSNR(img, g1):.1f} dB\')</code>', 'Always compare before and after with <code>plt.subplot</code>, and put the PSNR in the title, e.g. <code>plt.title(f\'{cv.PSNR(img, g1):.1f} dB\')</code>'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
    IPW.hist    a histogram on a 0…255 axis with a threshold line to drag, shaded bands and marks
    IPW.transfer the transfer function s = T(r) of a point operation, over a faint histogram of the input
    IPW.code    a block of Python + OpenCV that follows the controls, with a copy button
+   IPW.prog    the page's whole Python + OpenCV program block by block: picture before | after each block, its parameters, numbers and notes
    IPW.gl      draws a G3 (ip3d.js) scene on a stage and returns the projection in CSS pixels, for labels
    Colours come from the reading theme (CSS variables), and every stage is redrawn when the theme changes. */
 (function (global) {
@@ -69,11 +70,12 @@ IPW.wipe = (cv, o) => { const S = { x: 0.5, hov: null, drag: false, box: null };
     /* the magnifier: 5 × 5 values of the original around the pixel; cells the result marks get an outline */
     const n = 5, q = Math.min(26, Math.floor((Math.min(W, H) - 24) / (n + 0.8))), L = n * q, lx = h.c * B.k + B.x < W / 2 ? W - L - 10 : 10, ly = 10 + 18;
     c.fillStyle = C.panel; c.globalAlpha = 0.94; c.beginPath(); c.roundRect(lx - 5, ly - 22, L + 10, L + 27, 8); c.fill(); c.globalAlpha = 1; c.strokeStyle = C.line; c.lineWidth = 1; c.stroke();
-    c.fillStyle = C.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(o.loupeTitle ? o.loupeTitle() : 'f', lx, ly - 11);
+    const Lr = o.sideLoupe && px >= sx && g.b ? g.b : g.a;   /* o.sideLoupe: the magnifier reads the picture on the side of the divider the pointer is on */
+    c.fillStyle = C.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(o.loupeTitle ? o.loupeTitle() : o.sideLoupe ? (Lr === g.a ? g.la : g.lb) || '' : 'f', lx, ly - 11);
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const r = h.r + i - 2, cc = h.c + j - 2, x = lx + j * q, y = ly + i * q;
       if (r < 0 || cc < 0 || r >= g.a.h || cc >= g.a.w) { c.fillStyle = C.panel2; c.fillRect(x, y, q - 1, q - 1); continue; }
-      const ii = r * g.a.w + cc, gb = g.b || g.a, col = g.a.c === 3, v = col ? IP.Y(g.a.d[3 * ii], g.a.d[3 * ii + 1], g.a.d[3 * ii + 2]) : g.a.d[ii], vb = gb.c === 3 ? IP.Y(gb.d[3 * ii], gb.d[3 * ii + 1], gb.d[3 * ii + 2]) : gb.d[ii];
-      c.fillStyle = col ? `rgb(${g.a.d[3 * ii]},${g.a.d[3 * ii + 1]},${g.a.d[3 * ii + 2]})` : `rgb(${v},${v},${v})`; c.fillRect(x, y, q - 1, q - 1); /* a colour picture: the cell in its colour, the number its gray (Y) */
+      const ii = r * g.a.w + cc, gb = g.b || g.a, col = Lr.c === 3, v = col ? IP.Y(Lr.d[3 * ii], Lr.d[3 * ii + 1], Lr.d[3 * ii + 2]) : Lr.d[ii], vb = gb.c === 3 ? IP.Y(gb.d[3 * ii], gb.d[3 * ii + 1], gb.d[3 * ii + 2]) : gb.d[ii];
+      c.fillStyle = col ? `rgb(${Lr.d[3 * ii]},${Lr.d[3 * ii + 1]},${Lr.d[3 * ii + 2]})` : `rgb(${v},${v},${v})`; c.fillRect(x, y, q - 1, q - 1); /* a colour picture: the cell in its colour, the number its gray (Y) */
       c.fillStyle = v < 128 ? '#fff' : '#111'; c.font = IPW.mono(q > 22 ? 10.5 : 9); c.textAlign = 'center'; c.fillText(String(v), x + (q - 1) / 2, y + (q - 1) / 2 + 0.5);
       const mk = g.mark ? g.mark(v, vb) : ''; if (mk) { c.strokeStyle = mk; c.lineWidth = 2; c.strokeRect(x + 1.5, y + 1.5, q - 4, q - 4); } }
     c.strokeStyle = C.accent; c.lineWidth = 2.5; c.strokeRect(lx + 2 * q - 1.5, ly + 2 * q - 1.5, q + 2, q + 2); } });
@@ -180,6 +182,99 @@ IPW.save = (im, name) => { const cv = IPW.canvasOf(im); cv.toBlob(b => { const a
 /* a simulation card taller than the window cannot stay pinned beside its solution: let it scroll with the page */
 IPW.sticky = () => { const f = () => document.querySelectorAll('.duo > .sim').forEach(c => { c.style.position = c.offsetHeight > global.innerHeight - 16 ? 'static' : ''; });
   global.addEventListener('resize', f); if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(f); document.querySelectorAll('.duo > .sim').forEach(c => ro.observe(c)); } f(); };
+
+/* ---------- IPW.prog: the page's whole Python + OpenCV program, block by block (user's request, 2 Dec 2026) ----------
+   Pick a block: the code up to it counts as run, the picture shows what the image looks like before | after that block (drag the divider,
+   the magnifier reads the side you point at), the block's own parameters can be changed (every later block runs again), the numbers say
+   what changed, and three notes say what the block's commands do, how the picture changed and where to use them. A table at the end
+   sums up every block with a small picture.
+   spec = { file: 'board.png' (the name the code reads; a button saves the input picture under that name), input: () → picture,
+     blocks: [{ t: [th, en] title,
+       code: P → lines (⟦…⟧ marks a value that follows the controls; '#' starts a comment),
+       params: [{ k, label: [th, en] | text, min, max, step, v, fmt } | { k, label, choices: [[value, th, en], …], v }],
+       run: (prev, P, S) → state { img, … }   (prev = the state before this block, S = all states so far, S[0] = { img: input }),
+       show: state → picture shown (default state.img), out: (state, prev, P) → lines print() would show,
+       nums: (state, prev, P, S) → [{ k: [th, en], a, b, f }] rows added to the numbers, plain: true → no size/min/max/mean/std rows,
+       does: [th, en] html, change: (state, prev, P, S) → [th, en] html, use: [th, en] html }],
+     start: the block shown first (default 0) }
+   code and run also get P_all (every block's parameters) as their last argument. spec.own = false hides "use your own picture" (the reader's file
+   never leaves the browser; spec.maxSide, default 480, and spec.rgb say how it is read).
+   Returns { refresh() (run everything again, e.g. after the page's input picture changed), go(i), state(i) }. */
+IPW.prog = (el, spec) => {
+  const t = (a, b) => global.MC.t(a, b), tt = x => Array.isArray(x) ? t(x[0], x[1]) : (x ?? ''), ui = global.MC.ui, B = spec.blocks, n = B.length;
+  const P = B.map(b => Object.fromEntries((b.params || []).map(p => [p.k, p.v])));
+  let S = [], cur = Math.max(0, Math.min(n - 1, spec.start ?? 0)), timer = null;
+  const esc = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+  const hot = x => esc(x).replace(/⟦([^⟧]*)⟧/g, '<b class="hot">$1</b>');
+  const html = lines => lines.map(L => { const k = L.indexOf('#'), body = k >= 0 ? L.slice(0, k) : L, cm = k >= 0 ? L.slice(k) : ''; return hot(body) + (cm ? `<span class="cm">${hot(cm)}</span>` : ''); }).join('\n');
+  el.classList.add('prog');
+  el.innerHTML = `<div class="prog-bar"><div class="prog-chips"></div><div class="prog-nav"><button type="button" class="btn" data-a="prev" aria-label="${t('บล็อกก่อนหน้า', 'previous block')}">◀</button>` +
+    `<button type="button" class="btn" data-a="next" aria-label="${t('บล็อกถัดไป', 'next block')}">▶</button><button type="button" class="btn" data-a="play"></button>` +
+    (spec.file ? `<button type="button" class="btn" data-a="save">${t('ดาวน์โหลดภาพตั้งต้น', 'Download the input picture')} (${esc(spec.file)})</button>` : '') +
+    (spec.own !== false ? `<label class="btn">${t('ใช้ภาพของตัวเอง', 'Use your own picture')}<input type="file" accept="image/*" hidden></label><button type="button" class="btn" data-a="back" hidden>${t('↺ ภาพตัวอย่าง', '↺ Sample picture')}</button>` : '') + `</div></div>` +
+    `<div class="duo prog-duo"><div class="card prog-code"><div class="codehead"><span>Python · OpenCV</span><button type="button" class="btn" data-a="copy">${t('คัดลอกทั้งโปรแกรม', 'Copy the program')}</button></div><div class="prog-blocks"></div></div>` +
+    `<div class="card prog-view"><div class="prog-now"></div><canvas></canvas><div class="prog-params ctl"></div><pre class="prog-out"></pre><table class="tbl prog-nums"></table><div class="prog-sum"></div></div></div>` +
+    `<details class="prog-all" open><summary>${t('สรุปการทำงานทุกบล็อก', 'What every block does')}</summary><div class="prog-allbody"></div></details>`;
+  const q = s => el.querySelector(s), chips = q('.prog-chips'), blocks = q('.prog-blocks'), now = q('.prog-now'), params = q('.prog-params'), out = q('.prog-out'), nums = q('.prog-nums'), sum = q('.prog-sum'), all = q('.prog-allbody');
+  const pic = i => { const s = S[i]; return s ? (i > 0 && B[i - 1].show ? B[i - 1].show(s) : s.img) : null; };
+  let own = null;   /* a picture the reader chose with "use your own picture" (stays in the browser) */
+  const run = (from = 0) => { S[0] = { img: own || spec.input() }; for (let i = Math.max(0, from); i < n; i++) S[i + 1] = B[i].run(S[i], P[i], S, P); };
+  B.forEach((b, i) => { const c = document.createElement('button'); c.type = 'button'; c.className = 'btn'; c.innerHTML = `<b>${i + 1}</b> ${esc(tt(b.t))}`; c.addEventListener('click', () => go(i)); chips.appendChild(c);
+    const d = document.createElement('div'); d.className = 'pblk'; d.innerHTML = `<div class="pblk-h"><span class="pblk-n">${i + 1}</span><span>${esc(tt(b.t))}</span><span class="pblk-tag"></span></div><pre><code></code></pre>`;
+    d.addEventListener('click', () => { if (i !== cur) go(i); }); blocks.appendChild(d); });
+  all.innerHTML = `<div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th>${t('คำสั่ง', 'Commands')}</th><th>${t('ทำอะไร', 'What it does')}</th><th>${t('ภาพหลังบล็อก', 'Picture after it')}</th></tr></thead><tbody>` +
+    B.map((b, i) => `<tr data-i="${i}"><td>${i + 1}</td><td><code class="pa-code"></code></td><td><b>${esc(tt(b.t))}</b><br>${tt(b.does)}</td><td><canvas class="pa-th"></canvas></td></tr>`).join('') + `</tbody></table></div>`;
+  all.querySelectorAll('tr[data-i]').forEach(r => r.addEventListener('click', () => { go(+r.dataset.i); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  const codeOf = i => B[i].code(P[i], P);
+  const paintCode = () => { blocks.querySelectorAll('.pblk').forEach((d, i) => { d.classList.toggle('on', i === cur); d.classList.toggle('later', i > cur);
+      d.querySelector('code').innerHTML = html(codeOf(i)); d.querySelector('.pblk-tag').textContent = i > cur ? t('ยังไม่ได้รัน', 'not run yet') : i === cur ? t('รันถึงตรงนี้', 'run up to here') : ''; });
+    chips.querySelectorAll('.btn').forEach((c, i) => { c.classList.toggle('on', i === cur); c.classList.toggle('done', i < cur); });
+    all.querySelectorAll('tr[data-i]').forEach((r, i) => { r.classList.toggle('on', i === cur); const key = codeOf(i).map(L => L.replace(/\s+#.*$/, '')).filter(L => L.trim() && !L.trim().startsWith('#') && !/^(import|from) /.test(L.trim())); r.querySelector('.pa-code').innerHTML = html(key.slice(0, 3)); }); };
+  const thumbs = () => all.querySelectorAll('canvas.pa-th').forEach((c, i) => { const im = pic(i + 1); if (!im) return; const k = 120 / Math.max(im.w, im.h), w = Math.max(1, Math.round(im.w * k)), h = Math.max(1, Math.round(im.h * k));
+    c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.drawImage(IPW.canvasOf(im), 0, 0, w, h); });
+  const f = (v, d = 1) => typeof v === 'number' ? (Number.isInteger(v) && !d ? String(v) : (+v).toFixed(d)).replace('-', '−') : esc(v ?? '—');
+  const delta = (a, b, d) => typeof a === 'number' && typeof b === 'number' ? (Math.abs(b - a) < 0.5 * Math.pow(10, -d) ? '0' : (b > a ? '+' : '−') + Math.abs(b - a).toFixed(d)) : (a === b ? '—' : t('เปลี่ยน', 'changed'));
+  const desc = im => { if (!im) return null; const g = im.c === 3 ? IP.grayOf(im) : im; return { ...IP.describe(g), c: im.c === 3 ? 3 : 1 }; };
+  const before = i => S[i] ? S[i].img : null;   /* the picture going into block i (its state's image), the picture shown after it: show() or img */
+  const paintView = () => { const b = B[cur], s = S[cur + 1], p = S[cur], A = before(cur), Z = pic(cur + 1);
+    now.innerHTML = `<span class="pill">${t('บล็อก', 'block')} ${cur + 1} / ${n}</span> ${esc(tt(b.t))}`;
+    const lines = b.out ? b.out(s, p, P[cur], S) : []; out.textContent = lines.length ? lines.join('\n') : ''; out.dataset.lab = t('ผลที่พิมพ์ออกมา', 'printed output');
+    const da = desc(A), db = desc(Z), rows = [];
+    if (!b.plain && db) { rows.push([t('ขนาด (กว้าง × สูง)', 'size (w × h)'), da ? `${da.w} × ${da.h}` : '—', `${db.w} × ${db.h}`, da && da.w === db.w && da.h === db.h ? '—' : t('เปลี่ยน', 'changed')]);
+      [['min', 'min', 0], ['max', 'max', 0], [t('ค่าเฉลี่ย', 'mean'), 'mean', 1], [t('ส่วนเบี่ยงเบนมาตรฐาน', 'standard deviation'), 'std', 1]].forEach(([k, key, d]) => rows.push([k, da ? f(da[key], d) : '—', f(db[key], d), da ? delta(da[key], db[key], d) : '—'])); }
+    (b.nums ? b.nums(s, p, P[cur], S) : []).forEach(r => rows.push([tt(r.k), f(r.a, r.f ?? 1), f(r.b, r.f ?? 1), delta(r.a, r.b, r.f ?? 1)]));
+    nums.innerHTML = rows.length ? `<thead><tr><th>${t('ค่า', 'value')}</th><th>${t('ก่อนบล็อก', 'before')}</th><th>${t('หลังบล็อก', 'after')}</th><th>${t('เปลี่ยน', 'change')}</th></tr></thead><tbody>` + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('') + `</tbody>` : '';
+    nums.style.display = rows.length ? '' : 'none';
+    sum.innerHTML = [[t('คำสั่งชุดนี้ทำอะไร', 'What these commands do'), tt(b.does)], [t('ภาพเปลี่ยนไปอย่างไร', 'How the picture changed'), b.change ? tt(b.change(s, p, P[cur], S)) : ''], [t('นำไปใช้', 'Where to use it'), tt(b.use)]]
+      .filter(r => r[1]).map(([h, x], i) => `<div class="ps ps${i}"><b class="h">${h}</b>${x}</div>`).join('');
+    wipe.redraw(); };
+  const paintParams = () => { params.innerHTML = ''; (B[cur].params || []).forEach(p => { const id = (el.id || 'prog') + '-' + cur + '-' + p.k, lab = tt(p.label);
+      const set = v => { P[cur][p.k] = v; run(cur); paintCode(); paintView(); thumbs(); if (spec.onchange) spec.onchange(cur, P[cur]); };
+      if (p.choices) { const w = document.createElement('div'); w.className = 'slider-block'; w.innerHTML = `<div class="row"><label>${esc(lab)}</label></div>`; params.appendChild(w);
+        const r = ui.radio(w, p.choices.map(c => ({ id: id + '-' + c[0], label: t(c[1], c[2] ?? c[1]), on: P[cur][p.k] === c[0] })), v => set(p.choices.find(c => id + '-' + c[0] === v)[0])); }
+      else ui.slider(params, { id, label: esc(lab), min: p.min, max: p.max, step: p.step || 1, value: P[cur][p.k], fmt: p.fmt || (v => String(v)), oninput: v => set(v) }); });
+    params.style.display = (B[cur].params || []).length ? '' : 'none'; };
+  const go = i => { cur = Math.max(0, Math.min(n - 1, i)); paintParams(); paintCode(); paintView();
+    const d = blocks.children[cur]; if (d && blocks.scrollHeight > blocks.clientHeight) blocks.scrollTop = Math.max(0, d.offsetTop - blocks.offsetTop - 8); };
+  const wipe = IPW.wipe(q('.prog-view canvas'), { aspect: spec.aspect || 0.7, maxH: spec.maxH || 340, sideLoupe: true,
+    get: () => { const A = before(cur), Z = pic(cur + 1); if (!Z) return null; const same = A && A.w === Z.w && A.h === Z.h && (A.c === 3) === (Z.c === 3);
+      return { a: same ? A : Z, b: Z, la: same ? t('ก่อน', 'before') : '', lb: t('หลังบล็อก', 'after block') + ' ' + (cur + 1) }; } });
+  const playBtn = q('[data-a="play"]'), label = () => { playBtn.textContent = timer ? t('■ หยุด', '■ Stop') : t('▶ รันทีละบล็อก', '▶ Run block by block'); };
+  const stop = () => { if (timer) clearInterval(timer); timer = null; label(); };
+  q('[data-a="prev"]').addEventListener('click', () => { stop(); go(cur - 1); });
+  q('[data-a="next"]').addEventListener('click', () => { stop(); go(cur + 1); });
+  playBtn.addEventListener('click', () => { if (timer) { stop(); return; } go(0); timer = setInterval(() => { if (cur >= n - 1) { stop(); return; } go(cur + 1); }, spec.pace || 2200); label(); });
+  const sv = q('[data-a="save"]'); if (sv) sv.addEventListener('click', () => IPW.save(S[0].img, spec.file));
+  const fi = q('input[type=file]'), bk = q('[data-a="back"]'), again = () => { run(0); paintCode(); paintView(); thumbs(); };
+  if (fi) fi.addEventListener('change', async () => { const f0 = fi.files && fi.files[0]; if (!f0) return; try { own = await IP.fromFile(f0, spec.maxSide || 480, !!spec.rgb); bk.hidden = false; again(); } catch (e) { console.error(e); } fi.value = ''; });
+  if (bk) bk.addEventListener('click', () => { own = null; bk.hidden = true; again(); });
+  const cp = q('[data-a="copy"]'); cp.addEventListener('click', async () => {
+    const text = B.map((b, i) => [`# ---- [${i + 1}] ${tt(b.t)} ----`, ...codeOf(i)].join('\n')).join('\n\n').replace(/[⟦⟧]/g, '');
+    try { await navigator.clipboard.writeText(text); cp.textContent = t('คัดลอกแล้ว ✓', 'Copied ✓'); } catch (e) { cp.textContent = t('คัดลอกไม่ได้', 'Could not copy'); }
+    setTimeout(() => { cp.textContent = t('คัดลอกทั้งโปรแกรม', 'Copy the program'); }, 1600); });
+  label(); run(0); go(cur); thumbs();
+  return { refresh: again, go, state: i => S[i], params: P };
+};
 
 global.IPW = IPW;
 })(window);

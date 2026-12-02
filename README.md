@@ -14,10 +14,11 @@ Interactive Thai/English teaching site for an image processing course: every pic
 | 3 สีและเรขาคณิต | `ch3_1_color_models` RGB, HSV, CMY, YCrCb · `ch3_2_color_segmentation` cv.inRange · `ch3_3_affine` affine และ interpolation · `ch3_4_perspective` perspective |
 | 4 ความสว่างและ histogram | `ch4_1_point_operations` การแปลงค่าทีละจุด · `ch4_2_histogram` histogram · `ch4_3_equalization` histogram equalization · `ch4_4_clahe_matching` CLAHE และ histogram matching |
 | 5 Thresholding | `ch5_1_global_threshold` · `ch5_2_otsu` วิธีวนซ้ำและ Otsu · `ch5_3_adaptive` adaptive threshold |
+| 6 Convolution, noise, smoothing | `ch6_1_convolution` convolution ทีละขั้น · `ch6_2_noise` noise และ PSNR · `ch6_3_average_gaussian` ค่าเฉลี่ยและ Gaussian · `ch6_4_median_bilateral` median และ bilateral |
 
 บทอื่นจะเพิ่มทีละบท (แผนที่การเรียนใน `index.html` แสดงเป็น "ตามแผน")
 
-ทุกหน้า: ภาพจำลองแยกทีละโจทย์ (หลายภาพเป็นสามมิติ หมุนได้) · แว่นขยายค่าพิกเซล · ลองตอบก่อน แล้วเปิดเฉลยทีละขั้นด้วยปุ่ม ภาพจำลองเปลี่ยนตามขั้นที่เปิด · โค้ด OpenCV ที่เปลี่ยนตามค่าที่ตั้ง · ใช้ภาพของตัวเองได้ (ประมวลผลในเบราว์เซอร์เท่านั้น ไม่ส่งไปที่ใด)
+ทุกหน้า: ภาพจำลองแยกทีละโจทย์ (ตั้งแต่บทที่ 6: สไลด์ประกอบเนื้อเรื่อง และโปรแกรม Python + OpenCV ทีละบล็อกพร้อมภาพหลังแต่ละบล็อก) (หลายภาพเป็นสามมิติ หมุนได้) · แว่นขยายค่าพิกเซล · ลองตอบก่อน แล้วเปิดเฉลยทีละขั้นด้วยปุ่ม ภาพจำลองเปลี่ยนตามขั้นที่เปิด · โค้ด OpenCV ที่เปลี่ยนตามค่าที่ตั้ง · ใช้ภาพของตัวเองได้ (ประมวลผลในเบราว์เซอร์เท่านั้น ไม่ส่งไปที่ใด)
 
 ภาพทุกภาพสร้างด้วยโค้ด ไม่มีรูปจากตำราหรือสไลด์
 

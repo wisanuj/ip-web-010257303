@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="6.1 — Convolution step by step">6.1 — Convolution ทีละขั้น</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=11">
+<script src="assets/stops.js?v=11"></script><script src="assets/shell.js?v=11"></script>
+<script src="assets/ip.js?v=11"></script><script src="assets/lesson.js?v=11"></script><script src="assets/ip3d.js?v=11"></script><script src="assets/ipw.js?v=11"></script><script src="assets/ch6_1.js?v=11"></script>
+<style>
+/* page 6.1: the products of one window */
+table.prod{border-collapse:collapse;font:500 13.5px "IBM Plex Mono",monospace;margin:4px 0}
+table.prod td{border:1px solid var(--line);padding:2px 8px;text-align:right}
+.prodwrap{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Convolution ทีละขั้น <span class="en">Convolution step by step</span></h1>
+<h1 data-l="en">Convolution step by step <span class="en">Slide the kernel, multiply, add</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 240" role="img" aria-label="a 5 by 5 picture with a 3 by 3 window outlined, the 3 by 3 kernel 1 2 1, 2 4 2, 1 2 1 divided by 16, and the output picture filled up to the current pixel, which is 99">
+      <defs><marker id="a61" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+      <g id="fig61"></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12.5" font-weight="700" text-anchor="middle">
+        <text x="86" y="26" fill="var(--ink)" data-l="th">f · ภาพเข้า</text><text x="86" y="26" fill="var(--ink)" data-l="en">f · input</text>
+        <text x="238" y="26" fill="var(--accent2)">w · kernel</text>
+        <text x="380" y="26" fill="var(--ink)" data-l="th">g · ผลลัพธ์</text><text x="380" y="26" fill="var(--ink)" data-l="en">g · output</text></g>
+      <text x="176" y="122" font-size="20" font-weight="700" fill="var(--muted)" text-anchor="middle" font-family="IBM Plex Sans Thai, sans-serif">×</text>
+      <line x1="290" y1="114" x2="322" y2="114" stroke="var(--muted)" stroke-width="2" marker-end="url(#a61)"/>
+      <g font-family="IBM Plex Sans Thai, sans-serif" font-size="12" fill="var(--muted)" text-anchor="middle">
+        <text x="238" y="176">÷ 16</text>
+        <text x="380" y="182" data-l="th">เลื่อนไปทีละพิกเซล</text><text x="380" y="182" data-l="en">one pixel at a time</text></g>
+      <g font-family="IBM Plex Sans Thai, sans-serif" text-anchor="middle">
+        <text x="220" y="212" font-size="12.5" fill="var(--ink)" data-l="th">คูณทีละช่องแล้วบวก: g = Σ w · f</text><text x="220" y="212" font-size="12.5" fill="var(--ink)" data-l="en">multiply cell by cell, then add: g = Σ w · f</text>
+        <text x="220" y="230" font-size="11.5" fill="var(--muted)">1·10 + 2·10 + 1·80 + … + 1·250 = 1580 → 1580 / 16 = 98.75 → 99</text></g>
+    </svg>
+    <figcaption data-l="th">ตัวกรองเชิงพื้นที่ (spatial filter) วาง kernel บนพิกเซลหนึ่ง คูณน้ำหนักกับค่าที่อยู่ใต้มันทีละช่อง บวกกันเป็นค่าใหม่ของพิกเซลนั้น แล้วเลื่อนไปพิกเซลถัดไป ผลทุกพิกเซลคิดจากภาพเดิมเสมอ</figcaption>
+    <figcaption data-l="en">A spatial filter puts the kernel on one pixel, multiplies each weight by the value under it, adds them up as that pixel's new value, and moves on to the next pixel. Every result is worked out from the original picture.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">บทที่ 4 เปลี่ยนค่าทีละพิกเซลโดยดูแค่ค่าของตัวเอง บทนี้แต่ละพิกเซลใหม่คิดจาก<b>เพื่อนบ้านรอบตัว</b>ด้วย ตารางน้ำหนักเล็ก ๆ ที่เรียกว่า <b>kernel</b> (หรือ mask, filter) เป็นตัวกำหนดว่าจะเบลอ ลด noise เพิ่มความคม หรือหาขอบ ทั้งบทที่ 6 และ 7 ใช้วิธีเดียวกันนี้ ต่างกันแค่ตัวเลขใน kernel</p>
+    <p class="sub" data-l="th">ข้อ 1 เลื่อน kernel บนภาพ 6 × 6 ทีละพิกเซลและคิดด้วยมือ ข้อ 2 ดูว่า <code>cv.filter2D</code> คำนวณ correlation (ไม่พลิก kernel) ต่างจาก convolution อย่างไร ข้อ 3 ดูว่าพิกเซลที่ขอบภาพเอาเพื่อนบ้านมาจากไหน ท้ายหน้ามีโปรแกรม Python + OpenCV ทั้งโปรแกรม ให้ดูภาพหลังโค้ดทีละช่วง</p>
+    <p class="sub" data-l="en">Chapter 4 changed each pixel from its own value only. Here each new pixel is worked out from its <b>neighbours</b> too, and a small table of weights called a <b>kernel</b> (or mask, filter) decides whether the result blurs, removes noise, sharpens or finds edges. Chapters 6 and 7 both use this one method; only the numbers in the kernel change.</p>
+    <p class="sub" data-l="en">Problem 1 slides a kernel over a 6 × 6 picture pixel by pixel, by hand. Problem 2 shows that <code>cv.filter2D</code> computes a correlation (the kernel is not flipped) and how that differs from a convolution. Problem 3 asks where a pixel at the edge of the picture gets its neighbours from. At the end of the page is the whole Python + OpenCV program, with the picture after each block of code.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch6/s05.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 5: a point operation maps one pixel to one pixel; a neighbourhood operation maps a window of pixels through a kernel to one pixel"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>Correlation</b> (Gonzalez 4e สมการ 3-34): \(g(x, y) = \sum_{s}\sum_{t} w(s, t)\, f(x + s, y + t)\) วาง<b>ศูนย์กลาง</b>ของ kernel บนพิกเซล คูณแล้วบวก ทำซ้ำทุกพิกเซล ผลเขียนลงภาพใหม่ ไม่ทับภาพเดิม</li>
+  <li><b>Convolution</b> (สมการ 3-35): \(f(x - s, y - t)\) เท่ากับหมุน kernel 180° ก่อนแล้วทำ correlation kernel ที่สมมาตร (ค่าเฉลี่ย, Gaussian) ให้ผลเหมือนกันทั้งสองแบบ</li>
+  <li><b><code>cv.filter2D</code> คำนวณ correlation</b> (เอกสาร OpenCV เขียนไว้เช่นนั้น) ถ้าสูตรในตำราเป็น convolution ของ kernel ที่ไม่สมมาตร ให้พลิกก่อนด้วย <code>cv.flip(k, -1)</code></li>
+  <li><b>ขอบภาพ</b>: พิกเซลที่ขอบต้องใช้ค่านอกภาพ OpenCV เติมให้เอง ค่าเริ่มต้นคือ <code>cv.BORDER_REFLECT_101</code> (สะท้อนโดยไม่ซ้ำพิกเซลขอบ) การเติม 0 (<code>BORDER_CONSTANT</code>) ทำให้ขอบภาพที่เบลอมืดลง ผลลัพธ์ของ OpenCV มีขนาดเท่าภาพเดิมเสมอ</li>
+  <li><b>ภาพ uint8</b>: ผลรวมถูกปัดเป็นจำนวนเต็มและตัดให้อยู่ใน 0–255 ค่าติดลบของ kernel เพิ่มความคมจึงหายไป ถ้าต้องการเก็บค่าลบให้ใช้ <code>ddepth=cv.CV_16S</code> หรือ <code>cv.CV_32F</code> (บทที่ 7)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Correlation</b> (Gonzalez 4e, eq. 3-34): \(g(x, y) = \sum_{s}\sum_{t} w(s, t)\, f(x + s, y + t)\). Put the kernel's <b>centre</b> on a pixel, multiply and add, and repeat for every pixel; the results go into a new picture and never overwrite the original.</li>
+  <li><b>Convolution</b> (eq. 3-35) uses \(f(x - s, y - t)\): the same as turning the kernel by 180° and then correlating. Symmetric kernels (box, Gaussian) give the same result either way.</li>
+  <li><b><code>cv.filter2D</code> computes a correlation</b> (OpenCV's documentation says so). If a textbook formula is a convolution with a kernel that is not symmetric, flip the kernel first with <code>cv.flip(k, -1)</code>.</li>
+  <li><b>Borders</b>: a pixel at the edge needs values outside the picture, and OpenCV adds them itself. The default is <code>cv.BORDER_REFLECT_101</code> (a mirror that does not repeat the edge pixel). Padding with 0 (<code>BORDER_CONSTANT</code>) darkens the edges of a blurred picture. OpenCV's result always has the size of the original.</li>
+  <li><b>uint8 pictures</b>: the sum is rounded to a whole number and clipped to 0–255, so the negative values a sharpening kernel produces are lost. To keep them, use <code>ddepth=cv.CV_16S</code> or <code>cv.CV_32F</code> (chapter 7).</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เลื่อน kernel คูณแล้วบวก</a><a href="#ex2"><b>2</b>correlation กับ convolution</a><a href="#ex3"><b>3</b>ขอบภาพและขนาดผลลัพธ์</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Slide, multiply, add</a><a href="#ex2"><b>2</b>Correlation and convolution</a><a href="#ex3"><b>3</b>Borders and the size of the result</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">เลื่อน kernel คูณแล้วบวก</h2><h2 data-l="en">Slide the kernel, multiply and add</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 23 และ 25 · Gonzalez 4e หัวข้อ 3.4 (ตัวเลขชุดใหม่) · คลิกช่องของภาพเพื่อวาง kernel หรือกดเล่นให้เลื่อนเอง</div><div class="src" data-l="en">Pre-processing slides 23 and 25 · Gonzalez 4e section 3.4 (new numbers) · click a cell of the picture to put the kernel there, or press play to let it slide</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch6/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: the 6 by 6 picture with the border OpenCV adds, the 3 by 3 box kernel, and the output filled row by row; at pixel (1, 1) the sum 160 divided by 9 gives 18"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1" class="grab"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ภาพ 6 × 6 กับขอบที่ OpenCV เติมให้ (ช่องจาง) กรอบฟ้าคือหน้าต่างใต้ kernel กลาง: kernel ขวา: ผลลัพธ์ที่คิดแล้วจนถึงพิกเซลปัจจุบัน ช่องที่ยังว่างคือพิกเซลที่ kernel ยังไม่ไปถึง</div>
+      <div class="simnote" data-l="en">Left: the 6 × 6 picture with the border OpenCV adds (faint cells); the blue frame is the window under the kernel. Middle: the kernel. Right: the result worked out so far, up to the current pixel; empty cells are pixels the kernel has not reached yet.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพ 6 × 6 ในภาพจำลอง (ก้อนสว่างบนพื้นมืด) ใช้ kernel ถ่วงน้ำหนัก \(\frac{1}{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}\) ด้วย <code>cv.filter2D</code> ค่าใหม่ของพิกเซลแถว 2 คอลัมน์ 3 (นับจาก 0 ค่าเดิม 200) เป็นเท่าไร</div>
+        <div data-l="en">Take the 6 × 6 picture of the simulation (a bright blob on a dark ground) and the weighted kernel \(\frac{1}{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}\) in <code>cv.filter2D</code>. What is the new value of the pixel at row 2, column 3 (counting from 0; its value is 200)?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">correlation กับ convolution</h2><h2 data-l="en">Correlation and convolution</h2>
+    <div class="src" data-l="th">สไลด์ Pre-processing หน้า 23 (พลิก kernel) · Gonzalez 4e หัวข้อ 3.4 สมการ 3-34, 3-35 · เอกสาร OpenCV ของ filter2D · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Pre-processing slide 23 (flipping the kernel) · Gonzalez 4e section 3.4, eqs. 3-34 and 3-35 · OpenCV's filter2D documentation · drag the divider to compare, point at the picture for values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch6/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: a kernel 1 to 9; correlating an impulse gives the kernel turned by 180 degrees, convolving gives it as it is; cv.filter2D is a correlation"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2k"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพแผงวงจร ซ้ายของเส้นแบ่งคือภาพเดิม ขวาคือผลของ kernel ที่มีเลข 1 ตัวเดียวห่างจากศูนย์กลางไปทางขวา d คอลัมน์ ล่าง: ผลของ kernel 1–9 (หารด้วย 45) บนภาพที่มีจุดสว่างจุดเดียว (impulse)</div>
+      <div class="simnote" data-l="en">Top: the circuit board; left of the divider is the original, right is the result of a kernel whose only 1 sits d columns right of the centre. Bottom: the kernel 1–9 (divided by 45) applied to a picture with a single bright dot (an impulse).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">kernel ขนาด 13 × 13 เป็น 0 ทุกช่อง ยกเว้นเลข 1 ที่อยู่ห่างจากศูนย์กลางไปทางขวา 6 คอลัมน์ (<code>k[6, 12] = 1</code>) ใช้กับภาพด้วย <code>cv.filter2D(img, -1, k)</code> เนื้อหาในภาพเลื่อนไปทางไหน</div>
+        <div data-l="en">A 13 × 13 kernel is 0 everywhere except a 1 that sits 6 columns right of the centre (<code>k[6, 12] = 1</code>). Apply it with <code>cv.filter2D(img, -1, k)</code>. Which way does the content of the picture move?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ขอบภาพและขนาดผลลัพธ์</h2><h2 data-l="en">Borders and the size of the result</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 3.4–3.5 (zero, mirror และ replicate padding) · เอกสาร OpenCV ของ BorderTypes และ copyMakeBorder · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e sections 3.4–3.5 (zero, mirror and replicate padding) · OpenCV's BorderTypes and copyMakeBorder documentation · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch6/s10.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 10: the five border types of OpenCV on the row a to h, the question about the row 10, 20, 60, and a 31 by 31 blur with a zero border (dark frame) and with the default border"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="views"><div><canvas id="cv3p"></canvas><div class="vcap" data-l="th">ภาพที่เติมขอบแล้ว (cv.copyMakeBorder) เส้นประคือขอบของภาพเดิม</div><div class="vcap" data-l="en">the padded picture (cv.copyMakeBorder); the dashed line is the edge of the original</div></div>
+        <div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ภาพเดิม | ผลของ cv.blur ด้วยขอบที่เลือก</div><div class="vcap" data-l="en">original | cv.blur with the chosen border</div></div></div>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">kernel ค่าเฉลี่ยขนาดใหญ่ทำให้ผลของขอบภาพเห็นชัด ภาพผลลัพธ์มีขนาดเท่าภาพเดิมเสมอ ส่วนที่เติมใช้แค่ตอนคำนวณ</div>
+      <div class="simnote" data-l="en">A large box kernel makes the effect of the border easy to see. The result always has the size of the original; the padding is only used while computing.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพหนึ่งแถว [10, 20, 60] กรองด้วย kernel ค่าเฉลี่ย 1 × 3 (\(\tfrac13[1\;1\;1]\)) ค่าใหม่ของ<b>พิกเซลแรก</b>เป็นเท่าไร เมื่อใช้ขอบแบบ <code>BORDER_CONSTANT</code> (เติม 0), <code>BORDER_REPLICATE</code> และ <code>BORDER_REFLECT_101</code></div>
+        <div data-l="en">A one-row picture [10, 20, 60] is filtered with a 1 × 3 box kernel (\(\tfrac13[1\;1\;1]\)). What is the new value of the <b>first pixel</b> with <code>BORDER_CONSTANT</code> (padding 0), <code>BORDER_REPLICATE</code> and <code>BORDER_REFLECT_101</code>?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">notebook §6.2 (แก้ใหม่ให้รันใน Colab ได้) · เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Notebook §6.2 (rewritten to run in Colab) · pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจร สร้าง kernel ค่าเฉลี่ย ดูขอบที่ OpenCV เติม กรองด้วย <code>cv.filter2D</code> ตรวจว่าเท่ากับ <code>cv.blur</code> แล้วดูว่าตัวกรองลบอะไรออกไป กด "รันทีละบล็อก" เพื่อดูภาพเปลี่ยนไปตามลำดับ หรือดาวน์โหลดภาพตั้งต้นไปรันโค้ดเดียวกันใน Jupyter หรือ Colab</p>
+  <p class="sub" data-l="en">The program reads the circuit board, makes a box kernel, looks at the border OpenCV adds, filters with <code>cv.filter2D</code>, checks that this equals <code>cv.blur</code>, and shows what the filter took away. Press "Run block by block" to watch the picture change in order, or download the input picture and run the same code in Jupyter or Colab.</p>
+  <figure class="slide q wide"><img src="slides/ch6/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: the OpenCV commands of this page: filter2D with a box kernel, cv.blur, the shift kernel with and without cv.flip, copyMakeBorder, and the board, its blur and their difference"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>ตอนนี้รู้แล้วว่าตัวกรองทำงานอย่างไร <a href="ch6_2_noise.html">หน้า 6.2</a> สร้างสิ่งที่ตัวกรองจะต้องกำจัด คือ noise สามชนิด และวิธีวัดผลด้วย PSNR ส่วน kernel ค่าเฉลี่ยกับ Gaussian (หน้า 6.3) และ median กับ bilateral (หน้า 6.4) ใช้หลักการของหน้านี้ทั้งหมด</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Now that you know how a filter works, <a href="ch6_2_noise.html">page 6.2</a> makes what filters must remove — three kinds of noise — and measures it with PSNR. The box and Gaussian kernels (page 6.3) and the median and bilateral filters (page 6.4) all build on this page.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), V = CH6.conv;
+const BD = IP.synth.board(), CVB = IP.CVBORDER, fmt = (x, d = 3) => LS.u(x, d);
+const wrapCols = (ctl) => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+
+/* ---------- the intro figure: the 5 × 5 part of the picture (rows 0–4, columns 1–5), the kernel and the output so far ---------- */
+(() => { const G = V.out('gauss'), q = 28, x0 = 16, y0 = 44, kx = 196, ky = 72, ox = 330, oy = 64, oq = 20; let s = '';
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const v = V.F[r][c + 1]; s += `<rect x="${x0 + c * q}" y="${y0 + r * q}" width="${q}" height="${q}" fill="rgb(${v},${v},${v})" stroke="var(--line)"/><text x="${x0 + c * q + q / 2}" y="${y0 + r * q + q / 2 + 4}" font-size="10.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" fill="${v < 128 ? '#fff' : '#111'}">${v}</text>`; }
+  s += `<rect x="${x0}" y="${y0 + q}" width="${3 * q}" height="${3 * q}" fill="none" stroke="var(--accent2)" stroke-width="3" rx="3"/>`;
+  V.KERNELS.gauss.w.forEach((row, j) => row.forEach((w, i) => { s += `<rect x="${kx + i * q}" y="${ky + j * q}" width="${q}" height="${q}" fill="color-mix(in srgb,var(--accent2) ${12 + w * 9}%,var(--panel))" stroke="var(--accent2)" stroke-opacity=".5"/><text x="${kx + i * q + q / 2}" y="${ky + j * q + q / 2 + 4.5}" font-size="13" font-weight="700" text-anchor="middle" font-family="IBM Plex Mono, monospace" fill="var(--ink)">${w}</text>`; }));
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) { const done = r < 2 || (r === 2 && c < 1), cur = r === 2 && c === 1, v = G[r][c + 1];
+    s += `<rect x="${ox + c * oq}" y="${oy + r * oq}" width="${oq}" height="${oq}" fill="${done || cur ? `rgb(${v},${v},${v})` : 'var(--panel2)'}" stroke="${cur ? 'var(--accent2)' : 'var(--line)'}" stroke-width="${cur ? 3 : 1}"/>`;
+    if (cur) s += `<text x="${ox + c * oq + oq / 2}" y="${oy + r * oq + oq / 2 + 4}" font-size="10.5" font-weight="700" text-anchor="middle" font-family="IBM Plex Mono, monospace" fill="#fff">${v}</text>`; }
+  el('fig61').innerHTML = s; })();
+
+/* ================= 1: slide, multiply, add ================= */
+const IM1 = V.img(), S1 = { kern: 'box', border: 'reflect101', pos: 7, step: 0 }; let L1 = null, timer1 = null;
+const c1 = IPW.stage(el('cv1'), { aspect: w => w >= 520 ? 0.52 : 1.42, maxH: 520, minH: 240, draw: (c, W, H) => { const CC = C(), k = V.KERNELS[S1.kern], r0 = Math.floor(S1.pos / 6), c0 = S1.pos % 6, wide = W >= 520;
+  const P = IP.copyMakeBorder(IM1, 1, 1, 1, 1, S1.border), O = V.out(S1.kern, S1.border);
+  let q, X1, Y1, X2, Y2, X3, Y3;
+  if (wide) { q = Math.min(32, (W - 96) / 17, (H - 56) / 8); X1 = 10; Y1 = 34; X2 = X1 + 8 * q + 36; Y2 = Y1 + 2.5 * q; X3 = X2 + 3 * q + 40; Y3 = Y1 + q; }
+  else { q = Math.min(32, (W - 20) / 8, (W - 50) / 9.2, (H - 96) / 14); X1 = (W - 8 * q) / 2; Y1 = 30; X2 = Math.max(10, (W - 9 * q - 30) / 2); Y2 = Y1 + 8 * q + 36 + 1.5 * q; X3 = X2 + 3 * q + 30; Y3 = Y1 + 8 * q + 36; }
+  L1 = { X1, Y1, q };
+  const cell = (x, y, v, o = {}) => { c.globalAlpha = o.faint ? 0.42 : 1; c.fillStyle = o.empty ? CC.panel2 : `rgb(${v},${v},${v})`; c.fillRect(x, y, q, q); c.globalAlpha = 1; c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, q - 1, q - 1);
+    if (!o.empty) { c.fillStyle = o.faint ? CC.muted : v < 128 ? '#fff' : '#111'; c.font = IPW.mono(q > 27 ? 11 : 9.5); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), x + q / 2, y + q / 2 + 0.5); } };
+  for (let r = 0; r < 8; r++) for (let cc = 0; cc < 8; cc++) cell(X1 + cc * q, Y1 + r * q, P.d[r * 8 + cc], { faint: r === 0 || r === 7 || cc === 0 || cc === 7 });
+  c.strokeStyle = CC.ink; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.strokeRect(X1 + q, Y1 + q, 6 * q, 6 * q); c.setLineDash([]);
+  c.strokeStyle = CC.accent2; c.lineWidth = 3; c.strokeRect(X1 + c0 * q + 1.5, Y1 + r0 * q + 1.5, 3 * q - 3, 3 * q - 3);
+  k.w.forEach((row, j) => row.forEach((w, i) => { const x = X2 + i * q, y = Y2 + j * q; c.fillStyle = w < 0 ? `color-mix(in srgb, ${CC.bad} 28%, ${CC.panel})` : w > 0 ? `color-mix(in srgb, ${CC.accent2} ${12 + Math.min(4, w) * 9}%, ${CC.panel})` : CC.panel2;
+    c.fillRect(x, y, q, q); c.strokeStyle = CC.accent2; c.globalAlpha = 0.5; c.strokeRect(x + 0.5, y + 0.5, q - 1, q - 1); c.globalAlpha = 1;
+    c.fillStyle = CC.ink; c.font = IPW.mono(q > 27 ? 13 : 11.5); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(w).replace('-', '−'), x + q / 2, y + q / 2 + 0.5); }));
+  if (k.div !== 1) { c.fillStyle = CC.muted; c.font = IPW.font(12.5, 600); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText('÷ ' + k.div, X2 + 1.5 * q, Y2 + 3 * q + 6); }
+  for (let r = 0; r < 6; r++) for (let cc = 0; cc < 6; cc++) { const i = r * 6 + cc; cell(X3 + cc * q, Y3 + r * q, O[r][cc], { empty: i > S1.pos }); }
+  c.strokeStyle = CC.accent2; c.lineWidth = 3; c.strokeRect(X3 + c0 * q + 1.5, Y3 + r0 * q + 1.5, q - 3, q - 3);
+  c.font = IPW.font(12.5, 700); c.textBaseline = 'bottom'; c.textAlign = 'left'; c.fillStyle = CC.ink;
+  c.fillText(t('f + ขอบที่เติม', 'f + its border'), X1, Y1 - 6); c.fillStyle = CC.accent2; c.fillText('w', X2, Y2 - 6); c.fillStyle = CC.ink; c.fillText('g = filter2D(f, w)', X3, Y3 - 6); } });
+const pick1 = e => { if (!L1) return; const r = el('cv1').getBoundingClientRect(), p = e.touches ? e.touches[0] : e, x = p.clientX - r.left, y = p.clientY - r.top, cc = Math.floor((x - L1.X1) / L1.q) - 1, rr = Math.floor((y - L1.Y1) / L1.q) - 1;
+  if (rr >= 0 && rr < 6 && cc >= 0 && cc < 6) { stop1(); S1.pos = rr * 6 + cc; sp1.set(S1.pos); up1(); } };
+el('cv1').addEventListener('click', pick1);
+const up1 = () => { c1.redraw(); read1(); code1(); };
+const read1 = () => { const r0 = Math.floor(S1.pos / 6), c0 = S1.pos % 6, A = V.at(V.F, S1.kern, r0, c0, S1.border), k = V.KERNELS[S1.kern];
+  el('ro1').innerHTML = `<div class="prodwrap"><table class="prod">${A.win.map((row, j) => `<tr>${row.map((v, i) => `<td>${v}·${String(k.w[j][i]).replace('-', '−')}</td>`).join('')}</tr>`).join('')}</table>` +
+    `<div>${t('ตำแหน่ง', 'position')} (${r0}, ${c0}) · Σ w·f = <b>${String(A.sum).replace('-', '−')}</b>${k.div !== 1 ? ` · ÷ ${k.div} = ${fmt(A.val)}` : ''} → g = <b>${A.out}</b>${A.val > 255.5 || A.val < -0.5 ? ` <span class="pill warn">${t('ถูกตัดให้อยู่ใน 0–255', 'clipped to 0–255')}</span>` : ''}</div></div>`; };
+const KTXT = { box: 'np.ones((3, 3), np.float32) / 9', gauss: 'np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]], np.float32) / 16', sharp: 'np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]], np.float32)', odd: 'np.arange(1, 10, dtype=np.float32).reshape(3, 3) / 45' };
+const code1 = IPW.code(el('code1'), () => { const r0 = Math.floor(S1.pos / 6), c0 = S1.pos % 6, A = V.at(V.F, S1.kern, r0, c0, S1.border);
+  return [`f = np.array(F, np.uint8)   # ${t('ภาพ 6 × 6 ในภาพจำลอง', 'the 6 × 6 picture of the simulation')}`, `k = ⟦${KTXT[S1.kern]}⟧`, `g = cv.filter2D(f, -1, k, borderType=⟦${CVB[S1.border]}⟧)`, `print(g[⟦${r0}⟧, ⟦${c0}⟧])   # ⟦${A.out}⟧`]; });
+const ctl1 = el('ctl1');
+const rk1 = ui.radio(ctl1, Object.entries(V.KERNELS).map(([id, k]) => ({ id: 'k1-' + id, label: t(k.th, k.en), on: id === S1.kern })), id => { S1.kern = id.slice(3); up1(); });
+const rb1 = ui.radio(ctl1, [['constant', t('ขอบ: เติม 0', 'border: 0')], ['replicate', 'replicate'], ['reflect101', t('reflect101 (ค่าเริ่มต้น)', 'reflect101 (default)')]].map(([id, lab]) => ({ id: 'b1-' + id, label: lab, on: id === S1.border })), id => { S1.border = id.slice(3); up1(); });
+const sp1 = ui.slider(ctl1, { id: 'sp1', label: t('ตำแหน่ง kernel', 'kernel position'), min: 0, max: 35, step: 1, value: S1.pos, fmt: v => `(${Math.floor(v / 6)}, ${v % 6})`, oninput: v => { stop1(); S1.pos = v; up1(); } });
+const stop1 = () => { if (timer1) clearInterval(timer1); timer1 = null; pb1.textContent = t('▶ เล่น', '▶ Play'); };
+const pbs = ui.buttons(ctl1, [{ id: 'pb1', label: t('▶ เล่น', '▶ Play'), onclick: () => { if (timer1) { stop1(); return; } if (S1.pos >= 35) S1.pos = -1; pb1.textContent = t('■ หยุด', '■ Stop');
+  timer1 = setInterval(() => { if (S1.pos >= 35) { stop1(); return; } S1.pos++; sp1.set(S1.pos); up1(); }, 550); } }]), pb1 = pbs.pb1;
+wrapCols(ctl1); up1();
+LS.ask(el('ask1'), { fields: [{ label: 'g[2, 3] =', ok: x => x === 157, w: 4 }],
+  check: v => v[0] === 144 ? t('นั่นคือผลของ kernel ค่าเฉลี่ย (1300 / 9) โจทย์ใช้ kernel ถ่วงน้ำหนัก', 'That is the box kernel (1300 / 9); the problem uses the weighted kernel') : Math.abs(v[0] - 156.875) < 0.01 ? t('ใกล้แล้ว ภาพ uint8 ต้องปัดเป็นจำนวนเต็ม', 'Close: a uint8 picture must be rounded to a whole number') : v[0] === 2510 ? t('นั่นคือผลรวมก่อนหารด้วย 16', 'That is the sum before dividing by 16') : null });
+const put1 = k => { stop1(); S1.kern = 'gauss'; rk1.set('k1-gauss'); S1.border = 'reflect101'; rb1.set('b1-reflect101'); S1.pos = k >= 5 ? 16 : 15; sp1.set(S1.pos); up1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.kern = 'box'; rk1.set('k1-box'); S1.pos = 7; sp1.set(7); up1(); } }, steps: [
+  { why: t('<b>วางศูนย์กลางของ kernel</b> บนพิกเซล (2, 3) หน้าต่าง 3 × 3 ใต้ kernel คือแถว 1–3 คอลัมน์ 2–4 ของภาพเดิม', '<b>Put the kernel\'s centre</b> on pixel (2, 3). The 3 × 3 window under it is rows 1–3, columns 2–4 of the original picture'),
+    tex: 'f_{\\text{window}} = \\begin{bmatrix} 10 & 80 & 80 \\\\ 80 & 200 & 200 \\\\ 200 & 250 & 200 \\end{bmatrix}' },
+  { why: t('<b>คูณทีละช่อง</b>กับน้ำหนักที่ตำแหน่งเดียวกัน (correlation: ไม่พลิก kernel)', '<b>Multiply cell by cell</b> with the weight in the same place (correlation: the kernel is not flipped)'),
+    tex: '\\begin{bmatrix} 10\\cdot1 & 80\\cdot2 & 80\\cdot1 \\\\ 80\\cdot2 & 200\\cdot4 & 200\\cdot2 \\\\ 200\\cdot1 & 250\\cdot2 & 200\\cdot1 \\end{bmatrix} = \\begin{bmatrix} 10 & 160 & 80 \\\\ 160 & 800 & 400 \\\\ 200 & 500 & 200 \\end{bmatrix}' },
+  { why: t('<b>บวกทั้งหมดแล้วหารด้วย 16</b> (ผลรวมของน้ำหนัก ทำให้ภาพไม่สว่างขึ้นหรือมืดลง)', '<b>Add them all and divide by 16</b> (the sum of the weights, so the picture gets neither brighter nor darker)'),
+    tex: '\\frac{250 + 1360 + 900}{16} = \\frac{2510}{16} = 156.875' },
+  { why: t('<b>ปัดเป็นจำนวนเต็ม</b>เพราะผลเป็น uint8 (ถ้าเกิน 255 หรือติดลบจะถูกตัด) เทียบกับ kernel ค่าเฉลี่ยที่ได้ 1300 / 9 ≈ 144: kernel ถ่วงน้ำหนักให้ความสำคัญกับพิกเซลกลางมากกว่า ผลจึงใกล้ค่าเดิม 200 กว่า', '<b>Round to a whole number</b>, since the result is uint8 (above 255 or below 0 it would be clipped). Compare the box kernel, 1300 / 9 ≈ 144: the weighted kernel counts the centre more, so its result stays closer to the original 200'),
+    tex: 'g(2, 3) = \\operatorname{round}(156.875) = 157' },
+  { why: t('<b>เลื่อนไปพิกเซลถัดไป</b> (2, 4) แล้วทำซ้ำ ทุกพิกเซลคิดจาก<b>ภาพเดิม</b> f ไม่ใช่จากค่าที่เพิ่งคำนวณได้ ผลจึงเขียนลงภาพใหม่ g', '<b>Move to the next pixel</b>, (2, 4), and repeat. Every pixel is worked out from the <b>original</b> f, never from values just computed, so the results go into a new picture g') }],
+  answer: t('g[2, 3] = <b>157</b> (2510 / 16 = 156.875 ปัดเป็น 157)', 'g[2, 3] = <b>157</b> (2510 / 16 = 156.875, rounded to 157)') });
+
+/* ================= 2: correlation and convolution ================= */
+const S2 = { d: 3, mode: 'cor', step: 0 }; let D2 = {};
+const calc2 = () => { const K = V.shiftKernel(S2.d), out = S2.mode === 'cor' ? IP.filter2D(BD, K) : IP.conv2D(BD, K); D2 = { out, moved: V.moved(BD, out) }; w2.redraw(); k2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.6, maxH: 300, get: () => ({ a: BD, b: D2.out, la: 'img', lb: S2.mode === 'cor' ? 'filter2D' : 'flip + filter2D' }),
+  overlay: (c, B) => { const m = D2.moved; if (!m) return; const CC = C(), y = B.y + B.h - 22, x = B.x + B.w / 2, L = Math.max(18, Math.abs(m) * B.k * 3);
+    c.strokeStyle = CC.accent; c.fillStyle = CC.accent; c.lineWidth = 3; c.beginPath(); c.moveTo(x - (m > 0 ? L / 2 : -L / 2), y); c.lineTo(x + (m > 0 ? L / 2 : -L / 2), y); c.stroke();
+    const tip = x + (m > 0 ? L / 2 : -L / 2), dir = m > 0 ? 1 : -1; c.beginPath(); c.moveTo(tip + dir * 8, y); c.lineTo(tip - dir * 2, y - 6); c.lineTo(tip - dir * 2, y + 6); c.closePath(); c.fill(); } });
+const k2 = IPW.stage(el('cv2k'), { aspect: w => w >= 460 ? 0.3 : 0.62, maxH: 220, minH: 120, draw: (c, W, H) => { const CC = C(), K = V.KERNELS.odd.w, imp = V.impulse(3, 45), cor = IP.filterF(imp, V.K('odd'), 'constant').map(Math.round), con = IP.filterF(imp, IP.flip(V.K('odd')), 'constant').map(Math.round);
+  const grids = [[t('kernel w', 'kernel w'), K.flat(), CC.accent2, false], ['filter2D(impulse)', Array.from(cor), CC.ink, S2.mode === 'cor'], ['flip + filter2D', Array.from(con), CC.ink, S2.mode === 'con']];
+  const wide = W >= 460, q = Math.min(28, wide ? (W - 60) / 9.6 : (W - 30) / 6.4, wide ? (H - 34) / 3 : (H - 60) / 6.4);
+  grids.forEach(([lab, vals, col, on], g) => { const gx = wide ? 10 + g * (3 * q + 0.3 * W / 3.2) : g < 2 ? 10 + g * (3 * q + 24) : 10, gy = wide ? 24 : g < 2 ? 22 : 22 + 3 * q + 26;
+    c.fillStyle = on ? CC.accent : col; c.font = IPW.font(12, 700); c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText(lab, gx, gy - 4);
+    vals.forEach((v, i) => { const x = gx + (i % 3) * q, y = gy + Math.floor(i / 3) * q; c.fillStyle = g ? `rgb(${255 - v * 25},${255 - v * 25},${255 - v * 12})` : `color-mix(in srgb, ${CC.accent2} ${10 + v * 6}%, ${CC.panel})`; c.fillRect(x, y, q, q);
+      c.strokeStyle = CC.line; c.strokeRect(x + 0.5, y + 0.5, q - 1, q - 1); c.fillStyle = g && v > 5 ? '#fff' : CC.ink; if (g) c.fillStyle = v > 5 ? '#fff' : '#111'; c.font = IPW.mono(12); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), x + q / 2, y + q / 2 + 0.5); });
+    if (on) { c.strokeStyle = CC.accent; c.lineWidth = 2.5; c.strokeRect(gx - 2, gy - 2, 3 * q + 4, 3 * q + 4); c.lineWidth = 1; } }); } });
+const read2 = () => { const m = D2.moved; el('ro2').innerHTML = `${t('เนื้อหาในภาพเลื่อนไป', 'the content moved')} <b>${m === 0 ? t('ไม่เลื่อน', 'nowhere') : `${Math.abs(m)} ${t('พิกเซลไปทาง', 'pixels to the')}${m < 0 ? t('ซ้าย ←', ' left ←') : t('ขวา →', ' right →')}`}</b> · ${S2.mode === 'cor' ? t('correlation: g(r, c) = f(r, c + d)', 'correlation: g(r, c) = f(r, c + d)') : t('convolution: g(r, c) = f(r, c − d)', 'convolution: g(r, c) = f(r, c − d)')}`; };
+const code2 = IPW.code(el('code2'), () => [`k = np.zeros((⟦${2 * S2.d + 1}⟧, ⟦${2 * S2.d + 1}⟧), np.float32)`, `k[⟦${S2.d}⟧, ⟦${2 * S2.d}⟧] = 1   # ${t('ห่างจากศูนย์กลางไปทางขวา', 'right of the centre by')} ${S2.d}`,
+  S2.mode === 'cor' ? `out = cv.filter2D(img, -1, k)   # ${t('correlation: เลื่อนไปทางซ้าย', 'correlation: moves left')} ${S2.d}` : `out = cv.filter2D(img, -1, ⟦cv.flip(k, -1)⟧)   # ${t('convolution: เลื่อนไปทางขวา', 'convolution: moves right')} ${S2.d}`]);
+const ctl2 = el('ctl2');
+const sd2 = ui.slider(ctl2, { id: 'sd2', label: t('ระยะของเลข 1 จากศูนย์กลาง d', 'distance of the 1 from the centre, d'), min: 1, max: 12, step: 1, value: S2.d, fmt: v => `${v} (${2 * v + 1} × ${2 * v + 1})`, oninput: v => { S2.d = v; calc2(); } });
+const rm2 = ui.radio(ctl2, [{ id: 'cor', label: t('cv.filter2D (correlation)', 'cv.filter2D (correlation)'), on: true }, { id: 'con', label: t('พลิกก่อน (convolution)', 'flip first (convolution)') }], id => { S2.mode = id; calc2(); });
+wrapCols(ctl2); calc2();
+const EX2 = [t('ถูก: พิกเซลผลลัพธ์แต่ละตัวหยิบค่าที่อยู่ทางขวาของมัน 6 คอลัมน์', 'Right: each output pixel takes the value 6 columns to its right'), t('นั่นคือผลของ convolution (พลิก kernel ก่อน) แต่ cv.filter2D ไม่พลิก', 'That is what a convolution (flipped kernel) does, but cv.filter2D does not flip'), t('kernel มีเลข 1 ตัวเดียว ผลรวมของแต่ละพิกเซลคือค่าเดียวที่ถูกหยิบมา จึงไม่เบลอ', 'The kernel has a single 1, so each output is one value picked up: nothing is averaged')];
+LS.choose(el('ask2'), { options: [t('ไปทางซ้าย 6 พิกเซล', 'left by 6 pixels'), t('ไปทางขวา 6 พิกเซล', 'right by 6 pixels'), t('ไม่เลื่อน แค่เบลอ', 'it does not move, it only blurs')], answer: 0,
+  onPick: i => { el('ask2').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX2[i]); } });
+const put2 = k => { S2.d = 6; sd2.set(6); S2.mode = k >= 3 ? 'con' : 'cor'; rm2.set(S2.mode); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.d = 3; sd2.set(3); S2.mode = 'cor'; rm2.set('cor'); calc2(); } }, steps: [
+  { why: t('<b>cv.filter2D คือ correlation</b> (Gonzalez 4e สมการ 3-34 เขียนด้วย r, c ของ NumPy)', '<b>cv.filter2D is a correlation</b> (Gonzalez 4e eq. 3-34, written with NumPy\'s r, c)'), tex: 'g(r, c) = \\sum_{s}\\sum_{t} w(s, t)\\, f(r + s,\\; c + t)' },
+  { why: t('<b>มีน้ำหนักตัวเดียว</b> w(0, +6) = 1 ผลรวมจึงเหลือพจน์เดียว: พิกเซลผลลัพธ์ที่คอลัมน์ c หยิบค่าจากคอลัมน์ c + 6 ทางขวา ภาพในผลลัพธ์จึง<b>เลื่อนไปทางซ้าย</b> 6 พิกเซล (ลูกศรในภาพจำลอง)', '<b>Only one weight</b>, w(0, +6) = 1, so the sum keeps one term: the output pixel in column c takes the value from column c + 6, on its right. The content therefore <b>moves left</b> by 6 pixels (the arrow in the simulation)'),
+    tex: 'g(r, c) = f(r,\\; c + 6)' },
+  { why: t('<b>Convolution พลิก kernel 180°</b> (สมการ 3-35) เลข 1 ย้ายไปอยู่ทางซ้ายของศูนย์กลาง ผลจึงเลื่อนไปทาง<b>ขวา</b> ใน OpenCV ทำด้วย <code>cv.filter2D(img, -1, cv.flip(k, -1))</code>', '<b>A convolution turns the kernel by 180°</b> (eq. 3-35): the 1 moves to the left of the centre and the result moves <b>right</b>. In OpenCV: <code>cv.filter2D(img, -1, cv.flip(k, -1))</code>'),
+    tex: 'g(r, c) = \\sum_{s}\\sum_{t} w(s, t)\\, f(r - s,\\; c - t) = f(r,\\; c - 6)' },
+  { why: t('<b>ดูด้วย impulse</b> (ภาพล่าง): correlation ของจุดเดียวได้ kernel ที่หมุน 180° ส่วน convolution ได้ kernel ตรงตามเดิม kernel ที่สมมาตรอย่างค่าเฉลี่ยและ Gaussian หมุนแล้วเหมือนเดิม จึงไม่ต้องสนใจเรื่องนี้ แต่ kernel ที่ไม่สมมาตร เช่น อนุพันธ์ในบทที่ 7 ต้องระวัง', '<b>Look with an impulse</b> (bottom view): the correlation of a single dot gives the kernel turned by 180°, the convolution gives the kernel as it is. Symmetric kernels such as the box and the Gaussian are the same after turning, so this does not matter for them; kernels that are not symmetric, such as the derivatives of chapter 7, need care') }],
+  answer: t('<b>ไปทางซ้าย 6 พิกเซล</b> (ถ้าพลิก kernel ก่อน จะเลื่อนไปทางขวา 6 พิกเซล)', '<b>Left by 6 pixels</b> (with the kernel flipped first it moves right by 6)') });
+
+/* ================= 3: borders and the size of the result ================= */
+const BNAME = { constant: t('เติม 0 (constant)', '0 (constant)'), replicate: 'replicate', reflect: 'reflect', reflect101: t('reflect101 (ค่าเริ่มต้น)', 'reflect101 (default)') };
+const S3 = { border: 'replicate', n: 21, step: 0 }; let D3 = {};
+const calc3 = () => { const r = S3.n >> 1; D3 = { r, pad: IP.copyMakeBorder(BD, r, r, r, r, S3.border), out: IP.blur(BD, S3.n, S3.n, S3.border) }; p3.redraw(); w3.redraw(); read3(); code3(); };
+const p3 = IPW.stage(el('cv3p'), { aspect: 0.75, maxH: 300, minH: 160, draw: (c, W, H) => { if (!D3.pad) return; const CC = C(), B = IPW.fit(D3.pad.w, D3.pad.h, 6, 6, W - 12, H - 12);
+  c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H); c.imageSmoothingEnabled = B.k < 1.5; c.drawImage(IPW.canvasOf(D3.pad), B.x, B.y, B.w, B.h);
+  c.strokeStyle = CC.accent; c.lineWidth = 2; c.setLineDash([6, 4]); c.strokeRect(B.x + D3.r * B.k, B.y + D3.r * B.k, BD.w * B.k, BD.h * B.k); c.setLineDash([]);
+  IPW.chip(c, B.x + 4, B.y + 4, `${BNAME[S3.border]} · r = ${D3.r}`); } });
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.75, maxH: 300, get: () => ({ a: BD, b: D3.out, la: 'img', lb: 'blur' }) });
+const read3 = () => { const e0 = V.edgeMean(BD, 3), e1 = V.edgeMean(D3.out, 3), sz = V.sizes(BD.h, BD.w, S3.n);
+  el('ro3').innerHTML = `${t('ค่าเฉลี่ยของกรอบนอก 3 พิกเซล', 'mean of the outer 3-pixel frame')}: <b>${e0.toFixed(1)}</b> → <b>${e1.toFixed(1)}</b>${e1 < e0 - 10 ? ` <span class="pill bad">${t('ขอบมืดลง', 'darker edge')}</span>` : ''} · ${t('ขนาด', 'size')} ${BD.h} × ${BD.w} → <b>${BD.h} × ${BD.w}</b> (${t('ถ้าไม่เติมขอบ', 'without padding')}: ${sz.valid[0]} × ${sz.valid[1]})`; };
+const code3 = IPW.code(el('code3'), () => [`r = ⟦${S3.n >> 1}⟧   # ${S3.n} // 2`, `pad = cv.copyMakeBorder(img, r, r, r, r, ⟦${CVB[S3.border]}⟧${S3.border === 'constant' ? ', value=0' : ''})`,
+  `out = cv.blur(img, (⟦${S3.n}⟧, ⟦${S3.n}⟧), borderType=⟦${CVB[S3.border]}⟧)`, `print(img.shape, pad.shape, out.shape)   # (${BD.h}, ${BD.w}) (${BD.h + 2 * (S3.n >> 1)}, ${BD.w + 2 * (S3.n >> 1)}) (${BD.h}, ${BD.w})`]);
+const ctl3 = el('ctl3');
+const rb3 = ui.radio(ctl3, Object.entries(BNAME).map(([id, lab]) => ({ id: 'b3-' + id, label: lab, on: id === S3.border })), id => { S3.border = id.slice(3); calc3(); });
+const sn3 = ui.slider(ctl3, { id: 'sn3', label: t('ขนาด kernel ค่าเฉลี่ย', 'box kernel size'), min: 3, max: 41, step: 2, value: S3.n, fmt: v => `${v} × ${v}`, oninput: v => { S3.n = v; calc3(); } });
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: 'CONSTANT:', ok: x => x === 10, w: 4 }, { label: 'REPLICATE:', ok: x => x === 13, w: 4 }, { label: 'REFLECT_101:', ok: x => x === 17, w: 4 }],
+  check: v => v[1] === 13.3 || v[2] === 16.7 ? t('ภาพ uint8 ต้องปัดเป็นจำนวนเต็ม', 'A uint8 picture is rounded to a whole number') : v[2] === 13 ? t('ค่านั้นเป็นของ replicate: reflect101 สะท้อนโดยไม่ซ้ำพิกเซลขอบ ค่าที่เติมคือ 20', 'That value belongs to replicate; reflect101 mirrors without repeating the edge pixel, so the padding is 20') : null });
+const put3 = k => { S3.border = ['constant', 'constant', 'replicate', 'reflect101', 'constant'][k - 1] || 'reflect101'; rb3.set('b3-' + S3.border); S3.n = k === 5 ? 31 : 21; sn3.set(S3.n); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.border = 'replicate'; rb3.set('b3-replicate'); S3.n = 21; sn3.set(21); calc3(); } }, steps: [
+  { why: t('<b>พิกเซลแรกไม่มีเพื่อนบ้านทางซ้าย</b>: หน้าต่าง 1 × 3 ของมันต้องการค่าที่ตำแหน่ง −1 ซึ่งอยู่นอกภาพ OpenCV จึงเติมขอบก่อนคำนวณ (ภาพจำลองเติมให้เห็นกับภาพแผงวงจร)', '<b>The first pixel has no neighbour on its left</b>: its 1 × 3 window needs the value at position −1, outside the picture, so OpenCV pads before computing (the simulation shows the padding on the circuit board)') },
+  { why: t('<b>BORDER_CONSTANT</b> เติม 0', '<b>BORDER_CONSTANT</b> pads with 0'), tex: '[\\,\\mathbf{0}\\mid 10\\;\\; 20\\;\\; 60 \\mid \\mathbf{0}\\,] \\;\\Rightarrow\\; \\tfrac{0 + 10 + 20}{3} = 10' },
+  { why: t('<b>BORDER_REPLICATE</b> ลอกพิกเซลขอบออกไป', '<b>BORDER_REPLICATE</b> copies the edge pixel outwards'), tex: '[\\,\\mathbf{10}\\mid 10\\;\\; 20\\;\\; 60 \\mid \\mathbf{60}\\,] \\;\\Rightarrow\\; \\tfrac{10 + 10 + 20}{3} = 13.3 \\to 13' },
+  { why: t('<b>BORDER_REFLECT_101</b> (ค่าเริ่มต้นของ OpenCV) สะท้อนรอบพิกเซลขอบโดยไม่ซ้ำตัวมัน ส่วน BORDER_REFLECT สะท้อนแบบซ้ำ (10 | 10 20 60 | 60 ในแถวนี้)', '<b>BORDER_REFLECT_101</b> (OpenCV\'s default) mirrors around the edge pixel without repeating it; BORDER_REFLECT mirrors with the repeat (10 | 10 20 60 | 60 for this row)'), tex: '[\\,\\mathbf{20}\\mid 10\\;\\; 20\\;\\; 60 \\mid \\mathbf{20}\\,] \\;\\Rightarrow\\; \\tfrac{20 + 10 + 20}{3} = 16.7 \\to 17' },
+  { why: t('<b>บนภาพจริง</b> ด้วย kernel 31 × 31: การเติม 0 ดึงค่าเฉลี่ยใกล้ขอบลงเป็นกรอบมืดหนาราวครึ่ง kernel แบบอื่นไม่มีกรอบมืด ทุกแบบให้ภาพขนาดเท่าเดิม (ถ้าคิดเฉพาะที่ kernel อยู่ในภาพทั้งตัวจะได้ M − m + 1) ส่วน <code>BORDER_WRAP</code> ใช้กับ copyMakeBorder ได้ แต่ตัวกรองอย่าง filter2D และ blur ไม่รับ', '<b>On a real picture</b> with a 31 × 31 kernel: padding with 0 pulls the mean down near the edges, a dark frame about half a kernel wide; the other borders leave no dark frame. Every border keeps the size of the picture (counting only places where the whole kernel fits would give M − m + 1). <code>BORDER_WRAP</code> works in copyMakeBorder, but filters such as filter2D and blur do not accept it') }],
+  answer: t('CONSTANT = <b>10</b>, REPLICATE = <b>13</b>, REFLECT_101 = <b>17</b>', 'CONSTANT = <b>10</b>, REPLICATE = <b>13</b>, REFLECT_101 = <b>17</b>') });
+
+/* ================= the program, block by block ================= */
+const em = (im, w = 3) => V.edgeMean(im, w), kn = P => P[1].n, bd = P => P[2].border;
+IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 3, blocks: [
+  { t: ['อ่านภาพเป็นภาพเทา', 'Read the picture in gray'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', `img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)   # ${t('ภาพเทา uint8', 'a uint8 gray picture')}`, 'print(img.shape, img.dtype)'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) uint8`],
+    does: ['<code>cv.imread</code> อ่านไฟล์ภาพ ธง <code>cv.IMREAD_GRAYSCALE</code> แปลงเป็นภาพเทาช่องเดียวทันที ได้อาร์เรย์ NumPy ขนาด (สูง, กว้าง) ชนิด uint8 (0–255)', '<code>cv.imread</code> reads the picture file; the flag <code>cv.IMREAD_GRAYSCALE</code> turns it into a one-channel gray picture straight away: a NumPy array of shape (height, width), type uint8 (0–255)'],
+    change: s => { const D = IP.describe(s.img); return [`ยังไม่มีการประมวลผล ภาพมี ${D.h} แถว ${D.w} คอลัมน์ ค่าตั้งแต่ ${D.min} ถึง ${D.max}`, `No processing yet: ${D.h} rows, ${D.w} columns, values from ${D.min} to ${D.max}`]; },
+    use: ['ขั้นแรกของทุกโปรแกรม ตรวจ <code>img.shape</code> ทุกครั้ง ถ้าได้ <code>None</code> แปลว่าชื่อไฟล์หรือโฟลเดอร์ผิด', 'The first step of every program. Always check <code>img.shape</code>: <code>None</code> means the file name or folder is wrong'] },
+  { t: ['สร้าง kernel ค่าเฉลี่ย', 'Make a box kernel'], params: [{ k: 'n', label: ['ขนาด kernel n', 'kernel size n'], min: 3, max: 31, step: 2, v: 11, fmt: v => `${v} × ${v}` }],
+    code: P => [`n = ⟦${P.n}⟧`, `k = np.ones((n, n), np.float32) / (n * n)   # ${t('ทุกช่อง', 'every cell')} = 1/${P.n * P.n}`, 'print(k.shape, k.sum())'],
+    run: p => ({ img: p.img }), out: (s, p, P) => [`(${P.n}, ${P.n}) 1.0`],
+    does: ['สร้างตาราง n × n ที่ทุกช่องเท่ากับ 1/n² ผลรวมของน้ำหนักเท่ากับ 1 ตัวกรองจึงเฉลี่ยค่าโดยไม่ทำให้ภาพสว่างหรือมืดลง', 'Makes an n × n table with every cell equal to 1/n². The weights add up to 1, so the filter averages without making the picture brighter or darker'],
+    change: (s, p, P) => [`ภาพยังไม่เปลี่ยน บล็อกนี้แค่เตรียม kernel ${P.n} × ${P.n} ที่ทุกช่องเท่ากับ 1/${P.n * P.n} ≈ ${(1 / (P.n * P.n)).toFixed(4)}`, `The picture has not changed yet: this block only prepares a ${P.n} × ${P.n} kernel with every cell 1/${P.n * P.n} ≈ ${(1 / (P.n * P.n)).toFixed(4)}`],
+    use: ['kernel ใหญ่ขึ้น = เฉลี่ยกว้างขึ้น = เบลอมากขึ้น ใช้ kernel ที่ผลรวมเป็น 1 เสมอเมื่อต้องการให้ความสว่างเท่าเดิม', 'A larger kernel averages over a wider area and blurs more. Keep the sum at 1 whenever the brightness must stay the same'] },
+  { t: ['ดูขอบที่ OpenCV เติม', 'Look at the border OpenCV adds'], params: [{ k: 'border', label: ['ชนิดขอบ', 'border'], choices: [['constant', 'เติม 0', 'constant (0)'], ['replicate', 'replicate'], ['reflect', 'reflect'], ['reflect101', 'reflect101 (ค่าเริ่มต้น)', 'reflect101 (default)']], v: 'reflect101' }],
+    code: (P, A) => [`r = n // 2   # = ${kn(A) >> 1}`, `pad = cv.copyMakeBorder(img, r, r, r, r, ⟦${CVB[P.border]}⟧${P.border === 'constant' ? ', value=0' : ''})`, 'print(pad.shape)'],
+    run: (p, P, S, A) => { const r = kn(A) >> 1; return { img: p.img, pad: IP.copyMakeBorder(p.img, r, r, r, r, P.border) }; }, show: s => s.pad, out: s => [`(${s.pad.h}, ${s.pad.w})`],
+    does: ['<code>cv.copyMakeBorder</code> เติมขอบ r = n // 2 พิกเซลทุกด้าน แบบเดียวกับที่ตัวกรองเติมเองภายใน บล็อกนี้มีไว้ดูเท่านั้น ตัวกรองในบล็อกถัดไปไม่ต้องใช้ <code>pad</code>', '<code>cv.copyMakeBorder</code> adds r = n // 2 pixels on every side, the same border the filter adds inside itself. This block is only for looking; the filter in the next block does not need <code>pad</code>'],
+    change: (s, p, P, S) => { const r = (s.pad.w - p.img.w) / 2, txt = { constant: ['กรอบสีดำ (ค่า 0) ล้อมภาพ', 'a black frame (value 0) around the picture'], replicate: ['พิกเซลขอบถูกลากยาวออกไปเป็นเส้น', 'the edge pixels are dragged outwards as streaks'], reflect: ['ภาพสะท้อนเหมือนกระจกที่ขอบ (ซ้ำพิกเซลขอบ)', 'a mirror image at the edges (the edge pixel repeated)'], reflect101: ['ภาพสะท้อนเหมือนกระจกที่ขอบ โดยไม่ซ้ำพิกเซลขอบ', 'a mirror image at the edges, without repeating the edge pixel'] }[P.border];
+      return [`ภาพใหญ่ขึ้น ${r} พิกเซลทุกด้าน จาก ${p.img.h} × ${p.img.w} เป็น ${s.pad.h} × ${s.pad.w}: ${txt[0]}`, `The picture grows by ${r} pixels on each side, from ${p.img.h} × ${p.img.w} to ${s.pad.h} × ${s.pad.w}: ${txt[1]}`]; },
+    use: ['เลือกขอบให้เข้ากับภาพ: ภาพที่ขอบเป็นพื้นเรียบใช้ replicate ได้ ภาพทั่วไปใช้ reflect101 (ค่าเริ่มต้น) หลีกเลี่ยงการเติม 0 ถ้าไม่อยากได้กรอบมืด', 'Match the border to the picture: replicate suits pictures whose edges are flat; reflect101 (the default) suits most pictures; avoid padding with 0 unless a dark frame is acceptable'] },
+  { t: ['กรองด้วย cv.filter2D', 'Filter with cv.filter2D'],
+    code: (P, A) => [`out = cv.filter2D(img, -1, k, borderType=⟦${CVB[bd(A)]}⟧)   # ${t('ใช้ขอบแบบบล็อก 3', 'the border of block 3')}`, 'print(out.shape, out.dtype)'],
+    run: (p, P, S, A) => ({ img: IP.blur(S[1].img, kn(A), kn(A), bd(A)) }), out: s => [`(${s.img.h}, ${s.img.w}) uint8`],
+    nums: (s, p, P, S) => [{ k: ['ค่าเฉลี่ยกรอบนอก 3 px', 'mean of the outer 3-px frame'], a: em(S[0].img), b: em(s.img) }],
+    does: ['<code>cv.filter2D(src, ddepth, kernel)</code> เลื่อน kernel ไปทุกพิกเซล คูณแล้วบวก (correlation) <code>ddepth=-1</code> ให้ผลเป็นชนิดเดียวกับภาพเดิม (uint8: ปัดและตัดให้อยู่ใน 0–255) ภาพที่ได้มีขนาดเท่าเดิม', '<code>cv.filter2D(src, ddepth, kernel)</code> slides the kernel over every pixel, multiplies and adds (correlation). <code>ddepth=-1</code> keeps the type of the source (uint8: rounded and clipped to 0–255). The result has the size of the original'],
+    change: (s, p, P, S) => { const a = IP.describe(S[1].img).std, b = IP.describe(s.img).std; return [`ภาพเบลอ รายละเอียดเล็ก (ตัวหนังสือ รู ลายทองแดงบาง) จางลง ส่วนเบี่ยงเบนมาตรฐานลดจาก ${a.toFixed(1)} เป็น ${b.toFixed(1)} ขนาดยังเท่าเดิม`, `The picture is blurred: small details (letters, holes, thin traces) fade, the standard deviation falls from ${a.toFixed(1)} to ${b.toFixed(1)}, and the size stays the same`]; },
+    use: ['filter2D ใช้ได้กับ kernel ทุกแบบที่เขียนเอง (เบลอ คม หาขอบ ลายนูน) ถ้าเป็น convolution ของ kernel ที่ไม่สมมาตร ให้ใส่ <code>cv.flip(k, -1)</code>', 'filter2D takes any kernel you write (blur, sharpen, edges, emboss). For a convolution with a kernel that is not symmetric, pass <code>cv.flip(k, -1)</code>'] },
+  { t: ['เทียบกับ cv.blur', 'Compare with cv.blur'],
+    code: (P, A) => [`ref = cv.blur(img, (n, n), borderType=⟦${CVB[bd(A)]}⟧)`, 'print(np.abs(out.astype(int) - ref.astype(int)).max())'],
+    run: (p, P, S, A) => { const K = Array.from({ length: kn(A) }, () => new Array(kn(A)).fill(1 / (kn(A) * kn(A)))), f = IP.filter2D(S[1].img, K, bd(A)); let m = 0; f.d.forEach((v, i) => { m = Math.max(m, Math.abs(v - p.img.d[i])); }); return { img: p.img, maxd: m }; },
+    out: s => [String(s.maxd)], plain: true,
+    does: ['<code>cv.blur(img, (n, n))</code> คือตัวกรองค่าเฉลี่ยสำเร็จรูป ให้ผลเท่ากับ filter2D กับ kernel ค่าเฉลี่ย แต่เร็วกว่ามากเพราะใช้ผลรวมสะสม ไม่ต้องคูณทุกช่อง', '<code>cv.blur(img, (n, n))</code> is the ready-made box filter: the same result as filter2D with the box kernel, but much faster, because it keeps running sums instead of multiplying every cell'],
+    change: s => [`ภาพไม่เปลี่ยน ผลต่างที่มากที่สุดระหว่างสองวิธีคือ ${s.maxd} ระดับ`, `No new picture: the largest difference between the two ways is ${s.maxd} level${s.maxd === 1 ? '' : 's'}`],
+    use: ['งานจริงใช้ <code>cv.blur</code> หรือ <code>cv.GaussianBlur</code> (หน้า 6.3) ใช้ filter2D เมื่อ kernel ไม่ใช่แบบสำเร็จรูป', 'In real work use <code>cv.blur</code> or <code>cv.GaussianBlur</code> (page 6.3); use filter2D when the kernel is not one of the ready-made ones'] },
+  { t: ['ตัวกรองลบอะไรออกไป', 'What did the filter take away?'],
+    code: () => ['diff = cv.absdiff(img, out)', 'show = cv.normalize(diff, None, 0, 255, cv.NORM_MINMAX)   # ' + t('ยืดให้มองเห็น', 'stretched to be seen'), 'print(diff.max(), round(diff.mean(), 2))'],
+    run: (p, P, S) => { const d = IP.absdiff(S[1].img, S[4].img); return { img: IP.normalize(d), diff: d }; }, out: s => { const D = IP.describe(s.diff); return [`${D.max} ${D.mean.toFixed(2)}`]; },
+    does: ['<code>cv.absdiff</code> หาผลต่าง |img − out| ทีละพิกเซล (ไม่ติดลบ ไม่ล้น) แล้ว <code>cv.normalize</code> ยืดช่วงค่าให้เต็ม 0–255 เพื่อให้มองเห็น เพราะผลต่างส่วนใหญ่มีค่าน้อย', '<code>cv.absdiff</code> takes |img − out| pixel by pixel (no negatives, no overflow), then <code>cv.normalize</code> stretches the range to 0–255 so it can be seen, since most differences are small'],
+    change: s => { const D = IP.describe(s.diff); return [`ภาพผลต่างสว่างตรงขอบของลายวงจร ตัวหนังสือ และรู ส่วนพื้นเรียบเกือบดำ: ตัวกรองค่าเฉลี่ยลบรายละเอียดเล็กและขอบคม (ผลต่างเฉลี่ย ${D.mean.toFixed(2)} สูงสุด ${D.max})`, `The difference is bright along the edges of the traces, the letters and the holes, and nearly black on flat areas: a box filter takes away small details and sharp edges (mean difference ${D.mean.toFixed(2)}, largest ${D.max})`]; },
+    use: ['absdiff ใช้เทียบภาพสองภาพได้ทุกงาน เช่น หาจุดต่างระหว่างชิ้นงานกับชิ้นต้นแบบ หรือดูว่าตัวกรองเปลี่ยนตรงไหน', 'absdiff compares any two pictures: find where a part differs from a good one, or see where a filter changed things'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(img, 'img'), (out, 'filter2D'), (show, '|img - out|')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[4].img, S[6].img], 10) }), plain: true,
+    does: ['<code>plt.subplot(1, 3, i)</code> วางภาพสามภาพเรียงกัน <code>cmap=\'gray\'</code> ให้แสดงเป็นภาพเทา และ <code>vmin=0, vmax=255</code> ไม่ให้ matplotlib ยืดค่าเอง (ใช้ได้ใน Colab ซึ่ง cv.imshow ใช้ไม่ได้)', '<code>plt.subplot(1, 3, i)</code> puts three pictures side by side, <code>cmap=\'gray\'</code> shows them in gray and <code>vmin=0, vmax=255</code> stops matplotlib from stretching the values itself (this works in Colab, where cv.imshow does not)'],
+    change: () => ['ภาพเดิม ภาพที่กรองแล้ว และภาพผลต่าง เรียงกันแบบที่ matplotlib แสดง', 'The original, the filtered picture and the difference, side by side as matplotlib shows them'],
+    use: ['ใส่ <code>vmin, vmax</code> ทุกครั้งที่เทียบภาพ uint8 ไม่เช่นนั้นภาพที่มืดจะถูกยืดจนดูเหมือนสว่างเท่ากัน', 'Always pass <code>vmin, vmax</code> when comparing uint8 pictures; otherwise a dark picture is stretched and looks as bright as the others'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

@@ -545,3 +545,53 @@ table.pm.sm td{width:38px;height:30px;font-size:13px}
 @container (max-width:560px){.views{grid-template-columns:minmax(0,1fr)}}
 /* long inline code (function names) may break inside the narrow solution and readout columns on phones */
 .stepper code,.readout code,.given code,.simnote code,.keypoints code,.nextbox code,.sub code{overflow-wrap:anywhere;word-break:break-word}
+
+/* ---- IPW.prog: the page's whole program, block by block (ipw.js) ---- */
+.prog{margin-top:10px}
+.prog-bar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;margin-bottom:2px}
+.prog-chips,.prog-nav{display:flex;flex-wrap:wrap;gap:4px}
+.prog-chips .btn{font-size:13px;padding:3px 9px}
+.prog-chips .btn b{color:var(--accent);margin-right:2px}
+.prog-chips .btn.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.prog-chips .btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.prog-chips .btn.on b{color:#fff}
+.prog-duo{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.prog-code{padding:0;overflow:hidden;background:var(--code)}
+.prog-code .codehead{display:flex;justify-content:space-between;align-items:center;padding:3px 6px 3px 12px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line)}
+.prog-code .codehead .btn{font-size:12.5px;padding:2px 8px}
+.prog-blocks{max-height:640px;overflow:auto}
+.pblk{border-left:4px solid transparent;border-top:1px solid var(--line);padding:5px 10px 7px 8px;cursor:pointer;transition:opacity .2s}
+.pblk:first-child{border-top:0}
+.pblk-h{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.pblk-n{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:var(--chip);color:var(--accent);font-size:12px}
+.pblk-tag{margin-left:auto;font-weight:600;font-size:12px}
+.pblk pre{margin:3px 0 0;padding:0;font-size:12.5px;line-height:1.55;overflow-x:auto;background:none}
+.pblk code{background:none;padding:0;font-size:inherit;white-space:pre}
+.pblk .hot{color:var(--accent2);font-weight:600} .pblk .cm{color:var(--muted)}
+.pblk.on{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--code))}
+.pblk.on .pblk-n{background:var(--accent);color:#fff} .pblk.on .pblk-tag{color:var(--accent)}
+.pblk.later{opacity:.48}
+.prog-now{font-weight:700;margin:0 0 6px;line-height:1.5}
+.prog-params{padding:6px 2px 0}
+.prog-out{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:18px 10px 6px;font-size:13px;margin:6px 0;white-space:pre-wrap;line-height:1.5}
+.prog-out::before{content:attr(data-lab);position:absolute;top:2px;left:10px;font-size:11.5px;color:var(--muted);font-family:"IBM Plex Sans Thai",sans-serif}
+.prog-out:empty{display:none}
+.prog-nums{font-size:13.5px;margin:6px 0}
+.prog-nums th,.prog-nums td{padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums}
+.prog-nums th:first-child,.prog-nums td:first-child{text-align:left}
+.prog-sum{display:grid;gap:6px;margin-top:6px}
+.prog-sum .ps{border-radius:9px;padding:7px 10px;background:var(--panel2);border:1px solid var(--line);font-size:14.5px;line-height:1.55}
+.prog-sum .ps .h{display:block;font-size:12.5px;color:var(--muted);margin-bottom:1px}
+.prog-sum .ps1{border-color:color-mix(in srgb,var(--accent2) 45%,var(--line))}
+.prog-all{margin-top:12px}
+.prog-all summary{cursor:pointer;font-weight:700;margin-bottom:6px}
+.tblwrap{overflow-x:auto}
+.prog-all table{font-size:14px}
+.prog-all td{vertical-align:top}
+.prog-all tr[data-i]{cursor:pointer}
+.prog-all tr.on td{background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+.prog-all .pa-code{display:block;white-space:pre;font-size:12.5px;line-height:1.5;background:none;padding:0}
+.prog-all .pa-code .hot{color:var(--accent2);font-weight:600}
+.prog-all canvas{display:block;max-width:120px;height:auto;border:1px solid var(--line);border-radius:4px}
+@media (max-width:1000px){.prog-blocks{max-height:none} .pblk:not(.on) pre{display:none} .prog-duo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.prog-all td:nth-child(2){display:none} .prog-all th:nth-child(2){display:none}}

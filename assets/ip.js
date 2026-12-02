@@ -283,10 +283,85 @@ IP.synth.board = (o = {}) => { const w = o.w || 320, h = o.h || 220, rnd = IP.rn
 /* ---------- cv.equalizeHist: lut[v] = round((cdf(v) − cdf(first non-zero)) · 255 / (N − n_first)) ---------- */
 IP.equalize = im => { const H = IP.hist(im), N = im.d.length; let i = 0; while (!H[i]) i++; const L = new Uint8ClampedArray(256);
   if (H[i] === N) { L.fill(i); return IP.lut(im, L); } const k = 255 / (N - H[i]); let s = 0; L[i] = 0; for (let v = i + 1; v < 256; v++) { s += H[v]; L[v] = Math.round(s * k); } return IP.lut(im, L); };
-/* ---------- cv.medianBlur(img, k) for k = 3 or 5, border replicated ---------- */
+/* ---------- cv.medianBlur(img, k), k odd (3, 5, 7, …), border replicated ---------- */
 IP.median = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h), B = IP.BORDER.replicate, win = new Uint8Array(k * k);
   for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let n = 0; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) win[n++] = im.d[B(y + j, im.h) * im.w + B(x + i, im.w)];
     win.sort(); o.d[y * im.w + x] = win[(k * k - 1) / 2]; } return o; };
+/* ---------- chapter 6: borders, cv.filter2D, cv.blur, cv.GaussianBlur, cv.medianBlur, cv.bilateralFilter, noise, MSE and PSNR ----------
+   Border names as OpenCV's (copyMakeBorder of "abcdefgh"): constant 000|abcdefgh|000 · replicate aaa|abcdefgh|hhh · reflect cba|abcdefgh|hgf ·
+   reflect101 (cv.BORDER_DEFAULT) dcb|abcdefgh|gfe · wrap fgh|abcdefgh|abc. A border function maps an index outside 0…n−1 to one inside, or to −1 (constant). */
+IP.BORDER.reflect = (i, n) => { if (n === 1) return 0; const p = 2 * n; i = ((i % p) + p) % p; return i < n ? i : p - 1 - i; };
+IP.BORDER.constant = (i, n) => i < 0 || i >= n ? -1 : i;
+IP.BORDER.wrap = (i, n) => ((i % n) + n) % n;
+IP.CVBORDER = { constant: 'cv.BORDER_CONSTANT', replicate: 'cv.BORDER_REPLICATE', reflect: 'cv.BORDER_REFLECT', reflect101: 'cv.BORDER_REFLECT_101', wrap: 'cv.BORDER_WRAP' };
+/* cvRound: to the nearest integer, ties to even (what saturate_cast<uchar>(float) does) */
+IP.rint = v => { const f = Math.floor(v), d = v - f; return d > 0.5 ? f + 1 : d < 0.5 ? f : (f % 2 === 0 ? f : f + 1); };
+/* cv.copyMakeBorder(src, t, b, l, r, border, value) for a gray picture */
+IP.copyMakeBorder = (im, t, b, l, r, border = 'constant', value = 0) => { const B = IP.BORDER[border], w = im.w + l + r, h = im.h + t + b, o = IP.img(w, h);
+  for (let y = 0; y < h; y++) { const sy = B(y - t, im.h); for (let x = 0; x < w; x++) { const sx = B(x - l, im.w); o.d[y * w + x] = sy < 0 || sx < 0 ? value : im.d[sy * im.w + sx]; } } return o; };
+/* the k × k window around (r, c) as rows, with the border rule (outside a constant border: value) */
+IP.window = (im, r, c, k = 3, border = 'reflect101', value = 0) => { const B = IP.BORDER[border], h = (k - 1) >> 1;
+  return Array.from({ length: k }, (_, j) => Array.from({ length: k }, (_, i) => { const y = B(r + j - h, im.h), x = B(c + i - h, im.w); return y < 0 || x < 0 ? value : im.d[y * im.w + x]; })); };
+/* cv.filter2D(src, ddepth, kernel, anchor = centre, delta = 0, borderType): a CORRELATION, the kernel is not flipped. K = rows of numbers.
+   IP.filterF gives the sums before rounding (ddepth = cv.CV_32F); IP.filter2D rounds to nearest (ties to even) and clips to 0…255 (ddepth = −1 on uint8). */
+IP.filterF = (im, K, border = 'reflect101', delta = 0) => { const kh = K.length, kw = K[0].length, ay = kh >> 1, ax = kw >> 1, B = IP.BORDER[border], W = im.w, H = im.h, o = new Float64Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = delta;
+    for (let j = 0; j < kh; j++) { const sy = B(y + j - ay, H); if (sy < 0) continue; const row = K[j];
+      for (let i = 0; i < kw; i++) { const k = row[i]; if (!k) continue; const sx = B(x + i - ax, W); if (sx >= 0) s += k * im.d[sy * W + sx]; } }
+    o[y * W + x] = s; } return o; };
+IP.u8 = (f, w, h) => { const o = IP.img(w, h); for (let i = 0; i < f.length; i++) o.d[i] = Math.max(0, Math.min(255, IP.rint(f[i]))); return o; };
+IP.filter2D = (im, K, border = 'reflect101', delta = 0) => IP.u8(IP.filterF(im, K, border, delta), im.w, im.h);
+IP.flip = K => K.slice().reverse().map(r => r.slice().reverse());   /* cv.flip(kernel, -1): turn the kernel half a turn */
+IP.conv2D = (im, K, border = 'reflect101') => IP.filter2D(im, IP.flip(K), border);   /* true convolution = correlation with the flipped kernel */
+/* cv.blur(src, (kw, kh)) on uint8: box sums divided by kw·kh. Areas up to 256 use OpenCV's fixed point ((s + δ)·m) >> 23, which is exact
+   rounding when the area is odd; bigger areas round s·(1/area) to nearest. */
+IP.blur = (im, kw, kh = kw, border = 'reflect101') => { const n = kw * kh, W = im.w, H = im.h, B = IP.BORDER[border], ax = kw >> 1, ay = kh >> 1, t = new Float64Array(W * H), o = IP.img(W, H);
+  let mul = 0, del = 0; if (n <= 256 && n > 1) { const sf = 8388608 / n; mul = Math.floor(sf); del = n >> 1; if (sf - mul < 0.5) del++; else mul++; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let i = 0; i < kw; i++) { const sx = B(x + i - ax, W); if (sx >= 0) s += im.d[y * W + sx]; } t[y * W + x] = s; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let j = 0; j < kh; j++) { const sy = B(y + j - ay, H); if (sy >= 0) s += t[sy * W + x]; }
+    o.d[y * W + x] = n === 1 ? s : n <= 256 ? Math.min(255, Math.floor((s + del) * mul / 8388608)) : Math.min(255, IP.rint(s * (1 / n))); } return o; };
+/* the Gaussian kernel OpenCV's 8-bit GaussianBlur really uses: weights in 1/256 (error diffusion from the outside in, the centre takes what is left so
+   the sum is exactly 256). σ ≤ 0 → σ = 0.3((n − 1)/2 − 1) + 0.8 = 0.15n + 0.35, and n = 3, 5, 7 then use OpenCV's fixed tables. */
+IP.gaussFixed = (n, sigma = 0) => { let k; if (sigma <= 0 && SMALL[n]) k = SMALL[n]; else { const s = sigma > 0 ? sigma : 0.15 * n + 0.35, c = -0.125 / (s * s), h = (n - 1) >> 1, v = []; let sum = 0;
+    for (let i = 0, x = 1 - n; i < h; i++, x += 2) { const e = Math.exp(x * x * c); v.push(e); sum += e; } sum = sum * 2 + 1; const m = 1 / sum;
+    k = new Array(n); for (let i = 0; i < h; i++) k[i] = k[n - 1 - i] = v[i] * m; k[h] = m; }
+  const out = new Array(n), h2 = n >> 1; let err = 0, s = 0; for (let i = 0; i < h2; i++) { const a = k[i] * 256 + err, v0 = IP.rint(a); err = a - v0; out[i] = out[n - 1 - i] = v0; s += v0; } out[h2] = 256 - 2 * s; return out; };
+/* ksize (0, 0) with a σ: OpenCV picks n = round(2·3σ + 1) made odd */
+IP.gaussKsize = sigma => IP.rint(sigma * 6 + 1) | 1;
+/* cv.GaussianBlur(src, (n, n), sigma) on uint8, the bit-exact fixed-point path: rows with the 1/256 kernel (exact), then columns, result (Σ + 2^15) >> 16 */
+IP.GaussianBlur = (im, n, sigma = 0, border = 'reflect101') => { if (n <= 0) n = IP.gaussKsize(sigma); const k = IP.gaussFixed(n, sigma), r = n >> 1, W = im.w, H = im.h, B = IP.BORDER[border], t = new Float64Array(W * H), o = IP.img(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let i = 0; i < n; i++) { const sx = B(x + i - r, W); if (sx >= 0) s += k[i] * im.d[y * W + sx]; } t[y * W + x] = s; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let s = 0; for (let j = 0; j < n; j++) { const sy = B(y + j - r, H); if (sy >= 0) s += k[j] * t[sy * W + x]; } o.d[y * W + x] = Math.min(255, Math.floor((s + 32768) / 65536)); } return o; };
+/* cv.medianBlur(src, k): k odd; the middle of the k² sorted values, border replicated (any odd k on uint8) */
+IP.medianBlur = (im, k = 3) => IP.median(im, k);
+/* cv.bilateralFilter(src, d, sigmaColor, sigmaSpace, borderType): weight = exp(−r²/2σs²)·exp(−Δ²/2σc²) over a round window of radius d/2
+   (d ≤ 0: radius = round(1.5σs)); result round(Σwv / Σw). OpenCV works in float, so a value may differ by 1. */
+IP.bilateralFilter = (im, d, sc, ss, border = 'reflect101') => { if (sc <= 0) sc = 1; if (ss <= 0) ss = 1; const r = Math.max(1, d <= 0 ? IP.rint(ss * 1.5) : d >> 1);
+  const cw = new Float64Array(256), gc = -0.5 / (sc * sc), gs = -0.5 / (ss * ss); for (let i = 0; i < 256; i++) cw[i] = Math.exp(i * i * gc);
+  const ox = [], oy = [], sw = []; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = Math.sqrt(i * i + j * j); if (q > r) continue; ox.push(i); oy.push(j); sw.push(Math.exp(q * q * gs)); }
+  const B = IP.BORDER[border], W = im.w, H = im.h, o = IP.img(W, H), n = sw.length;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v0 = im.d[y * W + x]; let s = 0, ws = 0;
+    for (let k = 0; k < n; k++) { const v = im.d[B(y + oy[k], H) * W + B(x + ox[k], W)], w = sw[k] * cw[Math.abs(v - v0)]; s += v * w; ws += w; }
+    o.d[y * W + x] = IP.rint(s / ws); } return o; };
+/* noise added to a picture (seeded: the same noise every time). Gaussian: f + N(mean, σ²) in gray levels; salt & pepper: each pixel, with probability
+   amount, becomes 255 (salt, probability svp) or 0 (pepper) — skimage random_noise(mode='s&p'); speckle: f + f·N(0, σ²) — multiplicative.
+   Results rounded and clipped to 0…255. */
+IP.noise = {
+  gauss: (im, sigma, seed = 5, mean = 0) => { const rnd = IP.rng(seed), o = IP.img(im.w, im.h); for (let i = 0; i < im.d.length; i++) o.d[i] = Math.max(0, Math.min(255, IP.rint(im.d[i] + mean + sigma * IP.gauss(rnd)))); return o; },
+  sp: (im, amount, seed = 7, svp = 0.5) => { const rnd = IP.rng(seed), o = IP.img(im.w, im.h, Uint8ClampedArray.from(im.d)); for (let i = 0; i < im.d.length; i++) { const a = rnd(), b = rnd(); if (a < amount) o.d[i] = b < svp ? 255 : 0; } return o; },
+  speckle: (im, sigma, seed = 9) => { const rnd = IP.rng(seed), o = IP.img(im.w, im.h); for (let i = 0; i < im.d.length; i++) o.d[i] = Math.max(0, Math.min(255, IP.rint(im.d[i] * (1 + sigma * IP.gauss(rnd))))); return o; } };
+/* mean squared error and cv.PSNR(a, b) = 20·log10(255 / (√MSE + DBL_EPSILON)) (identical pictures → 361.2 dB) */
+IP.mse = (a, b) => { let s = 0; for (let i = 0; i < a.d.length; i++) { const e = a.d[i] - b.d[i]; s += e * e; } return s / a.d.length; };
+IP.psnr = (a, b, R = 255) => 20 * Math.log10(R / (Math.sqrt(IP.mse(a, b)) + 2.220446049250313e-16));
+/* the difference picture |a − b| (cv.absdiff), and a, b side by side as numbers on one row: min, max, mean, std */
+IP.absdiff = (a, b) => { const o = IP.img(a.w, a.h); for (let i = 0; i < a.d.length; i++) o.d[i] = Math.abs(a.d[i] - b.d[i]); return o; };
+IP.describe = im => { const S = IP.stats(IP.hist(im)); let mn = 255, mx = 0; for (const v of im.d) { if (v < mn) mn = v; if (v > mx) mx = v; } return { w: im.w, h: im.h, min: mn, max: mx, mean: S.mean, std: Math.sqrt(S.var) }; };
+/* cv.normalize(src, None, 0, 255, cv.NORM_MINMAX) of a gray picture (to look at a dark difference picture) */
+IP.normalize = im => { const D = IP.describe(im); return IP.lut(im, IP.L.minmax(D.min, D.max)); };
+/* pictures side by side, tops aligned, with a gap (what plt.subplot(1, n, i) shows); gray, or colour if any of them is colour */
+IP.montage = (ims, gap = 8, bg = 255) => { const col = ims.some(m => m.c === 3), w = ims.reduce((a, m) => a + m.w, 0) + gap * (ims.length - 1), h = Math.max(...ims.map(m => m.h)), o = col ? IP.rgb(w, h) : IP.img(w, h); o.d.fill(bg); let x0 = 0;
+  for (const m of ims) { for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) { const i = y * m.w + x, j = y * w + x0 + x;
+      if (col) { for (let k = 0; k < 3; k++) o.d[3 * j + k] = m.c === 3 ? m.d[3 * i + k] : m.d[i]; } else o.d[j] = m.d[i]; } x0 += m.w + gap; } return o; };
 /* ---------- binary/gray morphology with a k × k square (cv.erode / cv.dilate with the default border: outside counts as "no effect") ---------- */
 IP.erode = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let m = 255;
     for (let j = -r; j <= r; j++) { const yy = y + j; if (yy < 0 || yy >= im.h) continue; for (let i = -r; i <= r; i++) { const xx = x + i; if (xx < 0 || xx >= im.w) continue; const v = im.d[yy * im.w + xx]; if (v < m) m = v; } }
