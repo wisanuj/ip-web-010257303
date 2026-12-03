@@ -80,4 +80,12 @@ sq.distinct = im => { const H = IP.hist(im); let n = 0; for (let v = 0; v < 256;
 /* the widest flat run of one gray value along a row through the ball (a false-contour band is a wide flat run on a slope) */
 sq.ballRow = () => Math.round(sq.BALL.cy);
 sq.flatRun = (im, r, c0 = Math.round(sq.BALL.cx - sq.BALL.R + 4), c1 = Math.round(sq.BALL.cx + sq.BALL.R - 4)) => { let best = 0, run = 1; for (let c = c0 + 1; c < c1; c++) { if (im.d[r * im.w + c] === im.d[r * im.w + c - 1]) run++; else { best = Math.max(best, run); run = 1; } } return Math.max(best, run); };
+
+/* ---------- the program walkthrough (section ▶) ---------- */
+/* the stripe numbers of a shrunk picture: samples per period and contrast (as a share of the original's), the way the page measures them */
+sq.stripeNums = small => { const row = sq.stripeRow(small); return { period: sq.period(row), contrast: sq.contrast(row) }; };
+/* back to full size with nearest neighbour (blocks), and the largest difference a quantization makes */
+sq.up = (small, w = sq.FINE.w, h = sq.FINE.h) => IP.resize(small, w, h, 'nearest');
+sq.maxDiff = (a, b) => { let m = 0; for (let i = 0; i < a.d.length; i++) m = Math.max(m, Math.abs(a.d[i] - b.d[i])); return m; };
+sq.PROG = { s: 3, k: 3 };
 })(typeof window !== 'undefined' ? window : globalThis);

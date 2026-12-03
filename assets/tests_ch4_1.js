@@ -24,5 +24,14 @@
   T('4.1 plane 7 is smooth (neighbours differ under 5 %)', P.flips(P.planes(P.board())[7]) < 0.05 ? 'yes' : 'no', 'yes');
   T('4.1 rebuilding from the top 4 planes errs by under 8 levels on average', P.mae(P.board(), P.rebuild(P.board(), 4)) < 8 ? 'yes' : 'no', 'yes');
   T('4.1 rebuilding from all 8 planes is exact', P.mae(P.board(), P.rebuild(P.board(), 8)), 0, 0);
+  /* the program of section ▶ */
+  const G = P.PROG();
+  T('4.1 program: share below 64 in board, dark, repaired', G.below.map(v => P.pyr(v, 4)).join(' '), '0.0762 0.9739 0.0742');
+  T('4.1 program: γ 2.5 then γ 0.4 is off by 0.5 levels on average', P.pyr(G.mae, 2), '0.5');
+  T('4.1 program: convertScaleAbs(1.5, 50) cuts 2741 pixels at 255', G.cut, 2741, 0);
+  T('4.1 program: np.percentile(dull, [1, 99]) = 103, 142 (= the page\'s 1–99 % range)', G.lo + ' ' + G.hi, '103 142');
+  T('4.1 program: share of the board in [135, 210]', P.pyr(G.band, 4), '0.0413');
+  T('4.1 program: top 4 planes, mean error', P.pyr(G.top4, 2), '7.6');
+  T('4.1 pyr prints like Python round()', [P.pyr(0.5, 2), P.pyr(7.6, 2), P.pyr(0.07423, 4), P.pyr(3, 1)].join(' '), '0.5 7.6 0.0742 3.0');
 });
 })(typeof window !== 'undefined' ? window : globalThis);

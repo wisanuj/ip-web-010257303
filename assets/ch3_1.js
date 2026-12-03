@@ -58,4 +58,24 @@ C.pair = key => { const P = C.pic(), S = IP.synth.SORT, k = S.findIndex(s => s.k
   return lit && dark ? { lit: px(lit), dark: px(dark), litAt: [lit.x, lit.y], darkAt: [dark.x, dark.y] } : null; };
 /* which colours have a part in light and a part in shadow */
 C.pairKeys = () => IP.synth.SORT.map(s => s.key).filter(k => C.pair(k));
+
+/* ---------- the program walkthrough (section ▶ of the page) ----------
+   OpenCV's YCrCb → BGR for 8 bits in fixed point (coefficients × 2^14: 1.403, −0.714, −0.344, 1.773), the planes of a picture in YCrCb,
+   and chroma or luma subsampling done the way the page's Python does it: cv.resize(INTER_AREA) down to (w // f, h // f), INTER_NEAREST back up,
+   cv.merge, cv.COLOR_YCrCb2BGR. dY = the mean |change| of the gray picture (cv.COLOR_BGR2GRAY) */
+C.ycc2rgb = (Y, Cr, Cb) => { const cr = Cr - 128, cb = Cb - 128, D = x => (x + 8192) >> 14, cl = v => Math.max(0, Math.min(255, v));
+  return [cl(Y + D(cr * 22987)), cl(Y + D(cb * -5636 + cr * -11698)), cl(Y + D(cb * 29049))]; };
+C.yccPlanes = im => { const n = im.w * im.h, P = [IP.img(im.w, im.h), IP.img(im.w, im.h), IP.img(im.w, im.h)];
+  for (let i = 0; i < n; i++) { const q = IP.ycc1(im.d[3 * i], im.d[3 * i + 1], im.d[3 * i + 2]); P[0].d[i] = q[0]; P[1].d[i] = q[1]; P[2].d[i] = q[2]; } return P; };
+C.subCV = (im, f, which = 'chroma') => { const [Y, Cr, Cb] = C.yccPlanes(im), w = im.w, h = im.h, n = w * h, ud = q => f <= 1 ? q : IP.resize(IP.resize(q, Math.floor(w / f), Math.floor(h / f), 'area'), w, h, 'nearest');
+  const Yo = which === 'luma' ? ud(Y) : Y, Cro = which === 'chroma' ? ud(Cr) : Cr, Cbo = which === 'chroma' ? ud(Cb) : Cb, o = IP.rgb(w, h);
+  for (let i = 0; i < n; i++) { const q = C.ycc2rgb(Yo.d[i], Cro.d[i], Cbo.d[i]); o.d[3 * i] = q[0]; o.d[3 * i + 1] = q[1]; o.d[3 * i + 2] = q[2]; }
+  const g0 = IP.grayOf(im), g1 = IP.grayOf(o); let s = 0; for (let i = 0; i < n; i++) s += Math.abs(g0.d[i] - g1.d[i]); return { out: o, dY: s / n }; };
+/* a pixel of a colour picture as OpenCV prints it: BGR order, NumPy's padding ([ 28 131 236]) */
+C.npRow = v => { const s = v.map(String), L = Math.max(...s.map(x => x.length)); return '[' + s.map(x => x.padStart(L)).join(' ') + ']'; };
+C.bgr = (im, x, y) => { const i = y * im.w + x; return [im.d[3 * i + 2], im.d[3 * i + 1], im.d[3 * i]]; };
+/* the pixels the program prints: the orange part in the light (row 60, column 130) and in the shadow (row 165, column 305) */
+C.PX = { lit: [130, 60], dark: [305, 165] };
+/* one plane of a colour picture as gray (H shown ×255/179, as plt.imshow(..., vmin=0, vmax=179) would) */
+C.plane = (im, model, k) => { const P = C.planes(im, model); return P[k]; };
 })(typeof window !== 'undefined' ? window : globalThis);

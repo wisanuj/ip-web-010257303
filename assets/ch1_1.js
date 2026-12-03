@@ -72,4 +72,19 @@ CH.TASKS = [
   { key: 'seg', th: 'แบ่งส่วนภาพ (segmentation)', en: 'segmentation', what: ['แบ่งภาพเป็นบริเวณที่มีความหมาย: threshold หาขอบ หาวัตถุ', 'Split the picture into meaningful regions: thresholding, edge detection, object detection'], op: 'cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)' },
   { key: 'mor', th: 'ประมวลผลรูปร่าง (morphology)', en: 'morphological processing', what: ['ใช้รูปร่างจัดการภาพไบนารี: erosion, dilation, opening, closing ลบจุดรบกวนและอุดรู', 'Use shapes on binary pictures: erosion, dilation, opening, closing; remove specks, fill pin-holes'], op: 'cv.morphologyEx(bw, cv.MORPH_OPEN, k)' },
   { key: 'ana', th: 'วิเคราะห์และเข้าใจภาพ (analysis)', en: 'analysis and understanding', what: ['ดึงข้อมูลระดับสูง: นับ วัด จำแนก ตรวจจับใบหน้า ติดตามวัตถุ วินิจฉัยภาพทางการแพทย์', 'Extract high-level information: count, measure, classify, detect faces, track objects, medical diagnosis'], op: 'cv.connectedComponentsWithStats(bw)' } ];
+
+/* ---------- the program block by block (▶ section): the same inspection as OpenCV code runs it ----------
+   cv.GaussianBlur (bit-exact) → Otsu → connectedComponentsWithStats (objects under minA pixels are dust) → holes with floodFill
+   (fill_holes: flood the background from (0, 0), invert, OR; hole of object k = its filled area − its area) → the specification → the decision */
+CH.prog = (img, o = {}) => { const k = o.k ?? 5, minA = o.minA ?? CH.SPEC.minArea, blur = k > 1 ? IP.GaussianBlur(img, k) : img, T = IP.otsu(IP.hist(blur)).T, bw = IP.threshold(blur, T);
+  const L = IP.label(bw), F = IP.fillHoles(bw), L2 = IP.label(F), keep = []; for (let j = 1; j < L.n; j++) if (L.stats[j].area >= minA) keep.push(j);
+  const parts = keep.map((j, i) => { const s = L.stats[j], hole = L2.stats[j] ? L2.stats[j].area - s.area : 0, okA = s.area >= CH.SPEC.areaLo && s.area <= CH.SPEC.areaHi, okH = hole >= CH.SPEC.holeMin;
+    return { id: i + 1, k: j, ...s, hole, okA, okH, ok: okA && okH }; });
+  return { k, minA, blur, T, bw, L, F, L2, n: L.n - 1, keep, parts, ng: parts.filter(q => !q.ok).map(q => q.id) }; };
+/* a colour copy of a gray picture with a box round each part: green = pass, red = fail, yellow = not judged yet (judged = false) */
+CH.boxes = (img, parts, judged = true) => { const o = IP.rgb(img.w, img.h); for (let i = 0; i < img.d.length; i++) o.d[3 * i] = o.d[3 * i + 1] = o.d[3 * i + 2] = img.d[i];
+  const put = (x, y, c) => { if (x < 0 || y < 0 || x >= img.w || y >= img.h) return; const i = 3 * (y * img.w + x); o.d[i] = c[0]; o.d[i + 1] = c[1]; o.d[i + 2] = c[2]; };
+  parts.forEach(q => { const c = !judged ? [250, 205, 60] : q.ok ? [40, 200, 90] : [235, 60, 60];
+    for (let d = 0; d < 2; d++) { for (let x = q.x - 2 - d; x <= q.x + q.w + 1 + d; x++) { put(x, q.y - 2 - d, c); put(x, q.y + q.h + 1 + d, c); } for (let y = q.y - 2 - d; y <= q.y + q.h + 1 + d; y++) { put(q.x - 2 - d, y, c); put(q.x + q.w + 1 + d, y, c); } } });
+  return o; };
 })(typeof window !== 'undefined' ? window : globalThis);

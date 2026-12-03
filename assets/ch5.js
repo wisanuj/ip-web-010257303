@@ -3,7 +3,7 @@
    appear only on the local copy; "my picture" is read in the browser and sent nowhere. */
 (function (global) {
 'use strict';
-const CH5 = {};
+const CH5 = global.CH5 = global.CH5 || {};   /* ch5_1.js … ch5_3.js add their own parts to the same namespace */
 const t = (a, b) => MC.t(a, b);
 CH5.pictures = (extra = {}) => { const P = IP.synth.parts(), U = IP.synth.uneven();
   const SRC = { ...extra,
@@ -29,5 +29,4 @@ CH5.srcBar = (box, SRC, keys, cur, pick, image) => {
 /* a 3-D view framed for a canvas of height/width 0.56: on a narrower one (a phone) the camera moves back so the scene still fits across */
 CH5.narrow = (cam, W, H, base = 0.56) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
 CH5.pc = (x, n = 1) => (100 * x).toFixed(n) + ' %';
-global.CH5 = CH5;
-})(window);
+})(typeof window !== 'undefined' ? window : globalThis);

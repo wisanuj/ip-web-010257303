@@ -56,4 +56,13 @@ S.small = (n = 120) => { const im = S.caps(); return IP.resize(im, n, Math.round
 S.LAYERS = [{ k: 2, cv: 0, name: 'B', th: 'น้ำเงิน', en: 'blue', tint: [0.3, 0.5, 1] }, { k: 1, cv: 1, name: 'G', th: 'เขียว', en: 'green', tint: [0.3, 0.92, 0.4] }, { k: 0, cv: 2, name: 'R', th: 'แดง', en: 'red', tint: [1, 0.32, 0.28] }];
 /* the brightest channel of a colour (ties: all of them) */
 S.brightest = rgb => { const m = Math.max(...rgb); return ['R', 'G', 'B'].filter((_, j) => rgb[j] === m); };
+
+/* ---------- the program walkthrough (section ▶) ---------- */
+/* OpenCV's index of a channel in a BGR picture (b, g, r = cv.split(img)) against the R, G, B order the site stores */
+S.chIndex = { B: 2, G: 1, R: 0 };
+S.split = (im, name) => IP.channel(im, S.chIndex[name]);
+/* bytes as NumPy reports them: colour 3 per pixel, gray and binary (uint8 0/255) 1, packed bits (np.packbits) 1/8 */
+S.nbytes = im => im.w * im.h * (im.c === 3 ? 3 : 1);
+S.packed = im => Math.ceil(im.w * im.h / 8);
+S.PROG = { T: 130, at: { green: [58, 172], blue: [104, 258], red: [72, 72] } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,4 +16,12 @@
   T('2.1 the grid is 4 rows × 6 columns, bright pixel at row 2, column 3', M.grid.h * 100 + M.grid.w * 10 + (IP.at(M.grid, 2, 3) === 250 ? 1 : 0), 461, 0);
   T('2.1 forms of (row 45, column 120)', Object.values(M.forms(45, 120)).join(' '), 'f(45, 120) img[45, 120] (120, 45)');
 });
+(global.IPTESTS_ALL = global.IPTESTS_ALL || []).push(T => {
+  const IP = global.IP, M = global.CH2.m, nut = M.nut();
+  T('2.1 program: nut.png is 160 × 240, values 19…193', `${nut.h} ${nut.w} ${IP.describe(nut).min} ${IP.describe(nut).max}`, '160 240 19 193');
+  T('2.1 program: the 5 × 5 window at row 78, column 96, first row', M.npRows(M.window(nut, 78, 96))[0], '[[109 108 111 108  28]');
+  T('2.1 program: img[80, 120] (the hole) = 32', nut.d[80 * 240 + 120], 32, 0);
+  T('2.1 program: roi img[20:140, 60:180] → (120, 120); resize to (60, 40) → shape (40, 60)', (() => { const r = M.crop(nut, 20, 140, 60, 180), s = IP.resize(r, 60, 40, 'linear'); return `${r.h} ${r.w} ${s.h} ${s.w}`; })(), '120 120 40 60');
+  T('2.1 program: img + 100 wraps 6106 pixels; cv.add gives 119…255', (() => { const a = M.add(nut, 100, 'numpy'), b = M.add(nut, 100, 'cv'); return `${a.n} ${IP.describe(b.out).min} ${IP.describe(b.out).max}`; })(), '6106 119 255');
+});
 })(typeof window !== 'undefined' ? window : globalThis);

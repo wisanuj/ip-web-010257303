@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch5.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch5.js?v=17"></script><script src="assets/ch5_1.js?v=17"></script><script src="assets/ch5_3.js?v=17"></script>
 </head>
 <body>
 <div class="wrap">
@@ -56,14 +56,15 @@
   <li><b>blockSize</b> must be larger than the thickest stroke (about twice it); otherwise a window in the middle of a thick stroke sees only ink, its mean is the ink's own brightness, and the inside of the stroke turns white (a hollow stroke). It must also be small enough for the light to be nearly constant inside the window.</li>
   <li><b>C</b> pushes T below the mean. On plain paper half the pixels are below the mean because of noise; with C = 0 the paper fills with black specks. Too large a C loses faint ink in the dark corner.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>แผ่นเรียบกับผิวโค้ง</a><a href="#ex2"><b>2</b>หน้าต่างเลื่อนบนเมทริกซ์ 7 × 7</a><a href="#ex3"><b>3</b>เลือก blockSize และ C</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A flat sheet or a curved surface</a><a href="#ex2"><b>2</b>A sliding window on a 7 × 7 matrix</a><a href="#ex3"><b>3</b>Choosing blockSize and C</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>แผ่นเรียบกับผิวโค้ง</a><a href="#ex2"><b>2</b>หน้าต่างเลื่อนบนเมทริกซ์ 7 × 7</a><a href="#ex3"><b>3</b>เลือก blockSize และ C</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A flat sheet or a curved surface</a><a href="#ex2"><b>2</b>A sliding window on a 7 × 7 matrix</a><a href="#ex3"><b>3</b>Choosing blockSize and C</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">แผ่นเรียบกับผิวโค้ง: T ค่าเดียว เทียบกับ T(x, y)</h2><h2 data-l="en">A flat sheet or a curved surface: one T against T(x, y)</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 14–15 · notebook §4.2 · Gonzalez 4e หัวข้อ 10.3 (variable thresholding) · ลากภาพสามมิติเพื่อหมุน</div>
     <div class="src" data-l="en">Pre-processing slides pp. 14–15 · notebook §4.2 · Gonzalez 4e section 10.3 (variable thresholding) · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch5/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: the unevenly lit page and the brightness along one row, with the question about where one T goes wrong"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv1t" class="grab"></canvas></div>
@@ -81,12 +82,14 @@
       <div id="ask1"></div><div id="st1"></div>
     </div>
   </div>
+  <figure class="slide q wide"><img src="slides/ch5/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: the page, its 31 by 31 mean and the adaptive result, with a table of one ink pixel and one paper pixel"></figure>
 </section>
 
 <!-- ================= 2 ================= -->
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">หน้าต่างเลื่อนบนเมทริกซ์ 7 × 7</h2><h2 data-l="en">A sliding window on a 7 × 7 matrix</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 15 (ตัวเลขชุดใหม่) · คลิกหรือแตะช่องในตาราง f เพื่อย้ายหน้าต่าง · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides p. 15 (new numbers) · click or tap a cell of table f to move the window · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch5/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: the 7 by 7 matrix with a 3 by 3 window and the adaptive threshold formula, with the question about T and g at two pixels"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv2b" class="grab"></canvas></div>
@@ -108,6 +111,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">เลือก blockSize และ C: ดูทีละแถว</h2><h2 data-l="en">Choosing blockSize and C, one row at a time</h2>
     <div class="src" data-l="th">notebook §4.2 (blockSize 51, C 10) · คลิกหรือแตะภาพเพื่อเลือกแถวที่จะดูกราฟ</div><div class="src" data-l="en">notebook §4.2 (blockSize 51, C 10) · click or tap the picture to choose the row to plot</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch5/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: the thick underline with blockSize 7 and 31, a table of blockSize against how much of the underline stays black, and C 0, 10 and 30"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">เส้นชมพูคือแถวที่เลือก · ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์</div><div class="vcap" data-l="en">The pink line is the chosen row · left: original · right: result</div></div>
@@ -123,6 +127,17 @@
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+  <figure class="slide q wide"><img src="slides/ch5/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: the chapter summary: which threshold for which picture"></figure>
+</section>
+
+<!-- ================= the program, block by block ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านหน้ากระดาษที่แสงไม่สม่ำเสมอ ลอง Otsu (T ค่าเดียว) ดูค่าเฉลี่ยรอบข้างที่ adaptive threshold ใช้เป็นระดับ ใช้ <code>cv.adaptiveThreshold</code> ตรวจทีละพิกเซล เทียบ MEAN_C กับ GAUSSIAN_C แล้วดูว่า blockSize เล็กไปทำให้เส้นหนากลวงอย่างไร ตาราง "หมึกที่หาเจอ" และ "กระดาษที่กลายเป็นดำ" มีเฉพาะบนเว็บ เพราะเว็บรู้ว่าพิกเซลใดเป็นหมึก</p>
+  <p class="sub" data-l="en">This program reads the page lit unevenly, tries Otsu (one T), looks at the neighbourhood mean that adaptive thresholding uses as its level, runs <code>cv.adaptiveThreshold</code>, checks it pixel by pixel, compares MEAN_C with GAUSSIAN_C, and shows how a blockSize that is too small hollows a thick stroke. The "ink found" and "paper turned black" figures exist only here, because the site knows which pixels are ink.</p>
+  <figure class="slide q wide"><img src="slides/ch5/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: the OpenCV code for Otsu, cv.blur and cv.adaptiveThreshold on the page"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -244,7 +259,7 @@ LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) 
   { why: t('<b>ลบ C แล้วเทียบ</b>: พิกเซลกระดาษนี้สว่างกว่าค่าเฉลี่ยรอบตัวลบ C จึงเป็นสีขาว (T ค่าเดียว = 75 ก็ให้ 255 ที่นี่ แต่ทำให้แถว 0–2 ของคอลัมน์นี้ดำ)', '<b>Take off C and compare</b>: this paper pixel is brighter than the local mean minus C, so it is white (one T = 75 also gives 255 here, but blackens rows 0–2 of this column)'),
     tex: 'T[3, 1] = 76 - 5 = 71, \\qquad f = 76 > 71 \\;\\Rightarrow\\; g[3, 1] = 255' },
   { why: t('<b>ย้ายหน้าต่างไปที่เส้นหมึก <code>[3, 3]</code></b>: ค่าเฉลี่ยได้ 78.33 OpenCV เก็บค่าเฉลี่ยเป็นภาพ 8 บิตจึงปัดเป็น 78 ก่อนลบ C หมึก (43) มืดกว่า T มาก จึงเป็นสีดำ', '<b>Move the window to the stroke, <code>[3, 3]</code></b>: the mean is 78.33; OpenCV keeps the mean as an 8-bit image, so it is rounded to 78 before C comes off. The ink (43) is far darker than T, so it is black.'),
-    tex: '\\begin{aligned} m &= \\tfrac{(84 + 42 + 104) + (86 + 43 + 106) + (88 + 44 + 108)}{9} = \\tfrac{705}{9} = 78.33 \\to 78 \\\\ T[3, 3] &= 78 - 5 = 73, \\qquad f = 43 \\le 73 \\;\\Rightarrow\\; g[3, 3] = 0 \\end{aligned}' },
+    tex: '\\begin{aligned} m &= \\tfrac{1}{9}\\big[(84 + 42 + 104) + (86 + 43 + 106) \\\\ &\\qquad + (88 + 44 + 108)\\big] = \\tfrac{705}{9} \\\\ &= 78.33 \\to 78 \\\\ T[3, 3] &= 78 - 5 = 73 \\\\ f = 43 &\\le 73 \\;\\Rightarrow\\; g[3, 3] = 0 \\end{aligned}' },
   { why: t('<b>ทั้งภาพ</b>: adaptive ได้สีดำเฉพาะคอลัมน์ 3 คือเส้นหมึกพอดี 7 พิกเซล ส่วน T ค่าเดียว = 75 ได้สีดำ 17 พิกเซล: เส้นหมึก 7 กับกระดาษด้านซ้ายที่มืด (60–74) อีก 10 พิกเซล', '<b>The whole patch</b>: adaptive blackens only column 3, exactly the 7 stroke pixels. One T = 75 blackens 17: the 7 stroke pixels and 10 pixels of the darker paper on the left (60–74).') } ],
   answer: t('T[3,1] = <b>71</b>, g = <b>255</b> · T[3,3] = <b>73</b>, g = <b>0</b>', 'T[3,1] = <b>71</b>, g = <b>255</b> · T[3,3] = <b>73</b>, g = <b>0</b>') });
 
@@ -274,6 +289,63 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) 
   { why: t(`<b>C = 0</b> (blockSize 31, แถว 120): T(x) คือค่าเฉลี่ยพอดี พื้นกระดาษที่มีสัญญาณรบกวนจึงต่ำกว่า T ราวครึ่งหนึ่ง กระดาษกลายเป็นจุดดำ ${pc(qC0.fake)} ในกราฟ แถบเทากระจายทั่วแถว`, `<b>C = 0</b> (blockSize 31, row 120): T(x) is exactly the mean, so about half of the noisy paper lies below it; ${pc(qC0.fake)} of the paper becomes black specks. On the plot gray bands are scattered along the row.`) },
   { why: t(`<b>C = 30</b> (blockSize 31, แถว 198 บนเส้นใต้): หน้าต่างที่ครอบเส้นใต้มีหมึกอยู่ราวหนึ่งในสาม ค่าเฉลี่ยจึงต่ำกว่ากระดาษไปมาก ลบ C = 30 อีก เส้นชมพูก็ลงไปถึงระดับหมึก โดยเฉพาะทางขวาที่มืด (กระดาษราว 62 หมึกราว 25) หมึกจึงหลุดเป็นสีขาว หาหมึกเจอแค่ ${pc(qC30.found)} ค่า C ที่พอดีต้องมากกว่าสัญญาณรบกวนของกระดาษ แต่น้อยกว่าความต่างระหว่างค่าเฉลี่ยกับหมึกที่น้อยที่สุดในภาพ`, `<b>C = 30</b> (blockSize 31, row 198 along the underline): a window over the underline holds about one third ink, so its mean is already well below the paper; taking off C = 30 more brings the pink line down to the ink, above all on the dark right (paper about 62, ink about 25). The ink breaks out white and only ${pc(qC30.found)} is found. A good C is larger than the paper's noise but smaller than the smallest gap between the local mean and the ink anywhere in the picture.`) } ],
   answer: () => t(`(ก) กลวง: หน้าต่างเล็กกว่าเส้นจึงเห็นแต่หมึก · (ข) blockSize = <b>${BMIN}</b> · (ค) C = 0: จุดดำ ${pc(qC0.fake)} ของกระดาษ · C = 30: หมึกในมุมมืดหาย (เจอ ${pc(qC30.found)})`, `(a) hollow: a window smaller than the stroke sees only ink · (b) blockSize = <b>${BMIN}</b> · (c) C = 0: ${pc(qC0.fake)} of the paper as black specks · C = 30: the dark-corner ink is lost (${pc(qC30.found)} found)`) });
+
+/* ================= the program, block by block ================= */
+const W5 = CH5.w3, isPg = im => im === W5.page().img, inkN = bw => { const q = IP.inkScore(bw, W5.page().truth); return [{ k: ['หมึกที่หาเจอ (%) (เว็บรู้คำตอบ)', 'ink found (%) (the site knows the answer)'], a: null, b: 100 * q.found, f: 1 }, { k: ['กระดาษที่กลายเป็นดำ (%)', 'paper turned black (%)'], a: null, b: 100 * q.fake, f: 2 }]; };
+const adp = (im, b, C, m) => isPg(im) ? W5.adapt(b, C, m) : IP.adaptive(im, 255, m, 'binary', b, C), cm = (im, r0, c0) => { let s = 0, n = 0; for (let r = r0; r < Math.min(im.h, r0 + 40); r++) for (let c = c0; c < Math.min(im.w, c0 + 40); c++) { s += im.d[r * im.w + c]; n++; } return s / n; };
+IPW.prog(el('prog1'), { file: 'paper.png', input: () => W5.page().img, start: 3, blocks: [
+  { t: ['อ่านภาพและดูมุมสว่าง มุมมืด', 'Read the picture; the bright and the dark corner'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('paper.png', cv.IMREAD_GRAYSCALE)", "print(img.shape, f'{img[:40, :40].mean():.1f}', f'{img[-40:, -40:].mean():.1f}')"],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) ${cm(s.img, 0, 0).toFixed(1)} ${cm(s.img, Math.max(0, s.img.h - 40), Math.max(0, s.img.w - 40)).toFixed(1)}`],
+    does: ['อ่านภาพเป็นภาพเทา แล้วหาค่าเฉลี่ยของกรอบ 40 × 40 ที่มุมบนซ้ายและมุมล่างขวาด้วย slicing ของ NumPy (<code>img[-40:, -40:]</code> คือ 40 แถวสุดท้าย 40 คอลัมน์สุดท้าย)', 'Reads the picture in gray, then averages a 40 × 40 box in the top-left and in the bottom-right corner with NumPy slicing (<code>img[-40:, -40:]</code> is the last 40 rows and columns)'],
+    change: () => ['ยังเป็นภาพเดิม: กระดาษมุมบนซ้ายสว่างกว่ามุมล่างขวาราวสี่เท่า', 'Still the original: the paper in the top-left is about four times as bright as in the bottom-right'],
+    use: ['วัดความต่างของแสงแบบนี้ก่อนเลือกวิธี ถ้ามุมต่างกันมาก T ค่าเดียวจะใช้ไม่ได้', 'Measure the light like this before choosing a method; when the corners differ this much, one T cannot work'] },
+  { t: ['Otsu: T ค่าเดียว', 'Otsu: one T'],
+    code: () => ['ret, g1 = cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', "print(ret, f'{(g1 == 0).mean():.4f}')   # T, share of black pixels"],
+    run: p => { const o = IP.otsu(IP.hist(p.img)), bw = IP.threshold(p.img, o.T); return { img: p.img, T: o.T, bw }; }, show: s => s.bw,
+    out: s => [`${s.T}.0 ${W5.black(s.bw).toFixed(4)}`], nums: s => isPg(s.img) ? inkN(s.bw) : [],
+    does: ['Otsu หา T ค่าเดียวให้ทั้งภาพ (หน้า 5.2) <code>(g1 == 0).mean()</code> คือสัดส่วนพิกเซลดำ', 'Otsu finds one T for the whole picture (page 5.2); <code>(g1 == 0).mean()</code> is the share of black pixels'],
+    change: s => [`T = ${s.T}: ครึ่งที่มืดของกระดาษกลายเป็นดำทั้งแถบ ${isPg(s.img) ? `(กระดาษดำ ${(100 * IP.inkScore(s.bw, W5.page().truth).fake).toFixed(1)} %)` : ''} เพราะกระดาษตรงนั้นมืดกว่า T`, `T = ${s.T}: the dark half of the paper turns black${isPg(s.img) ? ` (${(100 * IP.inkScore(s.bw, W5.page().truth).fake).toFixed(1)} % of the paper)` : ''}, because the paper there is darker than T`],
+    use: ['ถ้าผลแบบนี้ปรากฏ ให้ใช้ adaptive threshold หรือแก้แสงก่อน (บทที่ 8 homomorphic บทที่ 10 top-hat)', 'When you see this, use adaptive thresholding, or fix the light first (homomorphic filtering in chapter 8, the top-hat in chapter 10)'] },
+  { t: ['ค่าเฉลี่ยรอบข้าง', 'The neighbourhood mean'], params: [{ k: 'b', label: ['blockSize', 'blockSize'], min: 3, max: 101, step: 2, v: 31, fmt: v => `${v} × ${v}` }],
+    code: P => [`mean = cv.blur(img, (⟦${P.b}⟧, ⟦${P.b}⟧), borderType=cv.BORDER_REPLICATE)`, 'print(mean[0, 0], mean[-1, -1])'],
+    run: (p, P) => { const A = adp(p.img, P.b, 0, 'mean'); return { img: p.img, mean: A.mean }; }, show: s => s.mean,
+    out: s => [`${s.mean.d[0]} ${s.mean.d[s.mean.d.length - 1]}`],
+    does: ['<code>cv.blur</code> หาค่าเฉลี่ยในหน้าต่าง b × b รอบทุกพิกเซล (ขอบภาพจำลองพิกเซลขอบ เหมือนที่ adaptiveThreshold ทำ) ผลคือภาพของ "กระดาษ" ที่ adaptive threshold ใช้เป็นระดับ T(x, y)', '<code>cv.blur</code> averages the b × b window around every pixel (repeating the border pixels, as adaptiveThreshold does). The result is the picture of the "paper" that adaptive thresholding uses as its level T(x, y)'],
+    change: (s, p, P) => [`ภาพเบลอจนตัวหนังสือแทบหาย เหลือแต่แสงที่ไล่จากมุมสว่างไปมุมมืด หน้าต่าง ${P.b} × ${P.b} ใหญ่กว่าเส้นหมึก`, `The picture blurs until the writing nearly vanishes, leaving the light that runs from the bright to the dark corner; the ${P.b} × ${P.b} window is wider than the strokes`],
+    use: ['ดูภาพนี้ช่วยเลือก blockSize: ถ้ายังเห็นตัวหนังสือชัด แปลว่าหน้าต่างเล็กไป', 'This picture helps you pick blockSize: if the writing still shows clearly, the window is too small'] },
+  { t: ['cv.adaptiveThreshold', 'cv.adaptiveThreshold'], params: [{ k: 'C', label: ['C', 'C'], min: -10, max: 40, v: 10 }],
+    code: (P, PA) => [`bw = cv.adaptiveThreshold(img, 255, cv.ADAPTIVE_THRESH_MEAN_C, cv.THRESH_BINARY, ⟦${PA[2].b}⟧, ⟦${P.C}⟧)`, "print(f'{(bw == 0).mean():.4f}')   # share of black pixels"],
+    run: (p, P, S, PA) => { const A = adp(p.img, PA[2].b, P.C, 'mean'); return { img: p.img, A, bw: A.out, C: P.C }; }, show: s => s.bw,
+    out: s => [`${W5.black(s.bw).toFixed(4)}`], nums: s => isPg(s.img) ? inkN(s.bw) : [],
+    does: ['ทุกพิกเซลได้ T ของตัวเอง T(x, y) = ค่าเฉลี่ยรอบข้าง − C ขาวเมื่อ f &gt; T(x, y) blockSize ต้องเป็นเลขคี่ OpenCV ปัดค่าเฉลี่ยเป็นจำนวนเต็มก่อนลบ C', 'Every pixel gets its own T: T(x, y) = the neighbourhood mean − C, white where f &gt; T(x, y). blockSize must be odd; OpenCV rounds the mean to a whole number before taking off C'],
+    change: s => [isPg(s.img) ? `ตัวหนังสือครบทั้งมุมสว่างและมุมมืด หมึกเจอ ${(100 * IP.inkScore(s.bw, W5.page().truth).found).toFixed(1)} % กระดาษดำ ${(100 * IP.inkScore(s.bw, W5.page().truth).fake).toFixed(2)} % ลองตั้ง C = 0 แล้วดูจุดดำบนกระดาษ` : 'ตัวหนังสือออกมาครบทั้งภาพ', isPg(s.img) ? `The writing comes out in both corners: ${(100 * IP.inkScore(s.bw, W5.page().truth).found).toFixed(1)} % of the ink, ${(100 * IP.inkScore(s.bw, W5.page().truth).fake).toFixed(2)} % of the paper black. Set C = 0 and watch black specks appear on the paper` : 'The writing comes out across the whole picture'],
+    use: ['งานอ่านเอกสาร ฉลาก หรือตัวเลขบนชิ้นงานที่แสงไม่สม่ำเสมอ', 'Reading documents, labels or numbers on parts under uneven light'] },
+  { t: ['ตรวจทีละพิกเซล', 'Check pixel by pixel'],
+    code: (P, PA) => [`for r, c in [${W5.PIX.map(([r, c]) => `(${r}, ${c})`).join(', ')}]:   # ${t('หมึกมุมสว่าง, กระดาษมุมมืด', 'ink, bright corner; paper, dark corner')}`, `    print(img[r, c], int(mean[r, c]) - ⟦${PA[3].C}⟧, bw[r, c])   # f, T(x, y), g`],
+    run: p => ({ img: p.img, bw: p.bw, A: p.A, C: p.C }), show: s => s.bw, plain: true,
+    out: s => W5.PIX.filter(([r, c]) => r < s.img.h && c < s.img.w).map(([r, c]) => { const i = r * s.img.w + c; return `${s.img.d[i]} ${s.A.mean.d[i] - s.C} ${s.A.out.d[i]}`; }),
+    does: ['พิมพ์ค่าพิกเซล ระดับ T(x, y) ของพิกเซลนั้น และผล g สองจุด: หมึกในมุมสว่าง และกระดาษในมุมมืด', 'Prints the pixel, its own level T(x, y) and the result g at two points: ink in the bright corner and paper in the dark corner'],
+    change: s => { const [[r1, c1], [r2, c2]] = W5.PIX, w = s.img.w, a = s.img.d[r1 * w + c1], b = s.img.d[r2 * w + c2]; return isPg(s.img) ? [`กระดาษมุมมืด (${b}) มืดกว่าหมึกมุมสว่าง (${a}) ไม่มี T ค่าเดียวใดแยกได้ แต่ T(x, y) ของแต่ละจุดทำได้: หมึกต่ำกว่า T ของตัวเอง กระดาษสูงกว่า`, `The paper in the dark corner (${b}) is darker than the ink in the bright corner (${a}); no single T can split them, but each point's own T(x, y) can: the ink is below its T, the paper above its own`] : ['ค่าที่พิมพ์คือ f, T(x, y) และ g ของสองจุด', 'The lines print f, T(x, y) and g at two points']; },
+    use: ['เมื่อผลผิดที่จุดใด ให้พิมพ์ f และ T(x, y) ของจุดนั้นมาดู', 'When the result is wrong somewhere, print f and T(x, y) there'] },
+  { t: ['MEAN_C หรือ GAUSSIAN_C', 'MEAN_C or GAUSSIAN_C'], params: [{ k: 'm', label: ['method', 'method'], choices: [['mean', 'MEAN_C'], ['gaussian', 'GAUSSIAN_C']], v: 'gaussian' }],
+    code: (P, PA) => [`bw_m = cv.adaptiveThreshold(img, 255, cv.⟦ADAPTIVE_THRESH_${P.m === 'mean' ? 'MEAN' : 'GAUSSIAN'}_C⟧, cv.THRESH_BINARY, ${PA[2].b}, ${PA[3].C})`, "print(f'{(bw_m == 0).mean():.4f}')"],
+    run: (p, P, S, PA) => { const A = adp(p.img, PA[2].b, PA[3].C, P.m); return { img: p.img, bw: A.out }; }, show: s => s.bw,
+    out: s => [`${W5.black(s.bw).toFixed(4)}`], nums: s => isPg(s.img) ? inkN(s.bw) : [],
+    does: ['GAUSSIAN_C ถ่วงน้ำหนักพิกเซลใกล้ศูนย์กลางมากกว่า (หน้าต่าง Gaussian ขนาดเดียวกัน) ตามแสงที่เปลี่ยนเร็วได้ดีกว่าเล็กน้อย แต่หมึกที่อยู่ใกล้กันมีผลต่อ T มากขึ้น', 'GAUSSIAN_C weights the pixels near the centre more (a Gaussian window of the same size); it follows fast-changing light a little better, but nearby ink pulls T down more'],
+    change: (s, p, P) => [`ผลใกล้เคียงกับ MEAN_C มาก ต่างกันที่ขอบของเส้นหมึกบางจุด`, `Very close to MEAN_C; they differ at a few stroke edges`],
+    use: ['เริ่มจาก MEAN_C (เร็วกว่า เข้าใจง่ายกว่า) แล้วลอง GAUSSIAN_C ถ้าผลยังไม่ดี', 'Start with MEAN_C (faster, easier to reason about) and try GAUSSIAN_C if the result is not good enough'] },
+  { t: ['blockSize กับเส้นหนา', 'blockSize and a thick stroke'], params: [{ k: 'b2', label: ['blockSize', 'blockSize'], choices: [[7, '7'], [W5.bmin(), String(W5.bmin())], [31, '31']], v: 7 }],
+    code: (P, PA) => [`bw_b = cv.adaptiveThreshold(img, 255, cv.ADAPTIVE_THRESH_MEAN_C, cv.THRESH_BINARY, ⟦${P.b2}⟧, ${PA[3].C})`, `print(f'{(bw_b[196:202, 50:280] == 0).mean():.3f}')   # ${t('ส่วนของเส้นใต้ที่ยังดำ', 'share of the underline still black')}`],
+    run: (p, P, S, PA) => { const A = adp(p.img, P.b2, PA[3].C, 'mean'); return { img: p.img, bw: A.out }; }, show: s => s.bw,
+    out: s => [s.img.h >= 202 && s.img.w >= 280 ? W5.inside(s.bw).toFixed(3) : '—'],
+    does: ['เส้นใต้หนา 10 พิกเซลที่ด้านล่างของหน้า: หน้าต่างที่เล็กกว่าเส้นเห็นแต่หมึก ค่าเฉลี่ยจึงเท่าสีหมึก ด้านในของเส้นกลายเป็นขาว (เส้นกลวง)', 'The 10-pixel underline at the bottom of the page: a window smaller than the stroke sees only ink, its mean equals the ink, and the inside of the stroke turns white (a hollow stroke)'],
+    change: (s, p, P) => [P.b2 < W5.bmin() ? `blockSize ${P.b2}: เส้นใต้เหลือดำแค่ขอบบนล่าง ด้านในกลวง` : `blockSize ${P.b2}: เส้นใต้ดำเต็ม หน้าต่างใหญ่กว่าเส้นราวสองเท่า`, P.b2 < W5.bmin() ? `blockSize ${P.b2}: only the top and bottom edges of the underline stay black; the inside is hollow` : `blockSize ${P.b2}: the underline is solid black; the window is about twice the stroke`],
+    use: ['ตั้ง blockSize ราวสองเท่าของเส้นที่หนาที่สุด แต่เล็กพอที่แสงในหน้าต่างเกือบคงที่', 'Set blockSize to about twice the thickest stroke, yet small enough that the light inside the window is nearly constant'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(img, 'img'), (g1, 'Otsu'), (bw, 'adaptive')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[2].bw, S[4].bw], 10) }), plain: true,
+    does: ['เรียงภาพเดิม ผล Otsu และผล adaptive ไว้เทียบกัน', 'Lays the original, the Otsu result and the adaptive result side by side'], change: () => ['T ค่าเดียวเสียทั้งมุมมืด adaptive ได้ตัวหนังสือครบ', 'One T fails in the dark corner; adaptive gets all the writing'], use: ['บันทึกผลด้วย <code>cv.imwrite(\'out.png\', bw)</code>', 'Save the result with <code>cv.imwrite(\'out.png\', bw)</code>'] }] });
 
 IPW.sticky();
 });

@@ -28,4 +28,12 @@
   T('2.2 storage: 1024 × 1024 × 8 = 8 388 608 bits', sq.bits(1024, 1024, 8), 8388608, 0); T('2.2 … = 1 048 576 bytes', sq.bits(1024, 1024, 8) / 8, 1048576, 0);
   T('2.2 … colour (3 channels) = 3 145 728 bytes', sq.bits(1024, 1024, 8, 3) / 8, 3145728, 0); T('2.2 the ball picture, 360 × 240 at 3 bits = 259 200 bits', sq.bits(240, 360, 3), 259200, 0);
 });
+(global.IPTESTS_ALL = global.IPTESTS_ALL || []).push(T => {
+  const IP = global.IP, sq = global.CH2.sq, f = sq.fine();
+  T('2.2 program: fine.png 300 × 480 uses 200 gray values', `${f.h} ${f.w} ${sq.distinct(f)}`, '300 480 200');
+  T('2.2 program: s 3 → 160 × 100; NEAREST and AREA both keep a period of 2, contrast 0.50 and 0.67', (() => { const n = sq.stripeNums(sq.shrink(f, 3, 'nearest')), a = sq.stripeNums(sq.shrink(f, 3, 'area')); return `${n.period.toFixed(2)} ${n.contrast.toFixed(2)} ${a.period.toFixed(2)} ${a.contrast.toFixed(2)}`; })(), '2.00 0.50 2.00 0.67');
+  T('2.2 program: s 4 → NEAREST shows a false period of 3.01 at contrast 0.75, AREA fades it to 0.37', (() => { const n = sq.stripeNums(sq.shrink(f, 4, 'nearest')), a = sq.stripeNums(sq.shrink(f, 4, 'area')); return `${n.period.toFixed(2)} ${n.contrast.toFixed(2)} ${a.contrast.toFixed(2)}`; })(), '3.01 0.75 0.37');
+  T('2.2 program: 3 bits → 8 gray values, largest error 16', (() => { const q = sq.quant(f, 3); return `${sq.distinct(q)} ${sq.maxDiff(q, f)}`; })(), '8 16');
+  T('2.2 program: 8 bits change nothing', sq.maxDiff(sq.quant(f, 8), f), 0, 0);
+});
 })(typeof window !== 'undefined' ? window : globalThis);

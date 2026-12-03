@@ -98,4 +98,15 @@ P.naive = () => { const c = P.corners3(), e = Math.hypot(c[2][0] - c[3][0], c[2]
 P.roundness = (map, c, R) => { const o = map(c); let mn = Infinity, mx = 0; for (let k = 0; k < 72; k++) { const a = 2 * Math.PI * k / 72, p = map([c[0] + R * Math.cos(a), c[1] + R * Math.sin(a)]), d = Math.hypot(p[0] - o[0], p[1] - o[1]); mn = Math.min(mn, d); mx = Math.max(mx, d); } return mn / mx; };
 /* the unknowns of a homography (h33 = 1) and of an affine map; each point pair gives 2 equations */
 P.UNK = { persp: 8, affine: 6 };
+
+/* ---------- the program walkthrough (section ▶ of the page): measuring the rod from the photo ----------
+   the sheet's corners and the rod's ends rounded to 0.1 px (as one would type them in), the top view at s mm per pixel, the rod measured there,
+   and two wrong ways for comparison: one scale for the whole photo, and an affine map from three corners */
+const r1 = p => p.map(v => Math.round(v * 10) / 10);
+P.C3R = () => P.corners3().map(r1);
+P.RODR = () => P.rodPhoto().map(r1);
+P.measure = s => { const src = P.C3R(), T = P.topView(src, s), rod = P.RODR(), a = IP.mapPt(T.H, rod[0]), b = IP.mapPt(T.H, rod[1]); return { ...T, src, rod, a, b, px: Math.hypot(a[0] - b[0], a[1] - b[1]), L: Math.hypot(a[0] - b[0], a[1] - b[1]) * s }; };
+P.naiveR = () => { const c = P.C3R(), rod = P.RODR(), e = Math.hypot(c[2][0] - c[3][0], c[2][1] - c[3][1]), px = Math.hypot(rod[1][0] - rod[0][0], rod[1][1] - rod[0][1]); return { edge: e, scale: P.SHEET.w / e, px, L: P.SHEET.w / e * px }; };
+P.affineR = s => { const c = P.C3R(), d = P.dst3(s), A = IP.affine3([c[0], c[1], c[3]], [d[0], d[1], d[3]]), rod = P.RODR(), a = IP.mapPt(A, rod[0]), b = IP.mapPt(A, rod[1]), [w, h] = P.topSize(s);
+  return { A, out: IP.warp(P.photo3(), A, w, h, 'linear', 0), L: Math.hypot(a[0] - b[0], a[1] - b[1]) * s, c3: IP.mapPt(A, c[2]), want: d[2] }; };
 })(typeof window !== 'undefined' ? window : globalThis);

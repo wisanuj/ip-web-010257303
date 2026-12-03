@@ -19,5 +19,14 @@
   const C0 = E.dullColor(), Crgb = E.color(C0, 'rgb'), Cy = E.color(C0, 'y');
   T('4.3 colour: equalizing only Y moves the hue less than equalizing R, G, B', E.hueShift(C0, Cy) < E.hueShift(C0, Crgb) ? 'yes' : 'no', 'yes');
   T('4.3 colour: Y equalization moves the hue under 3 units', E.hueShift(C0, Cy) < 3 ? 'yes' : 'no', 'yes');
+  /* the program of section ▶ */
+  { const G = CH4.eq.PROG(), py = CH4.eq.pyr;
+    T('4.3 program: the dull board: min, max, std, levels used', `${G.min} ${G.max} ${py(G.std, 1)} ${G.used}`, '93 139 5.0 47');
+    T('4.3 program: N and the CDF of the first level used', `${G.N} ${G.cmin}`, '70400 11');
+    T('4.3 program: the hand-written OpenCV rule equals cv.equalizeHist', G.same ? 'True' : 'False', 'True');
+    T('4.3 program: after equalizing: std and levels used', `${py(G.eqStd, 1)} ${G.usedEq}`, '74.3 31');
+    T('4.3 program: lut at 93, 100, 120, 139', [93, 100, 120, 139].map(v => G.lut[v]).join(' '), '0 9 243 255');
+    T('4.3 program: the new CDF strays at most 0.137 from the diagonal', py(G.dev, 3), '0.137');
+    T('4.3 program: Gonzalez\'s formula differs from OpenCV\'s by at most 1 level here', G.gmax, 1, 0); }
 });
 })(typeof window !== 'undefined' ? window : globalThis);

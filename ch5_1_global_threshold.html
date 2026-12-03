@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch5_1.js?v=17"></script>
 </head>
 <body>
 <div class="wrap">
@@ -51,6 +51,10 @@
   </div>
 </div>
 
+<figure class="slide q wide"><img src="slides/ch5/s04.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 4: thresholding in a vision system: camera picture, threshold, count, accept or reject, with the parts, their threshold and the objects in colour"></figure>
+
+<figure class="slide q wide"><img src="slides/ch5/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: the transfer function of a binary threshold at T 110 and OpenCV rule f greater than T"></figure>
+
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>นิยามแบบ OpenCV</b> (<code>cv.THRESH_BINARY</code>): \(g(x, y) = 255\) เมื่อ \(f(x, y) > T\) และ \(g(x, y) = 0\) เมื่อ \(f(x, y) \le T\) พิกเซลที่<b>เท่ากับ</b> T ได้ 0 (สไลด์และ notebook เดิมเขียนเงื่อนไข \(\ge\) ซึ่งต่างกันเฉพาะพิกเซลที่เท่ากับ T พอดี)</li>
   <li><b>เลือก T จาก histogram</b>: ภาพที่วัตถุกับพื้นหลังสว่างต่างกันชัดมี histogram <b>สองเนิน</b> (bimodal) T ที่ดีอยู่ใน<b>หุบ</b>ระหว่างเนิน T ต่ำไป พื้นหลังกลายเป็นจุดขาว T สูงไป วัตถุแหว่ง</li>
@@ -62,14 +66,15 @@
   <li><b>The five types of <code>cv.threshold</code></b> all compare \(f > T\); they differ in what they output: BINARY, BINARY_INV, TRUNC, TOZERO, TOZERO_INV.</li>
   <li>One T fails when the light across the picture is uneven (try the "paper, uneven light" picture in problem 1). The cure is adaptive thresholding on <a href="ch5_3_adaptive.html">page 5.3</a>; finding T automatically with Otsu's method is <a href="ch5_2_otsu.html">page 5.2</a>.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ภาพคือภูมิประเทศ T คือระดับน้ำ</a><a href="#ex2"><b>2</b>ทีละพิกเซลบนเมทริกซ์ 4 × 4</a><a href="#ex3"><b>3</b>ห้าแบบของ cv.threshold</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The image is a terrain, T is the water level</a><a href="#ex2"><b>2</b>Pixel by pixel on a 4 × 4 matrix</a><a href="#ex3"><b>3</b>The five types of cv.threshold</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ภาพคือภูมิประเทศ T คือระดับน้ำ</a><a href="#ex2"><b>2</b>ทีละพิกเซลบนเมทริกซ์ 4 × 4</a><a href="#ex3"><b>3</b>ห้าแบบของ cv.threshold</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The image is a terrain, T is the water level</a><a href="#ex2"><b>2</b>Pixel by pixel on a 4 × 4 matrix</a><a href="#ex3"><b>3</b>The five types of cv.threshold</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ภาพคือภูมิประเทศ T คือระดับน้ำ</h2><h2 data-l="en">The image is a terrain, T is the water level</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 12–13 · notebook §4.1 · Gonzalez 4e หัวข้อ 10.3 · ลากภาพสามมิติเพื่อหมุน · ลากเส้น T บน histogram ได้</div>
     <div class="src" data-l="en">Pre-processing slides pp. 12–13 · notebook §4.1 · Gonzalez 4e section 10.3 · drag the 3-D view to turn it · drag the T line on the histogram</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch5/s07.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 7: the histogram of the parts picture with a dark hump for the belt and a bright hump for the parts, and the question about where T should go"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv1t" class="grab"></canvas></div>
@@ -87,12 +92,14 @@
       <div id="ask1"></div><div id="st1"></div>
     </div>
   </div>
+  <figure class="slide q wide"><img src="slides/ch5/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: the parts thresholded at 72, 110 and 165 and a table of pixels equal to T, with the question about the object counts"></figure>
 </section>
 
 <!-- ================= 2 ================= -->
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทีละพิกเซลบนเมทริกซ์ 4 × 4</h2><h2 data-l="en">Pixel by pixel on a 4 × 4 matrix</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 13 (ตัวเลขชุดใหม่) · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides p. 13 (new numbers) · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch5/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: the 4 by 4 matrix and the question about the number of white pixels at T 150"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv2b" class="grab"></canvas></div>
@@ -114,6 +121,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ห้าแบบของ cv.threshold</h2><h2 data-l="en">The five types of cv.threshold</h2>
     <div class="src" data-l="th">notebook §4.1 (cell 32–38) · เอกสาร OpenCV ของ <code>cv.threshold</code> · ชี้หรือแตะภาพแล้วดูจุดบนกราฟ</div><div class="src" data-l="en">notebook §4.1 (cells 32–38) · OpenCV documentation of <code>cv.threshold</code> · point at or tap the picture and follow the dot on the graph</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch5/s10.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 10: the transfer functions of the five types of cv.threshold at T 100"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3f"></canvas><div class="vcap" data-l="th">ฟังก์ชันแปลงค่า: ค่าเข้า r → ค่าออก s (เทาจาง: histogram ของภาพ)</div><div class="vcap" data-l="en">Transfer function: input r → output s (faint gray: the picture's histogram)</div></div>
@@ -129,6 +137,16 @@
       <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program, block by block ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพชิ้นงาน ดู histogram หาสองเนิน แบ่งภาพด้วย T ค่าเดียว นับชิ้นงานด้วย <code>cv.connected<wbr>Components<wbr>WithStats</code> ลองดูว่า T ต่ำไปหรือสูงไปทำให้นับผิดอย่างไร แล้วลองห้าแบบของ <code>cv.threshold</code> ภาพสร้างด้วยโค้ดจึงรู้คำตอบที่ถูกของทุกพิกเซล ตาราง "จัดผิดกลุ่ม" จึงมีเฉพาะบนเว็บ ใน Python ใช้จำนวนชิ้นงานที่นับได้แทน</p>
+  <p class="sub" data-l="en">This program reads the parts picture, looks at the histogram for its two humps, splits the picture with one T, counts the parts with <code>cv.connected<wbr>Components<wbr>WithStats</code>, shows how a T that is too low or too high spoils the count, then tries the five types of <code>cv.threshold</code>. The picture is drawn by code, so the page knows the right answer for every pixel; the "wrong side" figure exists only here. In Python, the part count does the same job.</p>
+  <figure class="slide q wide"><img src="slides/ch5/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: the OpenCV code for the histogram peaks, cv.threshold, connected components and BINARY_INV"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -299,6 +317,62 @@ const WHY3 = { binary: ['<b>BINARY</b>: สว่างกว่า T เป็�
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (!k && !was) return; if (k) { S3.type = IP.TYPES[k - 1]; S3.T = ex3T(S3.type); sl3.set(S3.T); } calc3(); },
   steps: IP.TYPES.map(k => ({ why: t(WHY3[k][0], WHY3[k][1]), tex: `g = \\begin{cases} ${TX[k]} \\end{cases}` })),
   answer: t('(ก) <b>BINARY_INV</b> · (ข) TRUNC: 180 → <b>100</b>, TOZERO_INV: 180 → <b>0</b>', '(a) <b>BINARY_INV</b> · (b) TRUNC: 180 → <b>100</b>, TOZERO_INV: 180 → <b>0</b>') });
+
+/* ================= the program, block by block ================= */
+const W1 = CH5.w1, isParts = im => im === W1.parts().img, wrp = (bw, im) => isParts(im) ? 100 * IP.wrong(bw, W1.parts().truth) : null;
+const TNAME = { binary: 'THRESH_BINARY', binary_inv: 'THRESH_BINARY_INV', trunc: 'THRESH_TRUNC', tozero: 'THRESH_TOZERO', tozero_inv: 'THRESH_TOZERO_INV' };
+const shp = im => `(${im.h}, ${im.w})`;
+IPW.prog(el('prog1'), { file: 'parts.png', input: () => W1.parts().img, start: 2, blocks: [
+  { t: ['อ่านภาพเป็นภาพเทา', 'Read the picture in gray'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('parts.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape, img.dtype, img.min(), img.max())'],
+    run: p => ({ img: p.img }), out: s => { const D = IP.describe(s.img); return [`${shp(s.img)} uint8 ${D.min} ${D.max}`]; },
+    does: ['<code>cv.imread</code> กับ <code>cv.IMREAD_GRAYSCALE</code> อ่านไฟล์เป็นภาพเทา 8 บิต (อาร์เรย์ NumPy ชนิด uint8 ขนาด แถว × คอลัมน์) ถ้าไม่ใส่จะได้ภาพสีแบบ BGR สามชั้น', '<code>cv.imread</code> with <code>cv.IMREAD_GRAYSCALE</code> reads the file as an 8-bit gray picture (a NumPy uint8 array, rows × columns). Without the flag you get a three-layer BGR colour picture'],
+    change: () => ['ยังเป็นภาพเดิม: สายพานมืด ชิ้นงานโลหะสว่าง แสงด้านขวาอ่อนกว่าด้านซ้ายเล็กน้อย', 'Still the original: a dark belt, bright metal parts, the light a little weaker on the right'],
+    use: ['ตรวจ <code>img.shape</code> และ <code>img.dtype</code> ทุกครั้ง ถ้าได้ <code>None</code> แปลว่าหาไฟล์ไม่เจอ', 'Always check <code>img.shape</code> and <code>img.dtype</code>; <code>None</code> means the file was not found'] },
+  { t: ['Histogram และสองเนิน', 'The histogram and its two humps'],
+    code: () => ['hist = cv.calcHist([img], [0], None, [256], [0, 256]).ravel()   # 256 counts', `print(hist[:128].argmax(), 128 + hist[128:].argmax())   # ${t('ยอดเนินมืด ยอดเนินสว่าง', 'the dark peak, the bright peak')}`],
+    run: p => { const H = IP.hist(p.img); return { img: p.img, H, pk: W1.peaks(H) }; }, show: s => CH5.histPic(s.H, { marks: s.pk.map(v => ({ v, col: [11, 111, 184] })) }), plain: true,
+    out: s => [`${s.pk[0]} ${s.pk[1]}`],
+    does: ['<code>cv.calcHist</code> นับว่าแต่ละระดับ 0–255 มีกี่พิกเซล (ช่วง <code>[0, 256]</code> ไม่ใช่ [0, 255]) แล้ว <code>argmax</code> หายอดของแต่ละครึ่ง', '<code>cv.calcHist</code> counts the pixels at each level 0–255 (the range is <code>[0, 256]</code>, not [0, 255]); <code>argmax</code> finds the peak of each half'],
+    change: s => [`ภาพที่เห็นคือ histogram: เนินซ้าย (สายพาน) ยอดที่ ${s.pk[0]} เนินขวา (ชิ้นงาน) ยอดที่ ${s.pk[1]} หุบระหว่างสองเนินคือที่วาง T`, `The picture is now the histogram: the left hump (the belt) peaks at ${s.pk[0]}, the right hump (the parts) at ${s.pk[1]}; T belongs in the valley between them`],
+    use: ['ดู histogram ก่อนเลือก T เสมอ ถ้าไม่มีสองเนินชัด T ค่าเดียวจะใช้ไม่ได้ดี', 'Look at the histogram before choosing T; without two clear humps no single T works well'] },
+  { t: ['แบ่งภาพด้วย T ค่าเดียว', 'Split with one T'], params: [{ k: 'T', label: ['T', 'T'], min: 0, max: 255, v: W1.T }],
+    code: P => [`ret, bw = cv.threshold(img, ⟦${P.T}⟧, 255, cv.THRESH_BINARY)   # f > T → 255`, 'print(ret, cv.countNonZero(bw))'],
+    run: (p, P) => ({ img: p.img, bw: IP.threshold(p.img, P.T) }), show: s => s.bw,
+    out: (s, p, P) => [`${P.T}.0 ${IP.nz(s.bw)}`],
+    nums: s => { const w = wrp(s.bw, s.img); return [{ k: ['พิกเซลขาว (%)', 'white pixels (%)'], a: null, b: 100 * IP.nz(s.bw) / s.bw.d.length, f: 1 }, ...(w === null ? [] : [{ k: ['จัดผิดกลุ่ม (%) (เว็บรู้คำตอบ)', 'on the wrong side (%) (the site knows the answer)'], a: null, b: w, f: 2 }])]; },
+    does: ['<code>cv.threshold</code> เทียบทุกพิกเซลกับ T: f &gt; T ได้ 255 ที่เหลือได้ 0 คืนค่าสองตัว <code>ret</code> คือ T ที่ใช้ และ <code>bw</code> คือภาพไบนารี <code>cv.countNonZero</code> นับพิกเซลขาว', '<code>cv.threshold</code> compares every pixel with T: f &gt; T gives 255, the rest 0. It returns two things: <code>ret</code>, the T used, and <code>bw</code>, the binary picture; <code>cv.countNonZero</code> counts the white pixels'],
+    change: (s, p, P) => [`ชิ้นงานเป็นสีขาวทั้งหมด สายพานเป็นสีดำ ${isParts(s.img) ? `จัดผิดกลุ่ม ${IP.wrong(s.bw, W1.parts().truth) * 100 < 0.005 ? '0' : (100 * IP.wrong(s.bw, W1.parts().truth)).toFixed(2)} %` : ''} ลองเลื่อน T ออกนอกหุบ (${W1.humps().ok[0]}–${W1.humps().ok[1]}) แล้วดูภาพเสีย`, `The parts turn white and the belt black${isParts(s.img) ? `, ${(100 * IP.wrong(s.bw, W1.parts().truth)).toFixed(2)} % on the wrong side` : ''}. Move T out of the valley (${W1.humps().ok[0]}–${W1.humps().ok[1]}) and watch the picture spoil`],
+    use: ['ใช้เมื่อแสงคงที่และวัตถุกับพื้นหลังสว่างต่างกันชัด เช่น ชิ้นงานโลหะบนสายพานยางสีดำ', 'Use it when the light is steady and object and background differ clearly, such as metal parts on a black rubber belt'] },
+  { t: ['นับชิ้นงาน', 'Count the parts'],
+    code: () => ['n, labels, stats, cent = cv.connectedComponentsWithStats(bw)', 'print(n - 1, stats[1:, cv.CC_STAT_AREA])   # objects (label 0 = background), areas'],
+    run: p => { const A = W1.areas(p.bw); return { img: p.img, bw: p.bw, A }; }, show: s => W1.labelPic(s.bw), plain: true,
+    out: s => [`${s.A.length} [${s.A.slice(0, 8).join(' ')}${s.A.length > 8 ? ' …' : ''}]`],
+    nums: s => [{ k: ['วัตถุ', 'objects'], a: null, b: s.A.length, f: 0 }],
+    does: ['<code>cv.connected<wbr>Components<wbr>WithStats</code> ให้หมายเลขกับกลุ่มพิกเซลขาวที่ติดกัน (8 ทิศ) หมายเลข 0 คือพื้นหลัง <code>stats</code> มีพื้นที่และกรอบของแต่ละวัตถุ', '<code>cv.connected<wbr>Components<wbr>WithStats</code> numbers each group of touching white pixels (8 neighbours); label 0 is the background, and <code>stats</code> holds each object\'s area and box'],
+    change: s => [`แต่ละวัตถุได้สีของตัวเอง นับได้ ${s.A.length} วัตถุ`, `Each object gets its own colour: ${s.A.length} objects`],
+    use: ['ขั้นต่อจาก threshold ในงานนับ คัด หรือวัดชิ้นงาน (บทที่ 12) ถ้านับได้มากเกินจริง แปลว่ามีจุดรบกวนเป็นวัตถุเล็ก ๆ', 'The step after thresholding when you count, sort or measure parts (chapter 12). A count that is too high means specks of noise became small objects'] },
+  { t: ['T ต่ำไป หรือสูงไป', 'T too low or too high'], params: [{ k: 'T2', label: ['T ที่ลอง', 'T to try'], choices: [[W1.LOW, `${W1.LOW} (ต่ำไป)`, `${W1.LOW} (too low)`], [W1.T, `${W1.T} (ในหุบ)`, `${W1.T} (valley)`], [W1.HIGH, `${W1.HIGH} (สูงไป)`, `${W1.HIGH} (too high)`]], v: W1.LOW }],
+    code: P => [`ret, bw2 = cv.threshold(img, ⟦${P.T2}⟧, 255, cv.THRESH_BINARY)`, `print(cv.connectedComponents(bw2)[0] - 1, (img == ⟦${P.T2}⟧).sum())   # ${t('วัตถุ, พิกเซลที่เท่ากับ T พอดี', 'objects, pixels exactly equal to T')}`],
+    run: (p, P) => { const bw2 = IP.threshold(p.img, P.T2); return { img: p.img, bw: p.bw, bw2, n: W1.count(bw2), eq: W1.equal(p.img, P.T2) }; }, show: s => s.bw2,
+    out: s => [`${s.n} ${s.eq}`],
+    nums: s => { const w = wrp(s.bw2, s.img); return [{ k: ['วัตถุ', 'objects'], a: null, b: s.n, f: 0 }, ...(w === null ? [] : [{ k: ['จัดผิดกลุ่ม (%)', 'on the wrong side (%)'], a: null, b: w, f: 2 }])]; },
+    does: ['ลอง T นอกหุบ แล้วนับวัตถุอีกครั้ง บรรทัดที่สองนับพิกเซลที่<b>เท่ากับ</b> T พอดี ซึ่ง OpenCV ให้เป็น 0 (f &gt; T) ถ้าใช้ f ≥ T แบบสไลด์เดิม พิกเซลกลุ่มนี้จะกลายเป็นขาว', 'Tries a T outside the valley and counts the objects again. The second line counts the pixels exactly <b>equal</b> to T, which OpenCV sends to 0 (f &gt; T); with the old slides\' f ≥ T they would turn white'],
+    change: (s, p, P) => [P.T2 === W1.LOW ? `T ต่ำไป: ปลายเนินสายพานโผล่ เกิดจุดขาว ${s.n.toLocaleString()} วัตถุ` : P.T2 === W1.HIGH ? `T สูงไป: ขอบแหวนรองและชิ้นงานด้านขวาจม ชิ้นงานแหว่งเป็น ${s.n} ชิ้น` : `T ในหุบ: ${s.n} วัตถุพอดี และแทบไม่มีพิกเซลที่เท่ากับ T`, P.T2 === W1.LOW ? `Too low: the end of the belt hump comes up as white specks, ${s.n.toLocaleString()} objects` : P.T2 === W1.HIGH ? `Too high: the washers' rims and the parts on the right sink and break into ${s.n} pieces` : `In the valley: exactly ${s.n} objects, and almost no pixels equal to T`],
+    use: ['ใช้จำนวนวัตถุตรวจ T ในงานจริง: ถ้าจำนวนกระโดดเมื่อ T ขยับเล็กน้อย แปลว่า T อยู่บนเนิน ไม่ใช่ในหุบ', 'Use the object count to check T on the line: if it jumps when T moves a little, T sits on a hump, not in the valley'] },
+  { t: ['ห้าแบบของ cv.threshold', 'The five types of cv.threshold'], params: [{ k: 'ty', label: ['แบบ', 'type'], choices: IP.TYPES.map(k => [k, TNAME[k].replace('THRESH_', '')]), v: 'binary_inv' }],
+    code: (P, PA) => [`ret, out = cv.threshold(img, ⟦${PA[2].T}⟧, 255, cv.⟦${TNAME[P.ty]}⟧)`, 'print(out.min(), out.max(), len(np.unique(out)))   # two values = a binary picture'],
+    run: (p, P, S, PA) => ({ img: p.img, out: IP.threshold(p.img, PA[2].T, 255, P.ty) }), show: s => s.out,
+    out: s => { const D = IP.describe(s.out), n = IP.hist(s.out).filter(v => v).length; return [`${D.min} ${D.max} ${n}`]; },
+    does: ['ทุกแบบเทียบ f &gt; T เหมือนกัน ต่างกันที่ค่าที่ส่งออก: BINARY_INV กลับขาวดำ TRUNC ตัดค่าที่เกิน T ให้เหลือ T TOZERO เก็บเฉพาะค่าที่เกิน T TOZERO_INV เก็บเฉพาะค่าที่ไม่เกิน T', 'Every type compares f &gt; T; they differ in what they output: BINARY_INV swaps black and white, TRUNC cuts values above T down to T, TOZERO keeps only values above T, TOZERO_INV only those up to T'],
+    change: (s, p, P) => [`แบบ ${TNAME[P.ty]}: ${P.ty === 'binary_inv' ? 'สายพานเป็นขาว ชิ้นงานเป็นดำ' : P.ty === 'binary' ? 'ภาพเดียวกับบล็อก 3' : P.ty === 'trunc' ? 'ชิ้นงานเป็นเทาเรียบเท่ากันหมด สายพานไม่เปลี่ยน' : P.ty === 'tozero' ? 'สายพานเป็นดำ ชิ้นงานคงความสว่างเดิม' : 'ชิ้นงานเป็นดำ สายพานคงเดิม'}`, `${TNAME[P.ty]}: ${P.ty === 'binary_inv' ? 'the belt white, the parts black' : P.ty === 'binary' ? 'the same picture as block 3' : P.ty === 'trunc' ? 'the parts flatten to one gray, the belt is unchanged' : P.ty === 'tozero' ? 'the belt black, the parts keep their shading' : 'the parts black, the belt unchanged'}`],
+    use: ['วัตถุมืดบนพื้นสว่าง (รูม่านตา หมึก รูที่ส่องไฟจากหลัง) ใช้ BINARY_INV TRUNC กดแสงจ้า TOZERO ลบพื้นหลังแต่เก็บเฉดของวัตถุ', 'Dark objects on a light background (a pupil, ink, backlit holes) need BINARY_INV; TRUNC tames glare; TOZERO removes the background but keeps the object\'s shading'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(img, 'img'), (bw, 'BINARY'), (out, 'out')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[3].bw, S[6].out], 10) }), plain: true,
+    does: ['<code>cv.imshow</code> ใช้ใน Colab ไม่ได้ จึงแสดงด้วย matplotlib ใส่ <code>cmap=\'gray\'</code> และ <code>vmin=0, vmax=255</code> ไม่อย่างนั้นภาพเทาจะถูกระบายสีและยืดค่า', '<code>cv.imshow</code> does not work in Colab, so matplotlib shows the pictures. Pass <code>cmap=\'gray\'</code> and <code>vmin=0, vmax=255</code>, or a gray picture is coloured and stretched'],
+    change: () => ['ภาพเดิม ผล BINARY และผลของแบบที่เลือกในบล็อก 6 เรียงกัน', 'The original, the BINARY result and the type chosen in block 6, side by side'],
+    use: ['เทียบภาพหลายภาพด้วยช่วงค่าเดียวกันเสมอ', 'Always compare pictures on the same value range'] }] });
 
 IPW.sticky();
 });

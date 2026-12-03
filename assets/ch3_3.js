@@ -59,4 +59,15 @@ A.CROP = { x: 78, y: 34, w: 28, h: 20 };
 A.crop = (im, c = A.CROP) => { const o = IP.img(c.w, c.h); for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) o.d[y * c.w + x] = im.d[(c.y + y) * im.w + c.x + x]; return o; };
 A.zoom = (im, mode, k = 8) => IP.resize(im, im.w * k, im.h * k, mode);
 A.rot20 = (im, mode) => IP.warp(im, IP.rotMat(A.C, 20), im.w, im.h, mode, 0);
+
+/* ---------- the program walkthrough (section ▶ of the page) ----------
+   forward mapping ×k the NumPy way: every source pixel (y, x) written to (round(k·y + (k − 1)/2), round(k·x + (k − 1)/2)), np.round ties to even;
+   the pixels never written stay 0 (holes). Python's printing of a rounded float (repr: 0.866, 0.5, −21.603, 70.0) */
+A.forwardK = (im, k) => { const w = Math.round(im.w * k), h = Math.round(im.h * k), o = IP.img(w, h), hit = new Uint8Array(w * h); let holes = 0;
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const r = IP.rint(k * y + (k - 1) / 2), c = IP.rint(k * x + (k - 1) / 2); if (r < h && c < w) { o.d[r * w + c] = im.d[y * im.w + x]; hit[r * w + c] = 1; } }
+  for (let i = 0; i < w * h; i++) if (!hit[i]) holes++; return { out: o, holes, size: w * h }; };
+A.pyf = (v, nd = 3) => { const r = Math.round(v * 10 ** nd) / 10 ** nd; if (r === 0) return v < 0 || Object.is(r, -0) ? '-0.0' : '0.0'; const s = String(r); return /[.e]/.test(s) ? s : s + '.0'; };
+/* the 3-point shear of the program: the plate's bottom-left corner pushed right by sx */
+A.SRC3 = [[30, 25], [170, 25], [30, 115]];
+A.shear3 = sx => IP.affine3(A.SRC3, [[30, 25], [170, 25], [30 + sx, 115]]);
 })(typeof window !== 'undefined' ? window : globalThis);

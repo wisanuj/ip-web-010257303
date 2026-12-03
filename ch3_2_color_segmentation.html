@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch3_2.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch3_2.js?v=17"></script>
 <style>
 /* page 3.2: colour chips on the colour buttons, the score line and the pick-point table */
 .btn .cs{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
@@ -70,13 +70,14 @@ table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabul
   <li><b>Red sits at both ends</b>: OpenCV stores H as 0–179 (degrees halved), and red lies both near 0 and near 179, so it needs two ranges joined with <code>cv.bitwise_or</code>.</li>
   <li><b>From the mask to the robot</b>: <code>cv.morphologyEx(mask, cv.MORPH_OPEN, k)</code> removes small specks, then <code>cv.connectedComponentsWithStats</code> gives each part's centre (x, y) in pixels; turning that into millimetres takes a calibration (page 1.3 and chapter 12) before a robot can use it.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ช่วงใน RGB กับช่วงใน HSV</a><a href="#ex2"><b>2</b>สีแดงที่ข้ามรอยต่อ</a><a href="#ex3"><b>3</b>จาก mask ถึงจุดที่หุ่นยนต์หยิบ</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A box in RGB against a box in HSV</a><a href="#ex2"><b>2</b>Red across the seam</a><a href="#ex3"><b>3</b>From the mask to pick points</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ช่วงใน RGB กับช่วงใน HSV</a><a href="#ex2"><b>2</b>สีแดงที่ข้ามรอยต่อ</a><a href="#ex3"><b>3</b>จาก mask ถึงจุดที่หุ่นยนต์หยิบ</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A box in RGB against a box in HSV</a><a href="#ex2"><b>2</b>Red across the seam</a><a href="#ex3"><b>3</b>From the mask to pick points</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ช่วงใน RGB กับช่วงใน HSV เมื่อมีเงา</h2><h2 data-l="en">A box in RGB against a box in HSV, under a shadow</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 6.7 · OpenCV tutorial ของ <code>cv.inRange</code> · ลากภาพสามมิติเพื่อหมุน · ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 6.7 · OpenCV's <code>cv.inRange</code> tutorial · drag the 3-D view to turn it · point at a picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: orange parts in light and in shadow, with a range in RGB and a range in HSV"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv1c" class="grab"></canvas></div>
@@ -100,6 +101,7 @@ table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabul
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">สีแดงที่ข้ามรอยต่อ H = 0/180</h2><h2 data-l="en">Red across the seam at H = 0/180</h2>
     <div class="src" data-l="th">เอกสาร OpenCV ของ <code>cv.cvtColor</code> (H 0–180 สำหรับภาพ 8 บิต) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV documentation of <code>cv.cvtColor</code> (H 0–180 for 8-bit pictures) · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: how many red pixels sit at each H near the seam, and two single ranges tried"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv2h"></canvas><div class="vcap" data-l="th">วงล้อ H ของ OpenCV (0 อยู่บนสุด ไปทางขวา) · แท่งด้านนอก = จำนวนพิกเซลสีแดงที่มี H นั้น · ส่วนโค้งด้านใน = ช่วงที่ตั้ง</div><div class="vcap" data-l="en">OpenCV's H wheel (0 at the top, increasing clockwise) · outer bars = red pixels at that H · inner arcs = the ranges set</div></div>
@@ -121,6 +123,7 @@ table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabul
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">จาก mask ถึงจุดที่หุ่นยนต์หยิบ</h2><h2 data-l="en">From the mask to the robot's pick points</h2>
     <div class="src" data-l="th">OpenCV: <code>cv.morphologyEx</code>, <code>cv.connectedComponentsWithStats</code> · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV: <code>cv.morphologyEx</code>, <code>cv.connectedComponentsWithStats</code> · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: from a mask to pick points: inRange, opening, connected components, centroids"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv3w"></canvas>
@@ -136,6 +139,16 @@ table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabul
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= ▶ the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้คัดชิ้นงานตามสีจากภาพถาด (<code>sorting.png</code>) ครบทั้งงาน: แปลงเป็น HSV เลือกช่วงสีด้วย <code>cv.inRange</code> เทียบกับช่วงใน BGR ทำความสะอาด mask หาจุดศูนย์กลางของแต่ละชิ้นให้หุ่นยนต์ วาดเครื่องหมาย และตัดชิ้นงานออกมา เลือกสีได้ในบล็อก 2 ภาพของตัวเองก็ใช้ได้ (ปุ่มด้านบน) ภาพจะไม่ถูกส่งไปที่ใด</p>
+  <p class="sub" data-l="en">The program does the whole sorting job on the tray picture (<code>sorting.png</code>): convert to HSV, pick a colour range with <code>cv.inRange</code>, compare with a range in BGR, clean the mask, find each part's centre for a robot, mark the points and cut the parts out. Choose the colour in block 2. Your own picture works too (button above); it is never sent anywhere.</p>
+  <figure class="slide q wide"><img src="slides/ch3/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the OpenCV program of this page: inRange, opening, connected components and markers"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -249,7 +262,7 @@ LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) 
   { why: t(`<b>สีแดงอยู่ที่รอยต่อ</b>: สีแดงคือมุม 0° ของวงล้อสี OpenCV หารมุมด้วยสองเพื่อให้ H อยู่ใน 1 ไบต์ จึงได้ 0–179 สีแดงที่ G ต่ำกว่า B นิดหน่อยได้มุมเกือบ 360° (H ≈ 178–179) ส่วนที่ G สูงกว่า B นิดหน่อยได้ H ≈ 0–2 ใช้ช่วง 170–179 อย่างเดียวได้แค่ ${pc(r170.recall)} ชิ้นงานกลายเป็นรูพรุน`, `<b>Red sits on the seam</b>: red is 0° on the colour wheel, and OpenCV halves the angle so H fits one byte, 0–179. Red with G a little below B lands near 360° (H ≈ 178–179); with G a little above B, at H ≈ 0–2. The range 170–179 alone catches only ${pc(r170.recall)}; the parts come out full of holes.`) },
   { why: t(`<b>ช่วง 0–8 อย่างเดียว</b> ได้อีกฝั่งหนึ่ง ${pc(r0.recall)} (พิกเซลสีแดง ${pc(lo8)} อยู่ที่ H ≤ 8) สองช่วงนี้รวมกันเป็นสีแดงทั้งหมด แต่ <code>cv.inRange</code> รับได้แค่ช่วงต่อเนื่องเดียว (ต่ำสุด ≤ สูงสุด)`, `<b>The range 0–8 alone</b> gets the other side, ${pc(r0.recall)} (${pc(lo8)} of red pixels have H ≤ 8). Together the two are all of red, but <code>cv.inRange</code> takes only one continuous range (low ≤ high).`) },
   { why: t('<b>สองช่วงแล้วรวม</b>: ทำ mask สองอัน แล้ว <code>cv.bitwise_or</code> ได้พิกเซลสีแดง 100 % และไม่มีสีอื่นติดมา ระวังอย่าขยายช่วงล่างเกิน 8: ที่ 0–10 จะเริ่มติดขอบของชิ้นสีส้ม (H ของสีส้มเริ่มที่ 9)', '<b>Two ranges, joined</b>: make two masks and <code>cv.bitwise_or</code> them: 100 % of the red pixels and nothing else. Do not widen the low range past 8: at 0–10 it starts to catch the edges of the orange parts (orange begins at H 9).'),
-    tex: `\\text{mask} = \\text{inRange}(0\\ldots 8) \\lor \\text{inRange}(170\\ldots 179) \\;\\Rightarrow\\; 100\\,\\%,\\quad 0\\text{–}10:\\ ${r10.wrong}\\ \\text{orange pixels}` } ],
+    tex: `\\begin{aligned} \\text{mask} &= \\text{inRange}(0\\ldots 8) \\lor \\text{inRange}(170\\ldots 179) \\\\ &\\Rightarrow 100\\,\\% \\\\ 0\\text{–}10 &: \\ ${r10.wrong}\\ \\text{orange pixels} \\end{aligned}` } ],
   answer: t('<b>H 0–8 รวมกับ H 170–179</b> ด้วย <code>cv.bitwise_or</code>', '<b>H 0–8 together with H 170–179</b>, joined with <code>cv.bitwise_or</code>') });
 
 /* ================= 3: from the mask to the robot ================= */
@@ -281,6 +294,73 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) 
     tex: '\\bar x = \\tfrac{1}{A}\\sum_{(x, y) \\in \\text{blob}} x, \\qquad \\bar y = \\tfrac{1}{A}\\sum_{(x, y) \\in \\text{blob}} y' },
   { why: t(`<b>ชิ้นสีน้ำเงิน</b> มีจุดเดียวที่ (${PB.x.toFixed(1)}, ${PB.y.toFixed(1)}) หน่วยเป็นพิกเซล x ไปทางขวา y ลงล่าง ก่อนส่งให้หุ่นยนต์ต้องแปลงเป็นมิลลิเมตรด้วยค่า mm ต่อพิกเซล (หน้า 1.3) และการสอบเทียบระหว่างกล้องกับหุ่นยนต์ (บทที่ 12)`, `<b>The blue part</b> has one point, (${PB.x.toFixed(1)}, ${PB.y.toFixed(1)}), in pixels, x to the right and y down. Before it goes to the robot it must become millimetres, with the mm per pixel of page 1.3 and a camera-to-robot calibration (chapter 12).`) } ],
   answer: () => t(`(ก) <b>${PY.length}</b> จุด · (ข) <b>(${PB.x.toFixed(0)}, ${PB.y.toFixed(0)})</b>`, `(a) <b>${PY.length}</b> points · (b) <b>(${PB.x.toFixed(0)}, ${PB.y.toFixed(0)})</b>`) });
+
+/* ---------- ▶ the program, block by block ---------- */
+const npRow = v => { const s = v.map(String), L = Math.max(...s.map(x => x.length)); return '[' + s.map(x => x.padStart(L)).join(' ') + ']'; };
+const pyr1 = v => { const r = Math.round(v * 10) / 10, s = String(r); return /[.e]/.test(s) ? s : s + '.0'; };
+const asRGB2 = m => { if (m.c === 3) return m; const o = IP.rgb(m.w, m.h); for (let i = 0; i < m.w * m.h; i++) o.d[3 * i] = o.d[3 * i + 1] = o.d[3 * i + 2] = m.d[i]; return o; };
+const grid4p = ims => { const R = ims.map(asRGB2), w = R[0].w, h = R[0].h, g = 10, o = IP.rgb(2 * w + g, 2 * h + g); o.d.fill(255);
+  R.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) o.d[3 * ((oy + y) * o.w + ox + x) + c] = m.d[3 * (y * w + x) + c]; }); return o; };
+const SAMPLE = P.img, isSample = im => im === SAMPLE, arr = v => `np.array([${v.join(', ')}])`;
+const pickList = m => G.picks(m).picks.map(q => [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+IPW.prog(el('prog1'), { file: 'sorting.png', input: () => SAMPLE, rgb: true, start: 4, blocks: [
+  { t: ['อ่านภาพและแปลงเป็น HSV', 'Read the picture and convert it to HSV'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('sorting.png')                       # BGR", 'hsv = cv.cvtColor(img, cv.COLOR_BGR2HSV)             # H 0–179', 'print(hsv.shape, hsv[165, 305])                      # ' + t('ส้มในเงา', 'orange in the shadow')],
+    run: p => ({ img: p.img, hsv: IP.toHSV(p.img) }),
+    out: s => { const x = Math.min(305, s.img.w - 1), y = Math.min(165, s.img.h - 1), i = 3 * (y * s.img.w + x); return [`(${s.img.h}, ${s.img.w}, 3) ${npRow([s.hsv.d[i], s.hsv.d[i + 1], s.hsv.d[i + 2]])}`]; },
+    does: ['อ่านภาพสี (BGR) แล้วแปลงเป็น HSV ด้วย <code>cv.cvtColor</code> ช่อง H เก็บชนิดของสีเป็นครึ่งองศา (0–179) จึงแทบไม่เปลี่ยนเมื่อชิ้นงานอยู่ในเงา', 'Reads the colour picture (BGR) and converts it to HSV with <code>cv.cvtColor</code>. H holds the kind of colour in half degrees (0–179), so it hardly changes when a part lies in the shadow'],
+    change: () => ['ภาพที่แสดงยังเป็นภาพเดิม ภาพ HSV ใช้ในบล็อกถัดไป ส้มในเงามี H = 17 เกือบเท่าส้มในแสง (15) แม้ V เหลือ 103 จาก 236', 'The picture shown is still the original; the HSV picture is used next. Orange in the shadow has H = 17, almost the same as in the light (15), although V is down to 103 from 236'],
+    use: ['คัดแยกชิ้นงานตามสีบนสายพาน ตรวจสีฝาขวดหรือสายไฟ ทุกงานที่สีบอกชนิดของวัตถุและแสงไม่คงที่', 'Sorting parts by colour on a conveyor, checking cap or wire colours: any job where colour tells the kind of object and the light is not constant'] },
+  { t: ['ช่วงสีใน HSV ด้วย inRange', 'A colour range in HSV with inRange'], params: [{ k: 'col', label: ['สีที่เลือก', 'colour'], choices: G.COL.map(c => [c.key, c.th, c.en]), v: 'green' }],
+    code: P => { const p = G.PRE[P.col]; return [`lo, hi = ${arr(p.hsv[0])}, ${arr(p.hsv[1])}       # H, S, V`, 'mask = cv.inRange(hsv, lo, hi)                       # 255 ' + t('ในช่วง', 'inside the range') + ', 0 ' + t('นอกช่วง', 'outside'),
+      ...(p.hsv2 ? [`mask = cv.bitwise_or(mask, cv.inRange(hsv, ${arr(p.hsv2[0])}, ${arr(p.hsv2[1])}))   # ` + t('แดงฝั่ง H ต่ำ', 'red on the low-H side')] : []), 'print(cv.countNonZero(mask))']; },
+    run: (p, P) => ({ ...p, col: P.col, mask: G.maskOf(p.img, P.col) }), show: s => s.mask,
+    out: s => [String(IP.nz(s.mask))],
+    nums: s => isSample(s.img) ? [{ k: ['ชิ้นที่หาเจอ (จากที่มี)', 'parts found (of those there)'], a: null, b: `${G.score(s.mask, G.COL.find(c => c.key === s.col).k).found} / ${P.parts.filter(q => q.k === G.COL.find(c => c.key === s.col).k).length}` }] : [],
+    does: ['<code>cv.inRange</code> ให้ 255 ที่พิกเซลซึ่งทั้งสามช่องอยู่ในช่วง [lo, hi] (รวมปลาย) และ 0 ที่อื่น ช่วง H ตามสี S ต่ำสุดสูงพอให้ถาดสีเทาหลุด (S ของถาดไม่เกิน 66) V กว้างเพื่อให้ชิ้นในเงายังผ่าน สีแดงต้องใช้สองช่วงต่อกันด้วย <code>cv.bitwise_or</code>', '<code>cv.inRange</code> gives 255 where all three channels lie in [lo, hi] (ends included) and 0 elsewhere. H is set around the colour, the lowest S high enough to drop the gray tray (its S never passes 66), V wide so a part in the shadow still passes. Red needs two ranges joined with <code>cv.bitwise_or</code>'],
+    change: s => [`mask ของสี ${G.COL.find(c => c.key === s.col).th}: ขาวที่ชิ้นสีนั้นทั้งในแสงและในเงา ${IP.nz(s.mask)} พิกเซล`, `The mask of ${s.col}: white on the parts of that colour, in the light and in the shadow alike, ${IP.nz(s.mask)} pixels`],
+    use: ['ตั้งช่วงจากภาพจริงหลายภาพ ทั้งที่สว่างและในเงา ดูค่า H, S, V ของชิ้นงานด้วย <code>hsv[y, x]</code> แล้วเผื่อขอบ', 'Set the ranges from several real pictures, bright and in shadow: read the parts\' H, S, V with <code>hsv[y, x]</code> and leave a margin'] },
+  { t: ['เทียบ: ช่วงเดียวกันใน BGR', 'Compare: a range in BGR'],
+    code: (P, PP) => { const b = G.BGR(PP[1].col); return [`lo_bgr, hi_bgr = ${arr(b[0])}, ${arr(b[1])}       # B, G, R ` + t('ตั้งจากชิ้นในแสง', 'set on the part in the light'), 'mask_bgr = cv.inRange(img, lo_bgr, hi_bgr)', 'print(cv.countNonZero(mask_bgr))']; },
+    run: (p, P, S, PP) => ({ ...p, maskB: G.maskOf(p.img, PP[1].col, 'rgb') }), show: s => s.maskB,
+    out: s => [String(IP.nz(s.maskB))],
+    nums: s => { if (!isSample(s.img)) return []; const k = G.COL.find(c => c.key === s.col).k, n = P.parts.filter(q => q.k === k).length; return [{ k: ['ชิ้นที่หาเจอ: HSV → BGR', 'parts found: HSV → BGR'], a: `${G.score(s.mask, k).found} / ${n}`, b: `${G.score(s.maskB, k).found} / ${n}` }]; },
+    does: ['ใช้ <code>cv.inRange</code> กับภาพ BGR โดยตรง ช่วงตั้งจากชิ้นงานในแสงเต็ม ลำดับของตัวเลขต้องเป็น B, G, R ตามภาพที่ <code>cv.imread</code> ให้มา', 'Uses <code>cv.inRange</code> on the BGR picture itself, with a range set on the part in full light; the numbers must come in B, G, R order, as <code>cv.imread</code> gives the picture'],
+    change: s => [`mask จากช่วง BGR มี ${IP.nz(s.maskB)} พิกเซล เทียบกับ ${IP.nz(s.mask)} ใน HSV ชิ้นที่อยู่ในเงา (ส่วนขวาของถาด) หายไป เพราะเงาทำให้ R, G, B ลดลงพร้อมกันจนหลุดช่วง (ชิ้นสีเขียวอยู่ในเงาทั้งสองชิ้น จึงหายหมด)`, `The BGR range gives ${IP.nz(s.maskB)} pixels against ${IP.nz(s.mask)} in HSV: parts in the shadow (the right of the tray) drop out, because the shadow lowers R, G and B together until they leave the range (both green parts lie in the shadow, so both go)`],
+    use: ['ช่วง BGR ใช้ได้เมื่อแสงคงที่จริง (ตู้ถ่ายภาพปิดที่มีไฟของตัวเอง) ถ้าแสงเปลี่ยนหรือมีเงา ใช้ HSV', 'A BGR range works when the light is truly constant (a closed booth with its own lamps); with changing light or shadows, use HSV'] },
+  { t: ['ทำความสะอาด mask ด้วย opening', 'Clean the mask with an opening'],
+    code: () => ['clean = cv.morphologyEx(mask, cv.MORPH_OPEN, np.ones((3, 3), np.uint8))', 'print(cv.countNonZero(clean))'],
+    run: p => ({ ...p, clean: IP.open(p.mask, 3) }), show: s => s.clean,
+    out: s => [String(IP.nz(s.clean))], nums: s => [{ k: ['พิกเซลขาว', 'white pixels'], a: IP.nz(s.mask), b: IP.nz(s.clean), f: 0 }],
+    does: ['opening 3 × 3 (erosion แล้ว dilation บทที่ 10) ลบจุดขาวเล็ก ๆ ที่หลุดมาตามขอบชิ้นงานอื่นหรือ noise โดยรักษารูปชิ้นงานใหญ่ไว้', 'A 3 × 3 opening (erosion, then dilation: chapter 10) removes small white specks that slip in along other parts\' edges or from noise, and keeps the big parts\' shape'],
+    change: s => [`พิกเซลขาวลดจาก ${IP.nz(s.mask)} เป็น ${IP.nz(s.clean)}: หายเฉพาะขอบหยักและจุดเล็ก ชิ้นงานยังครบ`, `White pixels go from ${IP.nz(s.mask)} to ${IP.nz(s.clean)}: only ragged edges and specks go; the parts stay whole`],
+    use: ['ทำทุกครั้งก่อนนับหรือหาจุดศูนย์กลาง ไม่อย่างนั้นจุดเล็ก ๆ จะกลายเป็นจุดหยิบปลอม', 'Do it every time before counting or finding centres, or the specks become false pick points'] },
+  { t: ['จุดหยิบ: จุดศูนย์กลางของแต่ละก้อน', 'Pick points: the centre of each blob'],
+    code: () => ['n, lab, st, cen = cv.connectedComponentsWithStats(clean)', 'picks = sorted((round(float(cx), 1), round(float(cy), 1))', '               for (cx, cy), a in zip(cen[1:], st[1:, cv.CC_STAT_AREA]) if a >= ⟦40⟧)', 'print(len(picks), picks)                             # (x, y) = (' + t('คอลัมน์, แถว', 'column, row') + ')'],
+    run: p => ({ ...p, picks: pickList(p.mask) }), show: s => s.clean,
+    out: s => [`${s.picks.length} [${s.picks.map(q => `(${pyr1(q[0])}, ${pyr1(q[1])})`).join(', ')}]`],
+    does: ['<code>cv.connectedComponentsWithStats</code> ให้ป้ายของทุกก้อน พื้นที่ และจุดศูนย์กลาง (ค่าเฉลี่ยของพิกัด x และ y) ก้อนที่เล็กกว่า 40 พิกเซลถือว่าเป็น noise label 0 คือพื้นหลังจึงเริ่มที่ [1:]', '<code>cv.connectedComponentsWithStats</code> gives every blob\'s label, area and centre (the mean of its x and y). Blobs under 40 pixels count as noise; label 0 is the background, hence [1:]'],
+    change: s => [`ได้ ${s.picks.length} จุดหยิบ จุดศูนย์กลางเป็น (คอลัมน์, แถว) ตามแบบ OpenCV ไม่ใช่ (แถว, คอลัมน์) แบบ NumPy`, `${s.picks.length} pick points; the centres are (column, row), OpenCV's way, not NumPy's (row, column)`],
+    use: ['ส่งจุดศูนย์กลางให้หุ่นยนต์หยิบ (ต้องแปลงพิกเซลเป็นมิลลิเมตรด้วยการสอบเทียบกล้อง หน้า 3.4) หรือใช้นับชิ้นงานแต่ละสี', 'Send the centres to a robot for picking (pixels must become millimetres through a camera calibration, page 3.4), or count the parts of each colour'] },
+  { t: ['วาดเครื่องหมายที่จุดหยิบ', 'Mark the pick points'],
+    code: () => ['out = img.copy()', 'for x, y in picks:', '    cv.drawMarker(out, (round(x), round(y)), (255, 255, 255), cv.MARKER_CROSS, ⟦20⟧, 2)'],
+    run: p => ({ ...p, marked: G.cross(p.img, G.picks(p.mask).picks) }), show: s => s.marked,
+    does: ['<code>cv.drawMarker</code> วาดกากบาทสีขาวขนาด 20 พิกเซลที่จุดหยิบบนสำเนาของภาพ (สีเป็น B, G, R เช่นกัน) ใช้ตรวจด้วยตาว่าจุดหยิบอยู่กลางชิ้นงานจริง', '<code>cv.drawMarker</code> draws a white cross, 20 pixels across, at each pick point on a copy of the picture (the colour is B, G, R too), to check by eye that the points sit in the middle of the parts'],
+    change: s => [`กากบาทอยู่กลางชิ้นงานทั้ง ${G.picks(s.mask).picks.length} ชิ้น ทั้งในแสงและในเงา`, `The crosses sit in the middle of all ${G.picks(s.mask).picks.length} parts, in the light and in the shadow`],
+    use: ['ภาพที่วาดผลทับแบบนี้ใช้แสดงบนจอของเครื่องและบันทึกไว้ตรวจย้อนหลังเมื่อหุ่นยนต์หยิบพลาด', 'Pictures with the result drawn on them go on the machine\'s screen and into the log, to check later when a pick fails'] },
+  { t: ['ตัดเฉพาะชิ้นที่เลือก', 'Cut out the chosen parts'],
+    code: () => ['parts = cv.bitwise_and(img, img, mask=clean)         # ' + t('นอก mask เป็นดำ', 'black outside the mask')],
+    run: p => ({ ...p, parts: G.cut(p.img, p.clean) }), show: s => s.parts,
+    does: ['<code>cv.bitwise_and</code> กับ <code>mask=</code> เก็บพิกเซลของภาพเฉพาะที่ mask เป็น 255 ที่อื่นเป็น 0', '<code>cv.bitwise_and</code> with <code>mask=</code> keeps the picture\'s pixels only where the mask is 255 and makes the rest 0'],
+    change: () => ['เหลือแต่ชิ้นงานสีที่เลือกบนพื้นดำ ใช้ดูว่า mask ครอบชิ้นงานพอดีหรือไม่', 'Only the parts of the chosen colour are left, on black: a quick look at whether the mask fits the parts'],
+    use: ['ส่งเฉพาะชิ้นงานต่อไปให้ขั้นตอนอื่น เช่น วัดสีเฉลี่ยด้วย <code>cv.mean(img, mask=clean)</code> หรือตรวจตำหนิบนผิว', 'Pass just the parts on to the next steps, such as the mean colour with <code>cv.mean(img, mask=clean)</code> or a surface check'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['rgb = lambda x: cv.cvtColor(x, cv.COLOR_BGR2RGB)', 'plt.figure(figsize=(10, 6))', "for i, (im, name) in enumerate([(mask_bgr, 'inRange BGR'), (clean, 'inRange HSV + open'), (rgb(out), 'pick points'), (rgb(parts), 'parts')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid4p([S[3].maskB, S[4].clean, S[6].marked, S[7].parts]) }), plain: true,
+    does: ['วาง mask จากช่วง BGR, mask จาก HSV ที่ทำความสะอาดแล้ว ภาพที่มีจุดหยิบ และชิ้นงานที่ตัดออกมาเป็นตาราง 2 × 2', 'Lays out the mask from the BGR range, the cleaned HSV mask, the picture with the pick points and the cut-out parts as a 2 × 2 grid'],
+    change: () => ['เทียบซ้ายบนกับขวาบน: ช่วง BGR หาชิ้นในเงาไม่เจอ ช่วง HSV เจอทุกชิ้น', 'Top left against top right: the BGR range misses the part in the shadow, the HSV range finds every part'],
+    use: ['แปลง BGR → RGB ก่อน <code>plt.imshow</code> ทุกครั้งที่แสดงภาพสี', 'Convert BGR → RGB before <code>plt.imshow</code> every time a colour picture is shown'] }
+] });
 
 IPW.sticky();
 });

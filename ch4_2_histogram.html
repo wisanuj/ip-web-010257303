@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch4_2.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch4_2.js?v=17"></script>
 <style>
 /* page 4.2: counted cells fade, the next cell is framed; the small n_k / p table; the ROI is dragged on the picture */
 table.pm td.done{opacity:.32}
@@ -65,13 +65,14 @@ table.tbl.nk tr.hl td{background:color-mix(in srgb,var(--accent2) 14%,var(--pane
   <li><code>cv.calcHist([img], [channel], mask, [bins], [lo, hi])</code>: the range <b>excludes its upper end</b>, so write <code>[0, 256]</code>, not <code>[0, 255]</code> (or the 255s vanish). The result is float32 of shape (bins, 1); a value v falls in bin \(\lfloor (v - \text{lo}) \cdot \text{bins} / (\text{hi} - \text{lo}) \rfloor\).</li>
   <li><b>Reading a picture from its histogram</b>: the mean says how bright it is, the standard deviation how much contrast it has.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>นับด้วยมือ</a><a href="#ex2"><b>2</b>พารามิเตอร์ของ cv.calcHist</a><a href="#ex3"><b>3</b>อ่านภาพจาก histogram</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Count it by hand</a><a href="#ex2"><b>2</b>The parameters of cv.calcHist</a><a href="#ex3"><b>3</b>Reading a picture from its histogram</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>นับด้วยมือ</a><a href="#ex2"><b>2</b>พารามิเตอร์ของ cv.calcHist</a><a href="#ex3"><b>3</b>อ่านภาพจาก histogram</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Count it by hand</a><a href="#ex2"><b>2</b>The parameters of cv.calcHist</a><a href="#ex3"><b>3</b>Reading a picture from its histogram</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">นับด้วยมือ: เทพิกเซลลงช่อง</h2><h2 data-l="en">Count it by hand: pour the pixels into slots</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 9–11 (ตัวเลขชุดใหม่) · Gonzalez 4e หัวข้อ 3.3 · คลิกหรือแตะช่องในตาราง · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides pp. 9–11 (new numbers) · Gonzalez 4e section 3.3 · click or tap a cell of the table · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: a 5 by 5 picture of 3-bit levels with the histogram formulas and the question about n3"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div class="c3"><canvas id="cv1b" class="grab"></canvas></div><div><canvas id="cv1p"></canvas></div></div>
@@ -93,6 +94,7 @@ table.tbl.nk tr.hl td{background:color-mix(in srgb,var(--accent2) 14%,var(--pane
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">พารามิเตอร์ของ cv.calcHist: ช่อง ช่วง และ mask</h2><h2 data-l="en">The parameters of cv.calcHist: bins, range and mask</h2>
     <div class="src" data-l="th">notebook §3 · เอกสาร OpenCV ของ <code>cv.calcHist</code> · ลากบนภาพเพื่อวาดบริเวณ mask</div><div class="src" data-l="en">notebook §3 · OpenCV documentation of <code>cv.calcHist</code> · drag on the picture to draw the mask region</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: the board histogram with 256 and with 16 bins and the question about the bin of 200 and the range"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv2p"></canvas></div><div><canvas id="cv2h"></canvas></div></div>
@@ -113,6 +115,7 @@ table.tbl.nk tr.hl td{background:color-mix(in srgb,var(--accent2) 14%,var(--pane
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">อ่านภาพจาก histogram</h2><h2 data-l="en">Reading a picture from its histogram</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 10 (ภาพมืด สว่าง ความต่างน้อยและมาก) · Gonzalez 4e หัวข้อ 3.3 · คลิกภาพเพื่อเลือก</div><div class="src" data-l="en">Pre-processing slides p. 10 (dark, bright, low and high contrast) · Gonzalez 4e section 3.3 · click a picture to choose it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: four versions of the board and four histograms to match, with the question about the low-contrast picture"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3v"></canvas></div><div><canvas id="cv3h"></canvas></div></div>
@@ -127,6 +130,16 @@ table.tbl.nk tr.hl td{background:color-mix(in srgb,var(--accent2) 14%,var(--pane
       <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจร นับ histogram ด้วย <code>cv.calcHist</code> คำนวณค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐานจาก histogram ลองจำนวนช่อง ดูกับดักของช่วง [0, 255] ใช้ mask นับเฉพาะบางส่วน แล้วสร้างภาพสี่แบบเพื่ออ่านภาพจาก histogram</p>
+  <p class="sub" data-l="en">The program reads the circuit board, counts its histogram with <code>cv.calcHist</code>, computes the mean and the standard deviation from the histogram, tries the number of bins, shows the [0, 255] range trap, counts only part of the picture through a mask, and makes four versions to read pictures from their histograms.</p>
+  <figure class="slide q wide"><img src="slides/ch4/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the Python code for cv.calcHist, the normalised histogram, bins, the range trap and a mask"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -196,7 +209,7 @@ LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k |
   { why: t('<b>นับทีละพิกเซล</b>: อ่านภาพทีละแถว พิกเซลแต่ละตัวเพิ่มหนึ่งในช่องของระดับตัวเอง แถวแรก 1, 3, 3, 5, 6 ให้ระดับ 1 หนึ่งตัว ระดับ 3 สองตัว ระดับ 5 และ 6 อย่างละตัว', '<b>Count pixel by pixel</b>: read the picture row by row; each pixel adds one to the slot of its level. The first row 1, 3, 3, 5, 6 gives one at level 1, two at level 3, one each at 5 and 6.'),
     tex: 'h(r_k) = n_k = \\text{(the number of pixels with level } r_k)' },
   { why: t('<b>นับครบ 25 ตัว</b>: ระดับ 3 มีทั้งหมด 7 ตัว (กรอบม่วงในตาราง) แถวละ 2, 1, 1, 2, 1 ตัว และผลรวมของ n_k ทั้งหมดต้องเท่ากับจำนวนพิกเซล', '<b>All 25 counted</b>: level 3 appears 7 times (purple frames in the table), 2, 1, 1, 2 and 1 per row, and all the n_k must add up to the number of pixels.'),
-    tex: 'n_3 = 2 + 1 + 1 + 2 + 1 = 7, \\qquad \\sum_{k=0}^{7} n_k = 1 + 2 + 3 + 7 + 5 + 4 + 2 + 1 = 25 = MN' },
+    tex: '\\begin{aligned} n_3 &= 2 + 1 + 1 + 2 + 1 = 7 \\\\ \\sum_{k=0}^{7} n_k &= 1 + 2 + 3 + 7 + 5 + 4 + 2 + 1 = 25 = MN \\end{aligned}' },
   { why: t('<b>ทำให้เป็นสัดส่วน</b>: หารด้วยจำนวนพิกเซล MN = 25 ได้ histogram แบบปกติ ซึ่งเทียบภาพต่างขนาดกันได้', '<b>Make it a fraction</b>: divide by the number of pixels, MN = 25, to get the normalized histogram, which compares pictures of different sizes.'),
     tex: 'p(r_3) = \\frac{n_3}{MN} = \\frac{7}{25} = 0.28, \\qquad \\sum_k p(r_k) = 1' },
   { why: t('<b>Histogram ไม่รู้ตำแหน่ง</b>: สลับที่พิกเซลทั้ง 25 ตัวได้ภาพที่ต่างไปโดยสิ้นเชิง แต่ตารางนับเท่าเดิมทุกช่อง histogram จึงบอกแค่ "มีความสว่างระดับใดเท่าไร" ไม่ได้บอกรูปร่าง', '<b>A histogram has no positions</b>: shuffling all 25 pixels gives a completely different picture with the very same tally. A histogram says only how much of each brightness there is, not the shapes.') } ],
@@ -290,6 +303,65 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k |
     tex: '\\sigma = \\sqrt{\\textstyle\\sum_k (r_k - \\mu)^2\\, p(r_k)} \\quad\\text{small} \\;\\Rightarrow\\; \\text{low contrast}' },
   { why: t(`<b>ความต่างมาก</b> (ภาพ ${S.PIC_ORDER.indexOf('high') + 1}, histogram ${S.letterOf('high')}): แท่งกระจายเต็มช่วง 0–255 ส่วนเบี่ยงเบนมาตรฐานมากที่สุด (${sd('high')}) histogram D ที่กองซ้ายจึงเป็นของภาพมืด คือภาพ ${S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1}`, `<b>High contrast</b> (picture ${S.PIC_ORDER.indexOf('high') + 1}, histogram ${S.letterOf('high')}): the bars spread over the whole 0–255 range, with the largest standard deviation (${sd('high')}). Histogram D, piled on the left, is therefore the dark one, picture ${S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1}.`) } ],
   answer: t(`(ก) histogram <b>${S.letterOf('low')}</b> · (ข) histogram D คือภาพมืด ภาพหมายเลข <b>${S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1}</b>`, `(a) histogram <b>${S.letterOf('low')}</b> · (b) histogram D is the dark picture, number <b>${S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1}</b>`) });
+
+/* ================= the program, block by block ================= */
+const py = S.pyr, hp = (H, o) => S.histPic(H, o), fxp = x => (+x).toFixed(1);
+const gl = g => IP.L.gamma(g);
+IPW.prog(el('prog1'), { file: 'board.png', input: () => IP.synth.board(), start: 1, aspect: 0.62, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape, img.size)'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) ${s.img.w * s.img.h}`],
+    does: ['อ่านภาพเทา 8 บิต <code>img.size</code> คือจำนวนพิกเซลทั้งหมด MN ซึ่ง histogram ทั้งหมดต้องรวมได้เท่านี้', 'Reads an 8-bit gray picture; <code>img.size</code> is the number of pixels MN, which the whole histogram must add up to'],
+    change: () => ['ภาพเดิม', 'The picture as it is'], use: ['เริ่มทุกการวิเคราะห์ความสว่างของภาพ', 'The start of every look at a picture\'s brightness'] },
+  { t: ['นับด้วย cv.calcHist', 'Count with cv.calcHist'],
+    code: () => ['hist = cv.calcHist([img], [0], None, [256], [0, 256]).ravel()   # n_k for k = 0…255', 'print(int(hist.sum()), int(hist.argmax()), int(hist.max()))'],
+    run: p => { const H = IP.hist(p.img); let am = 0; for (let v = 0; v < 256; v++) if (H[v] > H[am]) am = v; return { img: p.img, H, am, view: hp(H, { hot: am }) }; }, show: s => s.view, plain: true,
+    out: s => [`${s.H.reduce((a, b) => a + b, 0)} ${s.am} ${s.H[s.am]}`],
+    does: ['<code>cv.calcHist</code> รับรายการภาพ ช่องสี ([0] สำหรับภาพเทา) mask จำนวนช่อง และช่วง [0, 256) ได้อาร์เรย์ n_k (ใช้ <code>.ravel()</code> ให้เป็นหนึ่งมิติ)', '<code>cv.calcHist</code> takes a list of pictures, the channel ([0] for gray), a mask, the number of bins and the range [0, 256); it returns the counts n_k (<code>.ravel()</code> makes them one-dimensional)'],
+    change: s => [`ภาพกลายเป็นกราฟแท่ง 256 แท่ง แท่งสูงสุดอยู่ที่ระดับ ${s.am} (${s.H[s.am].toLocaleString()} พิกเซล สีอ่อน) ผลรวมทุกแท่งเท่ากับจำนวนพิกเซล`, `The picture becomes 256 bars; the tallest is level ${s.am} (${s.H[s.am].toLocaleString()} pixels, drawn light), and all bars add up to the number of pixels`],
+    use: ['ดูว่าภาพมืด สว่าง หรือความต่างน้อยก่อนเลือกวิธีปรับ (ข้อ 3) และใช้หา threshold ในบทที่ 5', 'See whether a picture is dark, bright or low in contrast before choosing a fix (problem 3), and find thresholds in chapter 5'] },
+  { t: ['Histogram แบบ normalize และสถิติ', 'The normalised histogram and statistics'],
+    code: () => ['p = hist / hist.sum()                 # p(r_k), adds up to 1', 'r = np.arange(256)', 'mean = (r * p).sum()', 'std = np.sqrt(((r - mean) ** 2 * p).sum())', 'print(round(mean, 2), round(std, 2), round(img.mean(), 2), round(img.std(), 2))'],
+    run: p => { const st = IP.stats(p.H); return { img: p.img, H: p.H, m: st.mean, s: Math.sqrt(st.var), view: hp(p.H, { mark: [Math.round(st.mean - Math.sqrt(st.var)), Math.round(st.mean), Math.round(st.mean + Math.sqrt(st.var))] }) }; }, show: s => s.view, plain: true,
+    out: s => [`${py(s.m)} ${py(s.s)} ${py(s.m)} ${py(s.s)}`], nums: s => [{ k: ['ค่าเฉลี่ย', 'mean'], a: null, b: s.m, f: 2 }, { k: ['ส่วนเบี่ยงเบนมาตรฐาน', 'standard deviation'], a: null, b: s.s, f: 2 }],
+    does: ['หารด้วยจำนวนพิกเซลได้ความน่าจะเป็น p(r_k) ค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐานคำนวณจาก histogram ได้ตรงกับ <code>img.mean()</code> และ <code>img.std()</code> (Gonzalez 3.3)', 'Dividing by the number of pixels gives the probabilities p(r_k); the mean and the standard deviation computed from the histogram equal <code>img.mean()</code> and <code>img.std()</code> (Gonzalez 3.3)'],
+    change: s => [`เส้นประสามเส้นคือ ค่าเฉลี่ย − std, ค่าเฉลี่ย ${fxp(s.m)} และค่าเฉลี่ย + std ส่วนเบี่ยงเบนมาตรฐานบอกความต่างของภาพ`, `The three dashed lines are mean − std, the mean ${fxp(s.m)} and mean + std; the standard deviation measures the contrast`],
+    use: ['ค่าเฉลี่ยบอกความสว่าง std บอกความต่าง ใช้เฝ้าดูกล้องในสายการผลิต: ถ้าค่าเฉลี่ยเลื่อนไป แสงหรือกล้องเปลี่ยน', 'The mean tells brightness, the std contrast. Watch them on a production camera: if the mean drifts, the light or the camera has changed'] },
+  { t: ['จำนวนช่อง (bins)', 'The number of bins'], params: [{ k: 'b', label: ['จำนวนช่อง', 'bins'], choices: [[256, '256'], [64, '64'], [16, '16'], [8, '8']], v: 16 }],
+    code: Q => [`h = cv.calcHist([img], [0], None, [⟦${Q.b}⟧], [0, 256]).ravel()`, 'k = 200 * len(h) // 256                  # the bin that holds the value 200', 'print(len(h), k, int(h[k]))'],
+    run: (p, Q, S2) => { const H = IP.calcHist(S2[1].img, null, Q.b), k = Math.floor(200 * Q.b / 256); return { img: S2[1].img, H, k, view: hp(H, { hot: k }) }; }, show: s => s.view, plain: true,
+    out: s => [`${s.H.length} ${s.k} ${s.H[s.k]}`],
+    does: ['ช่วง [0, 256) ถูกแบ่งเป็นช่องกว้างเท่ากัน 256/bins ระดับ ค่า v ตกช่อง ⌊v·bins/256⌋ ช่องน้อยลงทำให้กราฟเรียบขึ้นแต่เห็นรายละเอียดน้อยลง', '[0, 256) is split into equal bins 256/bins levels wide; a value v falls in bin ⌊v·bins/256⌋. Fewer bins give a smoother graph with less detail'],
+    change: s => [`${s.H.length} ช่อง ช่องที่เก็บค่า 200 คือช่อง ${s.k} (สีอ่อน) มี ${s.H[s.k].toLocaleString()} พิกเซล`, `${s.H.length} bins; the bin that holds 200 is bin ${s.k} (light), with ${s.H[s.k].toLocaleString()} pixels`],
+    use: ['ภาพที่มีพิกเซลน้อย หรือเปรียบเทียบ histogram ระหว่างภาพ (cv.compareHist) ใช้ช่องน้อยลงเพื่อลดผลของสัญญาณรบกวน', 'Pictures with few pixels, or comparing histograms between pictures (cv.compareHist): fewer bins reduce the effect of noise'] },
+  { t: ['กับดักของช่วง [0, 255]', 'The [0, 255] range trap'],
+    code: () => ['sat = cv.convertScaleAbs(img, alpha=1.5)          # bright parts reach 255', 'a = cv.calcHist([sat], [0], None, [256], [0, 256]).sum()', 'b = cv.calcHist([sat], [0], None, [256], [0, 255]).sum()   # 255 not counted', 'print(int(a), int(b))'],
+    run: (p, Q, S2) => { const sat = IP.lut(S2[1].img, IP.L.scaleAbs(1.5, 0)), H = IP.hist(sat), a = IP.calcHist(sat).reduce((x, y) => x + y, 0), b = IP.calcHist(sat, null, 256, 0, 255).reduce((x, y) => x + y, 0); return { img: sat, H, a, b, view: hp(H, { hot: 255 }) }; }, show: s => s.view, plain: true,
+    out: s => [`${s.a} ${s.b}`], nums: s => [{ k: ['พิกเซลที่ไม่ถูกนับ', 'pixels not counted'], a: 0, b: s.a - s.b, f: 0 }],
+    does: ['ขอบบนของช่วงไม่ถูกรวม <code>[0, 255]</code> จึงนับถึง 254 เท่านั้น ภาพที่มีส่วนอิ่มตัวสีขาว (255) จะหายจาก histogram', 'The top of the range is not included, so <code>[0, 255]</code> counts only up to 254; the saturated white (255) part of a picture vanishes from the histogram'],
+    change: s => [`ภาพที่ยืดด้วย α = 1.5 มี ${(s.a - s.b).toLocaleString()} พิกเซลที่ 255 (แท่งขวาสุด สีอ่อน) ช่วง [0, 255] ไม่นับพิกเซลเหล่านี้`, `Stretched by α = 1.5, the picture has ${(s.a - s.b).toLocaleString()} pixels at 255 (the rightmost bar, light); the range [0, 255] does not count them`],
+    use: ['ใช้ [0, 256] เสมอกับภาพ 8 บิต ถ้าจะตรวจว่าภาพสว่างเกิน (overexposed) ต้องนับค่า 255 ด้วย', 'Always use [0, 256] for 8-bit pictures; checking for overexposure needs the 255s counted'] },
+  { t: ['Histogram ของบางส่วนด้วย mask', 'The histogram of a region, with a mask'], params: [{ k: 'r', label: ['ส่วนของภาพ', 'region'], choices: [['left', 'หนึ่งในสามด้านซ้าย', 'left third'], ['right', 'หนึ่งในสามด้านขวา', 'right third']], v: 'left' }],
+    code: Q => { const [x0, x1] = S.REGIONS[Q.r]; return ['mask = np.zeros(img.shape, np.uint8)', `mask[:, ⟦${x0}⟧:⟦${x1}⟧] = 255                   # ${Q.r === 'left' ? t('หนึ่งในสามด้านซ้าย', 'the left third') : t('หนึ่งในสามด้านขวา', 'the right third')}`, 'hm = cv.calcHist([img], [0], mask, [256], [0, 256]).ravel()', 'print(int(hm.sum()), round((np.arange(256) * hm).sum() / hm.sum(), 2))']; },
+    run: (p, Q, S2) => { const R = S.REGIONS[Q.r], st = S.regionStats(S2[1].img, R); return { img: S.tint(S2[1].img, R[0], R[1]), st }; }, plain: true,
+    out: s => [`${s.st.n} ${py(s.st.mean)}`], nums: s => [{ k: ['พิกเซลใน mask', 'pixels in the mask'], a: null, b: s.st.n, f: 0 }, { k: ['ค่าเฉลี่ยใน mask', 'mean in the mask'], a: null, b: s.st.mean, f: 2 }],
+    does: ['mask เป็นภาพ uint8 ขนาดเท่าภาพ นับเฉพาะพิกเซลที่ mask ไม่เป็นศูนย์ ใช้วัดความสว่างของบางบริเวณโดยไม่ต้องตัดภาพ', 'The mask is a uint8 picture of the same size; only pixels where it is nonzero are counted. It measures one region without cropping the picture'],
+    change: s => [`ส่วนที่ถูกนับเป็นสีชมพู ${s.st.n.toLocaleString()} พิกเซล ค่าเฉลี่ย ${py(s.st.mean)} (ทั้งภาพ 93.35)`, `The counted region is pink: ${s.st.n.toLocaleString()} pixels with a mean of ${py(s.st.mean)} (the whole picture: 93.35)`],
+    use: ['วัดความสว่างเฉพาะชิ้นงาน (mask จาก threshold) หรือเฉพาะบริเวณที่สนใจ เช่น ตรวจว่าแสงฝั่งหนึ่งของสายพานตกหรือไม่', 'Measure only the part (a mask from a threshold) or a region of interest, for example to see whether the light on one side of the conveyor has dropped'] },
+  { t: ['ภาพสี่แบบและสถิติ', 'Four versions and their statistics'],
+    code: () => ['def gamma_lut(g): return np.round(255 * (np.arange(256) / 255) ** g).astype(np.uint8)', 'r = np.arange(256); m, s = img.mean(), img.std()', 'lo, hi = round(m - 1.1 * s), round(m + 1.1 * s)', "ver = {'dark': cv.LUT(img, gamma_lut(2.2)), 'bright': cv.LUT(img, gamma_lut(0.4)),", "       'low': cv.LUT(img, np.round(104 + r * 48 / 255).astype(np.uint8)),", "       'high': cv.LUT(img, np.round(np.interp(r, [0, lo, hi, 255], [0, 12, 243, 255])).astype(np.uint8))}", 'for k, v in ver.items(): print(k, round(v.mean(), 1), round(v.std(), 1))'],
+    run: () => { const V = S.versions(); return { img: IP.montage(['dark', 'bright', 'low', 'high'].map(k => V[k].im), 8), V }; }, plain: true,
+    out: s => ['dark', 'bright', 'low', 'high'].map(k => `${k} ${py(s.V[k].mean, 1)} ${py(s.V[k].std, 1)}`),
+    does: ['ทำภาพเดียวกันให้มืด สว่าง ความต่างน้อย และความต่างมากด้วยตาราง LUT สี่ตาราง แล้วพิมพ์ค่าเฉลี่ยกับ std ของแต่ละภาพ', 'Makes the same picture dark, bright, low-contrast and high-contrast with four LUTs, then prints each one\'s mean and std'],
+    change: () => ['มืด สว่าง ความต่างน้อย ความต่างมาก ค่าเฉลี่ยบอกตำแหน่งของ histogram std บอกความกว้าง', 'Dark, bright, low contrast, high contrast: the mean says where the histogram sits, the std how wide it is'],
+    use: ['ข้อ 3 ของหน้านี้: อ่านภาพจาก histogram ค่าสองค่านี้พอสำหรับตั้งเงื่อนไขอัตโนมัติ เช่น เตือนเมื่อ std ต่ำกว่าเกณฑ์ (ภาพทึม เลนส์สกปรก)', 'Problem 3 of this page: reading a picture from its histogram. These two numbers are enough for automatic checks, such as a warning when the std drops (a dull picture, a dirty lens)'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 5))', 'for i, (k, v) in enumerate(ver.items()):', "    plt.subplot(2, 4, i + 1); plt.imshow(v, cmap='gray', vmin=0, vmax=255); plt.title(k); plt.axis('off')", '    plt.subplot(2, 4, i + 5); plt.plot(cv.calcHist([v], [0], None, [256], [0, 256])); plt.xlim(0, 255)', 'plt.show()'],
+    run: () => { const V = S.versions(), ks = ['dark', 'bright', 'low', 'high'], top = IP.montage(ks.map(k => V[k].im), 8), bot = IP.montage(ks.map(k => S.histPic(V[k].H, { w: 320, h: 150 })), 8), o = IP.img(top.w, top.h + bot.h + 8); o.d.fill(255);
+      o.d.set(top.d, 0); for (let y = 0; y < bot.h; y++) for (let x = 0; x < bot.w; x++) o.d[(top.h + 8 + y) * o.w + x] = bot.d[y * bot.w + x]; return { img: o }; }, plain: true,
+    does: ['วาดภาพสี่ภาพในแถวบนและ histogram ของแต่ละภาพในแถวล่าง ใช้ <code>vmin=0, vmax=255</code> ให้ภาพใช้สเกลเดียวกัน', 'Draws the four pictures on the top row and their histograms below; <code>vmin=0, vmax=255</code> keeps the pictures on one scale'],
+    change: () => ['ภาพกับ histogram ของมันอยู่คู่กัน: มืด = กองซ้าย สว่าง = กองขวา ความต่างน้อย = แคบ ความต่างมาก = กว้าง', 'Each picture above its histogram: dark = piled left, bright = piled right, low contrast = narrow, high contrast = wide'],
+    use: ['วางภาพคู่กับ histogram ทุกครั้งที่ปรับความสว่าง จะเห็นทันทีว่าวิธีที่เลือกทำอะไรกับภาพ', 'Put a picture beside its histogram whenever you adjust brightness: you see at once what the method does'] }] });
 
 IPW.sticky();
 });

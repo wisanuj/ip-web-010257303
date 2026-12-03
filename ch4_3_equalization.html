@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch4_3.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch4_3.js?v=17"></script>
 <style>
 /* page 4.3: the hand-method table, with columns that open step by step */
 table.eqt{border-collapse:collapse;font:500 14px "IBM Plex Mono",monospace;margin:4px auto;min-width:100%}
@@ -65,13 +65,14 @@ table.eqt td.s{font-weight:700;color:var(--accent2)}
   <li><b>The result is not perfectly flat</b>: a digital picture has few levels; equalization only moves levels (some merge, some stay empty) and never splits the pixels of one level, so the number of levels in use does not grow. Yet the new CDF lies exactly on the diagonal at every level in use.</li>
   <li><b>cv.equalizeHist</b> first takes away the CDF of the first level in use: \(s = \operatorname{round}\big((\text{cdf}(r) - \text{cdf}_{\min})\cdot 255/(MN - n_{\min})\big)\), so the darkest level always becomes 0. For colour, equalize the brightness channel only (Y of YCrCb), not R, G and B separately.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ทำด้วยมือบนภาพ 3 บิต</a><a href="#ex2"><b>2</b>CDF คือฟังก์ชันแปลงค่า</a><a href="#ex3"><b>3</b>สูตรของตำรา, OpenCV และภาพสี</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>By hand on a 3-bit picture</a><a href="#ex2"><b>2</b>The CDF is the transform</a><a href="#ex3"><b>3</b>Textbook, OpenCV and colour</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ทำด้วยมือบนภาพ 3 บิต</a><a href="#ex2"><b>2</b>CDF คือฟังก์ชันแปลงค่า</a><a href="#ex3"><b>3</b>สูตรของตำรา, OpenCV และภาพสี</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>By hand on a 3-bit picture</a><a href="#ex2"><b>2</b>The CDF is the transform</a><a href="#ex3"><b>3</b>Textbook, OpenCV and colour</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ทำด้วยมือบนภาพ 3 บิต</h2><h2 data-l="en">By hand on a 3-bit picture</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 11 และ 17 · Gonzalez 4e หัวข้อ 3.3 (ตัวเลขชุดใหม่) · ลากภาพสามมิติเพื่อหมุน · เลื่อนแถบ "ก่อน → หลัง"</div><div class="src" data-l="en">Pre-processing slides pp. 11 and 17 · Gonzalez 4e section 3.3 (new numbers) · drag the 3-D view to turn it · move the "before → after" slider</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s16.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 16: the equalization table for a 3-bit picture with the question about s2 and s3"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div class="c3"><canvas id="cv1b" class="grab"></canvas></div><div><canvas id="cv1h"></canvas></div></div>
@@ -93,6 +94,7 @@ table.eqt td.s{font-weight:700;color:var(--accent2)}
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">CDF คือฟังก์ชันแปลงค่า</h2><h2 data-l="en">The CDF is the transform</h2>
     <div class="src" data-l="th">notebook §5.2 (<code>cv.equalizeHist</code>) · Gonzalez 4e หัวข้อ 3.3 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">notebook §5.2 (<code>cv.equalizeHist</code>) · Gonzalez 4e section 3.3 · drag the divider to compare, point at the picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: the dull board, its equalized version and its histogram with CDF, with the question about the levels used"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv2w"></canvas>
@@ -115,6 +117,7 @@ table.eqt td.s{font-weight:700;color:var(--accent2)}
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">สูตรของตำรา, OpenCV และภาพสี</h2><h2 data-l="en">Textbook, OpenCV and colour</h2>
     <div class="src" data-l="th">เอกสาร OpenCV ของ <code>equalizeHist</code> · Gonzalez 4e หัวข้อ 6.5 (histogram ของภาพสี) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV <code>equalizeHist</code> documentation · Gonzalez 4e section 6.5 (colour histograms) · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: the histogram of problem 1, the OpenCV rule and a dull colour picture equalized two ways"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv3m"></canvas>
@@ -130,6 +133,16 @@ table.eqt td.s{font-weight:700;color:var(--accent2)}
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้ทำภาพแผงวงจรให้ทึม คำนวณ histogram และ CDF ด้วย NumPy เขียนสูตร equalization ของ OpenCV เองแล้วเทียบกับ <code>cv.equalizeHist</code> ดู CDF หลัง equalize และเทียบสูตรของตำรากับของ OpenCV</p>
+  <p class="sub" data-l="en">The program makes the circuit board dull, computes its histogram and CDF with NumPy, writes OpenCV's equalization rule out by hand and checks it against <code>cv.equalizeHist</code>, looks at the CDF afterwards, and compares the textbook formula with OpenCV's.</p>
+  <figure class="slide q wide"><img src="slides/ch4/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: the Python code for the OpenCV rule by hand, cv.equalizeHist and equalizing only Y"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -240,6 +253,59 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k |
   { why: t('<b>เทียบสองสูตร</b> (แถบบน): Gonzalez ให้ 1 3 5 6 6 7 7 7 OpenCV ให้ 0 2 4 5 6 7 7 7 OpenCV ใช้ช่วงเต็มจาก 0 ถึงสูงสุด ส่วนภาพ 8 บิตจริงที่มีพิกเซลหลายหมื่นตัว ความต่างนี้เหลือแค่ไม่กี่ระดับ', '<b>Compare the two</b> (top bars): Gonzalez gives 1 3 5 6 6 7 7 7, OpenCV 0 2 4 5 6 7 7 7. OpenCV uses the full range from 0 to the top. On a real 8-bit picture of tens of thousands of pixels the difference shrinks to a few levels.') },
   { why: t(`<b>ภาพสี</b>: ถ้า equalize R, G, B แยกกัน แต่ละช่องถูกยืดไม่เท่ากัน สีจึงเพี้ยน (H เปลี่ยนเฉลี่ย ${RGBY.a.toFixed(2)}) ให้แปลงเป็น YCrCb แล้ว equalize แค่ Y ความสว่างถูกยืดแต่สีคงเดิม (H เปลี่ยนแค่ ${RGBY.b.toFixed(2)})`, `<b>Colour pictures</b>: equalizing R, G and B separately stretches each channel differently, so the colours drift (H moves ${RGBY.a.toFixed(2)} on average). Convert to YCrCb and equalize only Y: the brightness is stretched and the colours stay (H moves only ${RGBY.b.toFixed(2)}).`) } ],
   answer: t('ระดับ 0 → <b>0</b>, ระดับ 1 → <b>2</b> (สูตรของ Gonzalez ให้ 1 และ 3)', 'level 0 → <b>0</b>, level 1 → <b>2</b> (Gonzalez\'s formula gives 1 and 3)') });
+
+/* ================= the program, block by block ================= */
+const py = E.pyr, two = (a, b) => IP.montage([a, b], 8);
+IPW.prog(el('prog1'), { file: 'board.png', input: () => IP.synth.board(), start: 3, blocks: [
+  { t: ['อ่านภาพและทำให้ทึม', 'Read the picture and make it dull'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'dull = cv.LUT(img, np.round(90 + np.arange(256) * 60 / 255).astype(np.uint8))   # squeezed into 90…150', 'used = np.count_nonzero(np.bincount(dull.ravel(), minlength=256))', 'print(dull.min(), dull.max(), round(dull.std(), 1), used)'],
+    run: p => { const d = IP.lut(p.img, Uint8ClampedArray.from({ length: 256 }, (_, r) => Math.round(90 + r * 60 / 255))); return { img: d, H: IP.hist(d) }; },
+    out: s => { const D = IP.describe(s.img); return [`${D.min} ${D.max} ${py(D.std, 1)} ${E.used(s.H)}`]; },
+    does: ['อ่านภาพแล้วบีบความสว่างทั้งหมดไว้ในช่วง 90–150 ได้ภาพทึมแบบภาพถ่ายผ่านหมอกหรือแสงจ้าสะท้อน <code>np.bincount</code> นับว่ามีพิกเซลกี่ระดับที่ถูกใช้จริง', 'Reads the picture and squeezes all its brightness into 90–150: a dull picture, like a shot through haze or glare. <code>np.bincount</code> counts how many levels are really used'],
+    change: s => { const D = IP.describe(s.img); return [`ภาพทึม ใช้แค่ ${D.min}–${D.max} (${E.used(s.H)} ระดับ) std ${py(D.std, 1)}`, `A dull picture: only ${D.min}–${D.max} (${E.used(s.H)} levels), std ${py(D.std, 1)}`]; },
+    use: ['ภาพแบบนี้พบบ่อยเมื่อตั้งรับแสงของกล้องไม่ดี หรือชิ้นงานกับพื้นหลังสว่างใกล้กัน', 'Pictures like this are common when the camera exposure is off, or when the part and the background are about as bright'] },
+  { t: ['Histogram และ CDF', 'The histogram and the CDF'],
+    code: () => ['hist = np.bincount(dull.ravel(), minlength=256)', 'cdf = hist.cumsum()                      # pixels at or below each level', 'cdf_min = cdf[cdf > 0][0]                # the CDF of the first level used', 'print(dull.size, int(cdf_min))'],
+    run: p => { let k = 0; while (!p.H[k]) k++; return { img: p.img, H: p.H, cmin: p.H[k], view: E.histPic(p.H) }; }, show: s => s.view, plain: true,
+    out: s => [`${s.img.w * s.img.h} ${s.cmin}`],
+    does: ['<code>cumsum</code> สะสมจำนวนพิกเซลจากระดับมืดไปสว่าง ได้ CDF (เส้นดำ) histogram เป็นแท่งเทา ภาพทึมมีแท่งกองแคบ ๆ และ CDF ชันในช่วงนั้น', '<code>cumsum</code> adds up the pixels from dark to bright: the CDF (black line), the histogram in gray bars. A dull picture piles its bars into a narrow band, where the CDF is steep'],
+    change: s => [`แท่งทั้งหมดกองอยู่ช่วงแคบตรงกลาง CDF ขึ้นจาก 0 ถึง 1 ภายในช่วงนั้น ระดับแรกที่มีพิกเซลมี ${s.cmin} พิกเซล`, `All the bars sit in a narrow band in the middle; the CDF climbs from 0 to 1 inside it. The first level used holds ${s.cmin} pixels`],
+    use: ['CDF คือฟังก์ชันแปลงค่าของ equalization (ข้อ 2) และใช้ใน histogram matching (หน้า 4.4)', 'The CDF is the transfer function of equalization (problem 2), and histogram matching uses it too (page 4.4)'] },
+  { t: ['สูตรของ OpenCV เขียนเอง', 'The OpenCV rule, written out'],
+    code: () => ['N = dull.size', 'lut = np.clip(np.round((cdf - cdf_min) * 255 / (N - cdf_min)), 0, 255).astype(np.uint8)', 'eq1 = cv.LUT(dull, lut)', 'print(lut[93], lut[100], lut[120], lut[139])'],
+    run: p => { const L = E.cvLUT(p.H); return { img: IP.lut(p.img, L), L, dull: p.img }; }, show: s => two(s.dull, s.img), plain: true,
+    out: s => [`${s.L[93]} ${s.L[100]} ${s.L[120]} ${s.L[139]}`],
+    does: ['เอา CDF ลบ CDF ของระดับแรก แล้วยืดให้ระดับแรกได้ 0 และระดับสุดท้ายได้ 255 (ข้อ 3 ของหน้านี้) ตาราง lut 256 ช่องใช้กับ <code>cv.LUT</code>', 'Subtracts the first level\'s CDF and scales so that the first level goes to 0 and the last to 255 (problem 3 of this page); the 256-entry lut goes to <code>cv.LUT</code>'],
+    change: s => [`ซ้าย: ภาพทึม ขวา: หลัง equalize ระดับ 93 → ${s.L[93]}, 100 → ${s.L[100]}, 120 → ${s.L[120]}, 139 → ${s.L[139]} ช่วงแคบถูกแผ่เต็ม 0–255`, `Left: the dull picture, right: equalized. 93 → ${s.L[93]}, 100 → ${s.L[100]}, 120 → ${s.L[120]}, 139 → ${s.L[139]}: the narrow band now fills 0–255`],
+    use: ['เขียนสูตรเองเมื่อต้องการ equalize เฉพาะบางส่วน (histogram จาก mask) หรือกับภาพ 16 บิต ที่ cv.equalizeHist ไม่รับ', 'Write it yourself to equalize from part of a picture (a histogram through a mask) or a 16-bit picture, which cv.equalizeHist does not take'] },
+  { t: ['cv.equalizeHist', 'cv.equalizeHist'],
+    code: () => ['eq = cv.equalizeHist(dull)', 'used_eq = np.count_nonzero(np.bincount(eq.ravel(), minlength=256))', 'print(np.array_equal(eq, eq1), round(eq.std(), 1), used_eq)'],
+    run: (p, Q, S) => { const eq = IP.equalize(S[1].img), H = IP.hist(eq); return { img: eq, H, same: IP.same(eq, p.img) }; }, show: s => s.img,
+    out: s => [`${s.same ? 'True' : 'False'} ${py(Math.sqrt(IP.stats(s.H).var), 1)} ${E.used(s.H)}`], nums: (s, p, Q, St) => [{ k: ['ระดับที่ใช้', 'levels used'], a: E.used(St[1].H), b: E.used(s.H), f: 0 }],
+    does: ['ฟังก์ชันเดียวทำทุกขั้นของบล็อก 2–3 ผลเท่ากันทุกพิกเซล ภาพต้องเป็น uint8 ช่องเดียว', 'One function does all of blocks 2–3, with the same result in every pixel; the picture must be single-channel uint8'],
+    change: s => [`ความต่างเพิ่มมาก (std ${py(Math.sqrt(IP.stats(s.H).var), 1)}) แต่ระดับที่ใช้ไม่เพิ่ม: ${E.used(s.H)} ระดับ ระดับเดิมแต่ละระดับยังเป็นระดับเดียว แค่ย้ายห่างกันออกไป (ข้อ 2)`, `Much more contrast (std ${py(Math.sqrt(IP.stats(s.H).var), 1)}), but no more levels: ${E.used(s.H)}. Each old level stays one level, only moved further apart (problem 2)`],
+    use: ['ปรับภาพทึมทั้งภาพก่อนให้คนดูหรือก่อนหาขอบ แต่ถ้าแสงไม่สม่ำเสมอใช้ CLAHE แทน (หน้า 4.4)', 'Fix a dull picture as a whole before showing it or finding edges; with uneven light use CLAHE instead (page 4.4)'] },
+  { t: ['Histogram และ CDF หลัง equalize', 'The histogram and the CDF after'],
+    code: () => ['cdf2 = np.cumsum(np.bincount(eq.ravel(), minlength=256)) / eq.size', 'print(round(np.abs(cdf2 - np.arange(256) / 255).max(), 3))   # how far from the diagonal'],
+    run: p => { let N = 0; for (const v of p.H) N += v; let s = 0, dev = 0; p.H.forEach((v, i) => { s += v; dev = Math.max(dev, Math.abs(s / N - i / 255)); }); return { img: p.img, H: p.H, dev, view: E.histPic(p.H) }; }, show: s => s.view, plain: true,
+    out: s => [py(s.dev, 3)],
+    does: ['คำนวณ CDF ของภาพใหม่ แล้ววัดว่าห่างจากเส้นทแยง (CDF ของ histogram ที่แบนสนิท) มากที่สุดเท่าไร', 'Computes the new picture\'s CDF and how far at most it strays from the diagonal (the CDF of a perfectly flat histogram)'],
+    change: s => [`แท่งกระจายเต็ม 0–255 แต่มีช่องว่างระหว่างแท่ง CDF เกือบเป็นเส้นทแยง ห่างมากสุด ${py(s.dev, 3)} histogram ใหม่จึงแบน "โดยประมาณ" ไม่ใช่แบนสนิท`, `The bars spread over 0–255 with gaps between them; the CDF is nearly the diagonal, at most ${py(s.dev, 3)} off. The new histogram is flat "on average", not perfectly flat`],
+    use: ['ตรวจผลของ equalization ด้วย CDF ไม่ใช่ histogram: ภาพดิจิทัลแบ่งระดับไม่ได้ จึงไม่มีทางแบนสนิท', 'Check equalization with the CDF, not the histogram: a digital picture cannot split a level, so it can never come out perfectly flat'] },
+  { t: ['สูตรของตำราเทียบกับ OpenCV', 'The textbook formula against OpenCV'],
+    code: () => ['lutG = np.round(255 * cdf / N).astype(np.uint8)          # Gonzalez: s = (L − 1)·CDF', 'eqG = cv.LUT(dull, lutG)', 'print(lutG[93], lut[93], np.abs(eqG.astype(int) - eq).max())'],
+    run: (p, Q, S) => { const LG = E.gonzLUT(S[2].H), G = IP.lut(S[1].img, LG); let m = 0; for (let i = 0; i < G.d.length; i++) m = Math.max(m, Math.abs(G.d[i] - p.img.d[i])); return { img: G, LG, m, eq: p.img }; }, show: s => two(s.eq, s.img), plain: true,
+    out: (s, p, Q, St) => [`${s.LG[93]} ${St[3].L[93]} ${s.m}`],
+    does: ['สูตรของ Gonzalez ไม่ลบ CDF ของระดับแรก ระดับแรกจึงไม่ไปที่ 0 เสมอ (ข้อ 1 และ 3) สำหรับภาพใหญ่ที่ระดับแรกมีพิกเซลน้อย ผลสองสูตรเกือบเท่ากัน', 'Gonzalez\'s formula does not subtract the first level\'s CDF, so the first level does not always go to 0 (problems 1 and 3). On a big picture whose first level holds few pixels, the two agree almost everywhere'],
+    change: s => [`ซ้าย: OpenCV ขวา: สูตรของตำรา ต่างกันมากสุด ${s.m} ระดับ เพราะระดับแรกมีแค่ 11 จาก 70,400 พิกเซล ภาพ 3 บิตในข้อ 1 ต่างกันชัดกว่ามาก`, `Left: OpenCV, right: the textbook. They differ by at most ${s.m} level, since the first level holds only 11 of 70,400 pixels; on the 3-bit picture of problem 1 the gap is much larger`],
+    use: ['ข้อสอบมักใช้สูตรของตำรา โปรแกรมจริงใช้ cv.equalizeHist ตอบให้ตรงกับที่โจทย์ถาม', 'Exams usually use the textbook formula, real programs cv.equalizeHist; answer the one the question asks for'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 6))', "for i, (im, nm) in enumerate([(dull, 'dull'), (eq, 'equalizeHist')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255); plt.title(nm); plt.axis('off')", '    h = np.bincount(im.ravel(), minlength=256)', '    plt.subplot(2, 2, i + 3); plt.bar(range(256), h); plt.twinx().plot(h.cumsum() / h.sum(), "k")', 'plt.show()'],
+    run: (p, Q, S) => { const d = S[1].img, eq = S[4].img, top = two(d, eq), bot = two(E.histPic(IP.hist(d), { w: 320, h: 150 }), E.histPic(IP.hist(eq), { w: 320, h: 150 })), o = IP.img(Math.max(top.w, bot.w), top.h + bot.h + 8); o.d.fill(255);
+      for (let y = 0; y < top.h; y++) for (let x = 0; x < top.w; x++) o.d[y * o.w + x] = top.d[y * top.w + x]; for (let y = 0; y < bot.h; y++) for (let x = 0; x < bot.w; x++) o.d[(top.h + 8 + y) * o.w + x] = bot.d[y * bot.w + x]; return { img: o }; }, plain: true,
+    does: ['วางภาพก่อนและหลังไว้บน histogram (แท่ง) กับ CDF (เส้นดำ) ไว้ล่าง <code>plt.twinx()</code> ให้ CDF ใช้แกน y ของตัวเอง', 'Puts the pictures before and after on top, their histograms (bars) and CDFs (black lines) below; <code>plt.twinx()</code> gives the CDF its own y axis'],
+    change: () => ['ซ้าย: ภาพทึมกับ histogram ที่กองแคบ ขวา: หลัง equalize ที่แผ่เต็มช่วงและ CDF ที่เกือบเป็นเส้นทแยง', 'Left: the dull picture with its narrow pile; right: after equalizing, spread over the whole range with a nearly diagonal CDF'],
+    use: ['รายงานผลของการปรับภาพด้วยภาพคู่กับ histogram และ CDF เสมอ', 'Always report a brightness fix with the pictures beside their histograms and CDFs'] }] });
 
 IPW.sticky();
 });

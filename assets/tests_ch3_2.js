@@ -37,5 +37,14 @@
   T('3.2 … a 3 × 3 opening leaves exactly the 2 parts', y30o.all * 10 + y30o.picks.length, 22, 0);
   T('3.2 … and the pick points do not move by more than 0.5 px', y30o.picks.every((q, i) => Math.hypot(q.x - py.picks[i].x, q.y - py.picks[i].y) < 0.5) ? 'yes' : 'no', 'yes');
   T('3.2 samples for the 3-D view: a little over a thousand', (n => n > 900 && n < 1500 ? 'yes' : 'no')(G.samples().length), 'yes');
+  /* the program walkthrough (▶) */
+  { const img = G.pic().img, nz = m => { let n = 0; for (const v of m.d) if (v) n++; return n; };
+    T('3.2 ▶ green: HSV mask 3922 px, BGR mask 0 px (both green parts lie in the shadow)', nz(G.maskOf(img, 'green')) + ' ' + nz(G.maskOf(img, 'green', 'rgb')), '3922 0');
+    T('3.2 ▶ green: opening leaves 3914 px', nz(IP.open(G.maskOf(img, 'green'), 3)), 3914, 0);
+    T('3.2 ▶ green pick points sorted by x', G.picks(G.maskOf(img, 'green')).picks.map(q => [q.x, q.y]).sort((a, b) => a[0] - b[0]).map(q => `(${q[0].toFixed(1)}, ${q[1].toFixed(1)})`).join(' '), '(255.0, 108.0) (290.0, 62.0)');
+    T('3.2 ▶ the BGR ranges are the RGB ranges reversed', G.BGR('orange').map(v => v.join(',')).join(' | '), '0,90,180 | 60,160,255');
+    T('3.2 ▶ red needs its second range: HSV mask 3034 px', nz(G.maskOf(img, 'red')), 3034, 0);
+    const cut = G.cut(img, IP.open(G.maskOf(img, 'blue'), 3)); let blk = 0; for (let i = 0; i < img.w * img.h; i++) if (!cut.d[3 * i] && !cut.d[3 * i + 1] && !cut.d[3 * i + 2]) blk++;
+    T('3.2 ▶ bitwise_and keeps only the blue part: the rest is black', blk, img.w * img.h - nz(IP.open(G.maskOf(img, 'blue'), 3)), 0); }
 });
 })(typeof window !== 'undefined' ? window : globalThis);

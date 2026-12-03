@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch3_4.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch3_4.js?v=17"></script>
 <style>
 /* page 3.4: the live 3 × 3 matrix, and the canvases whose handles are dragged */
 table.hm{border-collapse:collapse;font:500 13.5px "IBM Plex Mono",monospace;margin:2px 0}
@@ -73,13 +73,14 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
   <li><b>Affine is not enough</b>: an affine map (3 point pairs) keeps parallel lines parallel, but a tilted camera makes parallel edges converge, so affine leaves a taper. The division by \(h_{31}x + h_{32}y + 1\) is what shrinks the far side. When the camera looks straight down, affine is enough.</li>
   <li><b>Measuring from a top-down view</b>: a reference of known size, e.g. a 200 × 100 mm sheet, gives four corners; the result has one scale (mm per pixel) over the whole plane, but only things <b>on that plane</b> are corrected; anything standing above it stays distorted. With more than four points use <code>cv.findHomography</code>.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ดึงฉลากเอียงให้ตรง</a><a href="#ex2"><b>2</b>ทำไม affine ไม่พอ</a><a href="#ex3"><b>3</b>ภาพมุมบนสำหรับวัดขนาด</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Straighten a tilted label</a><a href="#ex2"><b>2</b>Why affine is not enough</a><a href="#ex3"><b>3</b>A top-down view for measuring</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ดึงฉลากเอียงให้ตรง</a><a href="#ex2"><b>2</b>ทำไม affine ไม่พอ</a><a href="#ex3"><b>3</b>ภาพมุมบนสำหรับวัดขนาด</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Straighten a tilted label</a><a href="#ex2"><b>2</b>Why affine is not enough</a><a href="#ex3"><b>3</b>A top-down view for measuring</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ดึงฉลากที่ถ่ายเอียงให้ตรง</h2><h2 data-l="en">Straighten a label photographed at an angle</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 (image registration, control points) · ลากจุด 1–4 ไปวางบนมุมของฉลาก · ชี้หรือแตะภาพขวาเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 2.6 (image registration, control points) · drag points 1–4 onto the label's corners · point at or tap the right picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: a label photographed at 45 degrees with its four corners marked"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv1p" class="drag"></canvas><div class="vcap" data-l="th">ภาพถ่าย 360 × 240 · ลากจุด 1 บนซ้าย, 2 บนขวา, 3 ล่างขวา, 4 ล่างซ้าย</div><div class="vcap" data-l="en">The photo, 360 × 240 · drag 1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left</div></div>
@@ -102,6 +103,7 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทำไม affine (3 จุด) ไม่พอ</h2><h2 data-l="en">Why affine (3 points) is not enough</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 · หน้า 3.3 (affine) · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Gonzalez 4e section 2.6 · page 3.3 (affine) · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: the label photo and an affine transform made from three of its corners"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv2s" class="grab"></canvas></div>
@@ -125,6 +127,7 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ภาพมุมบนสำหรับวัดขนาดจริง</h2><h2 data-l="en">A top-down view for measuring real sizes</h2>
     <div class="src" data-l="th">หน้า 1.3 (mm ต่อพิกเซล) · บทที่ 12 (การวัด) · ลากจุด 1–4 บนภาพซ้าย และจุด A, B บนภาพขวา</div><div class="src" data-l="en">Page 1.3 (mm per pixel) · chapter 12 (measuring) · drag points 1–4 on the left picture and A, B on the right one</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: a reference sheet and a rod photographed at an angle, and the top view at 0.5 mm per pixel"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3p" class="drag"></canvas><div class="vcap" data-l="th">ภาพถ่ายเอียง 400 × 260: แผ่นอ้างอิง 200 × 100 mm แท่งเหล็ก และแหวนรอง</div><div class="vcap" data-l="en">The tilted photo, 400 × 260: a 200 × 100 mm reference sheet, a steel rod and a washer</div></div>
@@ -141,6 +144,17 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+  <figure class="slide q wide"><img src="slides/ch3/s26.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 26: chapter 3 summary and common mistakes"></figure>
+</section>
+
+<!-- ================= ▶ the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้วัดความยาวแท่งเหล็กจากภาพที่กล้องเอียงถ่าย (<code>table.png</code>, ข้อ 3 ของหน้านี้): ใช้มุมทั้งสี่ของแผ่นอ้างอิง 200 × 100 mm หาเมทริกซ์ perspective แปลงเป็นภาพมุมบนที่ s mm ต่อพิกเซล แล้ววัดปลายแท่ง เทียบกับสองวิธีที่ผิด: สเกลเดียวทั้งภาพ และ affine จากสามมุม ภาพนี้ใช้ภาพของตัวเองไม่ได้ เพราะต้องรู้ตำแหน่งมุมของแผ่นอ้างอิง</p>
+  <p class="sub" data-l="en">The program measures a steel rod in a photo from a tilted camera (<code>table.png</code>, problem 3 of this page): from the four corners of the 200 × 100 mm reference sheet it finds the perspective matrix, makes a top view at s mm per pixel and measures between the rod's ends, then compares two wrong ways: one scale for the whole photo, and affine from three corners. This program cannot take your own picture, because it needs the reference sheet's corners.</p>
+  <figure class="slide q wide"><img src="slides/ch3/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: the OpenCV program of this page: a perspective top view and a length in millimetres"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -257,7 +271,7 @@ LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k |
   { why: t(`<b>เส้นขนานลู่เข้าหากัน</b> (กล้องเอียง 45°): บนโต๊ะจริงขอบซ้ายและขวาของฉลากขนานกัน (เส้นฟ้าในภาพสามมิติ) แต่ในภาพถ่ายทั้งสองไปพบกันที่ ${pt(VP45)} เหนือภาพ ยิ่งไกลกล้องของยิ่งเล็ก`, `<b>Parallel lines converge</b> (camera tilted 45°): on the real desk the label's left and right edges are parallel (the blue lines in 3-D), but in the photo they meet at ${pt(VP45)}, above the picture: the further away, the smaller.`) },
   { why: t(`<b>affine จากสามมุม</b> (1, 2, 4): สามมุมนั้นไปตรงตำแหน่งพอดี แต่มุม 3 ไปตกที่ ${pt(A45.br)} เคลื่อนจาก (239, 149) ไป ${f1(A45.left)} px ขอบล่างยาว ${f1(A45.bottom)} px ขณะที่ขอบบนยาว 239 px ผลยังเป็นสี่เหลี่ยมคางหมู`, `<b>Affine from three corners</b> (1, 2, 4): those three land exactly, but corner 3 lands at ${pt(A45.br)}, ${f1(A45.left)} px from (239, 149); the bottom edge is ${f1(A45.bottom)} px long while the top is 239 px: still a trapezoid.`) },
   { why: t('<b>ทำไม</b>: affine คือ \\(x\' = ax + by + c\\) ไม่มีการหาร เส้นที่ขนานก่อนแปลงจึงขนานหลังแปลง และเส้นที่ไม่ขนาน (ขอบที่ลู่ในภาพถ่าย) ก็ยังไม่ขนาน perspective หารด้วย \\(w = h_{31}x + h_{32}y + 1\\) ซึ่งเปลี่ยนไปตามตำแหน่ง ส่วนที่ไกลกล้องจึงถูกขยายมากกว่า คำตอบของโจทย์', '<b>Why</b>: affine is \\(x\' = ax + by + c\\), with no division, so lines parallel before stay parallel after, and lines that are not parallel (the converging edges of the photo) stay not parallel. Perspective divides by \\(w = h_{31}x + h_{32}y + 1\\), which changes with position, so the far side is enlarged more. That answers the problem.'),
-    tex: '\\text{affine: } \\begin{bmatrix} x\' \\\\ y\' \\end{bmatrix} = \\begin{bmatrix} a & b & c \\\\ d & e & f \\end{bmatrix} \\begin{bmatrix} x \\\\ y \\\\ 1 \\end{bmatrix} \\qquad \\text{perspective: } \\begin{bmatrix} u \\\\ v \\\\ w \\end{bmatrix} = H \\begin{bmatrix} x \\\\ y \\\\ 1 \\end{bmatrix},\\; x\' = \\tfrac{u}{w}' },
+    tex: '\\begin{gathered} \\text{affine: } \\begin{bmatrix} x\' \\\\ y\' \\end{bmatrix} = \\begin{bmatrix} a & b & c \\\\ d & e & f \\end{bmatrix} \\begin{bmatrix} x \\\\ y \\\\ 1 \\end{bmatrix} \\\\[4pt] \\text{perspective: } \\begin{bmatrix} u \\\\ v \\\\ w \\end{bmatrix} = H \\begin{bmatrix} x \\\\ y \\\\ 1 \\end{bmatrix},\\; x\' = \\tfrac{u}{w} \\end{gathered}' },
   { why: t('<b>เมื่อใด affine พอ</b>: เลื่อนมุมเอียงเป็น 0° (กล้องมองตรงลงมา) ขอบซ้ายและขวาในภาพถ่ายขนานกันอีกครั้ง affine จากสามมุมก็ทำให้มุม 3 ตรงที่ (ความคลาดเป็น 0) เพราะ \\(h_{31} = h_{32} = 0\\)', '<b>When affine is enough</b>: set the tilt to 0° (the camera looking straight down): the left and right edges are parallel again in the photo, and affine from three corners puts corner 3 in place too (zero error), because \\(h_{31} = h_{32} = 0\\).') } ],
   answer: t('affine รักษาเส้นขนานให้ขนาน จึงแก้การลู่เข้าของขอบไม่ได้ (เหลือความเบ้ ' + f1(A45.left) + ' px ที่มุมเอียง 45°) · affine พอเมื่อกล้องมองตรงลงมา', 'affine keeps parallel lines parallel, so it cannot undo the converging edges (' + f1(A45.left) + ' px left over at 45° tilt) · affine is enough when the camera looks straight down') });
 
@@ -292,11 +306,73 @@ const Ht3 = P.topView(TRUE3, 0.5).H, RODT = ROD3.map(p => IP.mapPt(Ht3, p)), ROD
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: [
   { why: t(`<b>วัดในภาพเอียงตรง ๆ ไม่ได้</b>: ขอบใกล้ของแผ่นยาว 200 mm = ${f1(NV.edge)} px ให้มาตราส่วน ${NV.scale.toFixed(3)} mm/px แต่แท่งเหล็กยาว ${f1(NV.px)} px จึงได้ ${f1(NV.mm)} mm ซึ่งผิด เพราะแท่งอยู่ไกลกล้องกว่า มาตราส่วนจึงต่างกันในแต่ละที่ แหวนกลมก็ดูเป็นวงรี (รัศมีสั้น/ยาว ${RND.toFixed(2)})`, `<b>The tilted photo cannot be measured directly</b>: the sheet's near edge, 200 mm = ${f1(NV.edge)} px, gives ${NV.scale.toFixed(3)} mm/px, but the rod is ${f1(NV.px)} px long, giving ${f1(NV.mm)} mm, which is wrong: the rod is further from the camera, and the scale differs from place to place. The round washer even looks like an ellipse (short/long radius ${RND.toFixed(2)}).`) },
   { why: t('<b>มุมทั้งสี่ของแผ่นอ้างอิง</b> → ตำแหน่งในภาพมุมบนที่ 0.5 mm/px: แผ่น 200 × 100 mm กลายเป็น 400 × 200 px วางที่ (60, 200)–(460, 400) โดยภาพมุมบนครอบคลุมโต๊ะ 260 × 220 mm = 520 × 440 px', '<b>The sheet\'s four corners</b> → their places in a top view at 0.5 mm/px: the 200 × 100 mm sheet becomes 400 × 200 px at (60, 200)–(460, 400), in a top view covering 260 × 220 mm of table, 520 × 440 px.'),
-    tex: '\\text{dst} = \\left(\\frac{X + 130}{0.5},\\ \\frac{150 - Y}{0.5}\\right) \\;\\Rightarrow\\; (60, 200),\\ (460, 200),\\ (460, 400),\\ (60, 400)' },
+    tex: '\\begin{aligned} \\text{dst} &= \\left(\\frac{X + 130}{0.5},\\ \\frac{150 - Y}{0.5}\\right) \\\\ &\\Rightarrow (60, 200),\\ (460, 200),\\ (460, 400),\\ (60, 400) \\end{aligned}' },
   { why: t('<b>ภาพมุมบน</b>: ทุกอย่างที่อยู่บนโต๊ะมีมาตราส่วนเดียวกันทั้งภาพ แผ่นอ้างอิงเป็นสี่เหลี่ยมผืนผ้าตรง และแหวนรองกลับมากลม (รัศมีสั้น/ยาว 1.000)', '<b>The top view</b>: everything on the table has one scale over the whole picture; the sheet is a true rectangle and the washer is round again (short/long radius 1.000).') },
   { why: t(`<b>วัด</b>: วาง A และ B ที่ปลายแท่งเหล็ก ระยะ ${f1(RODPX)} px คูณ 0.5 mm/px ตรงกับความยาวจริงบนโต๊ะ √(120² + 50²) = 130 mm`, `<b>Measure</b>: with A and B on the rod's ends the distance is ${f1(RODPX)} px; times 0.5 mm/px it matches the real length on the table, √(120² + 50²) = 130 mm.`),
     tex: `L = ${f1(RODPX)}\\ \\text{px} \\times 0.5\\ \\tfrac{\\text{mm}}{\\text{px}} = ${f1(RODPX * 0.5)}\\ \\text{mm}` } ],
   answer: t(`<b>${f1(P.ROD_LEN)} mm</b> (วัดในภาพเอียงด้วยมาตราส่วนเดียวได้ ${f1(NV.mm)} mm ซึ่งผิด)`, `<b>${f1(P.ROD_LEN)} mm</b> (one scale in the tilted photo gives ${f1(NV.mm)} mm, which is wrong)`) });
+
+/* ---------- ▶ the program, block by block: measure the rod through a top view ---------- */
+const pf1 = v => { const r = Math.round(v * 10) / 10, s = String(r); return /[.e]/.test(s) ? s : s + '.0'; };
+const ptsPy = L => '[' + L.map(p => `[${pf1(p[0])}, ${pf1(p[1])}]`).join(', ') + ']';
+const MEAS = new Map(), measOf = s => { if (!MEAS.has(s)) MEAS.set(s, P.measure(s)); return MEAS.get(s); };
+const AFF = new Map(), affOf = s => { if (!AFF.has(s)) AFF.set(s, P.affineR(s)); return AFF.get(s); };
+const asRGB4 = m => { if (m.c === 3) return m; const o = IP.rgb(m.w, m.h); for (let i = 0; i < m.w * m.h; i++) o.d[3 * i] = o.d[3 * i + 1] = o.d[3 * i + 2] = m.d[i]; return o; };
+const row3 = ims => IP.montage(ims.map(asRGB4), 10, 255);
+IPW.prog(el('prog1'), { file: 'table.png', input: () => P.photo3(), rgb: true, own: false, start: 3, blocks: [
+  { t: ['อ่านภาพที่ถ่ายเอียง', 'Read the tilted photo'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('table.png')                          # " + t('โต๊ะ แผ่นอ้างอิง 200 × 100 mm แท่งเหล็ก แหวน', 'table, 200 × 100 mm sheet, rod, washer'), 'print(img.shape)'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}, 3)`],
+    does: ['อ่านภาพที่กล้องเอียงถ่ายโต๊ะ บนโต๊ะมีแผ่นอ้างอิงขนาดรู้แน่นอน 200 × 100 mm แท่งเหล็กที่ต้องวัด และแหวนรอง', 'Reads the photo a tilted camera took of the table: a reference sheet of known size, 200 × 100 mm, the steel rod to measure, and a washer'],
+    change: () => ['ภาพเดิม: แผ่นอ้างอิงเป็นสี่เหลี่ยมคางหมูเพราะขอบไกลดูสั้นกว่าขอบใกล้ แหวนกลมดูเป็นวงรี', 'The original: the sheet is a trapezium because its far edge looks shorter than its near edge, and the round washer looks oval'],
+    use: ['กล้องบนเครื่องจักรมักติดตั้งตรงลงไม่ได้ (ชนแขนหุ่นยนต์ บังแสง) การแก้มุมมองช่วยให้วัดจากภาพเอียงได้', 'Cameras on machines often cannot look straight down (they would hit the robot arm or block the light); correcting the perspective lets you measure from a tilted view'] },
+  { t: ['มุมของแผ่นอ้างอิงและปลายทาง', 'The sheet\'s corners and where they should go'], params: [{ k: 's', label: ['มิลลิเมตรต่อพิกเซลของภาพมุมบน', 'mm per pixel of the top view'], choices: [[0.5, '0.5'], [1, '1.0']], v: 0.5 }],
+    code: P => [`src = np.float32(${ptsPy(P.s ? measOf(0.5).src : [])})   # ` + t('มุมแผ่น TL, TR, BR, BL ในภาพ', 'sheet corners TL, TR, BR, BL in the photo'), `s = ⟦${P.s}⟧                                              # mm ` + t('ต่อพิกเซล', 'per pixel'),
+      'corners_mm = [(-100, 50), (100, 50), (100, -50), (-100, -50)]   # ' + t('มุมแผ่นบนโต๊ะ (X, Y) mm', 'sheet corners on the table (X, Y) mm'), 'dst = np.float32([[(X + 130) / s, (150 - Y) / s] for X, Y in corners_mm])', 'print(dst.tolist())'],
+    run: (p, P) => ({ img: p.img, s: P.s, M: measOf(P.s) }),
+    out: s => [ptsPy(P.dst3(s.s))],
+    does: ['เลือกมุมสี่มุมของแผ่นอ้างอิงในภาพ (คลิกหรือหาด้วยโปรแกรม) และตำแหน่งที่มุมเหล่านั้นควรอยู่ในภาพมุมบน: โต๊ะช่วง X −130…130 mm, Y −70…150 mm วาดที่ s mm ต่อพิกเซล ภาพมุมบนจึงกว้าง 260/s และสูง 220/s พิกเซล', 'Takes the sheet\'s four corners in the photo (clicked, or found by a program) and where they should land in the top view: the table from X −130…130 mm and Y −70…150 mm drawn at s mm per pixel, so the top view is 260/s wide and 220/s high'],
+    change: s => [`ปลายทางของมุมทั้งสี่ที่ ${s.s} mm ต่อพิกเซล: ${ptsPy(P.dst3(s.s))}`, `The four corners' destinations at ${s.s} mm per pixel: ${ptsPy(P.dst3(s.s))}`],
+    use: ['แผ่นอ้างอิง (แผ่นสอบเทียบ กระดาษหมากรุก หรือขอบโต๊ะที่รู้ขนาด) ต้องวางบนระนาบเดียวกับวัตถุที่จะวัด', 'The reference (a calibration sheet, a checkerboard, or a table edge of known size) must lie in the same plane as the things to measure'] },
+  { t: ['หาเมทริกซ์ perspective', 'Find the perspective matrix'],
+    code: () => ['H = cv.getPerspectiveTransform(src, dst)              # 3 × 3', "print(f'{H[2, 0]:.6f} {H[2, 1]:.6f} {H[2, 2]:.6f}')   # " + t('แถวล่าง: ส่วนที่ affine ไม่มี', 'the bottom row: what affine lacks')],
+    run: (p, P, S) => ({ ...p, H: p.M.H }), out: s => [s.H[2].map(v => v.toFixed(6)).join(' ')],
+    does: ['<code>cv.getPerspectiveTransform</code> แก้สมการ 8 สมการจากจุดสี่คู่ ได้ homography H ขนาด 3 × 3 (8 ตัวไม่รู้ h<sub>33</sub> = 1) แถวล่างที่ไม่เป็น [0, 0, 1] ทำให้ตัวหาร w = h<sub>31</sub>x + h<sub>32</sub>y + 1 เปลี่ยนไปตามตำแหน่ง: ส่วนไกลถูกขยายมากกว่าส่วนใกล้', '<code>cv.getPerspectiveTransform</code> solves 8 equations from four point pairs for the 3 × 3 homography H (8 unknowns, h<sub>33</sub> = 1). Its bottom row is not [0, 0, 1], so the divisor w = h<sub>31</sub>x + h<sub>32</sub>y + 1 changes with position: far parts get enlarged more than near ones'],
+    change: s => [`แถวล่างของ H คือ ${s.H[2].map(v => v.toFixed(6)).join(', ')}: ค่า h<sub>32</sub> ที่ไม่เป็นศูนย์บอกว่าภาพเอียงตามแนวแถว (กล้องมองจากด้านหน้าลงไป)`, `H's bottom row is ${s.H[2].map(v => v.toFixed(6)).join(', ')}: the nonzero h<sub>32</sub> says the view is tilted along the rows (the camera looks down from the front)`],
+    use: ['คำนวณ H ครั้งเดียวต่อการติดตั้งกล้อง แล้วใช้ซ้ำกับทุกภาพ ตราบใดที่กล้องและระนาบไม่ขยับ', 'Compute H once per camera set-up and reuse it for every picture, as long as the camera and the plane do not move'] },
+  { t: ['ภาพมุมบน (top view)', 'The top view'],
+    code: () => ['w, h = round(260 / s), round(220 / s)', 'top = cv.warpPerspective(img, H, (w, h))', 'print(top.shape)'],
+    run: p => ({ ...p, top: p.M.out }), show: s => s.top, out: s => [`(${s.M.h}, ${s.M.w}, 3)`],
+    does: ['<code>cv.warpPerspective</code> คำนวณทุกพิกเซลของภาพมุมบนย้อนกลับด้วย H<sup>−1</sup> แล้วประมาณค่าแบบ bilinear (เหมือน warpAffine ในหน้า 3.3)', '<code>cv.warpPerspective</code> maps every top-view pixel back through H<sup>−1</sup> and interpolates bilinearly (like warpAffine on page 3.3)'],
+    change: s => [`แผ่นอ้างอิงกลายเป็นสี่เหลี่ยมผืนผ้า ${200 / s.s} × ${100 / s.s} พิกเซล แหวนกลับเป็นวงกลม ทุกพิกเซลบนระนาบโต๊ะเท่ากับ ${s.s} mm`, `The sheet becomes a ${200 / s.s} × ${100 / s.s} pixel rectangle and the washer round again: every pixel on the table plane is ${s.s} mm`],
+    use: ['วัดระยะ พื้นที่ และมุมบนระนาบเดียวกันได้โดยตรงจากภาพมุมบน วัตถุที่สูงจากระนาบ (เช่น กล่อง) จะเพี้ยน เพราะ H ใช้ได้กับระนาบเดียว', 'Distances, areas and angles on that plane can be read straight off the top view; anything standing above the plane (a box, say) is distorted, because H holds for one plane only'] },
+  { t: ['วัดความยาวแท่งเหล็ก', 'Measure the rod'],
+    code: () => { const r = measOf(0.5).rod; return [`ends = np.float32([[[${pf1(r[0][0])}, ${pf1(r[0][1])}]], [[${pf1(r[1][0])}, ${pf1(r[1][1])}]]])   # ` + t('ปลายแท่งในภาพถ่าย', 'rod ends in the photo'), 'te = cv.perspectiveTransform(ends, H)                # ' + t('ปลายแท่งในภาพมุมบน', 'rod ends in the top view'), 'L = np.linalg.norm(te[0, 0] - te[1, 0]) * s', "print(f'{L:.1f} mm')"]; },
+    run: p => ({ ...p, L: p.M.L }), show: s => s.top, out: s => [`${s.L.toFixed(1)} mm`], nums: s => [{ k: ['ความยาวที่วัดได้ (mm)', 'length measured (mm)'], a: null, b: s.L, f: 1 }],
+    does: ['<code>cv.perspectiveTransform</code> แปลงจุด (ไม่ใช่ภาพ) ด้วย H ปลายแท่งทั้งสองจึงไปอยู่ในพิกัดของภาพมุมบน ระยะห่างเป็นพิกเซลคูณ s ได้มิลลิเมตร', '<code>cv.perspectiveTransform</code> maps points (not a picture) through H, so the rod\'s two ends land in top-view coordinates; their distance in pixels times s gives millimetres'],
+    change: s => [`แท่งเหล็กยาว ${s.L.toFixed(1)} mm (ค่าจริง 130 mm) ทั้งที่ในภาพถ่ายแท่งเอียงและส่วนไกลดูสั้นลง`, `The rod is ${s.L.toFixed(1)} mm long (truly 130 mm), although in the photo it is slanted and its far part looks shorter`],
+    use: ['วัดขนาดชิ้นงานบนสายพานด้วยกล้องตัวเดียวที่ติดเอียง หรือแปลงตำแหน่งชิ้นงานเป็นพิกัดหุ่นยนต์ (บวกการเลื่อนและหมุนของฐานหุ่นยนต์)', 'Measure parts on a conveyor with one tilted camera, or turn part positions into robot coordinates (adding the shift and turn of the robot\'s base)'] },
+  { t: ['เทียบ: สเกลเดียวทั้งภาพ', 'Compare: one scale for the whole photo'],
+    code: () => ['edge = np.linalg.norm(src[2] - src[3])               # ' + t('ขอบใกล้ของแผ่น (200 mm) เป็นพิกเซล', 'the sheet\'s near edge (200 mm) in pixels'), 'naive = np.linalg.norm(ends[0, 0] - ends[1, 0]) * 200 / edge', "print(f'{edge:.1f} {naive:.1f} mm')"],
+    run: p => ({ ...p, nv: P.naiveR() }), show: s => s.img, out: s => [`${s.nv.edge.toFixed(1)} ${s.nv.L.toFixed(1)} mm`],
+    nums: s => [{ k: ['ความยาว (mm): top view → สเกลเดียว', 'length (mm): top view → one scale'], a: s.L, b: s.nv.L, f: 1 }],
+    does: ['วิธีที่ผิดแต่พบบ่อย: หาสเกล mm ต่อพิกเซลจากขอบใกล้ของแผ่น แล้วใช้สเกลนั้นกับทั้งภาพ', 'A wrong way that is common: take a mm-per-pixel scale from the sheet\'s near edge and use it over the whole photo'],
+    change: s => [`ได้ ${s.nv.L.toFixed(1)} mm แทน 130 mm: ในภาพเอียง ระยะหนึ่งมิลลิเมตรยาวไม่เท่ากันทุกที่ และแท่งที่วางเฉียงถูกย่อทั้งตามความลึกและตามมุม`, `It gives ${s.nv.L.toFixed(1)} mm instead of 130 mm: in a tilted photo a millimetre is not the same length everywhere, and a slanted rod is shortened by depth and by angle`],
+    use: ['สเกลเดียวใช้ได้เฉพาะเมื่อกล้องตั้งฉากกับระนาบและเลนส์ไม่บิด (หรือใช้เลนส์ telecentric) นอกนั้นต้องแก้มุมมองก่อน', 'One scale works only when the camera is square to the plane and the lens does not distort (or with a telecentric lens); otherwise correct the perspective first'] },
+  { t: ['เทียบ: affine จากสามมุม', 'Compare: affine from three corners'],
+    code: () => ['Aff = cv.getAffineTransform(src[[0, 1, 3]], dst[[0, 1, 3]])   # TL, TR, BL', 'ta = cv.transform(ends, Aff)', 'La = np.linalg.norm(ta[0, 0] - ta[1, 0]) * s', 'skew = cv.warpAffine(img, Aff, (w, h))', "print(f'{La:.1f} mm')"],
+    run: p => { const a = affOf(p.s); return { ...p, aff: a }; }, show: s => s.aff.out, out: s => [`${s.aff.L.toFixed(1)} mm`],
+    nums: s => [{ k: ['ความยาว (mm): top view → affine', 'length (mm): top view → affine'], a: s.L, b: s.aff.L, f: 1 }],
+    does: ['ใช้มุมแค่สามมุม (affine 6 ตัวไม่รู้) แทนสี่มุม affine รักษาเส้นขนานให้ขนาน จึงแก้ขอบที่ลู่เข้าหากันไม่ได้', 'Uses three corners only (affine, 6 unknowns) instead of four. Affine keeps parallel lines parallel, so it cannot undo edges that converge'],
+    change: s => [`มุมที่สี่ของแผ่นไปไม่ถึงที่ (ภาพบิดเป็นสี่เหลี่ยมด้านขนาน) และแท่งเหล็กวัดได้ ${s.aff.L.toFixed(1)} mm แทน 130 mm`, `The sheet's fourth corner misses its place (the view is skewed into a parallelogram) and the rod measures ${s.aff.L.toFixed(1)} mm instead of 130 mm`],
+    use: ['affine พอเมื่อกล้องเกือบตั้งฉากกับระนาบ (เครื่องสแกน กล้องที่ติดตรงลง) ถ้ากล้องเอียงต้องใช้ perspective สี่จุด', 'Affine is enough when the camera is almost square to the plane (a scanner, a camera looking straight down); when it is tilted, use a four-point perspective'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['rgb = lambda x: cv.cvtColor(x, cv.COLOR_BGR2RGB)', 'plt.figure(figsize=(12, 4))', "for i, (im, name) in enumerate([(img, 'photo'), (top, f'top view, rod {L:.1f} mm'), (skew, f'affine, {La:.1f} mm')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(rgb(im)); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: row3([S[1].img, S[4].top, S[7].aff.out]) }), plain: true,
+    does: ['วางภาพถ่ายเอียง ภาพมุมบน และผลของ affine เรียงกันพร้อมความยาวที่วัดได้ในหัวภาพ', 'Lays out the tilted photo, the top view and the affine result side by side with the measured lengths in the titles'],
+    change: () => ['ภาพกลางคือภาพเดียวที่แผ่นอ้างอิงเป็นสี่เหลี่ยมผืนผ้าและแหวนเป็นวงกลม จึงเป็นภาพเดียวที่วัดได้ถูก', 'The middle one is the only picture where the sheet is a rectangle and the washer a circle, so it is the only one that measures right'],
+    use: ['บันทึกภาพมุมบนพร้อมค่าที่วัดได้เป็นหลักฐานของการตรวจแต่ละชิ้น', 'Save the top view with the measured values as the record of each inspection'] }
+] });
 
 IPW.sticky();
 });

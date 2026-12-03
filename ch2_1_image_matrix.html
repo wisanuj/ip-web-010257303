@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch2_1.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch2_1.js?v=17"></script>
 <style>
 /* page 2.1: the zoom view is dragged (pan), the coordinate grid is clicked */
 #cv1z{cursor:grab;touch-action:none}
@@ -52,6 +52,8 @@
   </div>
 </div>
 
+<figure class="slide q wide"><img src="slides/ch2/s03.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 3: the plan for week 2: an image is a matrix, sampling and quantization, binary, gray and colour, neighbours and arithmetic"></figure>
+
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>ภาพดิจิทัล</b> \(f(x, y)\) คือเมทริกซ์ M × N ของค่าความสว่าง ภาพเทาแบบ 8 บิตเก็บแต่ละพิกเซลเป็น <code>uint8</code> (0–255) ใช้ 1 ไบต์ ภาพสีใช้ 3 ไบต์ต่อพิกเซล</li>
   <li><code>img.shape</code> คือ <code>(แถว, คอลัมน์)</code> สำหรับภาพเทา และ <code>(แถว, คอลัมน์, 3)</code> สำหรับภาพสี ภาพกว้าง 640 สูง 480 จึงมี shape <code>(480, 640)</code></li>
@@ -63,13 +65,14 @@
   <li><b>Coordinates</b>: Gonzalez writes \(f(x, y)\) with x the row; NumPy writes <code>img[row, column]</code>, the same order; but OpenCV's functions that take points (<code>cv.circle</code>, <code>cv.line</code>) and the <code>dsize</code> of <code>cv.resize</code> use <b>(x, y) = (column, row)</b> and (width, height).</li>
   <li><b>uint8 wraps</b>: <code>img + 100</code> in NumPy works modulo 256 (200 + 100 = 44), while <code>cv.add</code> and <code>cv.subtract</code> <b>saturate</b> at 255 and 0. To change brightness use OpenCV's functions or convert to a larger type first.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ซูมจนเห็นตัวเลข</a><a href="#ex2"><b>2</b>พิกัด: แถวก่อนหรือคอลัมน์ก่อน</a><a href="#ex3"><b>3</b>กับดักของ uint8</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Zoom until the numbers show</a><a href="#ex2"><b>2</b>Coordinates: row first or column first</a><a href="#ex3"><b>3</b>The uint8 trap</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ซูมจนเห็นตัวเลข</a><a href="#ex2"><b>2</b>พิกัด: แถวก่อนหรือคอลัมน์ก่อน</a><a href="#ex3"><b>3</b>กับดักของ uint8</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Zoom until the numbers show</a><a href="#ex2"><b>2</b>Coordinates: row first or column first</a><a href="#ex3"><b>3</b>The uint8 trap</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ซูมจนเห็นตัวเลข</h2><h2 data-l="en">Zoom until the numbers show</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 3–6 · notebook §1.1 · ลากภาพซ้ายเพื่อเลื่อน กด + − เพื่อซูม · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides pp. 3–6 · notebook §1.1 · drag the left picture to pan, + − to zoom · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s05.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 5: the nut picture with a 7 by 7 window of its numbers and the question about a 640 by 480 picture"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div class="c3"><canvas id="cv1z"></canvas></div><div class="c3"><canvas id="cv1b" class="grab"></canvas></div></div>
@@ -91,6 +94,7 @@
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">พิกัด: แถวก่อนหรือคอลัมน์ก่อน</h2><h2 data-l="en">Coordinates: row first or column first</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 3 · Gonzalez 4e หัวข้อ 2.4 · คลิกหรือแตะช่องในตาราง</div><div class="src" data-l="en">Pre-processing slides p. 3 · Gonzalez 4e section 2.4 · click or tap a cell of the table</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: a 4 by 6 gray grid with one cell marked, how Gonzalez, NumPy and OpenCV write its coordinates, and the question about the hole at column 120, row 45"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv2g"></canvas>
@@ -111,6 +115,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">กับดักของ uint8: วนรอบหรืออิ่มตัว</h2><h2 data-l="en">The uint8 trap: wrap around or saturate</h2>
     <div class="src" data-l="th">notebook §5.3 (ความสว่าง) · เอกสาร OpenCV ของ <code>cv.add</code> · ชี้หรือแตะภาพเพื่อดูค่า</div><div class="src" data-l="en">notebook §5.3 (brightness) · OpenCV documentation of <code>cv.add</code> · point at or tap the picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s07.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 7: the nut, the nut plus 100 with NumPy and with cv.add, and the question about a pixel of 200"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3w"></canvas></div><div><canvas id="cv3h"></canvas></div></div>
@@ -125,6 +130,16 @@
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพน็อตเป็นภาพเทา ดูตัวเลขในหน้าต่าง 5 × 5 อ่านค่าพิกเซลกลางรูแล้ววาดวงกลมรอบรู (NumPy ใช้แถวก่อน OpenCV ใช้คอลัมน์ก่อน) ตัดส่วนและย่อขนาดด้วย <code>cv.resize</code> (dsize เป็นกว้าง × สูง) แล้วเพิ่มความสว่างสองแบบ: บวกด้วย NumPy ซึ่งวนรอบ และ <code>cv.add</code> ซึ่งอิ่มตัว ปิดท้ายด้วยการแสดงผลด้วย matplotlib</p>
+  <p class="sub" data-l="en">The program reads the nut picture in gray, looks at the numbers in a 5 × 5 window, reads the pixel at the middle of the hole and draws a circle round it (NumPy takes the row first, OpenCV the column), crops and resizes with <code>cv.resize</code> (dsize is width × height), then brightens it two ways: NumPy addition, which wraps round, and <code>cv.add</code>, which saturates. It ends by showing the results with matplotlib.</p>
+  <figure class="slide q wide"><img src="slides/ch2/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: the Python code for reading the picture, its numbers, a pixel, a circle, a crop and resize, and adding with NumPy and cv.add"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -210,7 +225,7 @@ LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) 
   { why: t('<b>ภาพคือตาราง</b>: ภาพน็อตนี้มี 160 แถว 240 คอลัมน์ ทุกช่องเก็บความสว่างเป็นจำนวนเต็ม 0–255 ชนิด <code>uint8</code> (1 ไบต์) ภาพที่เห็นบนจอคือการระบายสีเทาตามตัวเลขเหล่านี้', '<b>A picture is a table</b>: this nut picture has 160 rows and 240 columns, and every cell holds a whole-number brightness 0–255 of type <code>uint8</code> (one byte). What you see on the screen is gray painted from these numbers.') },
   { why: t('<b>ซูมเข้า</b>: ที่ซูม ×30 แต่ละพิกเซลเป็นช่องสี่เหลี่ยมที่มีตัวเลข ขอบระหว่างน็อตกับแผ่นรองไม่ใช่เส้น แต่เป็นตัวเลขที่เปลี่ยนจากมากเป็นน้อยภายในไม่กี่พิกเซล แท่งสามมิติทางขวาคือตัวเลขชุดเดียวกันในกรอบประ', '<b>Zoom in</b>: at ×30 each pixel is a square with its number. The edge between nut and plate is not a line but numbers dropping from high to low within a few pixels; the 3-D bars on the right are the same numbers in the dashed box.') },
   { why: t('<b>(ก) จำนวนพิกเซล</b>: กว้าง 640 สูง 480 คือ 480 แถว 640 คอลัมน์ <code>img.shape</code> จึงพิมพ์แถวก่อน', '<b>(a) The pixels</b>: 640 wide and 480 high is 480 rows of 640 columns, so <code>img.shape</code> prints the rows first'),
-    tex: 'M \\times N = 480 \\times 640 = 307\\,200, \\qquad \\texttt{img.shape} = (480,\\ 640)' },
+    tex: '\\begin{aligned} M \\times N &= 480 \\times 640 = 307\\,200 \\\\ \\texttt{img.shape} &= (480,\\ 640) \\end{aligned}' },
   { why: t('<b>(ข) ภาพสี</b>: มีสามช่อง ช่องละ 1 ไบต์ต่อพิกเซล <code>img.shape</code> = (480, 640, 3)', '<b>(b) Colour</b>: three channels of one byte each per pixel; <code>img.shape</code> = (480, 640, 3)'),
     tex: '480 \\times 640 \\times 3 = 921\\,600\\ \\text{bytes} \\approx 0.88\\ \\text{MiB}' } ],
   answer: t('(ก) <b>307 200</b> พิกเซล, <code>(480, 640)</code> · (ข) <b>921 600</b> ไบต์', '(a) <b>307,200</b> pixels, <code>(480, 640)</code> · (b) <b>921,600</b> bytes') });
@@ -245,11 +260,11 @@ LS.ask(el('ask2'), { fields: [{ label: '(a) img[', ok: x => x === 45, w: 3.2 }, 
 const put2 = k => { S2.conv = ['gonzalez', 'gonzalez', 'numpy', 'cv', 'cv'][k] || 'gonzalez'; rb2.set('c-' + S2.conv); S2.sel = k >= 1 ? { r: 2, c: 3 } : { r: 0, c: 5 }; st2.redraw(); read2(); };
 LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) put2(k); }, steps: [
   { why: t('<b>Gonzalez</b>: ภาพคือฟังก์ชัน \\(f(x, y)\\) จุดเริ่มต้นมุมซ้ายบน <b>x ลงตามแถว</b> y ไปทางขวาตามคอลัมน์ ช่องที่เลือก (ค่า 250) คือ \\(f(2, 3)\\)', '<b>Gonzalez</b>: the picture is a function \\(f(x, y)\\) with the origin at the top left, <b>x down the rows</b>, y right along the columns. The chosen cell (value 250) is \\(f(2, 3)\\).'),
-    tex: 'x = 0, 1, \\dots, M - 1 \\ (\\text{rows}), \\qquad y = 0, 1, \\dots, N - 1 \\ (\\text{columns})' },
+    tex: '\\begin{aligned} x &= 0, 1, \\dots, M - 1 \\ (\\text{rows}) \\\\ y &= 0, 1, \\dots, N - 1 \\ (\\text{columns}) \\end{aligned}' },
   { why: t('<b>NumPy</b>: ดัชนีของอาร์เรย์คือ <code>img[แถว, คอลัมน์]</code> ลำดับเดียวกับ Gonzalez ช่องเดิมคือ <code>img[2, 3]</code> แกน 0 คือแถว แกน 1 คือคอลัมน์ ตรงกับ <code>img.shape = (4, 6)</code>', '<b>NumPy</b>: an array is indexed <code>img[row, column]</code>, the same order as Gonzalez; the same cell is <code>img[2, 3]</code>. Axis 0 is the rows, axis 1 the columns, matching <code>img.shape = (4, 6)</code>.') },
   { why: t('<b>OpenCV กลับลำดับ</b>: ฟังก์ชันที่รับ<b>จุด</b> เช่น <code>cv.circle</code>, <code>cv.line</code>, <code>cv.putText</code> ใช้ (x, y) แบบกราฟ: <b>x = คอลัมน์</b> ไปทางขวา <b>y = แถว</b> ลงล่าง ช่องเดิมจึงเป็นจุด (3, 2)', '<b>OpenCV reverses it</b>: functions that take a <b>point</b>, such as <code>cv.circle</code>, <code>cv.line</code>, <code>cv.putText</code>, use graph-style (x, y): <b>x = column</b> to the right, <b>y = row</b> downwards. The same cell is the point (3, 2).') },
   { why: t('<b>ขนาดก็กลับด้วย</b>: <code>cv.resize(img, (กว้าง, สูง))</code> ส่วน <code>img.shape</code> ให้ (สูง, กว้าง) จะย่อภาพ 4 × 6 ให้เหลือครึ่งต้องเขียน <code>cv.resize(img, (3, 2))</code> คำตอบของโจทย์: รูอยู่ที่คอลัมน์ 120 แถว 45', '<b>Sizes are reversed too</b>: <code>cv.resize(img, (width, height))</code>, while <code>img.shape</code> gives (height, width); halving the 4 × 6 picture is <code>cv.resize(img, (3, 2))</code>. For the problem: the hole is at column 120, row 45.'),
-    tex: '\\texttt{img[45, 120]} \\quad\\longleftrightarrow\\quad \\texttt{cv.circle(img, (120, 45), 20, 255)}' } ],
+    tex: '\\begin{aligned} &\\texttt{img[45, 120]} \\\\ \\longleftrightarrow\\ &\\texttt{cv.circle(img, (120, 45),} \\\\ &\\quad\\texttt{20, 255)} \\end{aligned}' } ],
   answer: t('(ก) <code>img[45, 120]</code> · (ข) <code>cv.circle(img, (120, 45), 20, 255)</code>', '(a) <code>img[45, 120]</code> · (b) <code>cv.circle(img, (120, 45), 20, 255)</code>') });
 
 /* ================= 3: the uint8 trap ================= */
@@ -276,6 +291,57 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k |
   { why: t('<b>cv.add อิ่มตัว</b>: ค่าที่เกิน 255 ถูกตัดไว้ที่ 255 (และ <code>cv.subtract</code> ตัดที่ 0) ภาพจึงสว่างขึ้นตามที่ต้องการ ส่วนที่สว่างเกินกลายเป็นขาวล้วน ทำแบบเดียวกันได้ด้วย <code>np.clip</code> หลังแปลงเป็นชนิดที่ใหญ่กว่า', '<b>cv.add saturates</b>: values over 255 are held at 255 (and <code>cv.subtract</code> holds at 0), so the picture brightens as wanted and the over-bright parts become plain white. <code>np.clip</code> after converting to a larger type does the same.'),
     tex: '\\operatorname{saturate}(200 + 100) = \\min(255,\\ 300) = 255' } ],
   answer: t('(ก) <b>44</b> · (ข) <b>255</b>', '(a) <b>44</b> · (b) <b>255</b>') });
+
+/* ================= the program, block by block ================= */
+const pgPG = M.PROG, pgNUT = M.nut(), pgCl = (v, a, b) => Math.max(a, Math.min(b, v));
+IPW.prog(el('prog1'), { file: 'nut.png', input: () => pgNUT, start: 4, blocks: [
+  { t: ['อ่านภาพเป็นภาพเทา', 'Read the picture in gray'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('nut.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape, img.dtype, img.size)   # (rows, columns)', 'print(img.min(), img.max())'],
+    run: p => ({ img: p.img }), out: s => { const D = IP.describe(s.img); return [`(${s.img.h}, ${s.img.w}) uint8 ${fmt(s.img.w * s.img.h).replace(/,/g, '')}`, `${D.min} ${D.max}`]; },
+    does: ['<code>cv.imread</code> อ่านไฟล์เป็นอาร์เรย์ NumPy ใส่ <code>cv.IMREAD_GRAYSCALE</code> เพื่อได้ภาพเทาหนึ่งช่อง <code>shape</code> บอก (แถว, คอลัมน์) <code>dtype</code> คือ uint8 และ <code>size</code> คือจำนวนพิกเซล', '<code>cv.imread</code> reads the file into a NumPy array; <code>cv.IMREAD_GRAYSCALE</code> gives one gray channel. <code>shape</code> is (rows, columns), <code>dtype</code> is uint8 and <code>size</code> is the number of pixels'],
+    change: s => [`ภาพยังเหมือนไฟล์ทุกพิกเซล ขนาด ${s.img.h} แถว × ${s.img.w} คอลัมน์ ค่าอยู่ในช่วง 0–255`, `The picture is the file, pixel for pixel: ${s.img.h} rows × ${s.img.w} columns, values within 0–255`],
+    use: ['ตรวจ <code>shape</code> และ <code>dtype</code> ทุกครั้งหลังอ่านภาพ ถ้าได้ <code>None</code> แปลว่าชื่อไฟล์หรือ path ผิด', 'Check <code>shape</code> and <code>dtype</code> every time you read a picture; <code>None</code> means the file name or path is wrong'] },
+  { t: ['ดูตัวเลขในหน้าต่าง 5 × 5', 'Look at the numbers in a 5 × 5 window'], params: [{ k: 'r', label: ['แถวเริ่ม', 'first row'], min: 0, max: 155, v: pgPG.r }, { k: 'c', label: ['คอลัมน์เริ่ม', 'first column'], min: 0, max: 235, v: 96 }],
+    code: P => [`win = img[⟦${P.r}⟧:⟦${P.r + 5}⟧, ⟦${P.c}⟧:⟦${P.c + 5}⟧]   # rows ${P.r}…${P.r + 4}, columns ${P.c}…${P.c + 4}`, 'print(win)'],
+    run: (p, P) => { const r = pgCl(P.r, 0, p.img.h - 5), c = pgCl(P.c, 0, p.img.w - 5); return { img: p.img, r, c }; }, show: s => M.zoom(s.img, s.r, s.c), plain: true,
+    out: s => M.npRows(M.window(s.img, s.r, s.c)),
+    does: ['slicing <code>img[r0:r1, c0:c1]</code> ตัดส่วนของอาร์เรย์ แถวก่อน คอลัมน์หลัง ไม่รวมตัวท้าย print แล้วเห็นตัวเลขที่ซ่อนอยู่หลังภาพ', 'Slicing <code>img[r0:r1, c0:c1]</code> cuts out part of the array, rows first, columns second, the end not included; printing it shows the numbers behind the picture'],
+    change: s => [`ภาพหลังบล็อกคือหน้าต่าง 5 × 5 ที่แถว ${s.r} คอลัมน์ ${s.c} ขยายใหญ่ ทุกช่องคือหนึ่งพิกเซล ความสว่างของช่องคือตัวเลขที่พิมพ์`, `The picture after the block is the 5 × 5 window at row ${s.r}, column ${s.c}, enlarged: each square is one pixel, and its brightness is the number printed`],
+    use: ['ดูค่าจริงก่อนเลือก threshold หรือหาสาเหตุที่ผลแปลก เช่น ขอบชิ้นงานมีค่าเท่าไร พื้นหลังมีค่าเท่าไร', 'Look at real values before choosing a threshold, or when a result looks odd: what is the edge of the part, what is the background'] },
+  { t: ['อ่านหนึ่งพิกเซลและวาดวงกลม', 'Read one pixel and draw a circle'], params: [{ k: 'R', label: ['รัศมี', 'radius'], min: 6, max: 60, v: pgPG.R }],
+    code: P => ['v = img[80, 120]                      # row 80, column 120: NumPy takes the row first', 'print(v)', 'out = cv.cvtColor(img, cv.COLOR_GRAY2BGR)', `cv.circle(out, (120, 80), ⟦${P.R}⟧, (0, 0, 255), 2)   # centre (x, y) = (column, row)`],
+    run: (p, P) => ({ img: p.img, v: p.img.h > 80 && p.img.w > 120 ? p.img.d[80 * p.img.w + 120] : null, R: P.R }), show: s => M.circle(s.img, 120, 80, s.R), plain: true,
+    out: s => [s.v === null ? 'IndexError' : String(s.v)],
+    does: ['NumPy อ่านพิกเซลด้วย <code>img[แถว, คอลัมน์]</code> แต่ฟังก์ชันวาดของ OpenCV (<code>cv.circle</code>, <code>cv.line</code>, <code>cv.rectangle</code>) รับจุด <code>(x, y)</code> = <b>(คอลัมน์, แถว)</b> สีของ OpenCV เรียง B, G, R: (0, 0, 255) คือแดง', 'NumPy reads a pixel with <code>img[row, column]</code>, but OpenCV\'s drawing functions (<code>cv.circle</code>, <code>cv.line</code>, <code>cv.rectangle</code>) take points <code>(x, y)</code> = <b>(column, row)</b>. OpenCV colours are B, G, R: (0, 0, 255) is red'],
+    change: s => [`พิกเซลแถว 80 คอลัมน์ 120 (กลางรูน็อต) มีค่า ${s.v} วงกลมแดงรัศมี ${s.R} ล้อมรูไว้ ถ้าสลับเป็น (80, 120) วงกลมจะไปอยู่ผิดที่`, `The pixel at row 80, column 120 (the middle of the hole) is ${s.v}; the red circle of radius ${s.R} goes round the hole. Swapped to (80, 120) it would land in the wrong place`],
+    use: ['วาดผลการตรวจลงบนภาพ เช่น วงกลมรอบรูที่วัดได้ หรือกรอบรอบชิ้นงานเสีย ต้องสลับลำดับพิกัดเมื่อส่งต่อจาก NumPy ไป OpenCV', 'Draw inspection results on the picture, such as a circle round a measured hole or a box round a bad part; swap the coordinate order when passing from NumPy to OpenCV'] },
+  { t: ['ตัดส่วนและย่อขนาด', 'Crop and resize'], params: [{ k: 'ds', label: ['dsize', 'dsize'], choices: [['60x40', '(60, 40)'], ['40x60', '(40, 60)'], ['120x60', '(120, 60)']], v: '60x40' }],
+    code: P => { const [w, h] = P.ds.split('x'); return ['roi = img[20:140, 60:180]            # rows 20…139, columns 60…179', 'print(roi.shape)', `small = cv.resize(roi, ⟦(${w}, ${h})⟧)    # dsize = (width, height)`, 'print(small.shape)                    # (height, width)']; },
+    run: (p, P) => { const [w, h] = P.ds.split('x').map(Number), [r0, r1, c0, c1] = pgPG.roi, roi = M.crop(p.img, Math.min(r0, p.img.h - 1), Math.min(r1, p.img.h), Math.min(c0, p.img.w - 1), Math.min(c1, p.img.w)); return { img: IP.resize(roi, w, h, 'linear'), roi }; },
+    out: s => [`(${s.roi.h}, ${s.roi.w})`, `(${s.img.h}, ${s.img.w})`],
+    does: ['slicing ตัดหน้าน็อตออกมา (ไม่คัดลอก ถ้าจะแก้ค่าโดยไม่ให้กระทบภาพเดิมใช้ <code>.copy()</code>) <code>cv.resize</code> รับ <code>dsize = (กว้าง, สูง)</code> กลับกับ <code>shape</code> ที่เป็น (สูง, กว้าง)', 'Slicing cuts out the nut\'s face (a view, not a copy: use <code>.copy()</code> before changing it if the original must stay). <code>cv.resize</code> takes <code>dsize = (width, height)</code>, the reverse of <code>shape</code>, which is (height, width)'],
+    change: s => [`ส่วนที่ตัดมีขนาด ${s.roi.h} × ${s.roi.w} ย่อเป็น shape (${s.img.h}, ${s.img.w}) ${s.img.w !== s.img.h ? 'อัตราส่วนเปลี่ยน รูกลมจึงกลายเป็นวงรี' : ''}`, `The crop is ${s.roi.h} × ${s.roi.w}; resized it has shape (${s.img.h}, ${s.img.w})${s.img.w !== s.img.h ? ': the aspect ratio changed, so the round hole became an ellipse' : ''}`],
+    use: ['ย่อภาพก่อนประมวลผลให้เร็วขึ้น หรือขยายเพื่อดู ถ้าย่อมากให้ใช้ <code>cv.INTER_AREA</code> (หน้า 2.2)', 'Shrink a picture to process it faster, or enlarge it to look; when shrinking a lot use <code>cv.INTER_AREA</code> (page 2.2)'] },
+  { t: ['บวกด้วย NumPy: uint8 วนรอบ', 'Add with NumPy: uint8 wraps round'], params: [{ k: 'd', label: ['เพิ่มความสว่าง', 'brightness change'], min: -150, max: 150, step: 10, v: 100 }],
+    code: P => [P.d >= 0 ? `wrap = img + ⟦${P.d}⟧                     # uint8 + int: past 255 it wraps round` : `wrap = img - ⟦${-P.d}⟧                     # uint8 − int: below 0 it wraps round`, 'print(wrap.min(), wrap.max())', `print(((img.astype(np.int16) ${P.d >= 0 ? '+' : '-'} ${Math.abs(P.d)}) ${P.d >= 0 ? '> 255' : '< 0'}).sum())   # pixels that wrapped`],
+    run: (p, P, S) => { const r = M.add(S[1].img, P.d, 'numpy'); return { img: r.out, n: r.n }; },
+    out: s => { const D = IP.describe(s.img); return [`${D.min} ${D.max}`, String(s.n)]; }, nums: s => [{ k: ['พิกเซลที่วนรอบ', 'pixels that wrapped'], a: 0, b: s.n, f: 0 }],
+    does: ['อาร์เรย์ uint8 บวกหรือลบตัวเลขแล้วยังเป็น uint8 คิดแบบมอดุโล 256: 200 + 100 = 300 − 256 = 44 พิกเซลที่สว่างที่สุดจึงกลายเป็นมืด', 'A uint8 array plus or minus a number stays uint8 and works modulo 256: 200 + 100 = 300 − 256 = 44, so the brightest pixels turn dark'],
+    change: s => [`พิกเซล ${fmt(s.n)} ตัววนรอบ: บริเวณที่เคยสว่าง (หน้าน็อต) กลายเป็นสีเข้มผิดธรรมชาติ ส่วนที่มืดสว่างขึ้นตามที่ตั้งใจ`, `${fmt(s.n)} pixels wrapped: what was bright (the nut's face) turns unnaturally dark, while the dark parts brighten as intended`],
+    use: ['อย่าบวกหรือลบภาพ uint8 ตรง ๆ ด้วย NumPy ใช้ <code>cv.add</code>/<code>cv.subtract</code> หรือแปลงเป็นชนิดที่ใหญ่กว่าก่อน', 'Never add to or subtract from a uint8 picture directly in NumPy: use <code>cv.add</code>/<code>cv.subtract</code>, or convert to a larger type first'] },
+  { t: ['บวกด้วย cv.add: อิ่มตัว', 'Add with cv.add: it saturates'],
+    code: (P, PP) => [`sat = cv.add(img, ${PP[4].d})                # held at 0 and 255`, `safe = np.clip(img.astype(np.int16) + (${PP[4].d}), 0, 255).astype(np.uint8)`, 'print(sat.min(), sat.max(), np.array_equal(sat, safe))'],
+    run: (p, P, S, PP) => ({ img: M.add(S[1].img, PP[4].d, 'cv').out }),
+    out: s => { const D = IP.describe(s.img); return [`${D.min} ${D.max} True`]; },
+    does: ['<code>cv.add</code> และ <code>cv.subtract</code> ตัดผลที่เกินไว้ที่ 255 และ 0 (saturate) ได้ผลเดียวกับแปลงเป็น int16 บวก แล้ว <code>np.clip</code> กลับเป็น uint8', '<code>cv.add</code> and <code>cv.subtract</code> hold results at 255 and 0 (saturation): the same as converting to int16, adding, then <code>np.clip</code> back to uint8'],
+    change: () => ['เทียบกับบล็อกก่อน (ลากเส้นแบ่ง): หน้าน็อตเป็นขาวเต็ม ไม่กลับเป็นดำ ความสว่างทั้งภาพเพิ่มขึ้นอย่างที่ตั้งใจ', 'Compare with the previous block (drag the divider): the nut\'s face goes full white instead of black; the whole picture brightens as intended'],
+    use: ['ปรับความสว่างหรือรวมภาพ (เช่น ซ้อนข้อความหรือมาสก์) ด้วยฟังก์ชันของ OpenCV บทที่ 4 ใช้ <code>cv.convertScaleAbs</code> ปรับทั้งความสว่างและความคมชัด', 'Change brightness or combine pictures (overlaying text or masks) with OpenCV\'s functions; chapter 4 uses <code>cv.convertScaleAbs</code> for brightness and contrast together'] },
+  { t: ['แสดงด้วย matplotlib', 'Show with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(img, 'img'), (wrap, 'NumPy: wraps'), (sat, 'cv.add: saturates')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[5].img, S[6].img], 10) }), plain: true,
+    does: ['<code>cmap=\'gray\'</code> แสดงภาพเทาเป็นเทา และ <code>vmin=0, vmax=255</code> ตรึงสเกล ถ้าไม่ใส่ matplotlib จะยืดค่าน้อยสุดของแต่ละภาพเป็นดำ มากสุดเป็นขาว ภาพจึงเทียบกันไม่ได้ (<code>cv.imshow</code> ใช้ใน Colab ไม่ได้)', '<code>cmap=\'gray\'</code> shows gray as gray, and <code>vmin=0, vmax=255</code> fixes the scale; without them matplotlib stretches each picture\'s own min to black and max to white, so pictures cannot be compared (<code>cv.imshow</code> does not work in Colab)'],
+    change: () => ['ภาพเดิม ผลของ NumPy (วนรอบ) และผลของ cv.add (อิ่มตัว) เรียงกันแบบที่ matplotlib แสดง', 'The picture, NumPy\'s result (wrapped) and cv.add\'s (saturated), side by side as matplotlib shows them'],
+    use: ['ใส่ <code>vmin</code>, <code>vmax</code> ทุกครั้งที่ต้องการเทียบความสว่างระหว่างภาพ', 'Pass <code>vmin</code> and <code>vmax</code> whenever brightness must be compared between pictures'] }] });
 
 IPW.sticky();
 });

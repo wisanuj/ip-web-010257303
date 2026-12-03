@@ -52,4 +52,14 @@ G.redCatch = (ranges, S0 = 120, V0 = 40) => { const P = G.pic(); let m = null; r
 G.samples = () => { const P = G.pic(), out = []; for (let y = 2; y < P.H; y += 5) for (let x = 2; x < P.W; x += 5) { const j = y * P.W + x, part = P.truth[j] >= 0; if (!part && (x % 12 > 4 || y % 12 > 4)) continue;
     out.push({ rgb: [P.img.d[3 * j], P.img.d[3 * j + 1], P.img.d[3 * j + 2]], hsv: [P.hsv.d[3 * j], P.hsv.d[3 * j + 1], P.hsv.d[3 * j + 2]], k: P.truth[j] }); } return out; };
 G.inside = (v, lo, hi) => v[0] >= lo[0] && v[0] <= hi[0] && v[1] >= lo[1] && v[1] <= hi[1] && v[2] >= lo[2] && v[2] <= hi[2];
+
+/* ---------- the program walkthrough (section ▶ of the page) ----------
+   the ranges in OpenCV's BGR order (cv.inRange on the picture as cv.imread gives it), the picked parts marked with white crosses
+   (cv.drawMarker, MARKER_CROSS, size 20, thickness 2) and the parts cut out with cv.bitwise_and(img, img, mask=clean) */
+G.BGR = key => G.PRE[key].rgb.map(v => [v[2], v[1], v[0]]);
+G.cross = (img, picks, size = 20, col = [255, 255, 255]) => { const o = IP.rgb(img.w, img.h); o.d.set(img.d); const h = size >> 1, put = (x, y) => { if (x >= 0 && y >= 0 && x < img.w && y < img.h) o.d.set(col, 3 * (y * img.w + x)); };
+  picks.forEach(p => { const cx = Math.round(p.x), cy = Math.round(p.y); for (let k = -h; k <= h; k++) for (let t = 0; t < 2; t++) { put(cx + k, cy - 1 + t); put(cx - 1 + t, cy + k); } }); return o; };
+G.cut = (img, m) => { const o = IP.rgb(img.w, img.h); for (let i = 0; i < img.w * img.h; i++) if (m.d[i]) { o.d[3 * i] = img.d[3 * i]; o.d[3 * i + 1] = img.d[3 * i + 1]; o.d[3 * i + 2] = img.d[3 * i + 2]; } return o; };
+/* the mask of a colour on any picture (the reader's own too): HSV ranges, red with its second range */
+G.maskOf = (img, key, space = 'hsv') => { const p = G.PRE[key]; if (space !== 'hsv') return IP.inRange(img, p.rgb[0], p.rgb[1]); const hsv = IP.toHSV(img); let m = IP.inRange(hsv, p.hsv[0], p.hsv[1]); if (p.hsv2) m = IP.or(m, IP.inRange(hsv, p.hsv2[0], p.hsv2[1])); return m; };
 })(typeof window !== 'undefined' ? window : globalThis);

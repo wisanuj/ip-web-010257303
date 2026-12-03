@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch4_1.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch4_1.js?v=17"></script>
 <style>
 /* page 4.1: the control points of the stretching curve are dragged; the bit-plane grid */
 #cv2f{touch-action:none}
@@ -53,6 +53,8 @@
   </div>
 </div>
 
+<figure class="slide q wide"><img src="slides/ch4/s05.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 5: five transfer curves on one graph: identity, negative, log, gamma 0.4 and gamma 2.5, with the LUT idea"></figure>
+
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>Negative</b> \(s = 255 - r\) ใช้ดูรายละเอียดสีขาวหรือเทาในพื้นที่มืดขนาดใหญ่ · <b>log</b> \(s = c\ln(1 + r)\) โดย \(c = 255/\ln 256\) ยืดช่วงมืดมากและบีบช่วงสว่าง (ใช้แสดงสเปกตรัมฟูเรียร์ในบทที่ 8)</li>
   <li><b>Gamma</b> \(s = 255\,(r/255)^{\gamma}\): \(\gamma < 1\) ทำให้ภาพสว่างขึ้นและเห็นรายละเอียดในที่มืด \(\gamma > 1\) ทำให้มืดลงและแก้ภาพซีด \(\gamma = 1\) เท่าเดิม</li>
@@ -64,13 +66,14 @@
   <li><b>\(\alpha f + \beta\)</b> with <code>cv.convertScaleAbs(img, alpha, beta)</code>: α sets the contrast, β the brightness; results over 255 are cut to 255. Beware: the function <b>takes the absolute value</b> first, so negative results do not become 0 (α = −1, β = 0 gives the picture back, not its negative).</li>
   <li><b>Contrast stretching</b> spreads the range a picture really uses over 0–255 without cutting the ends · <b>gray-level slicing</b> highlights a band of brightness · <b>bit plane</b> k of a pixel is bit k of its 8-bit value; the top planes hold the shapes, the bottom ones look like noise.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เส้นโค้งแปลงค่า: negative, log, gamma</a><a href="#ex2"><b>2</b>ความสว่างและความต่าง: α·f + β</a><a href="#ex3"><b>3</b>Slicing และ bit plane</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The transfer curve: negative, log, gamma</a><a href="#ex2"><b>2</b>Brightness and contrast: α·f + β</a><a href="#ex3"><b>3</b>Slicing and bit planes</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เส้นโค้งแปลงค่า: negative, log, gamma</a><a href="#ex2"><b>2</b>ความสว่างและความต่าง: α·f + β</a><a href="#ex3"><b>3</b>Slicing และ bit plane</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The transfer curve: negative, log, gamma</a><a href="#ex2"><b>2</b>Brightness and contrast: α·f + β</a><a href="#ex3"><b>3</b>Slicing and bit planes</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">เส้นโค้งแปลงค่า: negative, log และ gamma</h2><h2 data-l="en">The transfer curve: negative, log and gamma</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 16–17 · notebook §5.1 · Gonzalez 4e หัวข้อ 3.2 · ชี้หรือแตะภาพขวาแล้วดูจุดบนกราฟ</div><div class="src" data-l="en">Pre-processing slides pp. 16–17 · notebook §5.1 · Gonzalez 4e section 3.2 · point at or tap the right picture and follow the dot on the graph</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: a dark circuit board and a washed-out one with the question about gamma at r = 64"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv1f"></canvas><div class="vcap" data-l="th">กราฟ s = T(r) บน histogram จาง ๆ ของภาพต้นฉบับ</div><div class="vcap" data-l="en">The curve s = T(r) over the faint histogram of the original</div></div>
@@ -92,6 +95,7 @@
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ความสว่างและความต่าง: α·f + β กับ contrast stretching</h2><h2 data-l="en">Brightness and contrast: α·f + β and contrast stretching</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 17 · notebook §5.3 (<code>cv.convertScaleAbs</code>) · Gonzalez 4e หัวข้อ 3.2 · ในโหมด stretching ลากจุดบนกราฟได้</div><div class="src" data-l="en">Pre-processing slides p. 17 · notebook §5.3 (<code>cv.convertScaleAbs</code>) · Gonzalez 4e section 3.2 · in stretching mode drag the points on the graph</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s07.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 7: the stretching curve, a dull board, convertScaleAbs and the stretched board, with the question about alpha 1.5 and beta 50"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv2f"></canvas><div class="vcap"><span class="leg"><i style="background:var(--accent)"></i>T(r)</span><span class="leg"><i style="background:var(--muted)"></i>α·r + β</span><span class="leg"><i style="background:var(--bad);opacity:.5;height:9px"></i><span data-l="th">ถูกตัดที่ 255</span><span data-l="en">cut at 255</span></span><span class="leg"><i style="background:var(--purple);opacity:.5;height:9px"></i><span data-l="th">ติดลบ (|·|)</span><span data-l="en">negative (|·|)</span></span></div></div>
@@ -113,6 +117,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">Gray-level slicing และ bit-plane slicing</h2><h2 data-l="en">Gray-level slicing and bit-plane slicing</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 20 · Gonzalez 4e หัวข้อ 3.2 (intensity-level slicing, bit-plane slicing)</div><div class="src" data-l="en">Pre-processing slides p. 20 · Gonzalez 4e section 3.2 (intensity-level slicing, bit-plane slicing)</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: the eight bit planes of the board, gray-level slicing and the picture rebuilt from the top planes, with the question about the value 200"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div id="v3s" class="views"><div><canvas id="cv3f"></canvas><div class="vcap" data-l="th">ฟังก์ชันแปลงค่าของการ slicing</div><div class="vcap" data-l="en">The transfer function of the slicing</div></div>
@@ -130,6 +135,16 @@
       <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจร จำลองภาพที่ถ่ายในที่มืดด้วย gamma แล้วแก้กลับ ปรับความสว่างและความต่างด้วย <code>cv.convertScaleAbs</code> ยืดภาพทึมด้วย percentile เน้นช่วงความสว่างด้วย slicing และสร้างภาพกลับจาก bit plane บน ๆ ทุกฟังก์ชันแปลงค่าเขียนเป็นตาราง 256 ช่องแล้วใช้ <code>cv.LUT</code></p>
+  <p class="sub" data-l="en">The program reads the circuit board, simulates a shot in poor light with a gamma and repairs it, sets brightness and contrast with <code>cv.convertScaleAbs</code>, stretches a dull picture between percentiles, highlights a band of brightness by slicing, and rebuilds the picture from its top bit planes. Every transfer function is written as a 256-entry table and applied with <code>cv.LUT</code>.</p>
+  <figure class="slide q wide"><img src="slides/ch4/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: the Python code for gamma LUTs, convertScaleAbs, percentile stretching, slicing and bit planes"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -280,6 +295,65 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k |
   { why: t(`<b>Plane บนเก็บรูปร่าง plane ล่างเหมือนสัญญาณรบกวน</b>: plane 7 แบ่งภาพเป็นสองส่วนใหญ่ ๆ จุดข้างเคียงต่างกันแค่ ${pc(FL[7])} ส่วน plane 0–2 สลับไปมาราวครึ่งหนึ่ง (${pc(FL[0])}) เหมือนสัญญาณรบกวน`, `<b>Top planes hold the shapes, bottom planes look like noise</b>: plane 7 splits the picture into a few large areas, neighbours differing only ${pc(FL[7])} of the time, while planes 0–2 flip about half the time (${pc(FL[0])}), like noise.`) },
   { why: t(`<b>สร้างกลับจาก 4 plane บน</b>: AND กับ 11110000 ทิ้ง 4 บิตล่าง 200 จึงเหลือ 192 ทั้งภาพคลาดเฉลี่ยแค่ ${fx(E4)} ระดับ ทั้งที่ใช้ข้อมูลครึ่งเดียว นี่คือแนวคิดหนึ่งของการบีบอัดภาพ`, `<b>Rebuild from the top 4 planes</b>: AND with 11110000 drops the 4 low bits, so 200 becomes 192. The whole picture is off by only ${fx(E4)} levels on average, from half the data: one of the ideas behind image compression.`), tex: '200\\ \\&\\ 11110000_2 = 11000000_2 = 192' } ],
   answer: t('(ก) plane <b>7, 6, 3</b> · (ข) <b>192</b>', '(a) planes <b>7, 6, 3</b> · (b) <b>192</b>') });
+
+/* ================= the program, block by block ================= */
+const pr = P.pyr, two = (a, b) => IP.montage([a, b], 8);
+IPW.prog(el('prog1'), { file: 'board.png', input: () => P.board(), start: 2, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape, img.dtype, img.min(), img.max())'],
+    run: p => ({ img: p.img }), out: s => { const d = IP.describe(s.img); return [`(${s.img.h}, ${s.img.w}) uint8 ${d.min} ${d.max}`]; },
+    does: ['อ่านภาพเป็นภาพเทา 8 บิต (uint8) ได้อาร์เรย์ของ NumPy ขนาด แถว × คอลัมน์ ค่าน้อยสุดและมากสุดบอกว่าภาพใช้ช่วงความสว่างไหน', 'Reads the picture as 8-bit gray (uint8): a NumPy array of rows × columns. Its smallest and largest values tell which range of brightness the picture uses'],
+    change: s => { const d = IP.describe(s.img); return [`ภาพเดิม ใช้ความสว่าง ${d.min}–${d.max} จาก 0–255`, `The picture as it is: it uses brightness ${d.min}–${d.max} of 0–255`]; },
+    use: ['ทุกโปรแกรมเริ่มที่นี่ ถ้าได้ <code>None</code> แปลว่าชื่อไฟล์หรือโฟลเดอร์ผิด', 'Every program starts here; <code>None</code> means the file name or folder is wrong'] },
+  { t: ['จำลองภาพที่ถ่ายในที่มืด', 'Simulate a shot in poor light'], params: [{ k: 'g', label: ['γ ที่ทำให้มืด', 'γ that darkens'], min: 1, max: 4, step: 0.1, v: 2.5, fmt: v => fx(v) }],
+    code: Q => ['def gamma_lut(g):                    # s = 255·(r/255)^γ for r = 0…255', '    return np.round(255 * (np.arange(256) / 255) ** g).astype(np.uint8)', '', `dark = cv.LUT(img, gamma_lut(⟦${fx(Q.g)}⟧))`, 'print(round((img < 64).mean(), 4), round((dark < 64).mean(), 4))'],
+    run: (p, Q) => ({ img: IP.lut(p.img, IP.L.gamma(Q.g)), src: p.img }), out: s => [`${pr(P.below(s.src, 64))} ${pr(P.below(s.img, 64))}`],
+    nums: s => [{ k: ['พิกเซลที่ต่ำกว่า 64 (%)', 'pixels below 64 (%)'], a: 100 * P.below(s.src, 64), b: 100 * P.below(s.img, 64), f: 1 }],
+    does: ['สร้างตาราง 256 ช่องของ gamma ครั้งเดียว แล้ว <code>cv.LUT</code> เปิดตารางให้ทุกพิกเซล γ > 1 ทำให้มืดลง ใช้จำลองภาพที่ถ่ายในที่แสงน้อย', 'Builds the 256-entry gamma table once; <code>cv.LUT</code> then looks up every pixel. γ > 1 darkens: a way to simulate a shot in poor light'],
+    change: (s, p, Q) => [`ภาพมืดลงทั้งภาพ พิกเซลที่ต่ำกว่า 64 เพิ่มจาก ${pc(P.below(s.src, 64))} เป็น ${pc(P.below(s.img, 64))} รายละเอียดอัดกันอยู่ช่วงล่าง`, `The whole picture darkens: pixels below 64 rise from ${pc(P.below(s.src, 64))} to ${pc(P.below(s.img, 64))}, the detail packed into the bottom range`],
+    use: ['ตาราง LUT ใช้แทนสูตรได้ทุกครั้งที่ค่าใหม่ขึ้นกับค่าเดิมของพิกเซลเท่านั้น เร็วกว่าการคำนวณทีละพิกเซลมาก', 'A LUT replaces the formula whenever the new value depends only on the old one; much faster than computing pixel by pixel'] },
+  { t: ['แก้ด้วย gamma < 1', 'Repair it with γ < 1'], params: [{ k: 'g', label: ['γ ที่ใช้แก้', 'γ to repair'], min: 0.2, max: 1, step: 0.05, v: 0.4, fmt: v => fx(v) }],
+    code: Q => [`fixed = cv.LUT(dark, gamma_lut(⟦${fx(Q.g)}⟧))`, 'err = np.abs(fixed.astype(int) - img).mean()        # int: no uint8 wrap-round', 'print(round((fixed < 64).mean(), 4), round(err, 2))'],
+    run: (p, Q, S) => ({ img: IP.lut(p.img, IP.L.gamma(Q.g)), dark: p.img, ref: S[1].img }), out: s => [`${pr(P.below(s.img, 64))} ${pr(P.mae(s.img, s.ref), 2)}`],
+    nums: s => [{ k: ['พิกเซลที่ต่ำกว่า 64 (%)', 'pixels below 64 (%)'], a: 100 * P.below(s.dark, 64), b: 100 * P.below(s.img, 64), f: 1 }, { k: ['คลาดจากภาพเดิมเฉลี่ย', 'mean error from the original'], a: P.mae(s.dark, s.ref), b: P.mae(s.img, s.ref), f: 2 }],
+    does: ['γ < 1 ทำให้สว่างขึ้นและชันที่สุดในช่วงมืด γ = 0.4 = 1/2.5 จึงเกือบหักล้าง γ = 2.5 ของบล็อกก่อน ที่ไม่ตรงทุกพิกเซลเพราะการปัดเศษสองครั้ง', 'γ < 1 brightens and is steepest in the dark range; γ = 0.4 = 1/2.5 nearly undoes the γ = 2.5 of the block before. It is not exact because of two roundings'],
+    change: (s, p, Q) => [`ความสว่างกลับมา พิกเซลที่ต่ำกว่า 64 เหลือ ${pc(P.below(s.img, 64))} คลาดจากภาพเดิมเฉลี่ย ${fx(P.mae(s.img, s.ref))} ระดับ`, `The brightness comes back: ${pc(P.below(s.img, 64))} of pixels stay below 64; ${fx(P.mae(s.img, s.ref))} levels from the original on average`],
+    use: ['ภาพจากกล้องอุตสาหกรรมที่มืดเกิน หรือแสดงภาพบนจอ (จอใช้ gamma ราว 2.2) ลองเลื่อน γ: ค่าน้อยไปพื้นจะซีด', 'Industrial camera pictures that are too dark, or showing pictures on a screen (screens use a gamma of about 2.2). Move γ: too small and the background washes out'] },
+  { t: ['ความสว่างและความต่าง: α·f + β', 'Brightness and contrast: α·f + β'], params: [{ k: 'a', label: ['α (ความต่าง)', 'α (contrast)'], min: -2, max: 3, step: 0.1, v: 1.5, fmt: v => fx(v) }, { k: 'b', label: ['β (ความสว่าง)', 'β (brightness)'], min: -100, max: 150, step: 5, v: 50 }],
+    code: Q => [`bright = cv.convertScaleAbs(img, alpha=⟦${fx(Q.a)}⟧, beta=⟦${Q.b}⟧)   # saturate(|α·img + β|)`, `print(np.count_nonzero(np.abs(⟦${fx(Q.a)}⟧ * img.astype(float) + ⟦${Q.b}⟧) > 255))   # ${t('ถูกตัดที่ 255', 'cut at 255')}`],
+    run: (p, Q, S) => { const im = S[1].img, out = IP.lut(im, IP.L.scaleAbs(Q.a, Q.b)); return { img: out, view: two(im, out), st: P.scaleStats(im, Q.a, Q.b) }; }, show: s => s.view,
+    out: s => [String(s.st.over)], nums: s => [{ k: ['พิกเซลที่ถูกตัดที่ 255', 'pixels cut at 255'], a: 0, b: s.st.over, f: 0 }, { k: ['ติดลบแล้วกลับเป็นบวก', 'negative, turned positive'], a: 0, b: s.st.neg, f: 0 }], plain: true,
+    does: ['คูณด้วย α (ความชันของเส้น = ความต่าง) บวก β (ยกเส้น = ความสว่าง) แล้ว<b>เอาค่าสัมบูรณ์</b>และตัดที่ 255 ใช้ภาพเดิม <code>img</code> ไม่ใช่ผลของบล็อกก่อน', 'Multiplies by α (the slope = contrast), adds β (lifts the line = brightness), then <b>takes the absolute value</b> and cuts at 255. It works on the original <code>img</code>, not the block before'],
+    change: (s, p, Q) => [`ซ้าย: ภาพเดิม ขวา: ผล ${s.st.over.toLocaleString()} พิกเซลถูกตัดที่ 255 (ชิ้นส่วนที่สว่างกลายเป็นขาวล้วน)${s.st.neg ? ` และ ${s.st.neg.toLocaleString()} พิกเซลติดลบแล้วถูกกลับเป็นบวก` : ''}`, `Left: the original, right: the result. ${s.st.over.toLocaleString()} pixels are cut at 255 (bright parts turn plain white)${s.st.neg ? `, and ${s.st.neg.toLocaleString()} went negative and were turned positive` : ''}`],
+    use: ['ปรับภาพให้อ่านง่ายเร็ว ๆ แต่ระวังส่วนที่ถูกตัดที่ 255 หายไปถาวร ลอง α = −1, β = 0: ได้ภาพเดิม ไม่ใช่ภาพกลับสี (กับดักค่าสัมบูรณ์)', 'A quick way to make a picture readable, but whatever is cut at 255 is lost for good. Try α = −1, β = 0: the picture comes back unchanged, not inverted (the absolute-value trap)'] },
+  { t: ['ยืดภาพทึมด้วย percentile', 'Stretch a dull picture between percentiles'],
+    code: () => ['dull = cv.LUT(img, np.round(90 + np.arange(256) * 80 / 255).astype(np.uint8))   # squeezed into 90…170', 'lo, hi = np.percentile(dull, [1, 99])', 'lut = np.round(np.interp(np.arange(256), [lo, hi], [0, 255])).astype(np.uint8)', 'st = cv.LUT(dull, lut)', 'print(lo, hi, st.min(), st.max(), round(st.std(), 1))'],
+    run: (p, Q, S) => { const d = IP.lut(S[1].img, P.dullLUT()), r = P.stretchPct(d); return { img: r.out, dull: d, lo: r.lo, hi: r.hi, view: two(d, r.out) }; }, show: s => s.view, plain: true,
+    out: s => { const D = IP.describe(s.img); return [`${P.pyr(s.lo, 1)} ${P.pyr(s.hi, 1)} ${D.min} ${D.max} ${P.pyr(D.std, 1)}`]; },
+    nums: s => [{ k: ['ส่วนเบี่ยงเบนมาตรฐาน', 'standard deviation'], a: IP.describe(s.dull).std, b: IP.describe(s.img).std, f: 1 }],
+    does: ['ทำภาพทึม (บีบความสว่างไว้ที่ 90–170) แล้วหาช่วงที่ภาพใช้จริงด้วย percentile 1 และ 99 (ตัดจุดสุดขั้วไม่กี่จุดทิ้ง) <code>np.interp</code> สร้างเส้นตรงจาก lo → 0 ถึง hi → 255 และตรึงค่านอกช่วง', 'Makes a dull picture (brightness squeezed into 90–170), finds the range it really uses with the 1st and 99th percentiles (ignoring a few extreme pixels), and <code>np.interp</code> builds the line from lo → 0 to hi → 255, clamping outside'],
+    change: s => [`ซ้าย: ภาพทึม ขวา: หลังยืด ช่วง ${P.pyr(s.lo, 0)}–${P.pyr(s.hi, 0)} ถูกแผ่เต็ม 0–255 ความต่างเพิ่มจาก std ${fx(IP.describe(s.dull).std, 1)} เป็น ${fx(IP.describe(s.img).std, 1)}`, `Left: the dull picture, right: stretched. The range ${P.pyr(s.lo, 0)}–${P.pyr(s.hi, 0)} is spread over 0–255; the contrast rises from std ${fx(IP.describe(s.dull).std, 1)} to ${fx(IP.describe(s.img).std, 1)}`],
+    use: ['ภาพจากกล้องที่ตั้งค่าแสงไม่พอดี หรือภาพที่ผ่านหมอก ควันน้อย ๆ ใช้ percentile แทนค่าน้อยสุดและมากสุด (cv.normalize) เพื่อไม่ให้จุดรบกวนไม่กี่จุดกำหนดเส้นทั้งเส้น', 'Pictures from a camera whose exposure is a little off, or through light haze or smoke. Percentiles instead of the min and max (cv.normalize) keep a few noisy pixels from setting the whole line'] },
+  { t: ['Gray-level slicing', 'Gray-level slicing'], params: [{ k: 'A', label: 'A', min: 0, max: 255, v: 135 }, { k: 'B', label: 'B', min: 0, max: 255, v: 210 }, { k: 'keep', label: ['นอกช่วง', 'outside the band'], choices: [[1, 'คงค่าเดิม', 'keep'], [0, 'มืดเท่ากัน (20)', 'flatten (20)']], v: 1 }],
+    code: Q => [`band = (img >= ⟦${Math.min(Q.A, Q.B)}⟧) & (img <= ⟦${Math.max(Q.A, Q.B)}⟧)`, Q.keep ? 'sl = np.where(band, 255, img).astype(np.uint8)' : 'sl = np.where(band, 255, 20).astype(np.uint8)', 'print(round(band.mean(), 4))'],
+    run: (p, Q, S) => { const im = S[1].img, A = Math.min(Q.A, Q.B), Bb = Math.max(Q.A, Q.B), out = IP.lut(im, IP.L.slice(A, Bb, !!Q.keep)); let n = 0; for (const v of im.d) if (v >= A && v <= Bb) n++; return { img: out, view: two(im, out), share: n / im.d.length }; }, show: s => s.view, plain: true,
+    out: s => [P.pyr(s.share, 4)], nums: s => [{ k: ['พิกเซลในช่วง (%)', 'pixels in the band (%)'], a: null, b: 100 * s.share, f: 2 }],
+    does: ['สร้าง mask ของพิกเซลที่อยู่ในช่วง [A, B] ด้วยการเปรียบเทียบสองครั้ง แล้ว <code>np.where</code> เลือกค่าทีละพิกเซล: ในช่วงเป็น 255 นอกช่วงคงค่าเดิมหรือมืดเท่ากัน', 'Builds a mask of the pixels in [A, B] with two comparisons, then <code>np.where</code> picks per pixel: 255 in the band, the old value or one dark level outside'],
+    change: s => [`ซ้าย: ภาพเดิม ขวา: ช่วงที่เลือก (${fx(100 * s.share, 2)} % ของภาพ) เป็นขาว เส้นทองแดง แผ่นบัดกรี และตัวหนังสือเด่นขึ้น`, `Left: the original, right: the chosen band (${fx(100 * s.share, 2)} % of the picture) turned white; the traces, pads and printing stand out`],
+    use: ['เน้นวัสดุที่มีความสว่างเฉพาะ เช่น โลหะ รอยเชื่อม หรือฉลาก ต่างจาก threshold ตรงที่ตัดได้ทั้งสองด้านของช่วง', 'Highlight a material with a typical brightness, such as metal, a weld or a label; unlike a threshold, it cuts on both sides of the band'] },
+  { t: ['สร้างภาพจาก bit plane บน ๆ', 'Rebuild from the top bit planes'], params: [{ k: 'k', label: ['เก็บ plane บน', 'top planes kept'], min: 1, max: 8, v: 4 }],
+    code: Q => [`mask = ⟦0b${P.binary(P.topMask(Q.k))}⟧                     # ${t('เก็บ', 'keep the top')} ⟦${Q.k}⟧ ${t('plane บน', 'planes')}`, 'top = img & mask', 'print(round(np.abs(img.astype(int) - top).mean(), 2))'],
+    run: (p, Q, S) => { const im = S[1].img, out = P.rebuild(im, Q.k); return { img: out, view: two(im, out), e: P.mae(im, out) }; }, show: s => s.view, plain: true,
+    out: s => [P.pyr(s.e, 2)], nums: s => [{ k: ['คลาดเฉลี่ย (ระดับ)', 'mean error (levels)'], a: 0, b: s.e, f: 2 }],
+    does: ['AND กับ mask ที่มีบิตบนเป็น 1 ทิ้งบิตล่าง ๆ ภาพจึงเหลือเฉพาะ plane บน ซึ่งเก็บรูปร่างของภาพ plane ล่างเหมือนสัญญาณรบกวน', 'ANDs with a mask whose top bits are 1, dropping the low bits; only the top planes remain, and they hold the shapes. The low planes look like noise'],
+    change: (s, p, Q) => [`ซ้าย: ภาพเดิม ขวา: ${Q.k} plane บน คลาดเฉลี่ย ${fx(s.e, 2)} ระดับ${Q.k <= 3 ? ' เห็นเป็นขั้น ๆ (false contour)' : ' แทบดูไม่ออก'}`, `Left: the original, right: the top ${Q.k} planes, off by ${fx(s.e, 2)} levels on average${Q.k <= 3 ? '; steps show (false contours)' : '; hard to tell apart'}`],
+    use: ['แนวคิดของการบีบอัดภาพ และใช้ตรวจว่าข้อมูลในบิตล่างเป็นสัญญาณรบกวนหรือไม่', 'An idea behind image compression, and a way to check whether the low bits carry anything but noise'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['pics = [img, dark, fixed, bright, st, top]', "names = ['img', 'dark', 'fixed', 'bright', 'stretched', 'top planes']", 'for i, (im, nm) in enumerate(zip(pics, names)):', "    plt.subplot(2, 3, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(nm); plt.axis('off')", 'plt.show()'],
+    run: (p, Q, S) => ({ img: P.stack([IP.montage([S[1].img, S[2].img, S[3].img], 8), IP.montage([S[4].img, S[5].img, S[7].img], 8)]) }), plain: true,
+    does: ['<code>vmin=0, vmax=255</code> ให้ทุกภาพใช้สเกลเดียวกัน ถ้าไม่ใส่ matplotlib จะยืดแต่ละภาพเอง ภาพมืดกับภาพสว่างจะดูเหมือนกัน', '<code>vmin=0, vmax=255</code> puts every picture on the same scale; without it matplotlib stretches each picture on its own and a dark picture looks just like a bright one'],
+    change: () => ['ภาพเดิม ภาพมืด ภาพที่แก้แล้ว α·f + β ภาพทึมที่ยืดแล้ว และ plane บน เรียงสองแถว', 'The original, the dark shot, the repaired one, α·f + β, the stretched dull picture and the top planes, in two rows'],
+    use: ['เทียบผลหลายวิธีบนแกนเดียวกันก่อนเลือกวิธีที่ใช้ในงานจริง', 'Compare several methods on the same scale before choosing one for the real job'] }] });
 
 IPW.sticky();
 });

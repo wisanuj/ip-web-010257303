@@ -144,4 +144,8 @@ S.caps = () => { if (CAPS) return CAPS; const w = 320, h = 200, im = IP.rgb(w, h
 S.shapeOf = im => im.c === 3 ? `(${im.h}, ${im.w}, 3)` : `(${im.h}, ${im.w})`;
 S.bgrAt = (im, r, c) => { const i = 3 * (r * im.w + c); return [im.d[i + 2], im.d[i + 1], im.d[i]]; };
 S.minMax = im => { let lo = 255, hi = 0; for (const v of im.d) { if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; };
+
+/* ---------- the program block by block (▶ section): the first OpenCV program on caps.png ----------
+   cv.imread gives B, G, R; plt.imshow expects R, G, B, so showing it unconverted swaps red and blue; cv.split, cv.COLOR_BGR2GRAY */
+S.chanMeans = im => { const s = [0, 0, 0], n = im.w * im.h; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) s[k] += im.d[3 * i + k]; return { b: s[2] / n, g: s[1] / n, r: s[0] / n }; };
 })(typeof window !== 'undefined' ? window : globalThis);

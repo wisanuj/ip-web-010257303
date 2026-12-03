@@ -39,5 +39,12 @@
   T('3.3 the crop ×8 is 224 × 160', zn.w * 1000 + zn.h, 224160, 0);
   T('3.3 nearest ×8 uses only the crop\'s own values; linear makes new ones', (() => { const s = new Set(cr.d), nN = [...new Set(zn.d)].filter(v => !s.has(v)).length, nL = [...new Set(zl.d)].filter(v => !s.has(v)).length; return nN === 0 && nL > 20 ? 'yes' : 'no'; })(), 'yes');
   T('3.3 the part picture is 200 × 140, hole dark, plate bright', part.d[82 * 200 + 56] < 50 && part.d[60 * 200 + 45] > 140 ? 'yes' : 'no', 'yes');
+  /* the program walkthrough (▶) */
+  T('3.3 ▶ the plate corner (30, 25) moved by (40, −20)', IP.mapPt([[1, 0, 40], [0, 1, -20]], [30, 25]).map(v => A.pyf(v, 1)).join(' '), '70.0 5.0');
+  T('3.3 ▶ getRotationMatrix2D((100, 70), 30, 1) rounded as NumPy prints it', IP.rotMat([100, 70], 30, 1).map(r => r.map(v => A.pyf(v)).join(' ')).join(' | '), '0.866 0.5 -21.603 | -0.5 0.866 59.378');
+  T('3.3 ▶ the 3-point shear (bottom-left corner +30)', A.shear3(30).map(r => r.map(v => A.pyf(v)).join(' ')).join(' | '), '1.0 0.333 -8.333 | 0.0 1.0 0.0');
+  T('3.3 ▶ forward mapping ×2 of the plate leaves 84000 of 112000 pixels empty', (r => r.holes + ' ' + r.size)(A.forwardK(A.part(), 2)), '84000 112000');
+  T('3.3 ▶ the zoomed crop is 160 × 224', (z => z.h + ' ' + z.w)(A.zoom(A.crop(A.part()), 'nearest', 8)), '160 224');
+  T('3.3 ▶ Python float printing: 0 → 0.0, 70 → 70.0, −21.60254 → −21.603', [0, 70, -21.602540378443862].map(v => A.pyf(v)).join(' '), '0.0 70.0 -21.603');
 });
 })(typeof window !== 'undefined' ? window : globalThis);

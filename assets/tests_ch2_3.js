@@ -38,4 +38,12 @@
   T('2.3 … while the red, green and blue caps are black', ['red', 'green', 'blue'].map(k => bw.d[S.capAt(k).r * 320 + S.capAt(k).c]).join(' '), '0 0 0');
   T('2.3 yellow 200 against tray 174 at the reference point', yt.yellow * 1000 + yt.tray, 200174, 0);
 });
+(global.IPTESTS_ALL = global.IPTESTS_ALL || []).push(T => {
+  const IP = global.IP, S = global.CH2.types, c = S.caps(), g = S.gray(c, 'weighted'), m = S.gray(c, 'mean');
+  T('2.3 program: the red cap at [72, 72] in B, G, R', S.rgbAt(c, 72, 72).slice().reverse().join(' '), '40 40 220');
+  T('2.3 program: b, g, r of the green cap at [58, 172]', [S.split(c, 'B'), S.split(c, 'G'), S.split(c, 'R')].map(x => x.d[58 * 320 + 172]).join(' '), '70 170 40');
+  T('2.3 program: gray and mean of the green cap, then of the blue cap', [g.d[58 * 320 + 172], m.d[58 * 320 + 172], g.d[104 * 320 + 258], m.d[104 * 320 + 258]].join(' '), '120 93 84 113');
+  T('2.3 program: THRESH_BINARY_INV at 130 → 10 734 white pixels in 4 objects', (() => { const bw = IP.threshold(g, 130, 255, 'binary_inv'); return `${IP.nz(bw)} ${IP.label(bw).n - 1}`; })(), '10734 4');
+  T('2.3 program: bytes of colour, gray, packed binary', `${S.nbytes(c)} ${S.nbytes(g)} ${S.packed(g)}`, '192000 64000 8000');
+});
 })(typeof window !== 'undefined' ? window : globalThis);

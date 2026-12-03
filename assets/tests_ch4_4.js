@@ -35,5 +35,10 @@
   const dim = C.dim(), ref = C.ref(), out = IP.lut(dim, IP.matchLUT(IP.hist(dim), IP.hist(ref)));
   T('4.4 matching the dim shot to the reference: mean difference falls from over 40 to under 6', C.mad(dim, ref) > 40 && C.mad(out, ref) < 6 ? 'yes' : 'no', 'yes');
   T('4.4 matching to a flat histogram differs from Gonzalez equalization by at most 1 level', (() => { const H = IP.hist(dim), Lf = IP.matchLUT(H, C.flatHist()), Lg = IP.eqGonzalez(H); let m = 0; for (let r = 0; r < 256; r++) if (H[r]) m = Math.max(m, Math.abs(Lf[r] - Lg[r])); return m; })(), 1, 1);
+  /* the program of section ▶ */
+  { const G = CH4.clahe.PROG(), py = CH4.clahe.pyr, f = o => `${py(o.dark, 1)} ${py(o.flat, 1)}`;
+    T('4.4 program: dark corner mean and flat-patch std: original, equalizeHist, CLAHE', [f(G.orig), f(G.eq), f(G.clahe)].join(' | '), '24.7 10.1 | 20.5 37.0 | 47.2 17.8');
+    T('4.4 program: tiles of 40 × 28 after padding, clip 8', `${G.tw} ${G.th} ${G.clip}`, '40 28 8');
+    T('4.4 program: night shot vs the board: mean |difference| before and after matching', `${py(G.madNight)} ${py(G.madMatched)}`, '54.85 0.42'); }
 });
 })(typeof window !== 'undefined' ? window : globalThis);

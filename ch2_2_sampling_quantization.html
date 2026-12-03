@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch2_2.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch2_2.js?v=17"></script>
 <style>
 /* page 2.2: the readout chips that say yes / no */
 .ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
@@ -50,6 +50,8 @@
   </div>
 </div>
 
+<figure class="slide q wide"><img src="slides/ch2/s10.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 10: the same scene sampled with 16, 32 and 128 pixels across"></figure>
+
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>Sampling</b> ทำให้พิกัดเป็นตัวเลข: ภาพมี \(M\) แถว \(N\) คอลัมน์ ยิ่งมากยิ่งเห็นรายละเอียดเล็ก <b>Quantization</b> ทำให้ค่าเป็นตัวเลข: \(k\) บิตให้ \(L = 2^k\) ระดับ ภาพ 8 บิตมี 256 ระดับ (0–255)</li>
   <li>ตัว quantize ของหน้านี้: ขั้น \(\Delta = 2^{8-k}\) ระดับที่ \(n = \lfloor v/\Delta \rfloor\) แสดงที่กึ่งกลางของช่อง \(n\Delta + \Delta/2\) จึงคลาดเคลื่อนไม่เกิน \(\Delta/2\) ใน NumPy: <code>q = (img // step) * step + step // 2</code></li>
@@ -61,13 +63,14 @@
   <li><b>The sampling theorem</b>: the finest detail needs at least <b>2 samples per period</b>. With fewer, false patterns of the wrong period appear (aliasing, moiré). To shrink a picture with <code>cv.resize</code>, use <code>cv.INTER_AREA</code>, which averages before it samples, so false patterns fade.</li>
   <li>Too few bits give <b>false contouring</b>: false edges where the brightness changes slowly. The theoretical size is \(b = M \cdot N \cdot k\) bits (×3 for colour), but in OpenCV a <code>uint8</code> picture always takes 1 byte per pixel per channel.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>sampling และ quantization</a><a href="#ex2"><b>2</b>ย่อภาพและ aliasing</a><a href="#ex3"><b>3</b>จำนวนบิต ขอบปลอม และขนาดข้อมูล</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Sampling and quantization</a><a href="#ex2"><b>2</b>Shrinking and aliasing</a><a href="#ex3"><b>3</b>Bits, false contours and size</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>sampling และ quantization</a><a href="#ex2"><b>2</b>ย่อภาพและ aliasing</a><a href="#ex3"><b>3</b>จำนวนบิต ขอบปลอม และขนาดข้อมูล</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Sampling and quantization</a><a href="#ex2"><b>2</b>Shrinking and aliasing</a><a href="#ex3"><b>3</b>Bits, false contours and size</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">จากฉากต่อเนื่องเป็นตัวอย่างและระดับ</h2><h2 data-l="en">From a continuous scene to samples and levels</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 · สไลด์ Pre-processing หน้า 6 · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Gonzalez 4e section 2.4 · Pre-processing slides p. 6 · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: a lit ball quantized to 8, 4, 3 and 2 bits, the quantizer formulas and the question about 3 bits"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv1t" class="grab"></canvas></div>
@@ -91,6 +94,7 @@
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ย่อภาพ: ตัวอย่างน้อยเกินทำให้เห็นลายปลอม</h2><h2 data-l="en">Shrinking: too few samples make false patterns</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 (spatial resolution) และ 4.5 (aliasing) · ลากเส้นแบ่ง ◀▶ เพื่อเทียบสองวิธี</div><div class="src" data-l="en">Gonzalez 4e sections 2.4 (spatial resolution) and 4.5 (aliasing) · drag the ◀▶ divider to compare the two methods</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: stripes with a 6-pixel period shrunk 2, 3 and 4 times with INTER_NEAREST and INTER_AREA, and the question about the largest shrink factor"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv2w"></canvas>
@@ -115,6 +119,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">จำนวนบิต ขอบปลอม และขนาดข้อมูล</h2><h2 data-l="en">Bits, false contours and the size of the data</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 (intensity resolution, สมการ b = M·N·k) · ลากเส้นแบ่งเพื่อเทียบ 8 บิตกับ k บิต</div><div class="src" data-l="en">Gonzalez 4e section 2.4 (intensity resolution, b = M·N·k) · drag the divider to compare 8 bits with k bits</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: the ball in 8 and 3 bits, a table of picture sizes and the question about a 1024 by 1024 picture"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: 8 บิต · ขวา: k บิต · เส้นชมพูคือแถวของกราฟด้านล่าง</div><div class="vcap" data-l="en">Left: 8 bits · right: k bits · the pink line is the row of the plot below</div></div>
@@ -132,6 +137,16 @@
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพทดสอบที่มีรายละเอียดถี่ ย่อด้วย <code>cv.INTER_NEAREST</code> (sampling ล้วน) และ <code>cv.INTER_AREA</code> (เฉลี่ยก่อน) ขยายกลับเพื่อดูบล็อก quantize เหลือ k บิต แล้วคิดขนาดข้อมูล ลองเลือก s มากกว่า 3 เพื่อดูลายปลอม และ k น้อย ๆ เพื่อดูแถบ</p>
+  <p class="sub" data-l="en">The program reads a test picture full of fine detail, shrinks it with <code>cv.INTER_NEAREST</code> (pure sampling) and <code>cv.INTER_AREA</code> (averaging first), enlarges it back to see the blocks, quantizes it to k bits and works out the memory it takes. Try s above 3 to see false patterns, and a small k to see bands.</p>
+  <figure class="slide q wide"><img src="slides/ch2/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the Python code for shrinking with NEAREST and AREA, enlarging back and quantizing to k bits"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -250,6 +265,58 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) 
   { why: t('<b>ขนาดข้อมูล</b>: ตามทฤษฎี \\(b = M \\cdot N \\cdot k\\) ภาพสี RGB มี 3 ช่องจึงคูณ 3 ในทางปฏิบัติ OpenCV เก็บภาพ <code>uint8</code> ไว้ 1 ไบต์ต่อพิกเซลต่อช่องเสมอ การลด k จะประหยัดที่ได้จริงก็ต่อเมื่อบีบอัดหรืออัดบิตลงไฟล์', '<b>The size</b>: in theory \\(b = M \\cdot N \\cdot k\\), and an RGB picture has 3 channels, so times 3. In practice OpenCV keeps a <code>uint8</code> picture at 1 byte per pixel per channel; a smaller k saves space only when the file is compressed or bit-packed.'),
     tex: '\\begin{aligned} b &= 1024 \\times 1024 \\times 8 = 8\\,388\\,608 \\text{ bits} = 1\\,048\\,576 \\text{ bytes} \\\\ b_{RGB} &= 3 \\times 1\\,048\\,576 = 3\\,145\\,728 \\text{ bytes} \\end{aligned}' } ],
   answer: t('(ก) <b>8 388 608</b> บิต (1 MiB) · (ข) <b>3 145 728</b> ไบต์ · (ค) แถบและขอบปลอม (false contouring)', '(a) <b>8 388 608</b> bits (1 MiB) · (b) <b>3 145 728</b> bytes · (c) bands and false edges (false contouring)') });
+
+/* ================= the program, block by block ================= */
+const pgFINE = sq.fine(), pgSCH = [[1.5, '1.5'], [2, '2'], [2.5, '2.5'], [3, '3'], [3.5, '3.5'], [4, '4'], [5, '5'], [6, '6']];
+const pgDims = (im, s) => [Math.max(1, Math.round(im.w / s)), Math.max(1, Math.round(im.h / s))];
+const pgPer = n => n.period ? n.period.toFixed(2) : t('ไม่มีลาย', 'no stripes');
+IPW.prog(el('prog1'), { file: 'fine.png', input: () => pgFINE, start: 2, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('fine.png', cv.IMREAD_GRAYSCALE)", 'h, w = img.shape', 'print(img.shape, len(np.unique(img)))   # size and how many gray values'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) ${sq.distinct(s.img)}`],
+    does: ['อ่านภาพทดสอบที่มี zone plate (วงที่ถี่ขึ้นเรื่อย ๆ) ลายแถบคาบ 6 พิกเซล ตัวหนังสือ และไม้บรรทัด <code>np.unique</code> นับว่าภาพใช้ค่าเทากี่ค่า', 'Reads the test picture: a zone plate (rings closer and closer together), stripes with a 6-pixel period, text and a ruler. <code>np.unique</code> counts how many gray values it uses'],
+    change: s => [`ภาพขนาด ${s.img.h} × ${s.img.w} ใช้ค่าเทา ${sq.distinct(s.img)} ค่า`, `The picture is ${s.img.h} × ${s.img.w} and uses ${sq.distinct(s.img)} gray values`],
+    use: ['ภาพที่มีรายละเอียดถี่แบบนี้ใช้ทดสอบว่ากล้อง เลนส์ หรือการย่อภาพเก็บรายละเอียดได้ถึงแค่ไหน', 'Pictures with fine detail like this test how much detail a camera, a lens or a resize keeps'] },
+  { t: ['ย่อด้วย INTER_NEAREST', 'Shrink with INTER_NEAREST'], params: [{ k: 's', label: ['ย่อลง s เท่า', 'shrink by s'], choices: pgSCH, v: 3 }],
+    code: P => [`s = ⟦${P.s}⟧`, 'size = (round(w / s), round(h / s))          # dsize = (width, height)', 'near = cv.resize(img, size, interpolation=cv.⟦INTER_NEAREST⟧)', 'print(near.shape)'],
+    run: (p, P) => { const [w, h] = pgDims(p.img, P.s); return { img: IP.resize(p.img, w, h, 'nearest'), s: P.s }; },
+    out: s => [`(${s.img.h}, ${s.img.w})`], nums: s => { const n = sq.stripeNums(s.img); return [{ k: ['คาบของลายแถบ (ตัวอย่าง)', 'stripe period (samples)'], a: 6, b: n.period || 0, f: 2 }, { k: ['ความเปรียบต่างของลาย', 'stripe contrast'], a: 1, b: n.contrast, f: 2 }]; },
+    does: ['<code>INTER_NEAREST</code> หยิบพิกเซลเดียวทุก ๆ s พิกเซล (sampling ล้วน) ไม่เฉลี่ย ถ้าลายถี่กว่า 2 ตัวอย่างต่อคาบ ลายจะกลายเป็นลายปลอมที่หยาบกว่าเดิม (aliasing)', '<code>INTER_NEAREST</code> picks one pixel every s pixels (pure sampling) with no averaging; when a pattern has fewer than 2 samples per period it turns into a false, coarser pattern (aliasing)'],
+    change: s => { const n = sq.stripeNums(s.img), ok = 6 / s.s >= 2; return [`ย่อ ${s.s} เท่าเหลือ ${s.img.w} × ${s.img.h} ลายคาบ 6 เหลือ ${(6 / s.s).toFixed(2)} ตัวอย่างต่อคาบ ${ok ? 'ยังเห็นลายถูกต้อง' : 'น้อยกว่า 2: ลายที่เห็น (คาบ ' + pgPer(n) + ') เป็นลายปลอม zone plate ก็มีวงปลอมเกิดขึ้น'}`, `Shrunk ${s.s} times to ${s.img.w} × ${s.img.h}, the 6-pixel stripes get ${(6 / s.s).toFixed(2)} samples per period: ${ok ? 'the stripes still show correctly' : 'under 2, so the stripes you see (period ' + pgPer(n) + ') are false; the zone plate grows false rings too'}`]; },
+    use: ['ใช้ NEAREST เมื่อต้องเก็บค่าเดิมทุกค่า เช่น ภาพ label หรือ mask (ไม่อยากได้ค่าใหม่จากการเฉลี่ย) ไม่ใช้ย่อภาพถ่ายลงมาก ๆ', 'Use NEAREST when the original values must be kept, such as label or mask pictures (no new averaged values); not for shrinking photos a lot'] },
+  { t: ['ย่อด้วย INTER_AREA', 'Shrink with INTER_AREA'],
+    code: (P, PP) => ['area = cv.resize(img, size, interpolation=cv.⟦INTER_AREA⟧)   # averages each s × s block', 'print(area.shape)'],
+    run: (p, P, S, PP) => { const [w, h] = pgDims(S[1].img, PP[1].s); return { img: IP.resize(S[1].img, w, h, 'area'), s: PP[1].s }; },
+    out: s => [`(${s.img.h}, ${s.img.w})`], nums: (s, p) => { const a = sq.stripeNums(p.img), b = sq.stripeNums(s.img); return [{ k: ['คาบของลายแถบ (ตัวอย่าง)', 'stripe period (samples)'], a: a.period || 0, b: b.period || 0, f: 2 }, { k: ['ความเปรียบต่างของลาย', 'stripe contrast'], a: a.contrast, b: b.contrast, f: 2 }]; },
+    does: ['<code>INTER_AREA</code> เฉลี่ยพิกเซลทั้งบล็อกก่อนเก็บ (ทำให้เบลอก่อน sampling) รายละเอียดที่ถี่เกินจะจางหายแทนที่จะกลายเป็นลายปลอม', '<code>INTER_AREA</code> averages the whole block before keeping one value (a blur before sampling): detail that is too fine fades away instead of turning into false patterns'],
+    change: (s, p) => { const a = sq.stripeNums(p.img), b = sq.stripeNums(s.img); return [`เทียบกับ NEAREST (ลากเส้นแบ่ง): ความเปรียบต่างของลาย ${a.contrast.toFixed(2)} → ${b.contrast.toFixed(2)} ${6 / s.s < 2 ? 'ลายที่เกินขีดจำกัดจางลงเป็นเทาแทนลายปลอม' : 'ลายยังอยู่และเรียบกว่า'}`, `Against NEAREST (drag the divider): stripe contrast ${a.contrast.toFixed(2)} → ${b.contrast.toFixed(2)}; ${6 / s.s < 2 ? 'stripes past the limit fade to gray instead of turning false' : 'the stripes stay, smoother'}`]; },
+    use: ['ใช้ INTER_AREA ทุกครั้งที่ย่อภาพถ่ายลงมาก ๆ เช่น ย่อภาพกล้องความละเอียดสูงก่อนตรวจ', 'Use INTER_AREA whenever you shrink a photo a lot, such as reducing a high-resolution camera picture before inspection'] },
+  { t: ['ขยายกลับเพื่อดูบล็อก', 'Enlarge back to see the blocks'],
+    code: () => ['big = cv.resize(near, (w, h), interpolation=cv.INTER_NEAREST)', 'print(big.shape)'],
+    run: (p, P, S) => ({ img: IP.resize(S[2].img, S[1].img.w, S[1].img.h, 'nearest') }), out: s => [`(${s.img.h}, ${s.img.w})`],
+    does: ['ขยายภาพที่ย่อด้วย NEAREST กลับเป็นขนาดเดิม แต่ละพิกเซลกลายเป็นบล็อก s × s: รายละเอียดที่หายไปตอน sampling ไม่กลับคืนมา', 'Enlarges the NEAREST result back to the original size: each pixel becomes an s × s block, and the detail lost when sampling does not come back'],
+    change: () => ['ภาพมีขนาดเท่าเดิมแต่เป็นบล็อก ตัวหนังสือแตก เส้นทแยงเป็นขั้นบันได ลายแถบและ zone plate ผิดไป', 'Same size as the original but blocky: letters break up, diagonal lines become staircases, the stripes and the zone plate are wrong'],
+    use: ['การขยายภาพไม่เพิ่มข้อมูล เลือกความละเอียดของกล้องให้พอตั้งแต่ถ่าย (กฎ 3 พิกเซลในหน้า 1.3)', 'Enlarging adds no information: choose enough camera resolution when taking the picture (the 3-pixel rule of page 1.3)'] },
+  { t: ['quantize เหลือ k บิต', 'Quantize to k bits'], params: [{ k: 'k', label: ['จำนวนบิต k', 'bits k'], min: 1, max: 8, v: 3 }],
+    code: P => [`k = ⟦${P.k}⟧`, 'step = 2 ** (8 - k)                         # Δ', 'q = img // step * step + step // 2           # the centre of each bin', 'print(len(np.unique(q)), np.abs(q.astype(int) - img).max())'],
+    run: (p, P, S) => ({ img: sq.quant(S[1].img, P.k), k: P.k }),
+    out: (s, p, P, S) => [`${sq.distinct(s.img)} ${sq.maxDiff(s.img, S[1].img)}`], nums: (s, p, P, S) => [{ k: ['จำนวนค่าเทา', 'gray values used'], a: sq.distinct(S[1].img), b: sq.distinct(s.img), f: 0 }],
+    does: ['quantization ปัดค่าเทาเหลือ \\(2^k\\) ระดับ ขั้น Δ = \\(2^{8-k}\\) แต่ละค่าถูกแทนด้วยกลางช่องของมัน ความคลาดสูงสุด Δ/2 การหารด้วย // ของ NumPy ปัดลงตามที่สูตรต้องการ', 'Quantization rounds the gray values to \\(2^k\\) levels with step Δ = \\(2^{8-k}\\); each value is replaced by the centre of its bin, so the error is at most Δ/2. NumPy\'s // division rounds down as the formula needs'],
+    change: (s, p, P, S) => [`เหลือ ${sq.distinct(s.img)} ค่าเทา คลาดมากสุด ${sq.maxDiff(s.img, S[1].img)} ${s.k <= 4 ? 'บริเวณที่ไล่ระดับเรียบกลายเป็นแถบ (false contouring)' : 'ตาแทบไม่เห็นความต่าง'}`, `${sq.distinct(s.img)} gray values left, largest error ${sq.maxDiff(s.img, S[1].img)}; ${s.k <= 4 ? 'smooth gradients turn into bands (false contouring)' : 'the eye hardly sees a difference'}`],
+    use: ['ภาพตรวจงานส่วนใหญ่ใช้ 8 บิตพอ งานที่ต้องวัดความสว่างละเอียด (เช่น ภาพทางการแพทย์ ภาพความร้อน) ใช้ 10–16 บิต', 'Most inspection pictures are fine with 8 bits; jobs that measure brightness finely (medical, thermal pictures) use 10–16 bits'] },
+  { t: ['ขนาดข้อมูล', 'How much memory'],
+    code: (P, PP) => ['bits = img.size * k                           # b = M · N · k', 'print(bits, bits // 8, img.nbytes)           # bits, bytes in theory, bytes NumPy uses'],
+    run: (p, P, S, PP) => ({ img: p.img, k: PP[4].k, n: S[1].img.w * S[1].img.h }), plain: true,
+    out: s => [`${s.n * s.k} ${Math.floor(s.n * s.k / 8)} ${s.n}`],
+    does: ['ขนาดตามทฤษฎีคือ b = M·N·k บิต (Gonzalez สมการ 2-13) แต่ NumPy เก็บแต่ละพิกเซลเป็น uint8 หนึ่งไบต์เสมอ ไม่ว่าจะใช้กี่บิตจริง', 'In theory the size is b = M·N·k bits (Gonzalez eq. 2-13), but NumPy always keeps each pixel as one uint8 byte, however many bits are really used'],
+    change: s => [`${s.k} บิต: ${s.n * s.k} บิต = ${s.n * s.k / 8} ไบต์ตามทฤษฎี แต่อาร์เรย์ใช้ ${s.n} ไบต์ ภาพไม่เปลี่ยน`, `${s.k} bits: ${s.n * s.k} bits = ${s.n * s.k / 8} bytes in theory, while the array takes ${s.n} bytes. The picture does not change`],
+    use: ['ประเมินพื้นที่เก็บและแบนด์วิดท์ของกล้อง เช่น ภาพ 1024 × 1024 แบบ 8 บิตคือ 8,388,608 บิต (1 MiB) ต่อภาพ', 'Estimate storage and camera bandwidth: a 1024 × 1024 picture of 8 bits is 8,388,608 bits (1 MiB) per picture'] },
+  { t: ['แสดงด้วย matplotlib', 'Show with matplotlib'],
+    code: () => ['plt.figure(figsize=(14, 3.5))', "for i, (im, name) in enumerate([(img, 'img'), (big, 'NEAREST, enlarged'), (area, 'INTER_AREA'), (q, f'{k} bits')]):", "    plt.subplot(1, 4, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255, interpolation='nearest')", "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[4].img, IP.resize(S[3].img, S[1].img.w, S[1].img.h, 'nearest'), S[5].img], 8) }), plain: true,
+    does: ['<code>interpolation=\'nearest\'</code> ของ matplotlib ให้เห็นพิกเซลตามจริง ไม่ถูกทำให้เรียบตอนแสดง (ภาพเล็กจะถูกขยายบนจอเสมอ)', 'matplotlib\'s <code>interpolation=\'nearest\'</code> shows pixels as they are, not smoothed for display (small pictures are always enlarged on screen)'],
+    change: () => ['ภาพเดิม ผลของ NEAREST (ขยายกลับ) ผลของ AREA และผล quantize เรียงกัน', 'The picture, the NEAREST result enlarged back, the AREA result and the quantized picture, side by side'],
+    use: ['เทียบผลหลายแบบในรูปเดียวด้วยสเกลเดียวกัน', 'Compare several results in one figure on the same scale'] }] });
 
 IPW.sticky();
 });

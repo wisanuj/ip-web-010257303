@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch2_4.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch2_4.js?v=17"></script>
 <style>
 /* page 2.4: the small 0/1 table in the problem, and the two halves of problem 3 */
 table.pm.bin td{width:24px;height:22px;font-size:12px;border-width:1.5px}
@@ -72,13 +72,14 @@ table.pm.bin td.zero{background:#2a2f37;color:#9aa3ae}
   <li><b>Distances</b> between p = (r₁, c₁) and q = (r₂, c₂): \(D_E = \sqrt{\Delta r^2 + \Delta c^2}\) (a circle), \(D_4 = |\Delta r| + |\Delta c|\) (city-block, a diamond, the number of \(N_4\) steps), \(D_8 = \max(|\Delta r|, |\Delta c|)\) (chessboard, a square, the number of \(N_8\) steps), and always \(D_8 \le D_E \le D_4\).</li>
   <li><b>Arithmetic on pictures</b> works pixel by pixel: the mean of K pictures with independent noise has \(\sigma/\sqrt{K}\) · subtraction with <code>cv.absdiff</code> finds what changed · <code>cv.bitwise_and(img, img, mask=m)</code> keeps only the region of interest · uint8 in NumPy wraps around (50 − 60 = 246) while <code>cv.subtract</code> saturates at 0.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เพื่อนบ้านและการเชื่อมต่อ</a><a href="#ex2"><b>2</b>ระยะทางสามแบบ</a><a href="#ex3"><b>3</b>บวก ลบ เฉลี่ยภาพ และ mask</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Neighbours and connectivity</a><a href="#ex2"><b>2</b>Three distances</a><a href="#ex3"><b>3</b>Adding, subtracting, averaging and masks</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เพื่อนบ้านและการเชื่อมต่อ</a><a href="#ex2"><b>2</b>ระยะทางสามแบบ</a><a href="#ex3"><b>3</b>บวก ลบ เฉลี่ยภาพ และ mask</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Neighbours and connectivity</a><a href="#ex2"><b>2</b>Three distances</a><a href="#ex3"><b>3</b>Adding, subtracting, averaging and masks</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">เพื่อนบ้านและการเชื่อมต่อ: นับวัตถุได้กี่ชิ้น</h2><h2 data-l="en">Neighbours and connectivity: how many objects?</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.5 · คลิกหรือแตะช่องเพื่อเลือก p หรือแก้ภาพ</div><div class="src" data-l="en">Gonzalez 4e section 2.5 · click or tap a cell to choose p or to edit the picture</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: a small binary picture and the 4- and 8-neighbours of a pixel, with the question about counting objects"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv1"></canvas>
@@ -102,6 +103,7 @@ table.pm.bin td.zero{background:#2a2f37;color:#9aa3ae}
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ระยะทางสามแบบ: วงกลม ข้าวหลามตัด และสี่เหลี่ยม</h2><h2 data-l="en">Three distances: circle, diamond and square</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.5 (distance measures) · คลิกหรือแตะตารางเพื่อย้าย p หรือ q · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Gonzalez 4e section 2.5 (distance measures) · click or tap the grid to move p or q · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: two points p and q on a grid and the three distance formulas, with the question about their distances"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv2g"></canvas><div class="vcap" data-l="th">สีและตัวเลขในช่อง = ระยะจาก p · เส้นขาว = จุดที่ห่างจาก p เท่ากัน · เส้นชมพู = ทางเดินสั้นที่สุด</div><div class="vcap" data-l="en">Colour and number in a cell = distance from p · white lines = points at equal distance · pink = a shortest path</div></div>
@@ -123,6 +125,7 @@ table.pm.bin td.zero{background:#2a2f37;color:#9aa3ae}
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">บวก ลบ เฉลี่ยภาพ และ mask</h2><h2 data-l="en">Adding, subtracting and averaging pictures, and masks</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 (arithmetic operations, การเฉลี่ยภาพลดสัญญาณรบกวน, การลบภาพ) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 2.6 (arithmetic operations, averaging to reduce noise, image subtraction) · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch2/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: one noisy shot and the mean of 16, the belt before and after, and the questions about averaging and a moved part"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="ctl" id="ctl3m"></div>
@@ -145,6 +148,17 @@ table.pm.bin td.zero{background:#2a2f37;color:#9aa3ae}
       <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
     </div>
   </div>
+  <figure class="slide q wide"><img src="slides/ch2/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: the chapter summary and common mistakes"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพสายพานก่อนและหลัง เฉลี่ยหลายภาพเพื่อลด noise ลบภาพสามแบบ (NumPy วนรอบ <code>cv.subtract</code> และ <code>cv.absdiff</code>) threshold ความต่าง ใช้ mask เฉพาะสายพาน นับก้อนที่เปลี่ยนด้วย connected components แบบเชื่อมต่อ 4 หรือ 8 แล้ววัดระยะที่ชิ้นงานเลื่อนด้วยระยะทั้งสามแบบ</p>
+  <p class="sub" data-l="en">The program reads the belt before and after, averages several shots to cut noise, subtracts three ways (NumPy wrapping round, <code>cv.subtract</code> and <code>cv.absdiff</code>), thresholds the difference, masks it to the belt, counts the changed blobs with 4- or 8-connected components, and measures how far a part moved with the three distances.</p>
+  <figure class="slide q wide"><img src="slides/ch2/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: the Python code for finding changes with absdiff, a threshold, a mask and connected components, and the distance a part moved"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -308,12 +322,74 @@ const put3 = k => { if (k <= 2) { S3.K = k === 1 ? 1 : 16; sK.set(S3.K); setMode
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.K = 1; sK.set(1); S3.op = 'numpy'; S3.mask = false; S3.view = 'diff'; op3.set('o-numpy'); vw3.set('w-diff'); labMask(); setMode3('a'); } }, steps: [
   { why: t(`<b>ภาพเดียว</b>: แต่ละพิกเซล = ค่าจริง + สัญญาณรบกวนสุ่มที่มีส่วนเบี่ยงเบนมาตรฐาน σ = 20 วัดได้ ${f2(R.avg(1).sigma)}`, `<b>One picture</b>: each pixel = the true value + random noise of standard deviation σ = 20; measured ${f2(R.avg(1).sigma)}.`), tex: 'g_k(r, c) = f(r, c) + \\eta_k(r, c), \\qquad \\sigma_\\eta = 20' },
   { why: t(`<b>เฉลี่ย K ภาพ</b>: ค่าจริงเหมือนเดิมทุกภาพ แต่สัญญาณรบกวนที่เป็นอิสระกันหักล้างกัน ความแปรปรวนลดลง K เท่า ส่วนเบี่ยงเบนมาตรฐานจึงลดลง √K เท่า K = 16 ได้ 20/4 = 5 วัดได้ ${f2(A16.sigma)} คำตอบของ (ก) ต้องบวกแบบ float (หรือ <code>cv.accumulate</code>) เพราะผลรวมของ uint8 ล้นเกิน 255`, `<b>The mean of K pictures</b>: the true value is the same in every picture, while independent noise cancels: the variance falls K times, so the standard deviation falls √K times. K = 16 gives 20/4 = 5; measured ${f2(A16.sigma)}. That answers (a). Add in float (or <code>cv.accumulate</code>): a sum of uint8 values overflows 255.`),
-    tex: '\\bar g = \\tfrac{1}{K}\\sum_{k=1}^{K} g_k, \\qquad \\sigma_{\\bar g} = \\frac{\\sigma_\\eta}{\\sqrt{K}} = \\frac{20}{\\sqrt{16}} = 5' },
+    tex: '\\begin{aligned} \\bar g &= \\tfrac{1}{K}\\sum_{k=1}^{K} g_k \\\\ \\sigma_{\\bar g} &= \\frac{\\sigma_\\eta}{\\sqrt{K}} = \\frac{20}{\\sqrt{16}} = 5 \\end{aligned}' },
   { why: t('<b>ลบภาพแบบ uint8 ของ NumPy</b>: after − before ที่ติดลบวนรอบ (−1 กลายเป็น 255) สัญญาณรบกวนเล็ก ๆ ที่ทำให้ผลต่างติดลบนิดเดียวจึงกลายเป็นค่าสูงทั่วสายพาน ส่วน <code>cv.subtract</code> ตัดค่าลบเป็น 0 เหลือแค่สิ่งที่<b>สว่างขึ้น</b> ชิ้นที่หายไปจึงมองไม่เห็น', '<b>Subtracting uint8 in NumPy</b>: a negative after − before wraps round (−1 becomes 255), so tiny noise that makes the difference slightly negative turns into high values all over the belt. <code>cv.subtract</code> clips negatives to 0 and keeps only what got <b>brighter</b>, so the part that disappeared is invisible.'),
-    tex: '50 - 60 \\to 246\\ (\\text{NumPy}), \\quad 0\\ (\\texttt{cv.subtract}), \\quad 10\\ (\\texttt{cv.absdiff})' },
+    tex: '\\begin{aligned} 50 - 60 &\\to 246\\ (\\text{NumPy}) \\\\ &\\to 0\\ (\\texttt{cv.subtract}) \\\\ &\\to 10\\ (\\texttt{cv.absdiff}) \\end{aligned}' },
   { why: t(`<b>cv.absdiff แล้ว threshold</b>: |after − before| > 40 ได้ ${Cab.blobs.length} ก้อน: ชิ้นที่หายไป ชิ้นที่ถูกเลื่อน<b>สองก้อน</b> (ที่เดิมกลายเป็นสายพาน ที่ใหม่กลายเป็นชิ้นงาน) คำตอบของ (ข) และแสงสะท้อนบนรางล่าง ชิ้นเล็กกว่า 20 px ถูกตัดทิ้ง`, `<b>cv.absdiff, then a threshold</b>: |after − before| > 40 gives ${Cab.blobs.length} blobs: the part that disappeared, the moved part as <b>two blobs</b> (the old place became belt, the new place became part), which answers (b), and the glint on the lower rail. Specks under 20 px are dropped.`) },
   { why: t(`<b>mask เฉพาะสายพาน</b>: <code>cv.bitwise_and(d, d, mask=belt)</code> คูณผลต่างด้วย mask ที่เป็น 255 เฉพาะแถว 20–129 แสงสะท้อนบนรางจึงหายไป เหลือ ${Cam.blobs.length} ก้อนที่เป็นการเปลี่ยนแปลงของชิ้นงานจริง (เทียบ <code>cv.subtract</code> ที่เหลือ ${Ccv.blobs.length} ก้อน)`, `<b>A mask for the belt only</b>: <code>cv.bitwise_and(d, d, mask=belt)</code> keeps the difference only where the mask is 255 (rows 20–129), so the glint on the rail disappears and ${Cam.blobs.length} blobs remain, the real changes of the parts (<code>cv.subtract</code> would leave ${Ccv.blobs.length}).`) } ],
   answer: t('(ก) σ = 20/√16 = <b>5</b> · (ข) <b>สองก้อน</b>: ที่ตำแหน่งเดิมและตำแหน่งใหม่', '(a) σ = 20/√16 = <b>5</b> · (b) <b>two blobs</b>, at the old and the new place') });
+
+/* ================= the program, block by block ================= */
+const pgRP = R.PROG, pgBEF = R.before(), pgAFT = R.after();
+const pgSubCode = m => m === 'numpy' ? 'd = after - before                            # uint8: negative wraps round' : m === 'cv' ? 'd = cv.subtract(after, before)                # negative → 0' : 'd = cv.absdiff(after, before)                 # |after − before|';
+const pgDist3 = bl => { if (bl.length < 2) return null; const a = bl[bl.length - 2], b = bl[bl.length - 1], dx = b.cx - a.cx, dy = b.cy - a.cy; return { e: Math.hypot(dx, dy), d4: Math.abs(dx) + Math.abs(dy), d8: Math.max(Math.abs(dx), Math.abs(dy)), a, b }; };
+const pgF1 = v => (Math.round(v * 10) / 10).toString(), pgF2 = v => v.toFixed(2);
+IPW.prog(el('prog1'), { file: 'before.png', input: () => pgBEF, start: 2, blocks: [
+  { t: ['อ่านภาพก่อนและหลัง', 'Read before and after'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "before = cv.imread('before.png', cv.IMREAD_GRAYSCALE)", "after = cv.imread('after.png', cv.IMREAD_GRAYSCALE)", 'print(before.shape, after.shape)'],
+    run: p => ({ img: p.img, after: pgAFT.w === p.img.w && pgAFT.h === p.img.h ? pgAFT : IP.resize(pgAFT, p.img.w, p.img.h, 'area') }), out: s => [`(${s.img.h}, ${s.img.w}) (${s.after.h}, ${s.after.w})`],
+    does: ['อ่านภาพสายพานสองภาพที่ถ่ายห่างกันเล็กน้อย ภาพต้องมีขนาดเท่ากันจึงลบหรือเฉลี่ยกันได้ทีละพิกเซล', 'Reads two pictures of the belt taken a moment apart; they must be the same size to be subtracted or averaged pixel by pixel'],
+    change: () => ['ภาพ "ก่อน" ชิ้นงานห้าชิ้นบนสายพาน (ภาพ "หลัง" ใช้ในบล็อก 3 ดาวน์โหลดได้จากปุ่มด้านบน)', 'The "before" picture: five parts on the belt (the "after" picture is used from block 3; download it with the button above)'],
+    use: ['ตรวจการเปลี่ยนแปลงระหว่างสองภาพ เช่น ชิ้นงานหายหรือเลื่อน วัตถุแปลกปลอม กล้องต้องนิ่งและแสงคงที่', 'Detect changes between two pictures, such as a part missing or moved, or a foreign object; the camera must be fixed and the light steady'] },
+  { t: ['เฉลี่ย K ภาพลด noise', 'Average K shots to cut noise'], params: [{ k: 'K', label: ['จำนวนภาพ K', 'shots K'], choices: [[1, '1'], [4, '4'], [16, '16'], [64, '64']], v: pgRP.K }],
+    code: P => ['rng = np.random.default_rng(0)', `shots = [np.clip(np.round(before + rng.normal(0, 20, before.shape)), 0, 255) for _ in range(⟦${P.K}⟧)]`, 'avg = np.mean(shots, axis=0)                  # float', 'print(np.std(shots[0] - before), np.std(avg - before))'],
+    run: (p, P) => { const r = R.avgOn(p.img, P.K); return { img: r.img, one: r.one, mean: r.mean, K: P.K }; },
+    out: s => [`≈ ${pgF2(s.one)} ${pgF2(s.mean)}`], nums: s => [{ k: ['noise σ', 'noise σ'], a: s.one, b: s.mean, f: 2 }],
+    does: ['ถ่ายภาพเดิมซ้ำ K ครั้ง แต่ละภาพมี noise สุ่มที่ไม่เกี่ยวกัน (σ = 20) แล้วเฉลี่ยทีละพิกเซล: noise ลดเหลือ σ/√K ส่วนภาพจริงซึ่งเหมือนกันทุกภาพยังอยู่ (ค่าสุ่มใน Python ต่างจากหน้าเว็บเล็กน้อย)', 'Takes the same scene K times, each with its own random noise (σ = 20), and averages pixel by pixel: the noise falls to σ/√K while the scene, the same in every shot, stays (Python\'s random values differ a little from the page\'s)'],
+    change: s => [`noise ของภาพเดียว ≈ ${pgF2(s.one)} ของค่าเฉลี่ย ${s.K} ภาพ ≈ ${pgF2(s.mean)} (ทฤษฎี 20/√${s.K} = ${pgF2(20 / Math.sqrt(s.K))})`, `The noise of one shot ≈ ${pgF2(s.one)}, of the mean of ${s.K} shots ≈ ${pgF2(s.mean)} (in theory 20/√${s.K} = ${pgF2(20 / Math.sqrt(s.K))})`],
+    use: ['ใช้กับฉากที่นิ่ง เช่น ภาพมืดแสงน้อยหรือการวัดละเอียด ถ้าวัตถุขยับ ภาพเฉลี่ยจะเบลอ (<code>cv.accumulateWeighted</code> ทำค่าเฉลี่ยแบบต่อเนื่อง)', 'Use it on still scenes, such as dim pictures or fine measurements; if things move, the mean blurs (<code>cv.accumulateWeighted</code> keeps a running mean)'] },
+  { t: ['ลบภาพสามแบบ', 'Subtract three ways'], params: [{ k: 'm', label: ['วิธี', 'method'], choices: [['numpy', 'after − before'], ['cv', 'cv.subtract'], ['abs', 'cv.absdiff']], v: pgRP.mode }],
+    code: P => [pgSubCode(P.m), 'print(d.max(), d.mean())'],
+    run: (p, P, S) => ({ img: R.sub(S[1].after, S[1].img, P.m), m: P.m }),
+    out: s => { const D = IP.describe(s.img); return [`${D.max} ${pgF2(D.mean)}`]; },
+    does: ['ลบภาพ uint8 ด้วย NumPy ค่าติดลบวนรอบเป็นค่ามาก (กลายเป็นขาวทั่วภาพ) <code>cv.subtract</code> ตัดค่าลบเป็น 0 จึงเห็นเฉพาะส่วนที่สว่างขึ้น <code>cv.absdiff</code> ให้ |after − before| เห็นทั้งส่วนที่สว่างขึ้นและมืดลง', 'Subtracting uint8 pictures with NumPy wraps negatives round to large values (white all over); <code>cv.subtract</code> cuts negatives to 0, so only what got brighter shows; <code>cv.absdiff</code> gives |after − before|, both brighter and darker changes'],
+    change: s => [s.m === 'numpy' ? 'ภาพเต็มไปด้วยจุดขาวจาก noise ที่ติดลบแล้ววนรอบ ใช้หาการเปลี่ยนแปลงไม่ได้' : s.m === 'cv' ? 'เห็นแค่ชิ้นงานที่ตำแหน่งใหม่และแสงสะท้อน ชิ้นที่หายไป (ค่าลดลง) ถูกตัดเป็น 0' : 'เห็นชิ้นที่หาย ชิ้นที่เลื่อน (สองก้อน ที่เดิมและที่ใหม่) และแสงสะท้อนบนราง', s.m === 'numpy' ? 'The picture fills with white dots from noise that went negative and wrapped round: useless for finding changes' : s.m === 'cv' ? 'Only the part at its new place and the glare show; the missing part (values went down) is cut to 0' : 'The missing part, the moved part (two blobs, old and new place) and the glare on the rail all show'],
+    use: ['ใช้ <code>cv.absdiff</code> หาการเปลี่ยนแปลงเสมอ เว้นแต่ต้องการรู้ทิศ (สว่างขึ้นหรือมืดลง) จึงใช้ <code>cv.subtract</code> สองครั้ง', 'Always use <code>cv.absdiff</code> to find changes, unless the direction matters (brighter or darker): then use <code>cv.subtract</code> both ways'] },
+  { t: ['threshold ความต่าง', 'Threshold the difference'], params: [{ k: 'T', label: ['T', 'T'], min: 5, max: 120, v: pgRP.T }],
+    code: P => [`_, bw = cv.threshold(d, ⟦${P.T}⟧, 255, cv.THRESH_BINARY)`, 'print(cv.countNonZero(bw))'],
+    run: (p, P) => ({ img: IP.threshold(p.img, P.T) }), out: s => [String(IP.nz(s.img))],
+    does: ['เปลี่ยนภาพความต่างเป็นภาพไบนารี: ต่างเกิน T ถือว่าเปลี่ยน T ต้องสูงกว่า noise ของกล้อง (ความต่างจาก noise อย่างเดียวราว σ√2)', 'Turns the difference into a binary picture: a difference above T counts as a change. T must be above the camera noise (noise alone gives differences of about σ√2)'],
+    change: s => [`พิกเซลที่เปลี่ยน ${IP.nz(s.img)} ตัว T ต่ำไปจะมีจุดจาก noise T สูงไปจะเหลือแต่แกนกลางของชิ้นงาน`, `${IP.nz(s.img)} changed pixels; too low a T lets noise dots in, too high keeps only the middles of the parts`],
+    use: ['ตั้ง T จากภาพที่ไม่มีการเปลี่ยนแปลงสองภาพ: ดูว่าความต่างจาก noise สูงสุดเท่าไร แล้วตั้ง T เหนือค่านั้น', 'Set T from two pictures with no change: see how large the noise difference gets, and set T above it'] },
+  { t: ['ใช้ mask เฉพาะสายพาน', 'Mask to the belt'],
+    code: () => ['mask = np.zeros_like(bw); mask[20:130, :] = 255   # rows of the belt', 'bw = cv.bitwise_and(bw, mask)', 'print(cv.countNonZero(bw))'],
+    run: p => ({ img: R.and(p.img, R.mask()) }), out: s => [String(IP.nz(s.img))],
+    does: ['mask คือภาพไบนารีบอกบริเวณที่สนใจ (region of interest) <code>cv.bitwise_and</code> เก็บเฉพาะพิกเซลที่ mask เป็น 255 ตัดการเปลี่ยนแปลงนอกสายพาน เช่น แสงสะท้อนบนราง', 'A mask is a binary picture of the region of interest; <code>cv.bitwise_and</code> keeps only pixels where the mask is 255, dropping changes off the belt such as glare on the rail'],
+    change: (s, p) => [`พิกเซลที่เปลี่ยนเหลือ ${IP.nz(s.img)} จาก ${IP.nz(p.img)} แสงสะท้อนบนรางด้านล่างหายไป`, `${IP.nz(s.img)} changed pixels left of ${IP.nz(p.img)}; the glare on the lower rail is gone`],
+    use: ['ตรวจเฉพาะบริเวณที่สำคัญ ลดสัญญาณหลอกจากส่วนที่ไม่เกี่ยว เช่น ขอบเครื่อง คนเดินผ่าน หรือแสงสะท้อน', 'Inspect only the part that matters and drop false alarms from the rest: machine edges, people walking past, reflections'] },
+  { t: ['นับก้อนที่เปลี่ยน', 'Count the changed blobs'], params: [{ k: 'c', label: ['การเชื่อมต่อ', 'connectivity'], choices: [[8, '8'], [4, '4']], v: pgRP.conn }],
+    code: P => [`n, lab, st, cen = cv.connectedComponentsWithStats(bw, connectivity=⟦${P.c}⟧)`, 'keep = [i for i in range(1, n) if st[i, cv.CC_STAT_AREA] >= 20]   # drop specks', 'print(len(keep), st[keep, cv.CC_STAT_AREA].tolist(), cen[keep].round(1).tolist())'],
+    run: (p, P) => { const b = R.blobs(p.img, P.c, 20); return { img: p.img, view: R.blobView(p.img, P.c, 20), bl: b.out }; }, show: s => s.view, plain: true,
+    out: s => [`${s.bl.length} [${s.bl.map(b => b.area).join(', ')}] [${s.bl.map(b => `[${b.cx.toFixed(1)}, ${b.cy.toFixed(1)}]`).join(', ')}]`],
+    does: ['connected components ให้แต่ละก้อนของพิกเซลที่ติดกันมีเลขของตัวเอง พร้อมพื้นที่และจุดศูนย์กลาง (x, y) = (คอลัมน์, แถว) <code>connectivity</code> 4 หรือ 8 คือนิยามเพื่อนบ้านของหน้านี้ ก้อนเล็กกว่า 20 พิกเซลถือเป็น noise', 'Connected components give each group of touching pixels its own number, with its area and centroid (x, y) = (column, row); <code>connectivity</code> 4 or 8 is this page\'s definition of neighbours. Blobs under 20 pixels count as noise'],
+    change: s => [`${s.bl.length} ก้อน แต่ละสีคือหนึ่งก้อน ชิ้นที่เลื่อนให้สองก้อน (ที่เดิมและที่ใหม่) ชิ้นที่หายให้หนึ่งก้อน`, `${s.bl.length} blobs, one colour each: the moved part gives two blobs (old and new place), the missing part one`],
+    use: ['ตัดสินผลการตรวจจากจำนวนและขนาดของก้อน เช่น มีก้อนใหม่ใหญ่กว่า 20 พิกเซลให้แจ้งเตือน', 'Decide from the number and size of the blobs: for example, raise an alarm for any new blob over 20 pixels'] },
+  { t: ['ระยะระหว่างสองก้อน', 'Distance between two blobs'],
+    code: () => ['(x1, y1), (x2, y2) = cen[keep[-2]], cen[keep[-1]]   # old and new place of the moved part', 'dE = np.hypot(x2 - x1, y2 - y1)                   # Euclidean', 'd4 = abs(x2 - x1) + abs(y2 - y1)                  # city-block', 'd8 = max(abs(x2 - x1), abs(y2 - y1))              # chessboard', 'print(round(dE, 2), round(d4, 1), round(d8, 1))'],
+    run: (p, P, S) => ({ img: S[6].view, d: pgDist3(S[6].bl) }), plain: true,
+    out: s => [s.d ? `${pgF2(s.d.e)} ${s.d.d4.toFixed(1)} ${s.d.d8.toFixed(1)}` : 'IndexError'],
+    does: ['ระยะสามแบบของหน้านี้ใช้กับจุดศูนย์กลางของก้อนได้ทันที D_E คือระยะตรง D₄ เดินได้แค่ขึ้นลงซ้ายขวา D₈ เดินทแยงได้ด้วย', 'The page\'s three distances apply directly to blob centroids: D_E is the straight line, D₄ moves only up, down, left and right, D₈ may also move diagonally'],
+    change: s => [s.d ? `ชิ้นงานเลื่อนจาก (${pgF1(s.d.a.cx)}, ${pgF1(s.d.a.cy)}) ไป (${pgF1(s.d.b.cx)}, ${pgF1(s.d.b.cy)}): D_E ${pgF2(s.d.e)} D₄ ${pgF1(s.d.d4)} D₈ ${pgF1(s.d.d8)} พิกเซล` : 'มีก้อนน้อยกว่าสองก้อน', s.d ? `The part moved from (${pgF1(s.d.a.cx)}, ${pgF1(s.d.a.cy)}) to (${pgF1(s.d.b.cx)}, ${pgF1(s.d.b.cy)}): D_E ${pgF2(s.d.e)}, D₄ ${pgF1(s.d.d4)}, D₈ ${pgF1(s.d.d8)} pixels` : 'Fewer than two blobs'],
+    use: ['วัดว่าชิ้นงานเลื่อนไปเท่าไร คูณด้วยขนาดพิกเซล (mm ต่อพิกเซล หน้า 1.3) ได้ระยะจริง', 'Measure how far a part moved; multiply by the pixel size (mm per pixel, page 1.3) for the real distance'] },
+  { t: ['แสดงด้วย matplotlib', 'Show with matplotlib'],
+    code: () => ['plt.figure(figsize=(14, 3.5))', "for i, (im, name) in enumerate([(before, 'before'), (after, 'after'), (d, 'difference'), (bw, 'changes')]):", "    plt.subplot(1, 4, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[1].after, S[3].img, S[5].img], 8) }), plain: true,
+    does: ['แสดงทุกขั้นคู่กัน ภาพก่อน ภาพหลัง ความต่าง และการเปลี่ยนแปลงที่เหลือหลัง threshold และ mask', 'Shows every stage side by side: before, after, the difference, and the changes left after the threshold and the mask'],
+    change: () => ['ภาพก่อน ภาพหลัง ความต่าง และผลสุดท้าย', 'Before, after, the difference and the result'],
+    use: ['รายงานผลการตรวจพร้อมภาพประกอบทุกขั้น ช่วยหาสาเหตุเมื่อระบบแจ้งเตือนผิด', 'Report an inspection with every stage pictured: it helps find the cause of a false alarm'] }] });
+(() => { const b = document.createElement('div'); b.className = 'ctl'; b.style.margin = '0 0 8px';
+  b.innerHTML = `<button type="button" class="btn" id="saveAfter">${t('ดาวน์โหลดภาพหลัง (after.png)', 'Download the after picture (after.png)')}</button>`;
+  el('prog1').before(b); el('saveAfter').addEventListener('click', () => IPW.save(pgAFT, 'after.png')); })();
 
 IPW.sticky();
 });

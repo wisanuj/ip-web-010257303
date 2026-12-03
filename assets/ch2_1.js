@@ -29,4 +29,18 @@ M.wrap = (v, d) => (((v + d) % 256) + 256) % 256;
 M.sat = (v, d) => Math.max(0, Math.min(255, v + d));
 M.add = (im, d, mode) => { const o = IP.img(im.w, im.h); let n = 0; const f = mode === 'numpy' ? M.wrap : M.sat;
   for (let i = 0; i < im.d.length; i++) { const v = im.d[i], s = v + d; o.d[i] = f(v, d); if (s > 255 || s < 0) n++; } return { out: o, n }; };
+
+/* ---------- the program walkthrough (section ▶) ---------- */
+/* a rectangle of a gray picture (rows r0…r1−1, columns c0…c1−1: img[r0:r1, c0:c1]) */
+M.crop = (im, r0, r1, c0, c1) => { const w = c1 - c0, h = r1 - r0, o = IP.img(w, h); for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) o.d[r * w + c] = im.d[(r0 + r) * im.w + c0 + c]; return o; };
+/* how NumPy prints a small uint8 array: every value padded to the widest, rows in brackets */
+M.npRows = rows => { const wd = Math.max(...rows.flat().map(v => String(v).length)); return rows.map((r, i) => (i ? ' [' : '[[') + r.map(v => String(v).padStart(wd)).join(' ') + (i === rows.length - 1 ? ']]' : ']')); };
+M.window = (im, r0, c0, n = 5) => Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, i) => im.d[(r0 + j) * im.w + c0 + i]));
+/* the gray picture as colour with a red circle of radius R (thickness 2) at column cx, row cy — what cv.circle(out, (cx, cy), R, (0, 0, 255), 2) draws, near enough */
+M.circle = (im, cx, cy, R, th = 2) => { const o = IP.rgb(im.w, im.h); for (let i = 0; i < im.w * im.h; i++) o.d[3 * i] = o.d[3 * i + 1] = o.d[3 * i + 2] = im.d[i];
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const d = Math.hypot(x - cx, y - cy); if (Math.abs(d - R) <= th / 2) { const i = 3 * (y * im.w + x); o.d[i] = 230; o.d[i + 1] = 30; o.d[i + 2] = 40; } } return o; };
+/* a window of the picture enlarged k times with a red frame, for "look at the numbers" */
+M.zoom = (im, r0, c0, n = 5, k = 24) => { const o = IP.rgb(n * k, n * k); for (let y = 0; y < n * k; y++) for (let x = 0; x < n * k; x++) { const v = im.d[(r0 + ((y / k) | 0)) * im.w + c0 + ((x / k) | 0)], i = 3 * (y * n * k + x), edge = y % k === 0 || x % k === 0;
+    o.d[i] = edge ? 200 : v; o.d[i + 1] = edge ? 60 : v; o.d[i + 2] = edge ? 80 : v; } return o; };
+M.PROG = { r: 78, c: 118, R: 26, roi: [20, 140, 60, 180], dsize: [60, 40] };
 })(typeof window !== 'undefined' ? window : globalThis);

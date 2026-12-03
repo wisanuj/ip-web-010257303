@@ -38,4 +38,15 @@
   T('1.3 the 610 mm label: mm per pixel = c(u − f)/f = 0.204', L.labelShot(8, 610).mmpx, 0.0055 * 594 / 16, 1e-12); T('1.3 the 610 mm label at f/8 is not sharp', String(L.labelShot(8, 610).sharp), 'false');
   T('1.3 hyperfocal beyond u: far limit is infinite', String(L.limits(16, 0.0055, 16, 3000).far), 'Infinity');
 });
+(global.IPTESTS_ALL = global.IPTESTS_ALL || []).push(T => {
+  /* the program block by block (▶): FOV, mm per pixel, the camera's picture by INTER_AREA, the dark blobs, the depth of field */
+  const L = global.CH1.lens;
+  T('1.3 ▶ 2/3", f 25, u 300: m 0.0909, FOV 96.8 × 72.6 mm', L.m(25, 300).toFixed(4) + ' ' + L.fov(8.8, 25, 300).toFixed(1) + ' ' + L.fov(6.6, 25, 300).toFixed(1), '0.0909 96.8 72.6');
+  T('1.3 ▶ mm per pixel 0.3 / 2 / 5 MP', ['0.3', '2', '5'].map(r => L.camOf(r, 25, 300).mm.toFixed(4)).join(' '), '0.1512 0.0605 0.0395');
+  T('1.3 ▶ the camera pictures: 40 × 30, 99 × 74, 152 × 114 (Python round)', ['0.3', '2', '5'].map(r => { const c = L.camOf(r, 25, 300); return c.w + 'x' + c.h; }).join(' '), '40x30 99x74 152x114');
+  T('1.3 ▶ 2 MP, T 120: 5 blobs of 2, 8, 19, 53, 262 px', (() => { const d = L.darkObjs(L.camOf('2', 25, 300).img, 120); return d.n + ' ' + d.areas.join(','); })(), '5 2,8,19,53,262');
+  T('1.3 ▶ 5 MP, T 120: 4, 18, 45, 125, 674', L.darkObjs(L.camOf('5', 25, 300).img, 120).areas.join(','), '4,18,45,125,674');
+  T('1.3 ▶ 0.3 MP, T 120: 7 pieces (dots and scratch run together)', L.darkObjs(L.camOf('0.3', 25, 300).img, 120).n, 7, 0);
+  T('1.3 ▶ f/8: sharp 626–793 mm, not all three boxes; f/11: 603–835, all', (() => { const a = L.dofOf(8), b = L.dofOf(11); return [Math.round(a.near), Math.round(a.far), a.all, Math.round(b.near), Math.round(b.far), b.all].join(' '); })(), '626 793 false 603 835 true');
+});
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -45,4 +45,25 @@ S.versions = () => { if (VER) return VER; const b = IP.synth.board(), st = IP.st
 S.PIC_ORDER = ['high', 'dark', 'low', 'bright'];
 S.HIST_ORDER = ['bright', 'low', 'high', 'dark'];
 S.letterOf = key => 'ABCD'[S.HIST_ORDER.indexOf(key)];
+
+/* ---------- the program, block by block (section ▶) ---------- */
+S.pyr = (x, n = 2) => { let s = (+x).toFixed(n); if (s.includes('.')) s = s.replace(/0+$/, ''); if (s.endsWith('.')) s += '0'; return s; };
+/* a histogram drawn as a gray picture (what plt.bar / plt.plot shows): white background, dark bars, the tallest bar (or cap) at the top;
+   o.mark: levels to draw as thin vertical marks (e.g. the mean), o.hot: a level whose bar is drawn light gray */
+S.histPic = (H, o = {}) => { const W = o.w || 512, Hh = o.h || 170, n = H.length, im = IP.img(W, Hh), top = o.cap || Math.max(...H, 1), pad = 6, bw = (W - 2 * pad) / n;
+  im.d.fill(250); for (let x = pad; x < W - pad; x++) im.d[(Hh - pad) * W + x] = 150;
+  for (let k = 0; k < n; k++) { const h = Math.round(Math.min(1, H[k] / top) * (Hh - 2 * pad - 2)), x0 = Math.round(pad + k * bw), x1 = Math.max(x0 + 1, Math.round(pad + (k + 1) * bw) - (n <= 64 ? 1 : 0)), v = o.hot === k ? 170 : 45;
+    for (let y = Hh - pad - h; y < Hh - pad; y++) for (let x = x0; x < x1; x++) im.d[y * W + x] = v; }
+  (o.mark || []).forEach(m => { const x = Math.round(pad + (m + 0.5) * bw); for (let y = pad; y < Hh - pad; y += 2) if (x >= 0 && x < W) im.d[y * W + x] = 120; });
+  return im; };
+/* the board with a region tinted (the mask of cv.calcHist) */
+S.tint = (im, x0, x1) => { const o = IP.rgb(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { const i = y * im.w + x, v = im.d[i], on = x >= x0 && x < x1;
+  o.d[3 * i] = on ? Math.min(255, v * 0.7 + 70) : v * 0.55; o.d[3 * i + 1] = on ? v * 0.8 : v * 0.55; o.d[3 * i + 2] = on ? v * 0.8 + 30 : v * 0.55; } return o; };
+S.REGIONS = { left: [0, 107], right: [213, 320] };
+S.regionStats = (im, [x0, x1]) => { const m = S.rectMask(im.w, im.h, [x0, 0, x1, im.h]), H = IP.calcHist(im, m), st = IP.stats(H); return { n: st.N, mean: st.mean, H }; };
+/* the numbers the program prints with its default parameters (tested) */
+S.PROG = () => { const b = IP.synth.board(), H = IP.hist(b), st = IP.stats(H); let am = 0; for (let v = 0; v < 256; v++) if (H[v] > H[am]) am = v;
+  const sat = IP.lut(b, IP.L.scaleAbs(1.5, 0)), h16 = IP.calcHist(b, null, 16), V = S.versions(), L = S.regionStats(b, S.REGIONS.left);
+  return { n: H.reduce((a, c) => a + c, 0), argmax: am, max: H[am], mean: st.mean, std: Math.sqrt(st.var), bin200: Math.floor(200 * 16 / 256), h16at: h16[Math.floor(200 * 16 / 256)],
+    satAll: IP.calcHist(sat).reduce((a, c) => a + c, 0), sat255: IP.calcHist(sat, null, 256, 0, 255).reduce((a, c) => a + c, 0), left: L, versions: ['dark', 'bright', 'low', 'high'].map(k => [k, V[k].mean, V[k].std]) }; };
 })(typeof window !== 'undefined' ? window : globalThis);

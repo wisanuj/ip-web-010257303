@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch4_4.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch4_4.js?v=17"></script>
 <style>
 /* page 4.4: the comparison table of problem 1 and the 8-level table of problem 3 */
 table.cmp{border-collapse:collapse;font-size:14px;margin:4px 0;width:100%}
@@ -75,13 +75,14 @@ table.t8 th{background:var(--panel2);font-weight:600}
   <li>OpenCV: <code>clahe = cv.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))</code>, then <code>clahe.apply(img)</code> (the defaults are 40 and 8 × 8). A larger clipLimit gives more contrast and more noise. It works on gray pictures (for colour, apply it to L or V).</li>
   <li><b>Histogram matching</b>: \(s = G^{-1}(T(r))\), with T the source's CDF and G the reference's; pick the first s with \(G(s) \ge T(r)\). With a flat reference histogram this is equalization.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เส้นเดียวทั้งภาพไม่พอ</a><a href="#ex2"><b>2</b>clip limit และขนาดแผ่น</a><a href="#ex3"><b>3</b>histogram matching</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>One curve is not enough</a><a href="#ex2"><b>2</b>Clip limit and tile size</a><a href="#ex3"><b>3</b>Histogram matching</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เส้นเดียวทั้งภาพไม่พอ</a><a href="#ex2"><b>2</b>clip limit และขนาดแผ่น</a><a href="#ex3"><b>3</b>histogram matching</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>One curve is not enough</a><a href="#ex2"><b>2</b>Clip limit and tile size</a><a href="#ex3"><b>3</b>Histogram matching</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">เส้นเดียวทั้งภาพไม่พอ: equalizeHist เทียบกับ CLAHE</h2><h2 data-l="en">One curve for the whole picture is not enough: equalizeHist against CLAHE</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 3.3 (local histogram processing) · OpenCV CLAHE tutorial · คลิกหรือแตะภาพเพื่อเลือกแผ่น</div><div class="src" data-l="en">Gonzalez 4e section 3.3 (local histogram processing) · OpenCV CLAHE tutorial · click or tap the picture to choose a tile</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: a board with its bottom-right corner in shadow and a table to fill for equalizeHist and CLAHE"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv1w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลของวิธีที่เลือก · เส้นตาราง: แผ่น 8 × 8 ของ CLAHE · กรอบประ: บริเวณที่วัด</div><div class="vcap" data-l="en">Left: original · right: the chosen method · grid: CLAHE's 8 × 8 tiles · dashed boxes: the measured regions</div></div>
@@ -105,6 +106,7 @@ table.t8 th{background:var(--panel2);font-weight:600}
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">clip limit และขนาดแผ่น: แผ่นหนึ่งแผ่นทีละขั้น</h2><h2 data-l="en">Clip limit and tile size: one tile, step by step</h2>
     <div class="src" data-l="th">อัลกอริทึม CLAHE ของ OpenCV · คลิกหรือแตะภาพเพื่อเลือกแผ่น · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">OpenCV's CLAHE algorithm · click or tap the picture to choose a tile · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: one tile histogram and the clip level, with the question about the clip count"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv2s" class="grab"></canvas></div>
@@ -129,6 +131,7 @@ table.t8 th{background:var(--panel2);font-weight:600}
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">histogram matching: ยืมโทนของภาพอ้างอิง</h2><h2 data-l="en">Histogram matching: borrowing a reference's tones</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 3.3 (histogram matching / specification) · เลื่อน r เพื่อตามลูกศร</div><div class="src" data-l="en">Gonzalez 4e section 3.3 (histogram matching / specification) · move r to follow the arrows</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch4/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: the 8-level source and reference histograms, a night shot and a reference picture, with the matching question"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: ภาพกะกลางคืน (ต้นทาง) · ขวา: หลัง matching</div><div class="vcap" data-l="en">Left: the night-shift shot (source) · right: after matching</div>
@@ -148,6 +151,17 @@ table.t8 th{background:var(--panel2);font-weight:600}
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+  <figure class="slide q wide"><img src="slides/ch4/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: the chapter summary: which tool for which picture"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพแผงวงจรที่มุมหนึ่งอยู่ในเงา วัดความสว่างของมุมเงาและความเป็นเม็ดของบริเวณเรียบ เทียบ <code>cv.equalizeHist</code> กับ CLAHE คำนวณขนาดแผ่นและค่า clip ที่ OpenCV ใช้ แล้วทำ histogram matching ให้ภาพกลางคืนมีโทนเดียวกับภาพอ้างอิง</p>
+  <p class="sub" data-l="en">The program reads the circuit board with one corner in shadow, measures the shadowed corner's brightness and the grain of a flat patch, compares <code>cv.equalizeHist</code> with CLAHE, works out the tile size and clip count OpenCV uses, and matches a night shot's histogram to a reference shot's.</p>
+  <figure class="slide q wide"><img src="slides/ch4/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: the Python code for CLAHE and histogram matching with searchsorted"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -300,10 +314,55 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) 
     tex: `T = [${M8.T.map(p => p.toFixed(2)).join(',\\ ')}]` },
   { why: t('<b>CDF ของภาพอ้างอิง</b> ทำแบบเดียวกัน', '<b>The reference\'s CDF</b>, the same way'), tex: `G = [${M8.G.map(p => p.toFixed(2)).join(',\\ ')}]` },
   { why: t('<b>จับคู่</b>: ระดับ r ของต้นทางควรอยู่ที่ตำแหน่งเดียวกันในลำดับของภาพอ้างอิง จึงเลือก s ตัวแรกที่ G(s) ไม่น้อยกว่า T(r) r = 2 มี T = 0.60 และ G(4) = 0.60 พอดี r = 4 มี T = 0.90 แต่ G(5) = 0.80 ยังไม่ถึง G(6) = 0.95 ถึง', '<b>Match</b>: a source level r should sit at the same place in the reference\'s order, so take the first s with G(s) at least T(r). r = 2 has T = 0.60 and G(4) = 0.60 exactly; r = 4 has T = 0.90, G(5) = 0.80 falls short and G(6) = 0.95 reaches it.'),
-    tex: `s = \\min\\{\\,s : G(s) \\ge T(r)\\,\\}: \\quad [0..7] \\to [${M8.lut.join(',\\ ')}]` },
+    tex: `\\begin{aligned} s &= \\min\\{\\,s : G(s) \\ge T(r)\\,\\} \\\\ [0..7] &\\to [${M8.lut.join(',\\ ')}] \\end{aligned}` },
   { why: t(`<b>ภาพจริง</b>: ภาพกะกลางคืน (ค่าเฉลี่ย ${f1(K.meanOf(DIM))}) จับคู่กับภาพตอนตั้งเครื่อง (ค่าเฉลี่ย ${f1(K.meanOf(REF))}) ได้ผลค่าเฉลี่ย ${f1(K.meanOf(OREF))} ความต่างจากภาพอ้างอิงลดจาก ${f1(K.mad(DIM, REF))} เหลือ ${f1(K.mad(OREF, REF))} ระดับ งานตรวจสอบจึงใช้เกณฑ์ (เช่น threshold) ชุดเดียวกันได้ทั้งสองกะ`, `<b>The real pictures</b>: the night shot (mean ${f1(K.meanOf(DIM))}) matched to the set-up shot (mean ${f1(K.meanOf(REF))}) comes out at ${f1(K.meanOf(OREF))}; its difference from the reference falls from ${f1(K.mad(DIM, REF))} to ${f1(K.mad(OREF, REF))} levels, so the inspection can use the same criteria (a threshold, say) on both shifts.`) },
   { why: t(`<b>อ้างอิงแบน = equalization</b>: ถ้า G เป็นเส้นตรง (ทุกระดับมีเท่ากัน) การจับคู่ก็คือการแผ่ histogram ให้แบนแบบหน้า 4.3 ตารางที่ได้ต่างจากสูตรของ Gonzalez ไม่เกิน ${md} ระดับ เพราะวิธีเลือก s ต่างกันเล็กน้อย (ตัวแรกที่ถึง กับการปัดเศษ)`, `<b>A flat reference is equalization</b>: when G is a straight line (every level equal), matching flattens the histogram as on page 4.3. The table differs from Gonzalez's formula by at most ${md} level, because s is picked slightly differently (the first to reach it, against rounding).`) } ]; },
   answer: t('r = 2 → s = <b>4</b> · r = 4 → s = <b>6</b>', 'r = 2 → s = <b>4</b> · r = 4 → s = <b>6</b>') });
+
+/* ================= the program, block by block ================= */
+const py = K.pyr, two = (a, b) => IP.montage([a, b], 8), rd = o => `${py(o.dark, 1)} ${py(o.flat, 1)}`;
+IPW.prog(el('prog1'), { file: 'board_shadow.png', input: () => K.pic(), start: 2, blocks: [
+  { t: ['อ่านภาพและวัดสองบริเวณ', 'Read the picture and measure two regions'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board_shadow.png', cv.IMREAD_GRAYSCALE)", `dark = lambda im: im${K.SLICE.dark}.mean()      # ${t('มุมเงาขวาล่าง', 'the shadowed bottom-right corner')}`, `grain = lambda im: im${K.SLICE.flat}.std()     # ${t('แผงวงจรเรียบที่สว่างดี', 'a flat, well-lit stretch of board')}`, 'print(round(dark(img), 1), round(grain(img), 1))'],
+    run: p => ({ img: p.img, m: K.both(p.img) }), out: s => [rd(s.m)],
+    nums: s => [{ k: ['ค่าเฉลี่ยมุมเงา', 'shadow corner mean'], a: null, b: s.m.dark, f: 1 }, { k: ['std บริเวณเรียบ (เม็ด)', 'flat patch std (grain)'], a: null, b: s.m.flat, f: 1 }],
+    does: ['อ่านภาพแผงวงจรที่มุมขวาล่างอยู่ในเงา ใช้ slicing ของ NumPy วัดค่าเฉลี่ยของมุมเงา (ยิ่งสูงยิ่งอ่านง่าย) และ std ของบริเวณที่เรียบ (ยิ่งสูงยิ่งเป็นเม็ด)', 'Reads the board whose bottom-right corner is in shadow, and with NumPy slicing measures the shadowed corner\'s mean (higher = easier to read) and a flat patch\'s std (higher = more grain)'],
+    change: s => [`ภาพเดิม: มุมเงาเฉลี่ย ${py(s.m.dark, 1)} บริเวณเรียบ std ${py(s.m.flat, 1)} (มาจาก noise ของกล้อง)`, `The original: the shadow corner averages ${py(s.m.dark, 1)}; the flat patch has std ${py(s.m.flat, 1)} (the camera's noise)`],
+    use: ['ตั้งตัวเลขสองตัวไว้วัดผลก่อนลองวิธีปรับภาพ: สิ่งที่อยากได้ (มุมมืดสว่างขึ้น) และสิ่งที่ไม่อยากได้ (เม็ด)', 'Set two numbers before trying fixes: what you want (the dark corner brighter) and what you do not (grain)'] },
+  { t: ['equalizeHist ทั้งภาพ', 'equalizeHist on the whole picture'],
+    code: () => ['eq = cv.equalizeHist(img)', 'print(round(dark(eq), 1), round(grain(eq), 1))'],
+    run: (p, Q, S) => { const eq = IP.equalize(S[1].img); return { img: eq, m: K.both(eq), m0: S[1].m }; }, out: s => [rd(s.m)],
+    nums: s => [{ k: ['ค่าเฉลี่ยมุมเงา', 'shadow corner mean'], a: s.m0.dark, b: s.m.dark, f: 1 }, { k: ['std บริเวณเรียบ', 'flat patch std'], a: s.m0.flat, b: s.m.flat, f: 1 }],
+    does: ['ใช้เส้นแปลงค่าเส้นเดียวทั้งภาพ เส้นนั้นถูกกำหนดด้วยพิกเซลส่วนใหญ่ (แผงที่สว่างดี) ไม่ใช่มุมเงา', 'Uses one transfer curve for the whole picture, set by most of the pixels (the well-lit board), not by the shadowed corner'],
+    change: s => [`มุมเงากลับมืดลง (${py(s.m0.dark, 1)} → ${py(s.m.dark, 1)}) ส่วนบริเวณเรียบกลายเป็นเม็ด (std ${py(s.m0.flat, 1)} → ${py(s.m.flat, 1)}): ได้ผลตรงข้ามกับที่ต้องการ`, `The shadow corner gets darker (${py(s.m0.dark, 1)} → ${py(s.m.dark, 1)}) and the flat board turns grainy (std ${py(s.m0.flat, 1)} → ${py(s.m.flat, 1)}): the opposite of what we wanted`],
+    use: ['ใช้ได้เมื่อแสงทั่วทั้งภาพเท่ากัน (หน้า 4.3) ไม่ใช่เมื่อมีเงาหรือแสงไม่สม่ำเสมอ', 'Fine when the light is the same all over (page 4.3), not with shadows or uneven light'] },
+  { t: ['CLAHE', 'CLAHE'], params: [{ k: 'c', label: 'clipLimit', min: 0, max: 8, step: 0.5, v: 2, fmt: v => v.toFixed(1) }, { k: 'n', label: ['แผ่น (tiles)', 'tiles'], choices: [[2, '2 × 2'], [4, '4 × 4'], [8, '8 × 8'], [16, '16 × 16']], v: 8 }],
+    code: Q => [`clahe = cv.createCLAHE(clipLimit=⟦${Q.c.toFixed(1)}⟧, tileGridSize=(⟦${Q.n}⟧, ⟦${Q.n}⟧))`, 'cl = clahe.apply(img)', 'print(round(dark(cl), 1), round(grain(cl), 1))'],
+    run: (p, Q, S) => { const r = IP.clahe(S[1].img, Q.c, Q.n, Q.n); return { img: r.out, m: K.both(r.out), m0: S[1].m, Q }; }, out: s => [rd(s.m)],
+    nums: s => [{ k: ['ค่าเฉลี่ยมุมเงา', 'shadow corner mean'], a: s.m0.dark, b: s.m.dark, f: 1 }, { k: ['std บริเวณเรียบ', 'flat patch std'], a: s.m0.flat, b: s.m.flat, f: 1 }],
+    does: ['แบ่งภาพเป็นแผ่น equalize แต่ละแผ่นด้วย histogram ที่ถูกตัดที่ clipLimit (จำกัดความชันของเส้น จึงไม่ขยาย noise) แล้วผสมตารางของแผ่นข้างเคียงแบบ bilinear ไม่ให้เห็นรอยต่อ', 'Splits the picture into tiles, equalizes each from a histogram clipped at clipLimit (which caps the slope of its curve, so noise is not blown up), and blends neighbouring tiles\' tables bilinearly so no seams show'],
+    change: (s, p, Q) => [`มุมเงาสว่างขึ้น (${py(s.m0.dark, 1)} → ${py(s.m.dark, 1)}) เม็ดเพิ่มน้อยกว่า equalizeHist มาก (std ${py(s.m.flat, 1)}) ลอง clipLimit 0 (ไม่ตัด): เม็ดเพิ่มมาก`, `The shadow corner brightens (${py(s.m0.dark, 1)} → ${py(s.m.dark, 1)}) with far less grain than equalizeHist (std ${py(s.m.flat, 1)}). Try clipLimit 0 (no clipping): much more grain`],
+    use: ['ภาพที่แสงไม่สม่ำเสมอ ภาพเอกซเรย์ ภาพใต้น้ำ เริ่มที่ clipLimit 2 และแผ่น 8 × 8 แล้วปรับ', 'Pictures with uneven light, X-rays, underwater pictures: start at clipLimit 2 and 8 × 8 tiles, then adjust'] },
+  { t: ['ขนาดแผ่นและค่า clip', 'Tile size and the clip count'],
+    code: () => ['h, w = img.shape; tx = ty = 8', 'tw, th = -(-w // tx), -(-h // ty)     # ceil: OpenCV pads the picture to a multiple of the tiles', 'clip = max(1, int(2.0 * tw * th / 256)) # pixels per level allowed in one tile', 'print(tw, th, clip)'],
+    run: (p, Q, S) => { const ts = K.tileSize(S[1].img.w, S[1].img.h, 8, 8); return { img: K.grid(S[3].img, 8, 8), ts, clip: K.clipCount(2, ts.tw * ts.th) }; }, plain: true,
+    out: s => [`${s.ts.tw} ${s.ts.th} ${s.clip}`],
+    does: ['ภาพ 320 × 220 แบ่ง 8 × 8 แผ่น: 220 หาร 8 ไม่ลงตัว OpenCV เติมขอบแบบ reflect101 จนสูง 224 แผ่นจึงเป็น 40 × 28 ค่า clip = int(clipLimit × พื้นที่แผ่น / 256) (ข้อ 2)', 'A 320 × 220 picture in 8 × 8 tiles: 220 does not divide by 8, so OpenCV pads it (reflect101) to 224 rows and the tiles are 40 × 28. clip = int(clipLimit × tile area / 256) (problem 2)'],
+    change: s => [`เส้นชมพูคือขอบแผ่น ${s.ts.tw} × ${s.ts.th} พิกเซล แต่ละแผ่นยอมให้แต่ละระดับมีได้ไม่เกิน ${s.clip} พิกเซลก่อนกระจายส่วนเกิน`, `The pink lines are the tile borders, ${s.ts.tw} × ${s.ts.th} pixels; each tile allows at most ${s.clip} pixels per level before spreading the excess`],
+    use: ['แผ่นควรใหญ่กว่ารายละเอียดที่อยากเห็นแต่เล็กกว่าบริเวณที่แสงต่างกัน', 'Tiles should be bigger than the details you want to see but smaller than the areas lit differently'] },
+  { t: ['Histogram matching', 'Histogram matching'],
+    code: () => ["ref = cv.imread('board.png', cv.IMREAD_GRAYSCALE)        # the reference: the board in good light", 'night = cv.LUT(ref, np.round(6 + 0.75 * 255 * (np.arange(256) / 255) ** 1.8).astype(np.uint8))', 'cs = np.cumsum(np.bincount(night.ravel(), minlength=256)) / night.size', 'cr = np.cumsum(np.bincount(ref.ravel(), minlength=256)) / ref.size', 'lut = np.minimum(np.searchsorted(cr, cs - 1e-12), 255).astype(np.uint8)   # smallest s with G(s) ≥ T(r)', 'matched = cv.LUT(night, lut)', 'mad = lambda a: round(np.abs(a.astype(int) - ref).mean(), 2)', 'print(mad(night), mad(matched))'],
+    run: () => { const ref = IP.synth.board(), night = IP.lut(ref, K.nightLUT()), m = IP.lut(night, IP.matchLUT(IP.hist(night), IP.hist(ref))); return { img: IP.montage([night, m, ref], 8), a: K.mad(night, ref), b: K.mad(m, ref) }; }, plain: true,
+    out: s => [`${py(s.a)} ${py(s.b)}`], nums: s => [{ k: ['คลาดจากภาพอ้างอิงเฉลี่ย', 'mean |difference| from the reference'], a: s.a, b: s.b, f: 2 }],
+    does: ['ภาพกลางคืน (มืดและโค้งต่างไป) ถูกแปลงให้ CDF ตรงกับ CDF ของภาพอ้างอิง: แต่ละระดับ r ไปที่ s ที่เล็กที่สุดที่ CDF ของภาพอ้างอิงถึง CDF ของภาพต้นทาง (ข้อ 3)', 'The night shot (darker, with a different curve) is mapped so its CDF matches the reference\'s: each level r goes to the smallest s where the reference\'s CDF reaches the source\'s (problem 3)'],
+    change: s => [`ซ้าย: ภาพกลางคืน กลาง: หลัง matching ขวา: ภาพอ้างอิง คลาดเฉลี่ยลดจาก ${py(s.a)} เป็น ${py(s.b)} ระดับ (ภาพเดียวกัน ต่างกันแค่แสง matching จึงแก้ได้เกือบหมด)`, `Left: the night shot, middle: matched, right: the reference. The mean difference falls from ${py(s.a)} to ${py(s.b)} levels (the same scene in different light, so matching undoes almost all of it)`],
+    use: ['ทำให้ภาพจากกล้องหลายตัว หรือจากกะกลางวันกับกลางคืน มีโทนเดียวกันก่อนเปรียบเทียบกับภาพต้นแบบ (template) ในงานตรวจ', 'Make pictures from several cameras, or day and night shifts, share one set of tones before comparing them with a template in inspection'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ["for i, (im, nm) in enumerate([(img, 'shadow'), (eq, 'equalizeHist'), (cl, 'CLAHE')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255); plt.title(nm); plt.axis('off')", 'plt.show()'],
+    run: (p, Q, S) => ({ img: IP.montage([S[1].img, S[2].img, S[3].img], 8) }), plain: true,
+    does: ['วางภาพเดิม equalizeHist และ CLAHE เรียงกันด้วยสเกลเดียวกัน', 'Puts the original, equalizeHist and CLAHE side by side on one scale'],
+    change: () => ['ภาพเดิม: มุมขวาล่างมืด · equalizeHist: มุมมืดกว่าเดิมและเป็นเม็ด · CLAHE: อ่านชิป U2 ในมุมเงาได้', 'The original: the bottom-right corner is dark · equalizeHist: darker still and grainy · CLAHE: chip U2 in the shadow is readable'],
+    use: ['เลือกวิธีจากตัวเลขของบล็อก 1–3 และจากภาพเทียบกัน', 'Choose the method from the numbers of blocks 1–3 and from the pictures side by side'] }] });
 
 IPW.sticky();
 });

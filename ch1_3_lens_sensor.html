@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch1_3.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch1_3.js?v=17"></script>
 <style>
 /* page 1.3: the readout table of the three dots, and the f-number buttons kept on one line where there is room */
 .dotrow{display:flex;flex-wrap:wrap;gap:4px 14px}
@@ -64,13 +64,14 @@
   <li><b>Pixel size on the part</b> = FOV / number of pixels. As a rule of thumb a defect should be <b>about 3 pixels</b> across to be found and measured reliably, so the smallest defect ≈ 3 × FOV / pixels.</li>
   <li><b>Depth of field</b> (with the circle of confusion \(c\) = one pixel) \(\text{DOF} \approx 2Nc\,(m + 1)/m^2\), with \(N\) the f-number: a small aperture (large N) gives more depth, but the light falls as \(1/N^2\).</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>FOV จากเลนส์และระยะ</a><a href="#ex2"><b>2</b>ความละเอียดกับตำหนิเล็กที่สุด</a><a href="#ex3"><b>3</b>ระยะชัดลึกกับรูรับแสง</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>FOV from lens and distance</a><a href="#ex2"><b>2</b>Resolution and the smallest defect</a><a href="#ex3"><b>3</b>Depth of field and aperture</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>FOV จากเลนส์และระยะ</a><a href="#ex2"><b>2</b>ความละเอียดกับตำหนิเล็กที่สุด</a><a href="#ex3"><b>3</b>ระยะชัดลึกกับรูรับแสง</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>FOV from lens and distance</a><a href="#ex2"><b>2</b>Resolution and the smallest defect</a><a href="#ex3"><b>3</b>Depth of field and aperture</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">FOV: กล้องเห็นพื้นที่กว้างเท่าไร</h2><h2 data-l="en">FOV: how wide an area does the camera see?</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 15–19 · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Introduction slides pp. 15–19 · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s16.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 16: the field of view of a 12 mm and a 25 mm lens from 300 mm, and the question about m and the FOV"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv1t" class="grab"></canvas></div>
@@ -93,6 +94,7 @@
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ความละเอียด: ตำหนิเล็กที่สุดที่ยังหาเจอ</h2><h2 data-l="en">Resolution: the smallest defect you can still find</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 22–24 · ภาพขยายคือพิกเซลจริงของกล้อง</div><div class="src" data-l="en">Introduction slides pp. 22–24 · the magnified view shows the camera's real pixels</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: the same area of the plate at 0.3, 2 and 5 megapixels, and the question about mm per pixel"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv2f"></canvas><div class="vcap" data-l="th">ภาพทั้ง FOV (96.8 × 72.6 mm) · กรอบชมพูคือส่วนที่ขยาย</div><div class="vcap" data-l="en">The whole FOV (96.8 × 72.6 mm) · the pink frame is the magnified part</div></div>
@@ -114,6 +116,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ระยะชัดลึก: กล่องสูงต่ำต่างกันยังอ่านบาร์โค้ดได้ไหม</h2><h2 data-l="en">Depth of field: can it read barcodes on boxes of different heights?</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 20–21 (งานอ่านบาร์โค้ดในคลังสินค้า) · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Introduction slides pp. 20–21 (barcode reading in logistics) · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: a table of depth of field against the f-number, a blurred label, and the question about the smallest f-number"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv3t" class="grab"></canvas></div>
@@ -130,6 +133,16 @@
       <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมเลือกกล้องและเลนส์ด้วยการคำนวณ แล้วตรวจด้วยภาพ: คำนวณ FOV จากเซนเซอร์ เลนส์ และระยะ (ข้อ 1) คำนวณ mm ต่อพิกเซลและขนาดตำหนิเล็กที่สุดที่หาได้ (ข้อ 2) จำลองภาพที่กล้องความละเอียดนั้นถ่ายแผ่นโลหะจริงด้วย <code>cv.resize(…, cv.INTER_AREA)</code> แล้วนับจุดตำหนิที่ยังเห็น และคำนวณระยะชัดลึกของงานกล่องบนสายพาน (ข้อ 3) ภาพตั้งต้นคือพื้นที่ 6 × 4.5 mm ของแผ่นโลหะที่ละเอียด 0.01 mm ต่อพิกเซล</p>
+  <p class="sub" data-l="en">A program that chooses the camera and lens by calculation, then checks with pictures: the FOV from the sensor, lens and distance (problem 1), the mm per pixel and the smallest defect it can find (problem 2), the picture a camera of that resolution would take of the metal plate, simulated with <code>cv.resize(…, cv.INTER_AREA)</code>, with the defect dots it still shows counted, and the depth of field of the box job on the belt (problem 3). The input is a 6 × 4.5 mm area of the plate at 0.01 mm per pixel.</p>
+  <figure class="slide q wide"><img src="slides/ch1/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: the Python program from lens numbers to the camera picture and the depth of field"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -231,7 +244,7 @@ LS.ask(el('ask2a'), { fields: [{ label: t('(ก) 2 MP: mm ต่อพิกเ�
 LS.choose(el('ask2b'), { options: ['0.3 MP', '2 MP', '5 MP'], answer: 1, labels: [t('(ข)', '(b)'), '', ''] });
 LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k || was) { S2.res = k === 2 ? '0.3' : k === 4 ? '5' : k ? '2' : '0.3'; rr2.set('r' + S2.res); calc2(); } }, steps: [
   { why: t('<b>ขนาดพิกเซล</b>: เซนเซอร์กว้าง 8.8 mm แบ่งเป็น 1600 พิกเซล บนชิ้นงาน FOV กว้าง 96.8 mm ก็แบ่งเป็น 1600 พิกเซลเท่ากัน (เท่ากับขนาดพิกเซลบนเซนเซอร์หารด้วย m)', '<b>Pixel size</b>: the 8.8 mm sensor width holds 1600 pixels; on the part the 96.8 mm FOV is split into the same 1600 (the pitch on the sensor divided by m)'),
-    tex: `\\text{pitch} = \\frac{8.8}{1600} = 0.0055\\ \\text{mm}, \\qquad \\frac{\\text{FOV}}{1600} = \\frac{96.8}{1600} = ${fs(L.mmpx(FW, 1600))}\\ \\text{mm/px}` },
+    tex: `\\begin{aligned} \\text{pitch} &= \\frac{8.8}{1600} = 0.0055\\ \\text{mm} \\\\ \\frac{\\text{FOV}}{1600} &= \\frac{96.8}{1600} = ${fs(L.mmpx(FW, 1600))}\\ \\text{mm/px} \\end{aligned}` },
   { why: t(`<b>กล้อง 0.3 MP</b>: หนึ่งพิกเซลกว้าง ${fx(L.mmpx(FW, 640), 3)} mm รอยขีดกว้าง 0.2 mm จึงกว้างแค่ ${fx(0.2 / L.mmpx(FW, 640), 1)} พิกเซล จุด 0.1 และ 0.2 mm เล็กกว่าพิกเซล แสงของมันถูกเฉลี่ยกับพื้นโลหะรอบ ๆ จนเหลือเป็นจุดเทาจาง ๆ รอยที่จางกว่านี้หรือมีสัญญาณรบกวนมากกว่านี้จะหายไป และวัดความกว้างไม่ได้`, `<b>The 0.3 MP camera</b>: one pixel is ${fx(L.mmpx(FW, 640), 3)} mm wide, so the 0.2 mm scratch is only ${fx(0.2 / L.mmpx(FW, 640), 1)} pixels wide. The 0.1 and 0.2 mm spots are smaller than a pixel; their light is averaged with the metal round them into faint gray dots. A fainter scratch or more noise and they are gone, and no width can be measured.`),
     tex: `\\frac{96.8}{640} = ${fx(L.mmpx(FW, 640), 4)}\\ \\text{mm/px}, \\qquad \\frac{0.2}{${fx(L.mmpx(FW, 640), 4)}} = ${fx(0.2 / L.mmpx(FW, 640), 2)}\\ \\text{px} < 3` },
   { why: t(`<b>กล้อง 2 MP</b>: รอยขีดกว้าง ${fx(0.2 / L.mmpx(FW, 1600), 1)} พิกเซล ผ่านกฎ 3 พิกเซล ตำหนิเล็กที่สุดที่กล้องนี้หาได้อย่างเชื่อถือได้คือ ${fx(L.minDefect(FW, 1600), 2)} mm`, `<b>The 2 MP camera</b>: the scratch is ${fx(0.2 / L.mmpx(FW, 1600), 1)} pixels wide, passing the 3-pixel rule. The smallest defect this camera finds reliably is ${fx(L.minDefect(FW, 1600), 2)} mm.`),
@@ -282,7 +295,7 @@ LS.ask(el('ask3a'), { fields: [{ label: t('(ก) DOF ที่ f/8 ≈', '(a) DO
 LS.choose(el('ask3b'), { options: ['f/5.6', 'f/8', 'f/11', 'f/16'], answer: ['f/5.6', 'f/8', 'f/11', 'f/16'].indexOf('f/' + NMIN), labels: [t('(ข)', '(b)'), '', '', ''] });
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; G3.home(S3.cam); if (k) set3(k >= 3 ? 11 : 8, E3.uf, k === 4); else if (was) set3(2.8, E3.uf, false); }, steps: [
   { why: t('<b>สูตรประมาณ</b> (ใช้ได้เมื่อระยะชัดสั้นกว่าระยะถึงชิ้นงานมาก): ใส่ N = 8, c = 0.0055, u = 700, f = 16', '<b>The approximate formula</b> (good while the depth is much shorter than the distance): N = 8, c = 0.0055, u = 700, f = 16'),
-    tex: `\\text{DOF} \\approx \\frac{2Nc\\,u(u - f)}{f^2} = \\frac{2(8)(0.0055)(700)(684)}{16^2} = ${fx(ap8)}\\ \\text{mm}` },
+    tex: `\\begin{aligned} \\text{DOF} &\\approx \\frac{2Nc\\,u(u - f)}{f^2} \\\\ &= \\frac{2(8)(0.0055)(700)(684)}{16^2} = ${fx(ap8)}\\ \\text{mm} \\end{aligned}` },
   { why: t(`<b>ขอบเขตจริง</b> จากระยะไฮเปอร์โฟกัส H: ชัดตั้งแต่ ${fx(q8.near)} ถึง ${fx(q8.far)} mm (DOF ${fx(q8.dof)} mm) ฝากล่องที่สูงที่สุดห่าง 610 mm อยู่นอกช่วง เบลอ ${fx(L.blur(8, E3.f, E3.uf, 610) / E3.c, 2)} พิกเซล เกิน 1 พิกเซล`, `<b>The real limits</b> from the hyperfocal distance H: sharp from ${fx(q8.near)} to ${fx(q8.far)} mm (DOF ${fx(q8.dof)} mm). The tallest box top, 610 mm away, lies outside: its blur is ${fx(L.blur(8, E3.f, E3.uf, 610) / E3.c, 2)} pixels, over 1 pixel.`),
     tex: `\\begin{aligned} H &= \\frac{f^2}{Nc} + f = ${fx(q8.H, 1)} \\\\ \\text{near} &= \\frac{u(H - f)}{H + u - 2f} = ${fx(q8.near)}, \\quad \\text{far} = \\frac{u(H - f)}{H - u} = ${fx(q8.far)} \\end{aligned}` },
   { why: t(`<b>หรี่รูรับแสงเป็น f/${NMIN}</b>: ชัดตั้งแต่ ${fx(q11.near)} ถึง ${fx(q11.far)} mm ฝากล่องทั้งสามอยู่ในช่วง (เบลอไม่เกิน ${fx(Math.max(...E3.tops.map(u => L.blur(NMIN, E3.f, E3.uf, u) / E3.c)), 2)} พิกเซล) f-number มาตรฐานที่น้อยที่สุดที่ใช้ได้คือ f/${NMIN} ลองเลื่อนระยะโฟกัสดู: ที่ f/8 ไม่ว่าโฟกัสที่ไหนก็ครอบทั้ง 610 และ 790 mm ไม่ได้`, `<b>Stop down to f/${NMIN}</b>: sharp from ${fx(q11.near)} to ${fx(q11.far)} mm, so all three tops fit (blur at most ${fx(Math.max(...E3.tops.map(u => L.blur(NMIN, E3.f, E3.uf, u) / E3.c)), 2)} pixels). The smallest standard f-number that works is f/${NMIN}. Try the focus slider: at f/8 no focus setting covers both 610 and 790 mm.`),
@@ -290,6 +303,56 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; G3.home
   { why: t(`<b>ราคาของความชัดลึก</b>: แสงที่ผ่านรูรับแสงแปรตาม \\(1/N^2\\) ที่ f/${NMIN} แสงเหลือ ${fx(100 * L.light(NMIN), 0)} % ของ f/4 ทางเลือกคือเพิ่มไฟ เปิดชัตเตอร์นานขึ้น (แต่สายพานเคลื่อนที่ ภาพจะเบลอจากการเคลื่อนที่) หรือขยายสัญญาณด้วย gain ซึ่งขยายสัญญาณรบกวนไปด้วย (ภาพตอนนี้)`, `<b>The price of depth</b>: the light through the aperture goes as \\(1/N^2\\); at f/${NMIN} only ${fx(100 * L.light(NMIN), 0)} % of the f/4 light gets in. The choices: more light, a longer exposure (but the belt moves, so the picture smears), or amplifying with gain, which amplifies the noise too (the picture now).`),
     tex: `\\frac{\\text{light}(f/${NMIN})}{\\text{light}(f/4)} = \\left(\\frac{4}{${NMIN}}\\right)^2 = ${fx(L.light(NMIN), 3)}` } ],
   answer: t(`(ก) DOF ≈ <b>${fx(ap8)} mm</b> (ขอบเขตจริง ${fx(q8.dof)} mm) · (ข) <b>f/${NMIN}</b>`, `(a) DOF ≈ <b>${fx(ap8)} mm</b> (real limits ${fx(q8.dof)} mm) · (b) <b>f/${NMIN}</b>`) });
+
+/* ---------- ▶ the program block by block ---------- */
+const CAM3 = PP => L.camOf(PP[2].res, PP[1].f, PP[1].u);
+IPW.prog(el('prog1'), { file: 'plate_fine.png', input: () => L.fine(), own: false, start: 3, aspect: 0.75, blocks: [
+  { t: ['อ่านภาพแผ่นโลหะที่ละเอียดมาก', 'Read the very fine picture of the plate'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "fine = cv.imread('plate_fine.png', cv.IMREAD_GRAYSCALE)   # 6 × 4.5 mm, 0.01 mm per pixel", 'print(fine.shape)'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w})`],
+    does: ['อ่านภาพที่ละเอียดกว่ากล้องจริงมาก (0.01 mm ต่อพิกเซล) ใช้แทน "ของจริง" มีรอยขีดข่วนกว้าง 0.2 mm และจุดตำหนิ 0.1, 0.2, 0.3, 0.5 mm', 'Read a picture much finer than any real camera (0.01 mm per pixel), standing in for the real thing: a 0.2 mm scratch and defect dots of 0.1, 0.2, 0.3 and 0.5 mm'],
+    change: () => ['ภาพ "จริง" ของแผ่นโลหะ ทุกจุดเห็นชัด', 'The "true" picture of the plate: every dot is clear'],
+    use: ['เทคนิคนี้ใช้ทดลองเลือกกล้องก่อนซื้อ: ถ่ายชิ้นงานด้วยกล้องละเอียดหรือกล้องจุลทรรศน์ แล้วย่อให้เท่ากล้องที่จะใช้', 'A way to try cameras before buying one: photograph the part with a fine camera or a microscope, then shrink it to the camera you plan to use'] },
+  { t: ['เลนส์และ FOV', 'The lens and the FOV'], params: [{ k: 'f', label: ['ความยาวโฟกัส f (mm)', 'focal length f (mm)'], choices: [[8, '8'], [12, '12'], [16, '16'], [25, '25'], [35, '35'], [50, '50']], v: 25 }, { k: 'u', label: ['ระยะถึงชิ้นงาน u (mm)', 'distance to the part u (mm)'], min: 100, max: 600, step: 50, v: 300 }],
+    code: P => ['sw, sh = 8.8, 6.6                      # 2/3" sensor, mm', `f, u = ⟦${P.f}⟧, ⟦${P.u}⟧                       # mm`, 'm = f / (u - f)                        # magnification', 'fov_w, fov_h = sw / m, sh / m', 'print(round(m, 4), round(fov_w, 1), round(fov_h, 1))'],
+    run: (p, P) => ({ img: p.img, m: L.m(P.f, P.u), fw: L.fov(8.8, P.f, P.u), fh: L.fov(6.6, P.f, P.u) }), plain: true, out: s => [`${s.m.toFixed(4)} ${s.fw.toFixed(1)} ${s.fh.toFixed(1)}`],
+    nums: s => [{ k: ['FOV กว้าง (mm)', 'FOV width (mm)'], a: null, b: s.fw, f: 1 }, { k: ['FOV สูง (mm)', 'FOV height (mm)'], a: null, b: s.fh, f: 1 }],
+    does: ['เลนส์บาง: m = f / (u − f), FOV = ขนาดเซนเซอร์ / m (ข้อ 1) ภาพไม่เปลี่ยน บล็อกนี้คำนวณตัวเลขที่ใช้ต่อ', 'A thin lens: m = f / (u − f) and FOV = sensor size / m (problem 1); the picture does not change, this block computes numbers used later'],
+    change: s => [`FOV ${s.fw.toFixed(1)} × ${s.fh.toFixed(1)} mm`, `FOV ${s.fw.toFixed(1)} × ${s.fh.toFixed(1)} mm`],
+    use: ['เลือกเลนส์ให้ FOV ใหญ่กว่าชิ้นงานเล็กน้อย (เผื่อตำแหน่งคลาด) แต่ไม่ใหญ่จนเสียความละเอียด', 'Choose a lens whose FOV is a little larger than the part (room for position errors), not so large that resolution is wasted'] },
+  { t: ['ความละเอียด: mm ต่อพิกเซล', 'Resolution: mm per pixel'], params: [{ k: 'res', label: ['กล้อง', 'camera'], choices: [['0.3', '0.3 MP (640 × 480)'], ['2', '2 MP (1600 × 1200)'], ['5', '5 MP (2448 × 2048)']], v: '2' }],
+    code: P => [`px_w = ⟦${L.RES[P.res][0]}⟧                           # ${P.res} MP`, 'mm_px = fov_w / px_w', 'print(round(mm_px, 4), round(3 * mm_px, 2))   # mm per pixel, smallest defect (3 px)'],
+    run: (p, P, S, PP) => { const c = CAM3(PP); return { img: p.img, c }; }, plain: true, out: s => [`${s.c.mm.toFixed(4)} ${(3 * s.c.mm).toFixed(2)}`],
+    nums: s => [{ k: ['mm ต่อพิกเซล', 'mm per pixel'], a: null, b: s.c.mm, f: 4 }, { k: ['ตำหนิเล็กสุด 3 พิกเซล (mm)', 'smallest defect, 3 px (mm)'], a: null, b: 3 * s.c.mm, f: 2 }],
+    does: ['หาร FOV ด้วยจำนวนพิกเซลได้ขนาดของหนึ่งพิกเซลบนชิ้นงาน กฎหัวแม่มือ: ตำหนิต้องกว้างอย่างน้อย 3 พิกเซลจึงหาได้แน่นอน (ข้อ 2)', 'The FOV divided by the pixel count is the size of one pixel on the part; the rule of thumb: a defect needs about 3 pixels across to be found reliably (problem 2)'],
+    change: s => [`หนึ่งพิกเซล = ${s.c.mm.toFixed(4)} mm ตำหนิเล็กสุดที่หาได้ราว ${(3 * s.c.mm).toFixed(2)} mm`, `One pixel = ${s.c.mm.toFixed(4)} mm; the smallest defect it finds is about ${(3 * s.c.mm).toFixed(2)} mm`],
+    use: ['ใช้กำหนดสเปกกล้องจากขนาดตำหนิที่ลูกค้าต้องการ', 'Use it to set the camera specification from the defect size the customer cares about'] },
+  { t: ['จำลองภาพจากกล้อง', 'Simulate the camera\'s picture'],
+    code: () => ['w, h = round(6 / mm_px), round(4.5 / mm_px)  # the 6 × 4.5 mm area in camera pixels', 'cam = cv.resize(fine, (w, h), interpolation=cv.INTER_AREA)', 'print(cam.shape)'],
+    run: (p, P, S) => ({ img: S[3].c.img, c: S[3].c }), out: s => [`(${s.c.h}, ${s.c.w})`],
+    does: ['<code>cv.INTER_AREA</code> เฉลี่ยพิกเซลละเอียดทุกตัวที่ตกในหนึ่งพิกเซลของกล้อง เหมือนพิกเซลจริงที่รวมแสงทั้งพื้นที่ (บทที่ 2) ระวัง: <code>cv.resize</code> รับขนาดเป็น (กว้าง, สูง)', '<code>cv.INTER_AREA</code> averages every fine pixel that falls in one camera pixel, as a real pixel collects the light over its area (chapter 2); careful: <code>cv.resize</code> takes the size as (width, height)'],
+    change: s => [`ภาพเหลือ ${s.c.w} × ${s.c.h} พิกเซล จุดเล็กกลายเป็นเทาจาง ๆ หรือหายไปในผิวโลหะ`, `The picture shrinks to ${s.c.w} × ${s.c.h} pixels; small dots turn faint gray or vanish into the metal`],
+    use: ['ดูด้วยตาว่าตำหนิที่สำคัญยังเห็นไหม ก่อนตัดสินใจซื้อกล้อง', 'See whether the defects that matter are still visible before choosing the camera'] },
+  { t: ['นับสิ่งที่มืดกว่าผิวโลหะ', 'Count what is darker than the metal'], params: [{ k: 'T', label: ['threshold T', 'threshold T'], min: 100, max: 150, step: 5, v: 120 }],
+    code: P => [`_, bw = cv.threshold(cam, ⟦${P.T}⟧, 255, cv.THRESH_BINARY_INV)   # dark → white`, 'n, lab, st, _ = cv.connectedComponentsWithStats(bw)', 'print(n - 1, sorted(st[1:, cv.CC_STAT_AREA]))'],
+    run: (p, P) => { const d = L.darkObjs(p.img, P.T); return { img: d.bw, d, src: p.img }; }, plain: true,
+    out: s => [`${s.d.n} [${s.d.areas.join(', ')}]`], nums: s => [{ k: ['สิ่งที่พบ', 'things found'], a: null, b: s.d.n, f: 0 }],
+    does: ['<code>THRESH_BINARY_INV</code> ทำให้ส่วนที่มืดกว่า T เป็นขาว แล้วนับด้วย connected components ก้อนใหญ่สุดคือรอยขีดข่วน ก้อนเล็กคือจุดตำหนิ', '<code>THRESH_BINARY_INV</code> turns what is darker than T white; connected components count it; the largest blob is the scratch, the small ones the dots'],
+    change: s => [`พบ ${s.d.n} ก้อน พื้นที่ ${s.d.areas.join(', ')} พิกเซล ก้อนที่เล็กกว่าราว 7 พิกเซล (น้อยกว่า 3 × 3) เชื่อไม่ได้`, `${s.d.n} blobs of ${s.d.areas.join(', ')} pixels; anything under about 7 pixels (less than 3 × 3) cannot be trusted`],
+    use: ['ลองทุกกล้องในบล็อก 3: 0.3 MP แยกจุดกับรอยขีดข่วนไม่ออก 2 MP เห็นจุด 0.2 mm ขึ้นไป 5 MP เห็นครบ', 'Try every camera in block 3: 0.3 MP cannot separate the dots from the scratch, 2 MP shows dots from 0.2 mm, 5 MP shows them all'] },
+  { t: ['ระยะชัดลึกของงานกล่อง', 'Depth of field of the box job'], params: [{ k: 'N', label: ['f-number N', 'f-number N'], choices: L.STOPS.map(n => [n, 'f/' + n]), v: 8 }],
+    code: P => [`N, c = ⟦${P.N}⟧, 8.8 / 1600                # f-number, one pixel of 2/3" 2 MP (mm)`, 'f, uf = 16, 700                        # lens, focus distance (mm)', 'H = f * f / (N * c) + f                # hyperfocal distance', 'near = uf * (H - f) / (H + uf - 2 * f)', 'far = uf * (H - f) / (H - uf)', 'print(round(near), round(far), all(near <= u <= far for u in (610, 700, 790)))'],
+    run: (p, P) => { const q = L.dofOf(P.N), sh = L.labelShot(P.N, 610); return { img: sh.im, q, N: P.N }; },
+    out: s => [`${Math.round(s.q.near)} ${s.q.far === Infinity ? 'inf' : Math.round(s.q.far)} ${s.q.all ? 'True' : 'False'}`],
+    does: ['ระยะชัดลึกจากสูตร hyperfocal (ข้อ 3) กล่องสามขนาดมีฝาอยู่ที่ 610, 700, 790 mm จากเลนส์ ต้องอยู่ในช่วงชัดทั้งหมด ภาพคือฉลากบนกล่องที่ 610 mm ตามที่กล้องเห็นเมื่อใช้ N นี้', 'The depth of field from the hyperfocal formula (problem 3); three box sizes put their tops at 610, 700 and 790 mm from the lens and all must be sharp; the picture is the label on the 610 mm box as the camera sees it at this N'],
+    change: s => [`ชัดจาก ${Math.round(s.q.near)} ถึง ${s.q.far === Infinity ? '∞' : Math.round(s.q.far)} mm ${s.q.all ? 'ทุกกล่องชัด' : 'กล่องบางขนาดเบลอ'}`, `Sharp from ${Math.round(s.q.near)} to ${s.q.far === Infinity ? '∞' : Math.round(s.q.far)} mm: ${s.q.all ? 'every box is sharp' : 'some boxes are blurred'}`],
+    use: ['N ใหญ่ชัดลึกขึ้นแต่แสงเข้าน้อยลง (เพิ่มไฟหรือ gain) เลือก N เล็กสุดที่ทุกกล่องชัด: f/11', 'A larger N gives more depth but less light (add light or gain); choose the smallest N that keeps every box sharp: f/11'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(fine, '0.01 mm/px'), (cam, f'{mm_px:.4f} mm/px'), (bw, 'darker than T')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => { const k = Math.max(1, Math.floor(150 / S[4].img.h)); return { img: IP.montage([IP.resize(S[1].img, 200, 150, 'area'), IP.resize(S[4].img, S[4].img.w * k, S[4].img.h * k, 'nearest'), IP.resize(S[5].img, S[5].img.w * k, S[5].img.h * k, 'nearest')], 10) }; }, plain: true,
+    does: ['matplotlib ขยายภาพเล็กให้เต็มช่อง เห็นพิกเซลของกล้องเป็นสี่เหลี่ยม เทียบกับภาพละเอียดได้ทันที', 'matplotlib stretches a small picture to fill its panel, so the camera\'s pixels show as squares next to the fine picture'],
+    change: () => ['ภาพละเอียด ภาพจากกล้อง และสิ่งที่มืดกว่า T', 'The fine picture, the camera\'s picture and what is darker than T'],
+    use: ['แนบในรายงานการเลือกกล้อง พร้อมตัวเลข FOV, mm ต่อพิกเซล และระยะชัดลึก', 'Put them in the camera report with the FOV, the mm per pixel and the depth of field'] }] });
 
 IPW.sticky();
 });

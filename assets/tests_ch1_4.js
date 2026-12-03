@@ -32,4 +32,11 @@
   T('1.4: plt.imshow without cvtColor swaps red and blue', Array.from(IP.swapRB(C).d.slice(3 * (72 * 320 + 72), 3 * (72 * 320 + 72) + 3)).join(' '), '40 40 220');
   T('1.4: the red channel of the red cap is bright, the blue channel dark', IP.channel(C, 0).d[72 * 320 + 72] - IP.channel(C, 2).d[72 * 320 + 72], 180, 0);
 });
+(global.IPTESTS_ALL = global.IPTESTS_ALL || []).push(T => {
+  /* the program block by block (▶): caps.png */
+  const IP = global.IP, S = global.CH1.spec, im = S.caps(), m = S.chanMeans(im);
+  T('1.4 ▶ channel means B, G, R', [m.b, m.g, m.r].map(v => v.toFixed(1)).join(' '), '147.1 152.3 153.9');
+  T('1.4 ▶ gray value of the red cap at (72, 72): 94', IP.grayOf(im).d[72 * im.w + 72], 94, 0);
+  T('1.4 ▶ swapping R and B turns the red cap blue: [B G R] read as [R G B]', IP.swapRB(im).d.slice(3 * (72 * im.w + 72), 3 * (72 * im.w + 72) + 3).join(','), '40,40,220');
+});
 })(typeof window !== 'undefined' ? window : globalThis);

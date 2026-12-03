@@ -36,5 +36,14 @@
   T('3.4 the washer looks like an ellipse in the photo (short/long radius < 0.85)', P.roundness(p => IP.mapPt(Hc, p), P.WASHER.c, P.WASHER.R) < 0.85 ? 'yes' : 'no', 'yes');
   T('3.4 … and round again in the top view (> 0.999)', P.roundness(p => IP.mapPt(Ht, IP.mapPt(Hc, p)), P.WASHER.c, P.WASHER.R) > 0.999 ? 'yes' : 'no', 'yes');
   T('3.4 the sheet\'s corners lie inside the 400 × 260 photo', c3.every(([x, y]) => x > 8 && y > 8 && x < 392 && y < 252) ? 'yes' : 'no', 'yes');
+  /* the program walkthrough (▶) */
+  { const m = P.measure(0.5);
+    T('3.4 ▶ the sheet corners typed in (0.1 px)', JSON.stringify(P.C3R()), '[[102.6,140.6],[287.2,106.8],[324.3,179.1],[115.5,223]]');
+    T('3.4 ▶ top view at 0.5 mm/px is 520 × 440', m.w + ' ' + m.h, '520 440');
+    T('3.4 ▶ H bottom row (6 decimals)', m.H[2].map(v => v.toFixed(6)).join(' '), '0.000006 0.002349 1.000000');
+    T('3.4 ▶ the rod measured in the top view: 130.0 mm', m.L.toFixed(1), '130.0');
+    T('3.4 ▶ … the same at 1 mm per pixel', P.measure(1).L.toFixed(1), '130.0');
+    T('3.4 ▶ one scale for the whole photo: 99.0 mm (near edge 213.4 px)', P.naiveR().L.toFixed(1) + ' ' + P.naiveR().edge.toFixed(1), '99.0 213.4');
+    T('3.4 ▶ affine from three corners: 112.9 mm', P.affineR(0.5).L.toFixed(1), '112.9'); }
 });
 })(typeof window !== 'undefined' ? window : globalThis);

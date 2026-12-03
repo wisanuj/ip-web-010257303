@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch3_3.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch3_3.js?v=17"></script>
 <style>
 /* page 3.3: the live matrices, the draggable point of the 2 × 2 example */
 .mats3{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;justify-content:center;padding:2px 6px}
@@ -58,6 +58,8 @@
   </div>
 </div>
 
+<figure class="slide q wide"><img src="slides/ch3/s16.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 16: one 2 by 3 matrix: the plate translated, rotated and sheared"></figure>
+
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>affine</b>: \(\begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} a & b & t_x \\ c & d & t_y \end{bmatrix} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}\) เติมแถว \([0\ 0\ 1]\) ได้เมทริกซ์ 3 × 3 แบบ homogeneous ซึ่งทำให้การเลื่อนกลายเป็นการคูณเมทริกซ์ และการแปลงหลายครั้งต่อกันคือการคูณเมทริกซ์ (ลำดับมีผล)</li>
   <li><code>cv.getRotationMatrix2D(center, angle, scale)</code> ให้ M ที่หมุน<b>รอบจุดศูนย์กลาง</b> (มุมบวก = ทวนเข็มนาฬิกาบนจอ) ส่วนเทอม \(t_x, t_y\) คือการเลื่อนที่ทำให้จุดศูนย์กลางอยู่กับที่ ถ้าหมุนรอบจุด (0, 0) ภาพจะเหวี่ยงออกนอกกรอบ</li>
@@ -69,14 +71,15 @@
   <li><b>Forward mapping</b> (pushing each source pixel to its new place) leaves <b>holes</b> and pixels written twice. <code>cv.warpAffine</code> therefore <b>maps backwards</b>: every output pixel asks "where did I come from?" through \(M^{-1}\) and reads the source there.</li>
   <li><b>Interpolation</b>: <code>INTER_NEAREST</code> takes the closest pixel (blocky, jagged edges); <code>INTER_LINEAR</code> (bilinear) takes a weighted mean of the four around (smooth, a little blurred); <code>INTER_CUBIC</code> uses 16 and is sharper. For shrinking use <code>INTER_AREA</code> (page 2.2).</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เมทริกซ์เดียว สี่การเคลื่อนที่</a><a href="#ex2"><b>2</b>ส่งไปข้างหน้ามีรู ส่งย้อนกลับไม่มี</a><a href="#ex3"><b>3</b>interpolation: nearest กับ bilinear</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>One matrix, four moves</a><a href="#ex2"><b>2</b>Forward mapping leaves holes</a><a href="#ex3"><b>3</b>Interpolation: nearest and bilinear</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เมทริกซ์เดียว สี่การเคลื่อนที่</a><a href="#ex2"><b>2</b>ส่งไปข้างหน้ามีรู ส่งย้อนกลับไม่มี</a><a href="#ex3"><b>3</b>interpolation: nearest กับ bilinear</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>One matrix, four moves</a><a href="#ex2"><b>2</b>Forward mapping leaves holes</a><a href="#ex3"><b>3</b>Interpolation: nearest and bilinear</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">เมทริกซ์เดียว สี่การเคลื่อนที่</h2><h2 data-l="en">One matrix, four moves</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 (geometric transformations) · OpenCV tutorial: Geometric Transformations of Images · เลื่อนแถบควบคุมแล้วดูตัวเลขในเมทริกซ์</div>
     <div class="src" data-l="en">Gonzalez 4e section 2.6 (geometric transformations) · OpenCV tutorial: Geometric Transformations of Images · move the sliders and watch the numbers in the matrix</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: getRotationMatrix2D worked by hand for a 90 degree turn of the plate"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv1"></canvas>
@@ -99,6 +102,7 @@
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ส่งไปข้างหน้ามีรู ส่งย้อนกลับไม่มี</h2><h2 data-l="en">Forward mapping leaves holes, inverse mapping does not</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 (forward และ inverse mapping) · ภาพเล็ก 10 × 10 พิกเซล ขยายให้เห็นทุกช่อง</div><div class="src" data-l="en">Gonzalez 4e section 2.6 (forward and inverse mapping) · a 10 × 10 picture, drawn large so every cell shows</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: a 10 by 10 picture enlarged twice by pushing each pixel forward"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv2"></canvas>
@@ -120,6 +124,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">interpolation: nearest กับ bilinear</h2><h2 data-l="en">Interpolation: nearest and bilinear</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 (image interpolation) · ลากจุดในสี่เหลี่ยม 2 × 2 · ลากภาพสามมิติเพื่อหมุน · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 2.4 (image interpolation) · drag the point in the 2 × 2 square · drag the 3-D view to turn it · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: nearest and bilinear interpolation between four pixels, and a small crop enlarged 8 times"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ส่วนหนึ่งของภาพแผ่นโลหะ 28 × 20 พิกเซล ขยาย ×8 · ซ้าย: nearest · ขวา: bilinear · เส้นชมพู = แถวที่ดูกราฟ</div><div class="vcap" data-l="en">A 28 × 20 piece of the plate, enlarged ×8 · left: nearest · right: bilinear · pink line = the plotted row</div></div>
@@ -135,6 +140,16 @@
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= ▶ the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้แปลงภาพแผ่นโลหะ (<code>part.png</code>) ด้วยเมทริกซ์ affine ทีละแบบ: เลื่อน หมุนรอบจุดกลาง ขยายส่วนเล็กด้วย nearest และ bilinear เฉือนจากสามจุด แล้วลองส่งพิกเซลไปข้างหน้าเองเพื่อดูว่าทำไม <code>cv.warpAffine</code> ต้องคำนวณย้อนกลับ ภาพของตัวเองก็ใช้ได้ (ปุ่มด้านบน) ภาพจะไม่ถูกส่งไปที่ใด</p>
+  <p class="sub" data-l="en">The program transforms the metal plate (<code>part.png</code>) with one affine matrix after another: a translation, a rotation about the centre, an enlargement of a small piece with nearest and bilinear, a shear from three points, and then pushes the pixels forward by hand to see why <code>cv.warpAffine</code> maps backwards. Your own picture works too (button above); it is never sent anywhere.</p>
+  <figure class="slide q wide"><img src="slides/ch3/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: the OpenCV program of this page: translate, rotate, resize and shear"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -294,6 +309,61 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k |
   { why: t('<b>ขั้นที่ 2</b>: ประมาณตามแนวตั้งระหว่างสองค่านั้นที่ b = 0.5 (เส้นส้มในภาพ) หรือเขียนรวมเป็นน้ำหนักของสี่มุม ผลรวมของน้ำหนักเป็น 1 เสมอ ในภาพ uint8 OpenCV ปัด 22.5 เป็น 23', '<b>Step 2</b>: go down between those two at b = 0.5 (the orange line), or write it as weights on the four corners, which always add up to 1. In a uint8 picture OpenCV rounds 22.5 to 23.'),
     tex: '\\begin{aligned} f &= 12.5 + 0.5\\,(32.5 - 12.5) = 22.5 \\\\ &= (1 - a)(1 - b)\\,10 + a(1 - b)\\,20 + (1 - a)\\,b\\,30 + a\\,b\\,40 \\end{aligned}' } ],
   answer: t('<b>22.5</b> (ในภาพ uint8 ได้ 23)', '<b>22.5</b> (23 in a uint8 picture)') });
+
+/* ---------- ▶ the program, block by block ---------- */
+const pf = A.pyf;
+const g4 = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = y < m.h && x < m.w ? m.d[y * m.w + x] : 255; }); return o; };
+const cropOf = im => { const c = A.CROP; return im.w >= c.x + c.w && im.h >= c.y + c.h ? A.crop(im) : A.crop(im, { x: 0, y: 0, w: Math.min(28, im.w), h: Math.min(20, im.h) }); };
+const rows = M => M.map(r => r.map(v => pf(v)).join(' '));
+IPW.prog(el('prog1'), { file: 'part.png', input: () => PART, start: 2, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('part.png', cv.IMREAD_GRAYSCALE)", 'h, w = img.shape', 'print(img.shape)'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w})`],
+    does: ['อ่านภาพแผ่นโลหะ (มีตาราง รู ลูกศรสามเหลี่ยม และตัวหนังสือ LOT 25 ให้เห็นทิศ) เป็นภาพเทา <code>img.shape</code> ให้ (สูง, กว้าง) แต่ฟังก์ชันเรขาคณิตของ OpenCV รับขนาดเป็น (กว้าง, สูง) และจุดเป็น (x, y) = (คอลัมน์, แถว)', 'Reads the metal plate (a grid, a hole, a triangle and the text LOT 25 to show which way it faces) in gray. <code>img.shape</code> gives (height, width), but OpenCV\'s geometry functions take sizes as (width, height) and points as (x, y) = (column, row)'],
+    change: () => ['ภาพเดิม 200 × 140 แผ่นโลหะอยู่กลางภาพ มุมซ้ายบนของแผ่นอยู่ที่ (30, 25)', 'The original, 200 × 140, the plate in the middle; its top-left corner is at (30, 25)'],
+    use: ['จำลำดับให้ขึ้นใจ: NumPy ใช้ [แถว, คอลัมน์] OpenCV ใช้ (x, y) และ (กว้าง, สูง) สลับกันเมื่อไรภาพจะหมุนผิดหรือถูกตัด', 'Learn the orders by heart: NumPy uses [row, column], OpenCV (x, y) and (width, height); mix them up and the picture turns the wrong way or gets cut off'] },
+  { t: ['เลื่อนภาพ (translation)', 'Translation'], params: [{ k: 'tx', label: ['t_x (พิกเซล)', 't_x (pixels)'], min: -60, max: 60, step: 5, v: 40 }, { k: 'ty', label: ['t_y (พิกเซล)', 't_y (pixels)'], min: -40, max: 40, step: 5, v: -20 }],
+    code: P => [`M = np.float32([[1, 0, ⟦${P.tx}⟧], [0, 1, ⟦${P.ty}⟧]])`, 'moved = cv.warpAffine(img, M, (w, h))               # ' + t('ขนาดเป็น (กว้าง, สูง)', 'size as (width, height)'), 'print(*(M @ [30, 25, 1]))                            # ' + t('มุมซ้ายบนของแผ่นไปอยู่ที่', 'where the plate\'s top-left corner goes')],
+    run: (p, P) => { const M = [[1, 0, P.tx], [0, 1, P.ty]]; return { img: p.img, moved: IP.warp(p.img, M, p.img.w, p.img.h, 'linear', 0), M }; }, show: s => s.moved,
+    out: s => [IP.mapPt(s.M, [30, 25]).map(v => pf(v, 1)).join(' ')],
+    does: ['เมทริกซ์ 2 × 3 ของการเลื่อนคือ [[1, 0, t<sub>x</sub>], [0, 1, t<sub>y</sub>]] <code>cv.warpAffine</code> สร้างภาพใหม่ขนาดที่บอก พิกเซลที่ไม่มีข้อมูลเป็น 0 (ดำ) การคูณเมทริกซ์กับ [x, y, 1] บอกว่าจุดใดไปอยู่ที่ไหน', 'The 2 × 3 matrix of a translation is [[1, 0, t<sub>x</sub>], [0, 1, t<sub>y</sub>]]. <code>cv.warpAffine</code> makes a new picture of the given size; pixels with no data become 0 (black). Multiplying the matrix by [x, y, 1] says where a point goes'],
+    change: s => [`แผ่นโลหะเลื่อนไปขวา ${s.M[0][2]} และ${s.M[1][2] < 0 ? 'ขึ้น' : 'ลง'} ${Math.abs(s.M[1][2])} พิกเซล ขอบที่ว่างเป็นสีดำ ส่วนที่ล้นกรอบหายไป`, `The plate moves ${s.M[0][2]} pixels right and ${Math.abs(s.M[1][2])} ${s.M[1][2] < 0 ? 'up' : 'down'}; the empty edge is black, the part pushed out of the frame is lost`],
+    use: ['ใช้จัดชิ้นงานให้อยู่ตำแหน่งเดียวกันก่อนเทียบกับภาพต้นแบบ (หน้า 2.4: absdiff) หรือชดเชยการสั่นของกล้อง', 'Use it to bring a part to the same place before comparing with a reference picture (page 2.4: absdiff), or to cancel camera shake'] },
+  { t: ['หมุนรอบจุดกลาง', 'Rotate about the centre'], params: [{ k: 'ang', label: ['มุม (องศา, ทวนเข็ม)', 'angle (degrees, anticlockwise)'], min: -180, max: 180, step: 15, v: 30 }, { k: 'sc', label: ['สเกล', 'scale'], choices: [[0.5, '0.5'], [0.75, '0.75'], [1, '1'], [1.25, '1.25']], v: 1 }],
+    code: P => [`R = cv.getRotationMatrix2D((w / 2, h / 2), ⟦${P.ang}⟧, ⟦${P.sc}⟧)`, 'for row in R: print(*np.round(row, 3))', 'rot = cv.warpAffine(img, R, (w, h))'],
+    run: (p, P) => { const R = IP.rotMat([p.img.w / 2, p.img.h / 2], P.ang, P.sc); return { img: p.img, R, rot: IP.warp(p.img, R, p.img.w, p.img.h, 'linear', 0), ang: P.ang }; }, show: s => s.rot,
+    out: s => rows(s.R),
+    does: ['<code>cv.getRotationMatrix2D(c, θ, s)</code> สร้างเมทริกซ์ที่หมุน θ องศาทวนเข็มนาฬิกา (บนจอที่แกน y ชี้ลง) รอบจุด c และย่อขยาย s เท่า คอลัมน์ที่สามคือการเลื่อนที่ทำให้จุด c อยู่กับที่', '<code>cv.getRotationMatrix2D(c, θ, s)</code> makes the matrix that turns θ degrees anticlockwise (on a screen with y pointing down) about the point c and scales by s; its third column is the shift that keeps c in place'],
+    change: s => [`แผ่นโลหะหมุน ${s.ang}° รอบกลางภาพ มุมของแผ่นบางส่วนล้นกรอบ ถ้าต้องการให้เห็นทั้งแผ่น ขยายขนาดภาพผลลัพธ์แล้วบวกค่าเลื่อนในคอลัมน์ที่สาม`, `The plate turns ${s.ang}° about the picture's centre; some of its corners leave the frame. To keep it all, make the output bigger and add the shift to the third column`],
+    use: ['จัดชิ้นงานที่วางเอียงให้ตรงก่อนอ่านตัวหนังสือหรือวัดขนาด (มุมหาได้จาก <code>cv.minAreaRect</code> ในบทที่ 12)', 'Straighten a part lying at an angle before reading text or measuring (the angle comes from <code>cv.minAreaRect</code> in chapter 12)'] },
+  { t: ['เทียบการประมาณค่า: nearest กับ bilinear', 'Compare interpolation: nearest and bilinear'], params: [{ k: 'mode', label: ['วิธี', 'method'], choices: [['nearest', 'INTER_NEAREST'], ['linear', 'INTER_LINEAR']], v: 'nearest' }],
+    code: P => ['crop = img[34:54, 78:106]                             # ' + t('ตัวหนังสือ LOT และตาราง', 'the text LOT and the grid'), `big = cv.resize(crop, None, fx=8, fy=8, interpolation=cv.⟦${P.mode === 'nearest' ? 'INTER_NEAREST' : 'INTER_LINEAR'}⟧)`, 'print(big.shape)'],
+    run: (p, P) => { const c = cropOf(p.img); return { img: p.img, big: A.zoom(c, P.mode, 8), mode: P.mode }; }, show: s => s.big,
+    out: s => [`(${s.big.h}, ${s.big.w})`],
+    does: ['ขยายส่วนเล็กของภาพ 8 เท่า: <code>INTER_NEAREST</code> ใช้พิกเซลที่ใกล้ที่สุดตรง ๆ <code>INTER_LINEAR</code> (bilinear) ผสมสี่พิกเซลรอบตำแหน่งตามระยะ (ข้อ 3 ของหน้านี้)', 'Enlarges a small part of the picture 8 times: <code>INTER_NEAREST</code> takes the closest pixel as it is; <code>INTER_LINEAR</code> (bilinear) blends the four pixels round the position by distance (problem 3 of this page)'],
+    change: s => [s.mode === 'nearest' ? 'nearest: เห็นพิกเซลเป็นสี่เหลี่ยมใหญ่ ขอบตัวหนังสือเป็นขั้นบันได แต่ค่าทุกค่ายังเป็นค่าเดิมของภาพ' : 'bilinear: ขอบนุ่มขึ้น ไม่เป็นขั้นบันได แต่เกิดค่าเทาใหม่ระหว่างพิกเซลเดิม', s.mode === 'nearest' ? 'Nearest: the pixels show as big squares and the text edges as stairs, but every value is one of the picture\'s own' : 'Bilinear: the edges are smoother, no stairs, but new grays appear between the old pixels'],
+    use: ['ภาพป้ายกำกับ (label) หรือ mask ใช้ nearest เพื่อไม่ให้เกิดค่าใหม่ ภาพถ่ายใช้ bilinear (ค่าปริยายของ warpAffine) หรือ <code>INTER_AREA</code> เมื่อย่อ', 'Label pictures and masks use nearest so no new values appear; photos use bilinear (warpAffine\'s default), or <code>INTER_AREA</code> when shrinking'] },
+  { t: ['affine จากสามจุด', 'Affine from three points'], params: [{ k: 'sx', label: ['เลื่อนมุมล่างซ้ายไปขวา (พิกเซล)', 'bottom-left corner moved right (pixels)'], min: 0, max: 60, step: 10, v: 30 }],
+    code: P => ['src = np.float32([[30, 25], [170, 25], [30, 115]])     # ' + t('สามมุมของแผ่น', 'three corners of the plate'), `dst = np.float32([[30, 25], [170, 25], [${30 + P.sx}, 115]])`, 'Ash = cv.getAffineTransform(src, dst)', 'for row in Ash: print(*np.round(row, 3))', 'sheared = cv.warpAffine(img, Ash, (w, h))'],
+    run: (p, P) => { const M = A.shear3(P.sx); return { img: p.img, M, sheared: IP.warp(p.img, M, p.img.w, p.img.h, 'linear', 0) }; }, show: s => s.sheared,
+    out: s => rows(s.M),
+    does: ['<code>cv.getAffineTransform</code> หาเมทริกซ์ 2 × 3 จากจุดคู่กันสามคู่ (6 ตัวไม่รู้ 6 สมการ) ที่นี่มุมบนสองมุมอยู่ที่เดิม มุมล่างซ้ายเลื่อนไปทางขวา ได้การเฉือน (shear)', '<code>cv.getAffineTransform</code> finds the 2 × 3 matrix from three pairs of points (6 unknowns, 6 equations). Here the two top corners stay and the bottom-left one moves right: a shear'],
+    change: s => [`แผ่นเอียงเป็นสี่เหลี่ยมด้านขนาน เส้นที่ขนานกันยังขนาน (สมบัติของ affine) m<sub>01</sub> = ${pf(s.M[0][1])} คือการเลื่อนในแนว x ต่อหนึ่งแถว`, `The plate leans into a parallelogram; parallel lines stay parallel (the mark of affine). m<sub>01</sub> = ${pf(s.M[0][1])} is the shift in x per row`],
+    use: ['แก้ภาพที่บิดจากเลนส์หรือการสแกนเล็กน้อย จัดภาพสองภาพให้ตรงกันจากจุดอ้างอิงสามจุด ถ้ากล้องเอียงมาก affine ไม่พอ ต้องใช้ perspective (หน้า 3.4)', 'Fix slight skew from a lens or a scanner, or align two pictures from three reference points. When the camera is strongly tilted affine is not enough: use perspective (page 3.4)'] },
+  { t: ['ทำไม warpAffine คำนวณย้อนกลับ', 'Why warpAffine maps backwards'],
+    code: () => ['k = 2                                                 # ' + t('ขยาย 2 เท่าแบบส่งไปข้างหน้า', 'enlarge ×2 by pushing pixels forward'), 'out = np.zeros((h * k, w * k), np.uint8)', 'ys, xs = np.mgrid[0:h, 0:w]', 'out[np.round(ys * k + (k - 1) / 2).astype(int), np.round(xs * k + (k - 1) / 2).astype(int)] = img', 'print((out == 0).sum(), out.size)                     # ' + t('รู (ไม่มีใครเขียนถึง)', 'holes (nobody wrote there)')],
+    run: p => { const r = A.forwardK(p.img, 2); return { img: p.img, fw: r.out, holes: r.holes, size: r.size }; }, show: s => s.fw,
+    out: s => [`${s.holes} ${s.size}`], nums: s => [{ k: ['สัดส่วนที่เป็นรู (%)', 'share of holes (%)'], a: null, b: 100 * s.holes / s.size, f: 1 }],
+    does: ['ส่งพิกเซลต้นฉบับแต่ละตัวไปยังตำแหน่งใหม่ (forward mapping) ภาพใหม่มีพิกเซลมากกว่า 4 เท่า แต่มีพิกเซลต้นฉบับแค่ 1 ส่วน 4 ที่เหลือจึงเป็นรู <code>cv.warpAffine</code> จึงทำกลับกัน: สำหรับทุกพิกเซลของภาพใหม่ คำนวณย้อนกลับด้วย M<sup>−1</sup> ว่ามาจากตำแหน่งใดของภาพเดิม แล้วประมาณค่า (บล็อก 4)', 'Pushes every source pixel to its new place (forward mapping): the new picture has 4 times the pixels but only a quarter of them get a value, so the rest are holes. <code>cv.warpAffine</code> therefore works the other way: for every output pixel it maps back with M<sup>−1</sup> to where it came from in the source and interpolates there (block 4)'],
+    change: s => [`ภาพใหญ่ขึ้นเป็น ${s.fw.w} × ${s.fw.h} แต่มีรูดำ ${s.holes} จาก ${s.size} พิกเซล (${(100 * s.holes / s.size).toFixed(0)} %) เห็นเป็นตาข่าย`, `The picture grows to ${s.fw.w} × ${s.fw.h} but ${s.holes} of its ${s.size} pixels are black holes (${(100 * s.holes / s.size).toFixed(0)} %): a mesh`],
+    use: ['เมื่อเขียนการแปลงเอง (เช่น กับ map ที่สร้างเองใน <code>cv.remap</code>) ให้คิดแบบย้อนกลับเสมอ: พิกเซลปลายทางมาจากไหน', 'When writing a transform yourself (for instance a map of your own for <code>cv.remap</code>), always think backwards: where does each output pixel come from'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(moved, 'translate'), (rot, 'rotate'), (sheared, 'shear'), (out, 'forward ×2')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: g4([S[2].moved, S[3].rot, S[5].sheared, S[6].fw]) }), plain: true,
+    does: ['วางผลการเลื่อน หมุน เฉือน และการส่งไปข้างหน้าเป็นตาราง 2 × 2 (ภาพสุดท้ายบนเว็บแสดงเฉพาะมุมซ้ายบนขนาดเท่าภาพเดิม)', 'Lays out the translation, rotation, shear and forward mapping as a 2 × 2 grid (on the web the last one shows only its top-left corner at the original size)'],
+    change: () => ['ภาพที่ได้จาก warpAffine ทั้งสามไม่มีรู ภาพสุดท้ายเป็นตาข่าย', 'The three warpAffine results have no holes; the last one is a mesh'],
+    use: ['ใส่ <code>vmin=0, vmax=255</code> เพื่อให้เทียบความสว่างข้ามภาพได้', 'Pass <code>vmin=0, vmax=255</code> so the brightness compares across pictures'] }
+] });
 
 IPW.sticky();
 });

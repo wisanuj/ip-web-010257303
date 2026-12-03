@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch1_2.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch1_2.js?v=17"></script>
 <style>
 /* page 1.2: the light kinds as a small legend table */
 .lights{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:10px 0 0}
@@ -77,13 +77,14 @@
 <div class="lights" data-l="th"><div><b>Backlight</b> · ไฟส่องหลัง: รู ขอบ ขนาด</div><div><b>Bright field</b> · มุมสูง: ผิวเรียบ การพิมพ์</div><div><b>Dark field</b> · มุมต่ำ: รอยขีด รอยตอก ขอบ</div><div><b>Coaxial</b> · ตามแกน: ผิวเรียบมันวาว</div><div><b>Dome</b> · ทุกทิศ: ผิวโค้งมันวาว</div><div><b>Bar / Ring</b> · รอยนูนบนผิวด้าน / งานทั่วไป</div></div>
 <div class="lights" data-l="en"><div><b>Backlight</b> · from behind: holes, edges, size</div><div><b>Bright field</b> · high angle: flat surfaces, print</div><div><b>Dark field</b> · low angle: scratches, stamps, edges</div><div><b>Coaxial</b> · on the axis: flat shiny surfaces</div><div><b>Dome</b> · from all sides: curved shiny parts</div><div><b>Bar / Ring</b> · relief on matte / general use</div></div>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>Bright field กับ dark field</a><a href="#ex2"><b>2</b>Backlight: นับรูให้ถูก</a><a href="#ex3"><b>3</b>ผิวมันวาวและผิวโค้ง</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Bright field and dark field</a><a href="#ex2"><b>2</b>Backlight: count the holes right</a><a href="#ex3"><b>3</b>Shiny and curved surfaces</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>Bright field กับ dark field</a><a href="#ex2"><b>2</b>Backlight: นับรูให้ถูก</a><a href="#ex3"><b>3</b>ผิวมันวาวและผิวโค้ง</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Bright field and dark field</a><a href="#ex2"><b>2</b>Backlight: count the holes right</a><a href="#ex3"><b>3</b>Shiny and curved surfaces</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">Bright field กับ dark field: มุมของไฟเปลี่ยนสิ่งที่กล้องเห็น</h2><h2 data-l="en">Bright field and dark field: the angle of the light changes what the camera sees</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 9–10 · เลื่อนมุมเงยของไฟวงแหวน · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Introduction slides pp. 9–10 · move the elevation of the ring light · drag the 3-D view to turn it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: a polished plate under a ring light at 85 and 30 degrees, the contrast of the marks, and the question about bright and dark field"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv1s" class="grab"></canvas></div>
@@ -106,6 +107,7 @@
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">Backlight: นับรูให้ถูก</h2><h2 data-l="en">Backlight: count the holes right</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 8 · ใช้ Otsu (หน้า 5.2) และการติดป้ายวัตถุ (connected components)</div><div class="src" data-l="en">Introduction slides p. 8 · uses Otsu (page 5.2) and connected components</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: a gasket under a backlight and under a ring light, and the question about counting its holes"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv2s" class="grab"></canvas></div>
@@ -127,6 +129,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ผิวมันวาวและผิวโค้ง: coaxial, dome และ bar</h2><h2 data-l="en">Shiny and curved surfaces: coaxial, dome and bar</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 11–14 · เลือกชิ้นงานและไฟ</div><div class="src" data-l="en">Introduction slides pp. 11–14 · choose the part and the light</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: a table of lights for a laser code, a can bottom and a dent, with the can under two lights, and the question about the can"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv3s" class="grab"></canvas></div>
@@ -142,6 +145,16 @@
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนับรูของปะเก็นในข้อ 2 จากภาพที่ถ่ายใต้ไฟแบบต่าง ๆ: อ่านภาพ ดู histogram ว่าแยกเป็นสองกลุ่มชัดไหม ใช้ Otsu นับส่วนสว่างที่ไม่แตะขอบภาพ เทียบกับแบบ (5 รู) แล้ววัดช่องห่างระหว่างสองกลุ่ม เปลี่ยนไฟในบล็อก 1 แล้วดูว่าโปรแกรมเดิมทุกบรรทัดให้ผลต่างกันแค่ไหน: การเลือกไฟที่ถูกทำให้โปรแกรมง่าย</p>
+  <p class="sub" data-l="en">A program that counts the gasket's holes of problem 2 in pictures taken under different lights: read the picture, see whether the histogram splits into two clear groups, apply Otsu, count the bright parts that do not touch the border, compare with the drawing (5 holes), and measure the gap between the two groups. Change the light in block 1 and watch the same lines give very different results: the right light keeps the program simple.</p>
+  <figure class="slide q wide"><img src="slides/ch1/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the Python program that counts the holes and compares four lights"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -303,6 +316,55 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k |
   { why: t(`<b>Bar มุมต่ำ 15° จากด้านซ้าย</b>: ผนังรอยบุบที่หันเข้าหาไฟได้แสงมาก ผนังที่หันหนีได้น้อย (ความสว่างบนผิวด้านแปรตามโคไซน์ของมุมตกกระทบ) ต่างกัน ${f1(A3.cardboard.bar.dent)} ระดับ รอยบุบโผล่ชัด ไฟมุมต่ำจากด้านเดียวจึงใช้หารอยนูน รอยบุบ รอยย่น บนผิวด้าน`, `<b>A low bar at 15° from the left</b>: the slope of the dent facing the light gets much light, the slope facing away little (on matte surfaces brightness follows the cosine of the angle of incidence): ${f1(A3.cardboard.bar.dent)} levels apart, and the dent stands out. A low light from one side finds relief, dents and wrinkles on matte surfaces.`),
     tex: 'I \\propto A \\cos(\\text{angle of incidence})' } ],
   answer: () => t(`ก้นกระป๋อง: <b>(c) dome</b> (${pc(A3.can.dome.acc)}) · รหัสเลเซอร์บนผิวเรียบ: coaxial (${pc(A3.marking.coax.acc)}) · รอยบุบบนกระดาษ: bar มุมต่ำ (${f1(A3.cardboard.bar.dent)} ระดับ)`, `Can bottom: <b>(c) dome</b> (${pc(A3.can.dome.acc)}) · laser code on a flat plate: coaxial (${pc(A3.marking.coax.acc)}) · dent in cardboard: a low bar (${f1(A3.cardboard.bar.dent)} levels)`) });
+
+/* ---------- ▶ the program block by block ---------- */
+const LN2 = k => { const r = L.PROG.lights.find(x => x[0] === k); return t(r[1], r[2]); };
+IPW.prog(el('prog1'), { file: 'gasket_back.png', input: () => L.shot('back'), own: false, start: 3, aspect: 0.75, blocks: [
+  { t: ['อ่านภาพที่ถ่ายใต้ไฟที่เลือก', 'Read the picture taken under the chosen light'], params: [{ k: 'lt', label: ['ไฟ', 'light'], choices: L.PROG.lights.map(r => [r[0], r[1], r[2]]), v: 'back' }],
+    code: P => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', `img = cv.imread('gasket_⟦${P.lt}⟧.png', cv.IMREAD_GRAYSCALE)`, 'print(img.shape, round(img.mean(), 1))'],
+    run: (p, P) => ({ img: L.shot(P.lt), lt: P.lt }), out: s => [`(${s.img.h}, ${s.img.w}) ${IP.describe(s.img).mean.toFixed(1)}`],
+    does: ['อ่านภาพปะเก็นที่ถ่ายด้วยไฟแบบที่เลือก (ภาพสร้างด้วยแบบจำลองแสงของหน้านี้) ค่าเฉลี่ยบอกว่าภาพสว่างหรือมืดโดยรวม', 'Read the gasket picture taken under the chosen light (made by this page\'s lighting model); the mean says how bright the picture is overall'],
+    change: s => [`ไฟ ${LN2(s.lt)}: ${s.lt === 'back' ? 'รูและพื้นรอบชิ้นงานสว่างจ้า ชิ้นงานเป็นเงาดำ' : 'ชิ้นงานสว่าง แต่ผิวที่ขรุขระและขอบรูก็สะท้อนแสงเป็นจุด ๆ'}`, `Light ${LN2(s.lt)}: ${s.lt === 'back' ? 'the holes and the space round the part are bright, the part a dark silhouette' : 'the part is bright, but its rough surface and hole edges reflect in spots'}`],
+    use: ['ถ่ายชิ้นงานเดียวกันใต้ไฟหลายแบบแล้วเทียบด้วยโปรแกรมเดียวกัน เป็นวิธีเลือกไฟที่เร็วที่สุด', 'Shooting the same part under several lights and running the same program on each is the quickest way to choose a light'] },
+  { t: ['ดู histogram', 'Look at the histogram'],
+    code: () => ['hist = cv.calcHist([img], [0], None, [256], [0, 256]).ravel()', 'print(round(hist[:64].sum() / img.size, 2), round(hist[192:].sum() / img.size, 2))   # dark, bright'],
+    run: p => ({ img: p.img, sh: L.shares(p.img) }), plain: true, out: s => [`${s.sh.dark.toFixed(2)} ${s.sh.bright.toFixed(2)}`],
+    nums: s => [{ k: ['สัดส่วนพิกเซลมืด (< 64)', 'share of dark pixels (< 64)'], a: null, b: s.sh.dark, f: 2 }, { k: ['สัดส่วนพิกเซลสว่าง (≥ 192)', 'share of bright pixels (≥ 192)'], a: null, b: s.sh.bright, f: 2 }],
+    does: ['<code>cv.calcHist</code> นับพิกเซลทุกระดับความสว่าง (บทที่ 4) ถ้าเกือบทุกพิกเซลอยู่ที่ปลายมืดหรือปลายสว่าง ภาพแยกเป็นสองกลุ่มชัด threshold ทำงานง่าย', '<code>cv.calcHist</code> counts the pixels of every gray level (chapter 4); if almost every pixel sits at the dark or the bright end, the picture splits cleanly and thresholding is easy'],
+    change: s => [s.sh.dark + s.sh.bright > 0.9 ? `เกือบทุกพิกเซลอยู่ที่สองปลาย: มืด ${(100 * s.sh.dark).toFixed(0)} % สว่าง ${(100 * s.sh.bright).toFixed(0)} % histogram มีสองยอดแยกกันชัด` : `มีพิกเซลระดับกลางมาก (มืด ${(100 * s.sh.dark).toFixed(0)} % สว่าง ${(100 * s.sh.bright).toFixed(0)} %) สองกลุ่มปนกัน`, s.sh.dark + s.sh.bright > 0.9 ? `Almost every pixel is at one end: ${(100 * s.sh.dark).toFixed(0)} % dark, ${(100 * s.sh.bright).toFixed(0)} % bright; two well-separated peaks` : `Many middle grays (${(100 * s.sh.dark).toFixed(0)} % dark, ${(100 * s.sh.bright).toFixed(0)} % bright): the groups overlap`],
+    use: ['ดู histogram ก่อนเขียน threshold ทุกครั้ง: ไฟที่ดีให้ histogram สองยอดห่างกัน', 'Look at the histogram before writing any threshold: a good light gives two peaks far apart'] },
+  { t: ['แบ่งภาพด้วย Otsu', 'Split the picture with Otsu'],
+    code: () => ['T, bw = cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(T)'],
+    run: p => { const H = L.holes(p.img); return { img: H.bw, H, src: p.img }; }, out: s => [`${s.H.T}.0`],
+    does: ['Otsu หาค่า T ที่แบ่งสองกลุ่มได้ดีที่สุด (บทที่ 5) พิกเซลที่สว่างกว่า T เป็นขาว', 'Otsu finds the T that best splits the two groups (chapter 5); pixels brighter than T become white'],
+    change: s => [`T = ${s.H.T} ${s.H.T < 40 ? 'ต่ำมาก เพราะชิ้นงานใต้ backlight มืดเกือบเป็นศูนย์ ขาวคือแสงที่ลอดผ่าน' : 'ขาวคือชิ้นงานที่สะท้อนแสง และจุดสะท้อนต่าง ๆ'}`, `T = ${s.H.T}${s.H.T < 40 ? ': very low, because the backlit part is almost 0; white is the light coming through' : ': white is the reflecting part and every bright spot on it'}`],
+    use: ['ภาพจาก backlight แทบไม่ต้องเลือก T: ค่าใดก็ได้ระหว่างสองยอดให้ผลเหมือนกัน', 'With a backlight the choice of T hardly matters: any value between the two peaks gives the same result'] },
+  { t: ['นับรู: ส่วนสว่างที่ไม่แตะขอบภาพ', 'Count the holes: bright parts off the border'],
+    code: () => ['n, lab, st, _ = cv.connectedComponentsWithStats(bw)', 'H, W = bw.shape', 'holes = [k for k in range(1, n) if st[k, 0] > 0 and st[k, 1] > 0', '         and st[k, 0] + st[k, 2] < W and st[k, 1] + st[k, 3] < H and st[k, 4] >= ⟦4⟧]', 'print(len(holes), sorted(st[holes, cv.CC_STAT_AREA]))'],
+    run: (p, P, S) => ({ img: S[3].src, H: S[3].H, view: L.holeView(S[3].src, S[3].H) }), show: s => s.view, plain: true,
+    out: s => [`${s.H.n} [${s.H.holes.map(h => h.area).sort((a, b) => a - b).join(', ')}]`], nums: s => [{ k: ['จำนวนรูที่นับได้', 'holes counted'], a: null, b: s.H.n, f: 0 }],
+    does: ['ติดป้ายส่วนสว่างแต่ละก้อน ส่วนที่แตะขอบภาพคือพื้นรอบชิ้นงาน ไม่ใช่รู ส่วนเล็กกว่า 4 พิกเซลคือ noise', 'Label each bright blob; a blob touching the picture\'s border is the space round the part, not a hole; blobs under 4 pixels are noise'],
+    change: s => [`นับได้ ${s.H.n} รู (สีส้ม) ${s.H.n === L.PROG.expected ? 'ตรงกับแบบ' : 'ไม่ตรงกับแบบ: จุดสะท้อนบนผิวถูกนับเป็นรู'}`, `${s.H.n} holes counted (orange): ${s.H.n === L.PROG.expected ? 'as on the drawing' : 'not as on the drawing: reflections on the surface count as holes'}`],
+    use: ['ตรวจรูครบ ตรวจรูทะลุ วัดขนาดรู ใต้ backlight พื้นที่ของรูคือพื้นที่ที่แสงลอดผ่านจริง', 'Check that all holes are there and go right through, measure them: under a backlight a hole\'s area is where light really passes'] },
+  { t: ['เทียบกับแบบ', 'Compare with the drawing'], params: [{ k: 'exp', label: ['จำนวนรูตามแบบ', 'holes on the drawing'], min: 1, max: 9, step: 1, v: 5 }],
+    code: P => [`expected = ⟦${P.exp}⟧`, "print('OK' if len(holes) == expected else 'NG', len(holes))"],
+    run: (p, P) => ({ img: p.img, view: p.view, H: p.H, ok: p.H.n === P.exp }), show: s => s.view, plain: true, out: s => [`${s.ok ? 'OK' : 'NG'} ${s.H.n}`],
+    does: ['เทียบจำนวนรูที่นับได้กับแบบของชิ้นงาน ผลเป็น OK หรือ NG', 'Compare the counted holes with the part\'s drawing: OK or NG'],
+    change: s => [s.ok ? 'ผลถูก: ปะเก็นชิ้นนี้ดี' : 'ผลผิด: ปะเก็นที่ดีถูกตัดสินว่าเสีย (false reject) เพราะไฟไม่เหมาะ ไม่ใช่เพราะโปรแกรม', s.ok ? 'A correct result: this gasket is good' : 'A wrong result: a good gasket is judged bad (a false reject) because of the light, not the program'],
+    use: ['false reject ทำให้ทิ้งของดี false accept ทำให้ของเสียหลุดไปถึงลูกค้า ทั้งสองอย่างแก้ที่ไฟก่อนแก้ที่โปรแกรม', 'False rejects throw away good parts, false accepts let bad ones reach the customer; fix both with the light before the program'] },
+  { t: ['วัดช่องห่างระหว่างสองกลุ่ม', 'Measure the gap between the groups'],
+    code: () => ['hi, lo = img[bw > 0].mean(), img[bw == 0].mean()', 'print(round(hi - lo, 1))'],
+    run: (p, P, S) => ({ img: S[3].src, gap: L.gap(S[3].src, S[3].H.bw) }), plain: true, out: s => [s.gap.toFixed(1)],
+    nums: s => [{ k: ['ค่าเฉลี่ยฝั่งขาว − ฝั่งดำ', 'mean of white − mean of black'], a: null, b: s.gap, f: 1 }],
+    does: ['ค่าเฉลี่ยของพิกเซลฝั่งขาวลบฝั่งดำ ยิ่งห่างยิ่งทนต่อ noise และแสงที่เปลี่ยน', 'The mean of the white side minus the black side: the larger, the more robust against noise and changing light'],
+    change: s => [`ช่องห่าง ${s.gap.toFixed(1)} ระดับ ${s.gap > 200 ? '(เกือบเต็มช่วง 0–255)' : ''}`, `A gap of ${s.gap.toFixed(1)} gray levels${s.gap > 200 ? ' (nearly the full 0–255)' : ''}`],
+    use: ['ใช้เป็นตัวเลขเทียบไฟหลายแบบ และเฝ้าดูหลอดไฟเสื่อมในสายการผลิต', 'A number to compare lights by, and to watch a lamp ageing on the line'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['view = cv.cvtColor(img, cv.COLOR_GRAY2RGB)', 'view[np.isin(lab, holes)] = (250, 140, 30)       # the counted holes in orange', 'plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(img, 'picture'), (bw, f'Otsu, T = {T:.0f}'), (view, f'{len(holes)} holes')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[3].src, S[3].H.bw, S[4].view], 10) }), plain: true,
+    does: ['ภาพ ภาพหลัง Otsu และรูที่นับได้เรียงกัน ดูพร้อมกันว่าไฟนี้ดีพอไหม <code>np.isin(lab, holes)</code> เลือกพิกเซลของรูทุกรูในคำสั่งเดียว', 'The picture, the Otsu result and the counted holes side by side: is this light good enough? <code>np.isin(lab, holes)</code> picks the pixels of every hole in one go'],
+    change: () => ['ภาพเดิม ภาพหลัง Otsu และรูที่นับได้', 'The picture, the Otsu result and the counted holes'],
+    use: ['บันทึกภาพทั้งสามของไฟแต่ละแบบไว้ในรายงานการเลือกไฟ', 'Keep the three pictures of each light in the lighting report'] }] });
 
 IPW.sticky();
 });

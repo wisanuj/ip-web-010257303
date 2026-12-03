@@ -38,4 +38,23 @@ E.color = (im, mode) => { const n = im.w * im.h, o = IP.rgb(im.w, im.h);
 /* how far the hue of the parts moved (mean |ΔH| in OpenCV units over the parts' pixels, the seam handled) */
 E.hueShift = (a, b) => { const T = IP.synth.sorting().truth; let s = 0, m = 0; for (let i = 0; i < T.length; i++) { if (T[i] < 0) continue;
     const h1 = IP.hsv1(a.d[3 * i], a.d[3 * i + 1], a.d[3 * i + 2])[0], h2 = IP.hsv1(b.d[3 * i], b.d[3 * i + 1], b.d[3 * i + 2])[0]; let d = Math.abs(h1 - h2); d = Math.min(d, 180 - d); s += d; m++; } return s / m; };
+
+/* ---------- the program, block by block (section ▶) ---------- */
+E.pyr = (x, n = 2) => { let s = (+x).toFixed(n); if (s.includes('.')) s = s.replace(/0+$/, ''); if (s.endsWith('.')) s += '0'; return s; };
+/* a histogram as a gray picture with its CDF as a line (scaled to the full height): what plt.bar + plt.plot(cdf) shows */
+E.histPic = (H, o = {}) => { const W = o.w || 512, Hh = o.h || 170, pad = 6, n = H.length, im = IP.img(W, Hh), top = Math.max(...H, 1), bw = (W - 2 * pad) / n, ih = Hh - 2 * pad - 2;
+  im.d.fill(250); for (let x = pad; x < W - pad; x++) im.d[(Hh - pad) * W + x] = 150;
+  for (let k = 0; k < n; k++) { const h = Math.round(H[k] / top * ih * 0.9), x0 = Math.round(pad + k * bw), x1 = Math.max(x0 + 1, Math.round(pad + (k + 1) * bw)); for (let y = Hh - pad - h; y < Hh - pad; y++) for (let x = x0; x < x1; x++) im.d[y * W + x] = 150; }
+  if (o.cdf !== false) { let N = 0; for (const v of H) N += v; let s = 0, py = null; for (let k = 0; k < n; k++) { s += H[k]; const x = Math.round(pad + (k + 0.5) * bw), y = Math.round(Hh - pad - s / N * ih);
+    const y0 = py === null ? y : py; for (let yy = Math.min(y, y0); yy <= Math.max(y, y0); yy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx >= 0 && xx < W) im.d[yy * W + xx] = 20; } py = y; } }
+  return im; };
+E.used = E.used;
+/* the OpenCV rule written out: lut = clip(round((cdf − cdf_min)·255/(N − cdf_min))) */
+E.cvLUT = H => { let N = 0; for (const v of H) N += v; let k = 0; while (!H[k]) k++; const cm = H[k]; let s = 0; return Uint8ClampedArray.from(H, v => { s += v; return Math.max(0, Math.min(255, Math.round((s - cm) * 255 / (N - cm)))); }); };
+E.gonzLUT = H => IP.eqGonzalez(H);
+/* the numbers the program prints with its default parameters (tested) */
+E.PROG = () => { const d = E.dull(), Hd = IP.hist(d), D = IP.describe(d), lut = E.cvLUT(Hd), eq1 = IP.lut(d, lut), eq = IP.equalize(d), He = IP.hist(eq);
+  let k = 0; while (!Hd[k]) k++; let N = 0; for (const v of He) N += v; let s = 0, dev = 0; He.forEach((v, i) => { s += v; dev = Math.max(dev, Math.abs(s / N - i / 255)); });
+  const G = IP.lut(d, E.gonzLUT(Hd)); let gmax = 0; for (let i = 0; i < d.d.length; i++) gmax = Math.max(gmax, Math.abs(G.d[i] - eq.d[i]));
+  return { min: D.min, max: D.max, std: D.std, used: E.used(Hd), N: d.d.length, cmin: Hd[k], kmin: k, same: IP.same ? IP.same(eq, eq1) : eq.d.every((v, i) => v === eq1.d[i]), eqStd: Math.sqrt(IP.stats(He).var), usedEq: E.used(He), dev, lut, gmax, lutG: E.gonzLUT(Hd) }; };
 })(typeof window !== 'undefined' ? window : globalThis);

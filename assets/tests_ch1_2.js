@@ -36,4 +36,14 @@
   T('cardboard dent: the low bar shows it (> 80 levels between its two slopes)', yes(A.cardboard.bar.dent > 80), 'yes');
   T('cardboard dent: the dome hides it (< 5 levels)', yes(Math.abs(A.cardboard.dome.dent) < 5), 'yes');
 });
+(global.IPTESTS_ALL = global.IPTESTS_ALL || []).push(T => {
+  /* the program block by block (▶): the gasket's holes under four lights */
+  const IP = global.IP, L = global.CH1.L, H = k => L.holes(L.shot(k));
+  T('1.2 ▶ backlight: Otsu T 11, 5 holes 149 × 4 and 2121', (() => { const h = H('back'); return h.T + ' ' + h.n + ' ' + h.holes.map(x => x.area).sort((a, b) => a - b).join(','); })(), '11 5 149,149,149,149,2121');
+  T('1.2 ▶ ring light 60° and dome: 12 "holes" (reflections)', H('ring60').n + ' ' + H('dome').n, '12 12');
+  T('1.2 ▶ coaxial: 36', H('coax').n, 36, 0);
+  T('1.2 ▶ backlight shares dark 0.41, bright 0.59', (() => { const s = L.shares(L.shot('back')); return s.dark.toFixed(2) + ' ' + s.bright.toFixed(2); })(), '0.41 0.59');
+  T('1.2 ▶ gap between the Otsu classes: backlight 230.8, ring 163.9', [L.gap(L.shot('back'), H('back').bw), L.gap(L.shot('ring60'), H('ring60').bw)].map(v => v.toFixed(1)).join(' '), '230.8 163.9');
+  T('1.2 ▶ mean of the backlit picture 137.9', IP.describe(L.shot('back')).mean.toFixed(1), '137.9');
+});
 })(typeof window !== 'undefined' ? window : globalThis);

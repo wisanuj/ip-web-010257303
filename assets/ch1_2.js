@@ -176,4 +176,16 @@ L.ex = () => { if (L.EX.done) return L.EX; const E = L.EX, P = L.scene('plate');
   E.p3 = {}; ['marking', 'can', 'cardboard'].forEach(o => { const sc = L.scene(o); E.p3[o] = {};
     Object.keys(L.LIGHTS3).forEach(k => { const im = L.render(sc, L.LIGHTS3[k]()).img, ta = L.textAcc(im, sc); E.p3[o][k] = { acc: ta.acc, dent: o === 'cardboard' ? L.dentDiff(im, sc) : null }; }); });
   E.done = true; return E; };
+
+/* ---------- the program block by block (▶ section): count the gasket's holes under a chosen light ---------- */
+L.PROG = { lights: [['back', 'backlight (แสงจากด้านหลัง)', 'backlight'], ['ring60', 'ไฟวงแหวน 60°', 'ring light 60°'], ['dome', 'dome', 'dome'], ['coax', 'coaxial', 'coaxial']], expected: 5 };
+L.lightOf = key => key === 'back' ? L.light('back') : key === 'ring60' ? L.light('ring', { theta: 60 }) : L.light(key);
+const SHOT = {}; L.shot = key => SHOT[key] || (SHOT[key] = L.render(L.scene('gasket'), L.lightOf(key)).img);
+/* the share of dark (< 64) and bright (≥ 192) pixels: hist[:64].sum() / img.size, hist[192:].sum() / img.size */
+L.shares = img => { let d = 0, b = 0; for (const v of img.d) { if (v < 64) d++; if (v >= 192) b++; } return { dark: d / img.d.length, bright: b / img.d.length }; };
+/* the gap between the two classes Otsu found: mean of the white side − mean of the black side */
+L.gap = (img, bw) => { let a = 0, na = 0, b = 0, nb = 0; for (let i = 0; i < img.d.length; i++) if (bw.d[i]) { a += img.d[i]; na++; } else { b += img.d[i]; nb++; } return (na ? a / na : 0) - (nb ? b / nb : 0); };
+/* the picture with the counted holes painted (orange) */
+L.holeView = (img, H) => { const o = IP.rgb(img.w, img.h), on = new Uint8Array(img.w * img.h), ks = new Set(H.holes.map(h => h.k)); for (let i = 0; i < on.length; i++) if (ks.has(H.lab.labels[i])) on[i] = 1;
+  for (let i = 0; i < img.d.length; i++) { const v = img.d[i]; if (on[i]) { o.d[3 * i] = 250; o.d[3 * i + 1] = 140; o.d[3 * i + 2] = 30; } else o.d[3 * i] = o.d[3 * i + 1] = o.d[3 * i + 2] = v; } return o; };
 })(typeof window !== 'undefined' ? window : globalThis);

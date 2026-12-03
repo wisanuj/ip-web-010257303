@@ -79,4 +79,19 @@ R.and = (im, mask) => { const o = IP.img(im.w, im.h); for (let i = 0; i < im.d.l
 R.changes = (mode, T, useMask, minArea = 20) => { let d = R.sub(R.after(), R.before(), mode); if (useMask) d = R.and(d, R.mask());
   const bw = IP.threshold(d, T), L = IP.label(bw), blobs = []; for (let k = 1; k < L.n; k++) if (L.stats[k].area >= minArea) blobs.push({ k, ...L.stats[k] });
   return { diff: d, bw, blobs }; };
+
+/* ---------- the program walkthrough (section ▶) ---------- */
+/* K noisy shots of the picture base (noise σ, each shot rounded and clipped to 8 bits as a saved picture would be), their mean (float),
+   and the noise of one shot and of the mean: std(shot − base), std(mean − base) */
+R.avgOn = (base, K, sig = R.SIG) => { const n = base.d.length, s = new Float64Array(n); let one = 0, m1 = 0;
+  for (let k = 0; k < K; k++) { const rnd = IP.rng(300 + k); for (let i = 0; i < n; i++) { const v = Math.max(0, Math.min(255, IP.rint(base.d[i] + sig * IP.gauss(rnd)))); s[i] += v; if (!k) { const e = v - base.d[i]; one += e * e; m1 += e; } } }
+  let m = 0, m2 = 0; const avg = IP.img(base.w, base.h); for (let i = 0; i < n; i++) { const e = s[i] / K - base.d[i]; m += e; m2 += e * e; avg.d[i] = IP.rint(s[i] / K); }
+  const sd = (q, q2) => Math.sqrt(q2 / n - (q / n) ** 2); return { img: avg, one: sd(m1, one), mean: sd(m, m2) }; };
+/* labels of a binary picture kept when at least minArea pixels, in OpenCV's label order (first pixel met row by row) */
+R.blobs = (bw, conn = 8, minArea = 20) => { const L = IP.label(bw, conn), out = []; for (let k = 1; k < L.n; k++) if (L.stats[k].area >= minArea) out.push({ k, ...L.stats[k] }); return { L, out }; };
+/* a colour picture of the kept blobs (each its own colour) on dark */
+R.blobView = (bw, conn = 8, minArea = 20) => { const { L, out } = R.blobs(bw, conn, minArea), o = IP.rgb(bw.w, bw.h), keep = new Map(out.map((b, j) => [b.k, j]));
+  const pal = [[240, 90, 70], [80, 170, 240], [250, 200, 60], [120, 210, 120], [200, 120, 230]];
+  for (let i = 0; i < bw.d.length; i++) { const j = keep.get(L.labels[i]); const c = j === undefined ? (bw.d[i] ? [90, 90, 90] : [20, 24, 30]) : pal[j % pal.length]; o.d[3 * i] = c[0]; o.d[3 * i + 1] = c[1]; o.d[3 * i + 2] = c[2]; } return o; };
+R.PROG = { K: 16, mode: 'abs', T: 40, conn: 8 };
 })(typeof window !== 'undefined' ? window : globalThis);

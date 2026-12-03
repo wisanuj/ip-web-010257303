@@ -41,4 +41,14 @@
   T('2.4 sub modes on one pixel 50 − 60: numpy 246, cv 0, abs 10', ['numpy', 'cv', 'abs'].map(m => R.sub(IP.fromRows([[50]]), IP.fromRows([[60]]), m).d[0]).join(' '), '246 0 10');
   T('2.4 the mask keeps rows 20…129 only', (() => { const m = R.mask(); return m.d[19 * R.SW] * 1 + m.d[20 * R.SW] + m.d[129 * R.SW] + m.d[130 * R.SW]; })(), 510, 0);
 });
+(global.IPTESTS_ALL = global.IPTESTS_ALL || []).push(T => {
+  const IP = global.IP, R = global.CH2.rel, B = R.before(), A = R.after(), r16 = R.avgOn(B, 16);
+  T('2.4 program: one shot has noise ≈ 20, the mean of 16 ≈ 5', `${r16.one.toFixed(2)} ${r16.mean.toFixed(2)}`, '20.07 4.99');
+  T('2.4 program: absdiff max 136, mean 9.86', (() => { const d = R.sub(A, B, 'abs'), D = IP.describe(d); return `${D.max} ${D.mean.toFixed(2)}`; })(), '136 9.86');
+  T('2.4 program: T 40 → 1 980 px, masked to the belt 1 839', (() => { const bw = IP.threshold(R.sub(A, B, 'abs'), 40); return `${IP.nz(bw)} ${IP.nz(R.and(bw, R.mask()))}`; })(), '1980 1839');
+  const bl = R.blobs(R.and(IP.threshold(R.sub(A, B, 'abs'), 40), R.mask()), 8, 20).out;
+  T('2.4 program: 3 blobs of 613 px at (120, 45), (70, 105), (100, 108)', bl.map(b => `${b.area}@${b.cx},${b.cy}`).join(' '), '613@120,45 613@70,105 613@100,108');
+  T('2.4 program: the moved part: D_E 30.15, D4 33, D8 30', (() => { const a = bl[1], b = bl[2], dx = b.cx - a.cx, dy = b.cy - a.cy; return `${Math.hypot(dx, dy).toFixed(2)} ${Math.abs(dx) + Math.abs(dy)} ${Math.max(Math.abs(dx), Math.abs(dy))}`; })(), '30.15 33 30');
+  T('2.4 program: cv.subtract keeps only the new place (1 blob)', R.blobs(R.and(IP.threshold(R.sub(A, B, 'cv'), 40), R.mask()), 8, 20).out.length, 1, 0);
+});
 })(typeof window !== 'undefined' ? window : globalThis);

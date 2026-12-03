@@ -58,4 +58,18 @@ C.dim = () => { if (DIM) return DIM; const b = IP.synth.board({ seed: 23 }); DIM
 C.flatHist = () => new Uint32Array(256).fill(1);
 C.mad = (a, b) => { let s = 0; for (let i = 0; i < a.d.length; i++) s += Math.abs(a.d[i] - b.d[i]); return s / a.d.length; };
 C.meanOf = im => { let s = 0; for (const v of im.d) s += v; return s / im.d.length; };
+
+/* ---------- the program, block by block (section ▶) ---------- */
+C.pyr = (x, n = 2) => { let s = (+x).toFixed(n); if (s.includes('.')) s = s.replace(/0+$/, ''); if (s.endsWith('.')) s += '0'; return s; };
+/* the two regions as NumPy slices: dark = img[150:220, 230:320], flat = img[100:120, 120:160] */
+C.SLICE = { dark: '[150:220, 230:320]', flat: '[100:120, 120:160]' };
+C.both = im => ({ dark: C.stats(im, C.REG.dark).mean, flat: C.stats(im, C.REG.flat).sd });
+/* the tile grid drawn on a picture (light lines) */
+C.grid = (im, tx, ty) => { const o = IP.rgb(im.w, im.h), { tw, th } = C.tileSize(im.w, im.h, tx, ty); for (let i = 0; i < im.d.length; i++) o.d[3 * i] = o.d[3 * i + 1] = o.d[3 * i + 2] = im.d[i];
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) if (x % tw === 0 || y % th === 0) { const i = y * im.w + x; o.d[3 * i] = 240; o.d[3 * i + 1] = 90; o.d[3 * i + 2] = 140; } return o; };
+/* the night shot of the program: the board (board.png) through a dim curve, 6 + 0.75·255·(r/255)^1.8 */
+C.nightLUT = () => Uint8ClampedArray.from({ length: 256 }, (_, r) => Math.round(6 + 0.75 * 255 * Math.pow(r / 255, 1.8)));
+/* the numbers the program prints with its default parameters (tested) */
+C.PROG = () => { const M = C.methods(), ref = IP.synth.board(), night = IP.lut(ref, C.nightLUT()), lut = IP.matchLUT(IP.hist(night), IP.hist(ref)), matched = IP.lut(night, lut), ts = C.tileSize(M.orig.w, M.orig.h, 8, 8);
+  return { orig: C.both(M.orig), eq: C.both(M.eq), clahe: C.both(M.clahe), tw: ts.tw, th: ts.th, clip: C.clipCount(2, ts.tw * ts.th), madNight: C.mad(night, ref), madMatched: C.mad(matched, ref) }; };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -25,5 +25,14 @@
   T('4.2 high contrast has the largest std (over 50)', V.high.std > 50 && V.high.std > Math.max(V.dark.std, V.bright.std, V.low.std) ? 'yes' : 'no', 'yes');
   T('4.2 low contrast std ≈ 4.0', V.low.std, 4.03, 0.05);
   T('4.2 the low-contrast histogram is letter B, histogram D is picture 2 (dark)', S.letterOf('low') + (S.PIC_ORDER.indexOf(S.HIST_ORDER[3]) + 1), 'B2');
+  /* the program of section ▶ */
+  { const G = CH4.hist.PROG(), py = CH4.hist.pyr;
+    T('4.2 program: calcHist sums to 70400; the most common level 97 has 2479 pixels', `${G.n} ${G.argmax} ${G.max}`, '70400 97 2479');
+    T('4.2 program: mean and std from the normalised histogram = img.mean(), img.std()', `${py(G.mean)} ${py(G.std)}`, '93.35 21.32');
+    T('4.2 program: 16 bins: 200 falls in bin 12, which holds 143 pixels', `${G.bin200} ${G.h16at}`, '12 143');
+    T('4.2 program: convertScaleAbs(α 1.5): range [0, 256) counts 70400, [0, 255) only 69832', `${G.satAll} ${G.sat255}`, '70400 69832');
+    T('4.2 program: the left third (columns 0–106) through a mask: 23540 pixels, mean 97.95', `${G.left.n} ${py(G.left.mean)}`, '23540 97.95');
+    T('4.2 program: the four versions (mean, std)', G.versions.map(([k, m, s]) => `${k} ${py(m, 1)} ${py(s, 1)}`).join(' | '), 'dark 29.9 15.8 | bright 169.5 16.3 | low 121.6 4.0 | high 127.6 62.2');
+    T('4.2 histPic draws a 512 × 170 gray picture', (() => { const p = CH4.hist.histPic(IP.hist(IP.synth.board())); return p.w + ' ' + p.h; })(), '512 170'); }
 });
 })(typeof window !== 'undefined' ? window : globalThis);

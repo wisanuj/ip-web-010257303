@@ -109,5 +109,17 @@ L.labelShot = (N, u, o = {}) => { const E = L.EX.dof, c = E.c, f = E.f, uf = o.u
 /* the smallest standard f-number that keeps every box top inside the depth of field */
 L.smallestN = (E = L.EX.dof, uf = E.uf) => L.STOPS.find(N => { const q = L.limits(N, E.c, E.f, uf); return E.tops.every(u => u >= q.near - 1e-9 && u <= q.far + 1e-9); });
 
+
+/* ---------- the program block by block (▶ section): from lens numbers to what the camera can see ----------
+   plate_fine.png: the magnified area of problem 2 (6 × 4.5 mm) at 0.01 mm per pixel; a camera of mm_px per pixel is simulated with
+   cv.resize(fine, (round(6 / mm_px), round(4.5 / mm_px)), interpolation=cv.INTER_AREA) (a pixel averages the light on its area; Python's round) */
+L.FINE = { w: 600, h: 450, mm: 0.01 };
+let FINE = null; L.fine = () => FINE || (FINE = L.sample(L.plate, L.CROP[0], L.CROP[1], L.CROP[2], L.CROP[3], L.FINE.w, L.FINE.h, 2));
+L.camOf = (resKey, f, u, sensor = '2/3"') => { const [sw] = L.SENSORS[sensor], [pw] = L.RES[resKey], fov = L.fov(sw, f, u), mm = fov / pw, w = IP().rint(6 / mm), h = IP().rint(4.5 / mm);
+  return { fov, mm, w, h, img: IP().resize(L.fine(), w, h, 'area') }; };
+/* the dark things below T (cv.THRESH_BINARY_INV): count and areas, largest first is the scratch */
+L.darkObjs = (img, T) => { const bw = IP().threshold(img, T, 255, 'binary_inv'), lab = IP().label(bw); return { bw, lab, n: lab.n - 1, areas: lab.stats.slice(1).map(s => s.area).sort((a, b) => a - b) }; };
+/* depth of field of the logistics example (f 16 mm, focus 700 mm, c = one pixel of 2/3" 2 MP) for a given N, and whether all three box tops fit */
+L.dofOf = N => { const E = L.EX.dof, q = L.limits(N, E.c, E.f, E.uf); return { ...q, all: E.tops.every(u => u >= q.near - 1e-9 && u <= q.far + 1e-9) }; };
 global.CH1 = CH;
 })(typeof window !== 'undefined' ? window : globalThis);

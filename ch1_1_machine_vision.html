@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=16">
-<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
-<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch1_1.js?v=16"></script>
+<link rel="stylesheet" href="assets/ip.css?v=17">
+<script src="assets/stops.js?v=17"></script><script src="assets/shell.js?v=17"></script>
+<script src="assets/ip.js?v=17"></script><script src="assets/lesson.js?v=17"></script><script src="assets/ip3d.js?v=17"></script><script src="assets/ipw.js?v=17"></script><script src="assets/ch1_1.js?v=17"></script>
 <style>
 /* page 1.1: the stage buttons of the pipeline, the level chips and the parts table */
 .lvl{display:inline-block;padding:0 8px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);margin-left:6px}
@@ -115,6 +115,8 @@ table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--pa
   </div>
 </div>
 
+<figure class="slide q wide"><img src="slides/ch1/s05.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 5: what machine vision is: the five components from lighting to communication, and why factories use it"></figure>
+
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>ส่วนประกอบห้าส่วน</b>: ① แสงสว่าง ทำให้สิ่งที่ต้องตรวจมีความต่างชัด ② เลนส์ กำหนดขอบเขตภาพ (FOV) ความคมชัด และระยะชัดลึก ③ เซนเซอร์ภาพ (CCD หรือ CMOS) แปลงแสงเป็นสัญญาณไฟฟ้า ④ การประมวลผล (ซอฟต์แวร์บน PC หรือในกล้องอัจฉริยะ) ⑤ การสื่อสาร: สัญญาณ I/O ไปยัง PLC (Programmable Logic Controller) หรือข้อมูลผ่าน RS-232/Ethernet</li>
   <li><b>ขั้นตอนประมวลผล</b>: รับภาพ → เตรียมภาพ (pre-processing) → หาตำแหน่งและวัด → เทียบกับข้อกำหนด → ตัดสินและส่งผล</li>
@@ -126,13 +128,14 @@ table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--pa
   <li><b>Levels of processing</b>: low-level, image in, image out (noise removal, sharpening) · mid-level, image in, attributes out (segmentation, measuring areas) · high-level, attributes in, understanding or a decision out.</li>
   <li><b>Five key tasks</b>: enhancement (chapter 4) · restoration (chapter 9) · segmentation (chapters 5, 11) · morphology (chapter 10) · analysis and understanding (chapters 12–13).</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ห้าส่วนบนสายพาน</a><a href="#ex2"><b>2</b>ภาพหนึ่งภาพจนได้คำตัดสิน</a><a href="#ex3"><b>3</b>งานหลักห้าอย่าง</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Five components on a conveyor</a><a href="#ex2"><b>2</b>One picture to a decision</a><a href="#ex3"><b>3</b>The five key tasks</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ห้าส่วนบนสายพาน</a><a href="#ex2"><b>2</b>ภาพหนึ่งภาพจนได้คำตัดสิน</a><a href="#ex3"><b>3</b>งานหลักห้าอย่าง</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Five components on a conveyor</a><a href="#ex2"><b>2</b>One picture to a decision</a><a href="#ex3"><b>3</b>The five key tasks</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ห้าส่วนบนสายพาน: ใครทำอะไร</h2><h2 data-l="en">Five components on a conveyor: who does what</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 3–6 และ 25–26 · ลากภาพสามมิติเพื่อหมุน · กดปุ่มส่วนประกอบเพื่อเน้น</div><div class="src" data-l="en">Introduction slides pp. 3–6 and 25–26 · drag the 3-D view to turn it · press a component button to highlight it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: camera, computer, PLC and pusher as a chain, the camera picture of eight washers, and the question about the five components"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv1" class="grab"></canvas></div>
@@ -153,6 +156,7 @@ table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--pa
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ภาพหนึ่งภาพจนได้คำตัดสิน: ขั้นตอนประมวลผล</h2><h2 data-l="en">One picture to a decision: the processing steps</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 25 และ 29 · ชี้หรือแตะชิ้นงานในภาพเพื่อดูค่าที่วัดได้</div><div class="src" data-l="en">Introduction slides pp. 25 and 29 · point at or tap a part in the picture to see what was measured</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s07.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 7: the inspection steps in pictures, a table of low-, mid- and high-level processing, and the question about NG parts"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv2"></canvas>
@@ -174,6 +178,7 @@ table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--pa
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">งานหลักห้าอย่างของการประมวลผลภาพ</h2><h2 data-l="en">The five key tasks of image processing</h2>
     <div class="src" data-l="th">สไลด์ Introduction หน้า 39–44 · Gonzalez 4e หัวข้อ 1.4 · ลากเส้นแบ่งเพื่อเทียบก่อนและหลัง</div><div class="src" data-l="en">Introduction slides pp. 39–44 · Gonzalez 4e section 1.4 · drag the divider to compare before and after</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch1/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: enhancement, restoration and morphology shown before and after, and the question about a fingerprint"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv3"></canvas>
@@ -188,6 +193,16 @@ table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--pa
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมตรวจแหวนรองของข้อ 2 ทั้งโปรแกรม ตั้งแต่อ่านภาพจนได้คำตัดสิน: ลด noise ด้วย <code>cv.GaussianBlur</code> แบ่งภาพด้วย Otsu หาวัตถุและวัดพื้นที่ด้วย <code>cv.connectedComponentsWithStats</code> หารูของแต่ละชิ้นด้วย <code>cv.floodFill</code> เทียบกับข้อกำหนด แล้วส่งผล OK หรือ NG พร้อมกรอบสีบนภาพ แต่ละบล็อกคือหนึ่งขั้นของระบบ machine vision (สไลด์ Introduction หน้า 25) คัดลอกไปรันใน Jupyter หรือ Colab ได้ทันที</p>
+  <p class="sub" data-l="en">The whole inspection program of problem 2, from reading the picture to the decision: reduce noise with <code>cv.GaussianBlur</code>, segment with Otsu, find and measure the objects with <code>cv.connectedComponentsWithStats</code>, find each part's hole with <code>cv.floodFill</code>, compare with the specification, then send OK or NG with coloured boxes on the picture. Each block is one step of a machine vision system (Introduction slide 25). Copy it into Jupyter or Colab and it runs as it is.</p>
+  <figure class="slide q wide"><img src="slides/ch1/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: the OpenCV inspection program from reading the picture to OK or NG"></figure>
+  <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
@@ -353,6 +368,60 @@ LS.choose(el('ask3'), { options: CH1.TASKS.map(k => t(k.th.split(' (')[0], k.en)
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) { S3.task = CH1.TASKS[k - 1].key; tb3.set('k-' + S3.task); w3.redraw(); read3(); code3(); } else if (was) { S3.task = 'enh'; tb3.set('k-enh'); w3.redraw(); read3(); code3(); } },
   steps: CH1.TASKS.map((k, i) => ({ why: t(`<b>${i + 1}. ${k.th}</b>: ${k.what[0]} ตัวอย่างนี้ใช้ <code>${k.op}</code> เรียนในบทที่ ${K3[k.key].ch}`, `<b>${i + 1}. ${k.en}</b>: ${k.what[1]}. Here: <code>${k.op}</code>; taught in chapter ${K3[k.key].ch}.`) })),
   answer: t('<b>morphology</b>: opening ลบจุดขาวเล็ก ๆ และ closing เชื่อมเส้นที่ขาด (บทที่ 10)', '<b>morphology</b>: opening removes the small white specks and closing joins the broken ridges (chapter 10)') });
+
+/* ---------- ▶ the program block by block ---------- */
+const PR1 = (S, PP) => CH1.prog(S[0].img, { k: PP[1].k, minA: PP[3].minA });
+IPW.prog(el('prog1'), { file: 'washers.png', input: () => CH1.washers(), start: 5, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('washers.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape, img.dtype)'],
+    run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) uint8`],
+    does: ['<code>cv.imread</code> อ่านไฟล์ภาพ <code>cv.IMREAD_GRAYSCALE</code> ขอเป็นภาพเทาช่องเดียว ได้อาร์เรย์ NumPy ขนาด (แถว, คอลัมน์) ชนิด uint8 ค่า 0–255', '<code>cv.imread</code> reads the file and <code>cv.IMREAD_GRAYSCALE</code> asks for one gray channel: a NumPy array of shape (rows, columns), type uint8, values 0–255'],
+    change: () => ['ภาพที่กล้องส่งมา: แหวนรอง 8 ชิ้นบนสายพาน มี noise ของกล้องและฝุ่นจุดเล็ก ๆ', 'The picture as the camera sent it: eight washers on the belt, with camera noise and small specks of dust'],
+    use: ['ขั้นรับภาพ (acquire) ในสายการผลิตจริงภาพมาจากกล้องผ่าน <code>cv.VideoCapture</code> หรือ SDK ของกล้องอุตสาหกรรม', 'The acquire step: on a real line the picture comes from the camera through <code>cv.VideoCapture</code> or the industrial camera\'s SDK'] },
+  { t: ['เตรียมภาพ: ลด noise', 'Pre-process: reduce the noise'], params: [{ k: 'k', label: ['ขนาดของ GaussianBlur (1 = ไม่เบลอ)', 'GaussianBlur size (1 = none)'], min: 1, max: 9, step: 2, v: 5 }],
+    code: P => [P.k > 1 ? `blur = cv.GaussianBlur(img, (⟦${P.k}⟧, ⟦${P.k}⟧), 0)` : 'blur = img.copy()                 # ⟦1⟧: no blur'],
+    run: (p, P) => ({ img: P.k > 1 ? IP.GaussianBlur(p.img, P.k) : p.img }),
+    does: ['<code>cv.GaussianBlur</code> เฉลี่ยแต่ละพิกเซลกับรอบข้างแบบถ่วงน้ำหนัก (บทที่ 6) noise ของกล้องลดลงก่อนแบ่งภาพ ขนาดต้องเป็นเลขคี่', '<code>cv.GaussianBlur</code> averages each pixel with its neighbours, weighted (chapter 6), so the camera noise drops before segmentation; the size must be odd'],
+    change: (s, p, P) => [P.k > 1 ? `ภาพนุ่มลง ส่วนเบี่ยงเบนมาตรฐานของภาพลดจาก ${IP.describe(p.img).std.toFixed(1)} เป็น ${IP.describe(s.img).std.toFixed(1)} เม็ด noise บนสายพานหายไปมาก` : 'ไม่เบลอ: noise ทั้งหมดไปถึงขั้น threshold ลองดูจำนวนวัตถุในบล็อก 4', P.k > 1 ? `The picture softens; its standard deviation drops from ${IP.describe(p.img).std.toFixed(1)} to ${IP.describe(s.img).std.toFixed(1)} and most of the noise on the belt goes` : 'No blur: all the noise reaches the threshold; watch the object count in block 4'],
+    use: ['ขั้นเตรียมภาพ (pre-processing) เป็น low-level: รับภาพ ให้ภาพ ใช้ก่อน threshold เสมอเมื่อภาพมี noise', 'Pre-processing is low-level, image in, image out; use it before thresholding whenever the picture is noisy'] },
+  { t: ['แบ่งส่วน: Otsu', 'Segment: Otsu'],
+    code: () => ['T, bw = cv.threshold(blur, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(T, cv.countNonZero(bw))'],
+    run: p => { const T = IP.otsu(IP.hist(p.img)).T; return { img: IP.threshold(p.img, T), T }; }, out: s => [`${s.T}.0 ${IP.nz(s.img)}`],
+    does: ['Otsu เลือกค่า T ให้เองจาก histogram (บทที่ 5) พิกเซลที่สว่างกว่า T เป็นขาว 255 (ชิ้นงาน) ที่เหลือเป็นดำ 0 (สายพาน)', 'Otsu picks T from the histogram by itself (chapter 5); pixels brighter than T become white 255 (parts), the rest black 0 (belt)'],
+    change: s => [`ภาพกลายเป็นขาวดำ T = ${s.T} ชิ้นงานเป็นขาว ${IP.nz(s.img).toLocaleString('en-US')} พิกเซล ฝุ่นที่สว่างก็เป็นขาวด้วย`, `The picture turns black and white at T = ${s.T}: ${IP.nz(s.img).toLocaleString('en-US')} white pixels of parts, and the bright dust turns white too`],
+    use: ['ได้ภาพไบนารีสำหรับวัดรูปร่าง แสงต้องสม่ำเสมอ (หน้า 1.2) ถ้าไม่สม่ำเสมอใช้ adaptive threshold (หน้า 5.3)', 'A binary picture to measure shapes on; the light must be even (page 1.2), otherwise use an adaptive threshold (page 5.3)'] },
+  { t: ['หาวัตถุและวัดพื้นที่', 'Locate the objects and measure them'], params: [{ k: 'minA', label: ['พื้นที่ต่ำสุด (เล็กกว่านี้คือฝุ่น)', 'smallest area (below: dust)'], min: 0, max: 100, step: 10, v: 50 }],
+    code: P => ['n, lab, st, cen = cv.connectedComponentsWithStats(bw)', `keep = [k for k in range(1, n) if st[k, cv.CC_STAT_AREA] >= ⟦${P.minA}⟧]`, 'print(n - 1, len(keep))'],
+    run: (p, P, S, PP) => { const R = PR1(S, PP); return { img: p.img, R, view: CH1.boxes(S[1].img, R.parts, false) }; }, show: s => s.view, plain: true,
+    out: s => [`${s.R.n} ${s.R.keep.length}`], nums: s => [{ k: ['วัตถุทั้งหมด', 'objects'], a: null, b: s.R.n, f: 0 }, { k: ['เก็บไว้ (ไม่ใช่ฝุ่น)', 'kept (not dust)'], a: null, b: s.R.keep.length, f: 0 }],
+    does: ['<code>cv.connectedComponentsWithStats</code> ติดป้ายพิกเซลขาวที่ต่อกันเป็นวัตถุ ให้กรอบ (x, y, w, h) พื้นที่ และจุดศูนย์กลางของทุกวัตถุ (บทที่ 12) วัตถุที่เล็กกว่าค่าต่ำสุดคือฝุ่น ตัดทิ้ง', '<code>cv.connectedComponentsWithStats</code> labels each group of touching white pixels as one object and gives its box (x, y, w, h), area and centroid (chapter 12); objects below the smallest area are dust and dropped'],
+    change: s => [`พบวัตถุ ${s.R.n} ชิ้น เก็บไว้ ${s.R.keep.length} ชิ้น (กรอบเหลือง) ที่เหลือเป็นฝุ่น ตั้งค่าต่ำสุดเป็น 0 แล้วฝุ่นจะกลายเป็น "ชิ้นงาน" ที่ไม่ผ่าน`, `${s.R.n} objects found, ${s.R.keep.length} kept (yellow boxes); the rest are dust. Set the smallest area to 0 and the dust becomes "parts" that fail`],
+    use: ['นับและหาตำแหน่งชิ้นงานให้หุ่นยนต์หยิบ ขั้นนี้เป็น mid-level: รับภาพ ให้คุณลักษณะ (พื้นที่ ตำแหน่ง)', 'Count parts and locate them for a robot to pick; this step is mid-level: image in, attributes (areas, positions) out'] },
+  { t: ['หารูของแต่ละชิ้น', 'Find each part\'s hole'],
+    code: () => ['def fill_holes(bw):                    # flood the background from (0, 0)', '    ff = bw.copy(); h, w = bw.shape', '    cv.floodFill(ff, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 255)', '    return cv.bitwise_or(bw, cv.bitwise_not(ff))', 'filled = fill_holes(bw)', 'n2, lab2, st2, _ = cv.connectedComponentsWithStats(filled)', 'hole = {k: st2[k, cv.CC_STAT_AREA] - st[k, cv.CC_STAT_AREA] for k in keep}', 'print(list(hole.values()))'],
+    run: (p, P, S) => ({ img: S[4].R.F, R: S[4].R }), plain: true, out: s => [`[${s.R.parts.map(q => q.hole).join(', ')}]`],
+    does: ['<code>cv.floodFill</code> เทสีพื้นหลังจากมุม (0, 0) ส่วนดำที่สีไปไม่ถึงคือรู เติมรูแล้วนับพื้นที่ใหม่ ผลต่างของพื้นที่คือขนาดรูของแต่ละชิ้น (หน้า 10.3)', '<code>cv.floodFill</code> pours paint over the background from the corner (0, 0); black that the paint never reaches is a hole. Fill the holes, measure again: the difference is each part\'s hole (page 10.3)'],
+    change: s => [`รูทุกรูถูกเติมเป็นขาว ขนาดรู: ${s.R.parts.map(q => q.hole).join(', ')} พิกเซล ชิ้นที่ ${s.R.parts.filter(q => q.hole < CH1.SPEC.holeMin).map(q => q.id).join(', ') || '—'} ไม่มีรู`, `Every hole is filled white; hole sizes ${s.R.parts.map(q => q.hole).join(', ')} pixels; part ${s.R.parts.filter(q => q.hole < CH1.SPEC.holeMin).map(q => q.id).join(', ') || '—'} has none`],
+    use: ['ตรวจว่ามีรูครบ (แหวนรอง แผ่นยึด ปะเก็น) และวัดขนาดรู', 'Check that holes are there (washers, brackets, gaskets) and measure them'] },
+  { t: ['เทียบกับข้อกำหนด', 'Compare with the specification'],
+    code: () => ['ng = []', 'for i, k in enumerate(keep, 1):', '    a = st[k, cv.CC_STAT_AREA]', '    ok = ⟦1150⟧ <= a <= ⟦1450⟧ and hole[k] >= ⟦60⟧', "    print(i, a, hole[k], 'OK' if ok else 'NG')", '    if not ok: ng.append(i)'],
+    run: (p, P, S) => ({ img: S[1].img, R: S[4].R, view: CH1.boxes(S[1].img, S[4].R.parts, true) }), show: s => s.view, plain: true,
+    out: s => s.R.parts.map(q => `${q.id} ${q.area} ${q.hole} ${q.ok ? 'OK' : 'NG'}`),
+    does: ['เทียบแต่ละชิ้นกับข้อกำหนด: พื้นที่ 1150–1450 พิกเซล และรูอย่างน้อย 60 พิกเซล ขั้นนี้เป็น high-level: รับคุณลักษณะ ให้การตัดสิน', 'Check each part against the specification: an area of 1150–1450 pixels and a hole of at least 60 pixels; this step is high-level, attributes in, a judgement out'],
+    change: s => [`กรอบเขียวผ่าน กรอบแดงไม่ผ่าน: ชิ้นที่ ${s.R.ng.join(', ') || '—'}`, `Green boxes pass, red boxes fail: part ${s.R.ng.join(', ') || '—'}`],
+    use: ['ข้อกำหนดเป็นพิกเซลมาจากขนาดจริงหาร mm ต่อพิกเซลของกล้อง (หน้า 1.3) วัดเป็น mm ได้ในบทที่ 12', 'A specification in pixels comes from the real size divided by the camera\'s mm per pixel (page 1.3); chapter 12 measures in mm'] },
+  { t: ['ตัดสินและส่งผล', 'Decide and send the result'],
+    code: () => ["result = 'NG' if ng else 'OK'", 'print(result, ng)                     # → a digital output to the PLC', 'out = cv.cvtColor(img, cv.COLOR_GRAY2BGR)', 'for i, k in enumerate(keep, 1):', '    x, y, w, h = st[k, :4]', '    cv.rectangle(out, (x - 2, y - 2), (x + w + 1, y + h + 1), (0, 0, 255) if i in ng else (0, 200, 0), 2)'],
+    run: (p, P, S) => ({ img: S[6].view, R: S[4].R }), plain: true, out: s => [`${s.R.ng.length ? 'NG' : 'OK'} [${s.R.ng.join(', ')}]`],
+    does: ['สรุปผลเป็น OK หรือ NG แล้วส่งให้ PLC (สัญญาณ I/O) สั่งตัวผลักหรือไฟสถานะ และวาดกรอบผลการตรวจบนภาพสี <code>cv.rectangle</code> รับสีเป็น B, G, R', 'Reduce the result to OK or NG for the PLC (an I/O signal) that drives the pusher or the stack light, and draw the boxes on a colour copy; <code>cv.rectangle</code> takes the colour as B, G, R'],
+    change: s => [`ผลรวม: ${s.R.ng.length ? 'NG' : 'OK'} ชิ้นที่ ${s.R.ng.join(', ') || '—'} ถูกผลักลงถัง`, `Overall: ${s.R.ng.length ? 'NG' : 'OK'}; part ${s.R.ng.join(', ') || '—'} goes into the bin`],
+    use: ['ส่วนประกอบที่ 5 การสื่อสาร (ข้อ 1) ภาพที่วาดผลไว้เก็บเป็นหลักฐานคุณภาพของแต่ละล็อต', 'Component 5, communication (problem 1); keep the annotated picture as the quality record of each lot'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(img, 'washers.png'), (bw, 'Otsu'), (out[:, :, ::-1], 'decision')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: IP.montage([S[1].img, S[3].img, S[6].view], 10) }), plain: true,
+    does: ['matplotlib แสดงภาพใน Jupyter และ Colab (<code>cv.imshow</code> ใช้ใน Colab ไม่ได้) ภาพสีของ OpenCV เป็น B, G, R ต้องกลับเป็น R, G, B ด้วย <code>[:, :, ::-1]</code> ก่อนแสดง (หน้า 1.4)', 'matplotlib shows pictures in Jupyter and Colab (<code>cv.imshow</code> does not work in Colab); OpenCV colour pictures are B, G, R, so reverse them with <code>[:, :, ::-1]</code> before showing (page 1.4)'],
+    change: () => ['ภาพเดิม ภาพหลัง Otsu และภาพผลการตัดสิน เรียงกันแบบที่ matplotlib แสดง', 'The picture, the Otsu result and the decision, side by side as matplotlib shows them'],
+    use: ['ตรวจผลทีละขั้นระหว่างพัฒนาโปรแกรม เมื่อใช้งานจริงตัดส่วนแสดงผลออกเพื่อความเร็ว', 'Check each step while you develop the program; on the line leave the display out for speed'] }] });
 
 IPW.sticky();
 });

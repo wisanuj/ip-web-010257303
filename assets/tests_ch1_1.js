@@ -25,4 +25,15 @@
   T('1.1 tasks: opening + closing leaves exactly the 8 washers', IP.label(K.mor.out).n - 1, 8, 0);
   T('1.1 tasks: analysis counts 8 parts', K.ana.L.n - 1, 8, 0);
 });
+(global.IPTESTS_ALL = global.IPTESTS_ALL || []).push(T => {
+  /* the program block by block (▶): cv.GaussianBlur 5, Otsu, components, holes by floodFill, the specification */
+  const IP = global.IP, CH1 = global.CH1, R = CH1.prog(CH1.washers());
+  T('1.1 ▶ Otsu after GaussianBlur 5 × 5: T = 124, 10,206 white pixels', R.T + ' ' + IP.nz(R.bw), '124 10206');
+  T('1.1 ▶ 16 objects, 8 kept at 50 px or more', R.n + ' ' + R.keep.length, '16 8');
+  T('1.1 ▶ areas / holes of the 8 parts', R.parts.map(q => q.area + '/' + q.hole).join(' '), '1324/193 1323/192 1512/0 1315/192 1323/192 1320/193 1307/193 750/145');
+  T('1.1 ▶ labels of bw and of the filled picture match (same first pixels)', R.parts.every(q => R.L2.stats[q.k].x === q.x && R.L2.stats[q.k].y === q.y) ? 'yes' : 'no', 'yes');
+  T('1.1 ▶ NG parts 3 and 8 (no hole, too small)', R.ng.join(','), '3,8');
+  T('1.1 ▶ without blur 30 objects, still 8 kept and 2 NG', (() => { const q = CH1.prog(CH1.washers(), { k: 1 }); return q.n + ' ' + q.keep.length + ' ' + q.ng.length; })(), '30 8 2');
+  T('1.1 ▶ minimum area 0: the dust becomes 8 more failing parts', CH1.prog(CH1.washers(), { minA: 0 }).ng.length, 10, 0);
+});
 })(typeof window !== 'undefined' ? window : globalThis);
