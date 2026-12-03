@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="11.3 — Distance transform and watershed">11.3 — Distance transform และ watershed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=19">
+<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
+<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch11_3.js?v=19"></script>
+<style>
+  #cv1g, #cv2s { touch-action: none; cursor: crosshair; }
+  .qlist { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Distance transform และ watershed <span class="en">Distance transform and watershed</span></h1>
+<h1 data-l="en">Distance transform and watershed <span class="en">Split touching objects with markers</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 244" role="img" aria-label="top: the distance transform along a line through two touching pills, two peaks of 17.6 and 18.6 with a neck of 8.0 between them, and a dashed cut at 9.39 that leaves two separate caps; bottom: the same curve upside down as two basins, flooded from the two caps, meeting at the neck where a dividing line of minus one is built">
+      <g id="fig113"></g>
+    </svg>
+    <figcaption data-l="th">บน: ระยะถึงพื้นหลัง (distance transform) ตามแนวเส้นผ่านเม็ดยาสองเม็ดที่ติดกัน กลางเม็ดสูง ตรงที่ติดกันต่ำ ตัดที่ k·max แล้วเหลือสองยอดแยกกัน คือ marker สองตัว ล่าง: พลิกกลับเป็นแอ่ง เติมน้ำจาก marker ทั้งสอง น้ำสองสีพบกันที่คอคอด ตรงนั้นกลายเป็นเส้นแบ่ง (−1) ตัวเลขทั้งหมดมาจากภาพในข้อ 3</figcaption>
+    <figcaption data-l="en">Top: the distance to the background (the distance transform) along a line through two touching pills: high in the middle of each pill, low where they touch. A cut at k·max leaves two separate tops, the two markers. Bottom: turned upside down into basins and flooded from both markers; the two floods meet at the neck, which becomes the dividing line (−1). Every number comes from the picture of problem 3.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">threshold ใน<a href="ch5_1_global_threshold.html">บทที่ 5</a> แยกวัตถุจากพื้นหลังได้ แต่ถ้าวัตถุสองชิ้นวางติดกัน threshold ก็ได้ก้อนเดียว นับผิด <b>watershed</b> มองภาพเป็นภูมิประเทศ แล้วเติมน้ำจาก <b>marker</b> (จุดที่แน่ใจว่าเป็นวัตถุชิ้นหนึ่ง) ตรงที่น้ำจากสอง marker มาพบกันคือเส้นแบ่ง ส่วน <b>distance transform</b> (ระยะของแต่ละพิกเซลถึงพื้นหลังที่ใกล้ที่สุด) ให้ยอดเขาหนึ่งยอดต่อวัตถุกลม ๆ หนึ่งชิ้น จึงใช้หา marker ได้ หน้านี้ตาม Gonzalez 4e หัวข้อ 10.7 และบทแนะนำ watershed ของ OpenCV</p>
+    <p class="sub" data-l="th">ข้อ 1 คำนวณ distance transform ด้วยมือ เทียบระยะแบบต่าง ๆ ของ <code>cv.distanceTransform</code> และดูเป็นภูมิประเทศสามมิติ ข้อ 2 ไล่การเติมน้ำของ <code>cv.watershed</code> ทีละพิกเซลบนแถบภาพเล็ก ๆ ข้อ 3 แยกเม็ดยาที่ติดกันด้วยขั้นตอนครบชุดแล้วนับ ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">The threshold of <a href="ch5_1_global_threshold.html">chapter 5</a> separates objects from the background, but two objects lying against each other come out as one blob, and the count is wrong. <b>Watershed</b> sees the picture as a landscape and floods it from <b>markers</b> (places that are surely one object); where the floods of two markers meet is a dividing line. The <b>distance transform</b> (each pixel's distance to the nearest background pixel) gives one peak per round object, so it finds the markers. This page follows Gonzalez 4e section 10.7 and OpenCV's watershed tutorial.</p>
+    <p class="sub" data-l="en">Problem 1 works out the distance transform by hand, compares the distances of <code>cv.distanceTransform</code>, and shows it as a 3-D landscape. Problem 2 follows the flooding of <code>cv.watershed</code> pixel by pixel on a small strip. Problem 3 separates touching pills with the whole recipe and counts them. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch11/s15.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 15: Part 3 divider: distance transform and watershed"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>distance transform</b>: ทุกพิกเซลของวัตถุได้ค่าเป็นระยะถึงพิกเซลพื้นหลังที่ใกล้ที่สุด ระยะมีหลายแบบ (Gonzalez 4e หัวข้อ 2.5): Euclidean \(D_e = \sqrt{(x-s)^2 + (y-t)^2}\) city-block \(D_4 = |x-s| + |y-t|\) (OpenCV เรียก <code>DIST_L1</code>) และ chessboard \(D_8 = \max(|x-s|, |y-t|)\) (<code>DIST_C</code>)</li>
+  <li><code>cv.distanceTransform(bw, cv.DIST_L2, 3 หรือ 5)</code> ประมาณระยะ Euclidean ด้วยการก้าวทีละช่อง (chamfer): หน้ากาก 3 × 3 ก้าวตรง 0.955 ก้าวทแยง 1.3693 หน้ากาก 5 × 5 ก้าวตรง 1 ทแยง 1.4 ก้าวแบบม้าหมากรุก 2.1969 ส่วน <code>cv.DIST_MASK_PRECISE</code> ให้ค่าจริง ผลเป็น float32</li>
+  <li><b>watershed</b> (Gonzalez 4e หัวข้อ 10.7): มองภาพเป็นภูมิประเทศ เติมน้ำจากแอ่ง ตรงที่น้ำจากสองแอ่งจะมาพบกันสร้างเขื่อนไว้ เขื่อนคือเส้นแบ่ง ถ้าเติมจากทุกแอ่งเล็ก ๆ ได้ภาพที่ถูกแบ่งมากเกินไป (over-segmentation) จึงเติมจาก <b>marker</b> ที่เลือกไว้เท่านั้น</li>
+  <li><code>cv.watershed(img, markers)</code>: img ต้องเป็นภาพ 8 บิต 3 ช่องสี markers เป็น int32 ค่า > 0 คือป้าย 0 คือยังไม่รู้ ลำดับการเติมตามความต่างของค่าพิกเซลกับเพื่อนบ้านที่มีป้ายแล้ว (คิวแบบ FIFO (first in, first out) หนึ่งคิวต่อค่าความต่าง 0–255) พิกเซลที่ติดป้ายสองป้ายต่างกันได้ −1 และขอบภาพเป็น −1 เสมอ</li>
+  <li><b>ขั้นตอนของ OpenCV</b>: Otsu → opening → sure background (dilate 3 ครั้ง) → distance transform → sure foreground = ระยะ > k·max → unknown = sure background − sure foreground → markers = connectedComponents + 1 (พื้นหลังเป็น 1) unknown เป็น 0 → watershed ค่า k ต้องสูงกว่าคอคอดที่สูงที่สุด และต่ำกว่ายอดของวัตถุที่เล็กที่สุด (หารด้วย max)</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Distance transform</b>: every object pixel gets its distance to the nearest background pixel. There are several distances (Gonzalez 4e section 2.5): Euclidean \(D_e = \sqrt{(x-s)^2 + (y-t)^2}\), city-block \(D_4 = |x-s| + |y-t|\) (OpenCV's <code>DIST_L1</code>) and chessboard \(D_8 = \max(|x-s|, |y-t|)\) (<code>DIST_C</code>).</li>
+  <li><code>cv.distanceTransform(bw, cv.DIST_L2, 3 or 5)</code> approximates the Euclidean distance with steps from cell to cell (a chamfer): the 3 × 3 mask steps 0.955 straight and 1.3693 diagonally; the 5 × 5 mask 1 straight, 1.4 diagonally and 2.1969 for a knight's move. <code>cv.DIST_MASK_PRECISE</code> gives the exact value. The result is float32.</li>
+  <li><b>Watershed</b> (Gonzalez 4e section 10.7): see the picture as a landscape and flood it from its basins; where the water of two basins would meet, build a dam. The dams are the dividing lines. Flooding from every little basin cuts the picture into far too many pieces (over-segmentation), so the flooding starts only from chosen <b>markers</b>.</li>
+  <li><code>cv.watershed(img, markers)</code>: img must be an 8-bit, 3-channel picture; markers is int32, &gt; 0 a label, 0 unknown. Pixels are flooded in the order of their difference to an already labelled neighbour (one FIFO (first in, first out) queue per difference 0–255). A pixel next to two different labels gets −1, and the picture's border is always −1.</li>
+  <li><b>OpenCV's recipe</b>: Otsu → opening → sure background (3 dilations) → distance transform → sure foreground = distance &gt; k·max → unknown = sure background − sure foreground → markers = connectedComponents + 1 (the background becomes 1), unknown set to 0 → watershed. k must lie above the highest neck and below the smallest object's peak (both divided by max).</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>distance transform ด้วยมือ</a><a href="#ex2"><b>2</b>เติมน้ำจาก marker</a><a href="#ex3"><b>3</b>แยกเม็ดยาที่ติดกัน</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Distance transform by hand</a><a href="#ex2"><b>2</b>Flooding from markers</a><a href="#ex3"><b>3</b>Separate touching pills</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">distance transform ด้วยมือ และเป็นภูมิประเทศสามมิติ</h2><h2 data-l="en">The distance transform by hand, and as a 3-D landscape</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.5 (การวัดระยะ) · <code>cv.distanceTransform</code> · คลิกหรือลากบนตารางเพื่อสลับวัตถุ/พื้นหลัง ชี้ช่องเพื่ออ่านค่า</div><div class="src" data-l="en">Gonzalez 4e section 2.5 (distance measures) · <code>cv.distanceTransform</code> · click or drag on the grid to switch object/background, point at a cell to read it</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s16.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 16: The distance transform by hand: one background pixel and the metrics of cv.distanceTransform"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1g"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="c3"><canvas id="cv1t" class="grab"></canvas></div>
+      <div class="ctl" id="ctl1t"></div><div class="readout" id="ro1t"></div>
+      <div class="simnote" data-l="th">ตาราง: ช่องเข้ม = พื้นหลัง (0) ช่องฟ้า = วัตถุ (255) ตัวเลขในช่องคือผลของ <code>cv.distanceTransform</code> ด้วยระยะที่เลือก ภาพสามมิติ: วงกลมรัศมี 22 พิกเซลสองวงที่ศูนย์กลางห่างกัน d ความสูง = ระยะ (L2 5 × 5) แผ่นฟ้าคือระดับตัด k·max ส่วนที่สูงกว่าแผ่น (สีส้ม) คือ sure foreground ลากเพื่อหมุน</div>
+      <div class="simnote" data-l="en">Grid: dark cells = background (0), blue cells = object (255); the number in a cell is <code>cv.distanceTransform</code> with the chosen distance. 3-D view: two discs of radius 22 pixels whose centres are d apart; height = the distance (L2 5 × 5); the blue sheet is the cut at k·max, and what rises above it (orange) is the sure foreground. Drag to turn.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพสองค่าขนาด 11 × 8 ทุกพิกเซลเป็นวัตถุ (255) ยกเว้นพิกเซลพื้นหลัง (0) พิกเซลเดียวที่ (แถว 0, คอลัมน์ 0) <code>cv.distanceTransform</code> ให้ค่าเท่าไรที่ (แถว 2, คอลัมน์ 2) เมื่อใช้ <code>DIST_L2</code> หน้ากาก 3 × 3, <code>DIST_L2</code> หน้ากาก 5 × 5, <code>DIST_L1</code> และ <code>DIST_C</code> (ตอบทศนิยม 4 ตำแหน่ง)</div>
+        <div data-l="en">An 11 × 8 binary picture: every pixel is object (255) except one background pixel (0) at (row 0, column 0). What does <code>cv.distanceTransform</code> give at (row 2, column 2) with <code>DIST_L2</code> and a 3 × 3 mask, <code>DIST_L2</code> and a 5 × 5 mask, <code>DIST_L1</code>, and <code>DIST_C</code>? (4 decimals)</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">เติมน้ำจาก marker: cv.watershed ทีละพิกเซล</h2><h2 data-l="en">Flooding from markers: cv.watershed pixel by pixel</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.7 · การเติมน้ำแบบ Meyer ตามที่ OpenCV เขียนไว้ · เลือกเครื่องมือแล้วคลิกแท่งเพื่อย้าย marker หรือลากเพื่อเปลี่ยนความสูง</div><div class="src" data-l="en">Gonzalez 4e section 10.7 · Meyer's flooding as OpenCV writes it · pick a tool, then click a bar to move a marker or drag to change the heights</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: Flooding from markers on a strip of gray values"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2s"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">แท่ง = ค่าเทาของแถวกลาง (คอลัมน์ 0 และ 12 เป็นขอบภาพ ได้ −1 ทันที) ฟ้า = ป้าย 1 ส้ม = ป้าย 2 แดง = −1 กรอบประ = อยู่ในคิว ตัวเลขเหนือกรอบคือลำดับความสำคัญ (ความต่างกับเพื่อนบ้านที่มีป้าย) วงกลม = marker เลื่อนแถบขั้นหรือกด ▶ เพื่อดูการเติมทีละพิกเซล</div>
+      <div class="simnote" data-l="en">Bars = the gray values of the middle row (columns 0 and 12 are the picture's border and get −1 at once). Blue = label 1, orange = label 2, red = −1, dashed outline = in the queue; the number above it is its priority (the difference to its labelled neighbour). Circle = a marker. Move the step slider or press ▶ to watch the flooding pixel by pixel.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพเทา 13 × 3 ทั้งสามแถวเหมือนกัน คอลัมน์ 1–11 มีค่า 70, 50, 30, 50, 80, 120, 90, 60, 40, 60, 75 (ขอบภาพทั้งหมดได้ −1 จึงเติมน้ำเฉพาะแถวกลาง) วาง marker ป้าย 1 ที่ (แถว 1, คอลัมน์ 3) ค่า 30 และป้าย 2 ที่ (แถว 1, คอลัมน์ 9) ค่า 40 แล้วเรียก <code>cv.watershed</code> คอลัมน์ใดได้ −1 และระหว่างคอลัมน์ 1 (ค่า 70) กับคอลัมน์ 11 (ค่า 75) คอลัมน์ใดได้ป้ายก่อน</div>
+        <div data-l="en">A 13 × 3 gray picture whose three rows are the same; columns 1–11 hold 70, 50, 30, 50, 80, 120, 90, 60, 40, 60, 75 (the whole border gets −1, so only the middle row floods). Label 1 marks (row 1, column 3), value 30; label 2 marks (row 1, column 9), value 40. After <code>cv.watershed</code>, which column is −1, and which gets its label first: column 1 (value 70) or column 11 (value 75)?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">แยกเม็ดยาที่ติดกันด้วยขั้นตอนครบชุดของ OpenCV</h2><h2 data-l="en">Separate touching pills with OpenCV's whole recipe</h2>
+    <div class="src" data-l="th">บทแนะนำ watershed ของ OpenCV · ลากเส้นแบ่งเพื่อเทียบภาพกล้องกับขั้นที่เลือก ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">OpenCV's watershed tutorial · drag the divider to compare the camera picture with the chosen stage; point at the picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: Touching pills: the threshold, distance transform and markers of the watershed recipe"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <canvas id="cv3p"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ซ้ายของเส้นแบ่งคือภาพจากกล้อง ขวาคือขั้นที่เลือก ภาพ markers: เทา = unknown (0) เข้ม = พื้นหลัง (1) สี = marker ของแต่ละเม็ด ภาพ watershed: สี = บริเวณของแต่ละ marker แดง = −1 ล่าง: จำนวนบริเวณที่ได้เทียบกับ k จุดจะเพิ่มขึ้นทุกครั้งที่เลื่อนแถบ k ไปค่าใหม่</div>
+      <div class="simnote" data-l="en">Top: left of the divider the camera picture, right the chosen stage. Markers picture: gray = unknown (0), dark = background (1), colours = each pill's marker. Watershed picture: colours = each marker's region, red = −1. Bottom: the number of regions against k; a point is added each time the k slider reaches a new value.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องถ่ายเม็ดยากลม 14 เม็ดบนถาดสีเข้ม (ภาพเทา 320 × 220): 5 เม็ดวางเดี่ยว (สองเม็ดในนั้นเล็ก รัศมี 11 และ 13 พิกเซล) 3 คู่วางติดกัน และอีก 3 เม็ดติดกันเป็นกลุ่ม เม็ดใหญ่สุดรัศมี 19 พิกเซล มีฝุ่นสว่างขนาด 2 × 2 อยู่ 6 จุด (ก) threshold แบบ Otsu อย่างเดียวแล้ว <code>cv.connectedComponents</code> นับได้กี่วัตถุ (ข) ทำตามขั้นตอนของ OpenCV (opening 3 × 3 สองครั้ง, sure background dilate 3 ครั้ง, distance L2 5 × 5, sure foreground = ระยะ > k·max) ด้วย k = 0.7 ตามบทแนะนำ <code>cv.watershed</code> ได้กี่บริเวณ (ค) ถ้า k = 0.5 ได้กี่บริเวณ</div>
+        <div data-l="en">A camera sees 14 round pills on a dark tray (a 320 × 220 gray picture): 5 lie alone (two of them small, radius 11 and 13 pixels), 3 pairs touch, and 3 more touch in a cluster; the largest pill has radius 19 pixels. There are 6 bright 2 × 2 specks of dust. (a) After Otsu's threshold alone, how many objects does <code>cv.connectedComponents</code> count? (b) Following OpenCV's recipe (opening 3 × 3 twice, sure background with 3 dilations, distance L2 5 × 5, sure foreground = distance &gt; k·max) with the tutorial's k = 0.7, how many regions does <code>cv.watershed</code> give? (c) And with k = 0.5?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้รับภาพเม็ดยาของข้อ 3 (<code>pills.png</code> กดปุ่มเพื่อบันทึก) แล้วทำตามบทแนะนำ watershed ของ OpenCV ทีละขั้น พิมพ์จำนวนวัตถุทุกขั้นเพื่อดูว่าขั้นไหนแก้ปัญหาอะไร ตัวเลขที่พิมพ์ตรงกับที่หน้านี้คำนวณ เปิดใน Colab ได้ (ใช้ matplotlib แทน <code>cv.imshow</code> ซึ่งใช้ใน Colab ไม่ได้) ลองใช้ภาพเหรียญหรือเม็ดยาของตัวเองได้ ถ้าวัตถุมืดกว่าพื้นหลัง เลือก <code>THRESH_BINARY_INV</code> ในบล็อกแรก</p>
+  <p class="sub" data-l="en">The program takes the pill picture of problem 3 (<code>pills.png</code>; the button saves it) and follows OpenCV's watershed tutorial step by step, printing the object count at every stage so you can see which stage fixes which problem. The printed numbers equal what this page computes. It runs in Colab (it uses matplotlib, since <code>cv.imshow</code> does not work there). Try your own picture of coins or pills; if the objects are darker than the background, pick <code>THRESH_BINARY_INV</code> in the first block.</p>
+  <figure class="slide q wide"><img src="slides/ch11/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: The OpenCV program for the watershed recipe"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>watershed แบ่งภาพตามรูปร่าง (ยอดเขาและคอคอดของระยะ) <a href="ch11_4_kmeans.html">หน้า 11.4</a> แบ่งภาพอีกแบบ คือจัดกลุ่มพิกเซลตามสีด้วย k-means: ไม่ต้องมี marker แต่ต้องบอกจำนวนกลุ่ม และพิกเซลที่สีเหมือนกันอยู่กลุ่มเดียวกันแม้จะอยู่คนละที่ในภาพ</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Watershed divides a picture by shape (the peaks and necks of the distance). <a href="ch11_4_kmeans.html">Page 11.4</a> divides it another way: it groups pixels by colour with k-means. It needs no markers but must be told how many groups, and pixels of the same colour fall in one group even when they lie far apart in the picture.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), W = CH11.ws, GL = G3.ok();
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const nf = v => Number(v).toLocaleString('en-US');
+const f2 = v => (+v).toFixed(2), f4 = v => (+v).toFixed(4);
+/* a 3-D view framed for a canvas of height/width 0.56: on a narrower one (a phone) the camera moves back so the scene still fits across */
+const narrow = (cam, w, h, base = 0.56) => ({ ...cam, dist: cam.dist * Math.max(1, (h / w) / base) });
+
+/* ---------- the intro figure: the distance along pair E, the cut, the flooding ---------- */
+(() => { const P = W.profile(), v = P.v, n = v.length, X = i => 22 + i * 270 / (n - 1), yA = 112, sA = 3.9, yB = 158, sB = 3.6;
+  const iN = 20 + v.slice(20, 62).indexOf(Math.min(...v.slice(20, 62))), sans = 'font-family="IBM Plex Sans Thai, sans-serif"', mono = 'font-family="IBM Plex Mono, monospace"';
+  const both = (x, y, th, en, a = '') => `<text x="${x}" y="${y}" ${a} data-l="th">${th}</text><text x="${x}" y="${y}" ${a} data-l="en">${en}</text>`;
+  let s = '';
+  s += both(14, 14, '① ระยะถึงพื้นหลัง ตามแนวผ่านเม็ดยาสองเม็ดที่ติดกัน', '① distance to the background, along two touching pills', `font-size="12" font-weight="700" ${sans} fill="var(--ink)"`);
+  const pathA = v.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${(yA - d * sA).toFixed(1)}`).join(' ');
+  s += `<path d="${pathA} L${X(n - 1)},${yA} L${X(0)},${yA} Z" fill="var(--muted)" opacity="0.22"/>`;
+  /* the two caps above the cut, coloured as markers 1 and 2 */
+  const yT = yA - P.thr * sA; [[0, iN, 'var(--accent)'], [iN, n - 1, 'var(--warn)']].forEach(([i0, i1, col]) => { const pts = []; for (let i = i0; i <= i1; i++) if (v[i] > P.thr) pts.push([X(i), yA - v[i] * sA]);
+    if (pts.length) s += `<path d="M${pts[0][0].toFixed(1)},${yT.toFixed(1)} ${pts.map(p => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} L${pts[pts.length - 1][0].toFixed(1)},${yT.toFixed(1)} Z" fill="${col}" opacity="0.9"/>`; });
+  s += `<path d="${pathA}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`;
+  s += `<line x1="${X(0)}" y1="${yT.toFixed(1)}" x2="${X(n - 1)}" y2="${yT.toFixed(1)}" stroke="var(--accent2)" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+  s += `<line x1="${X(0)}" y1="${yA}" x2="${X(n - 1)}" y2="${yA}" stroke="var(--line)"/>`;
+  const iP1 = v.indexOf(Math.max(...v.slice(0, iN))), iP2 = iN + v.slice(iN).indexOf(Math.max(...v.slice(iN)));
+  [iP1, iP2].forEach(i => { s += `<text x="${X(i).toFixed(1)}" y="${(yA - v[i] * sA - 5).toFixed(1)}" font-size="10.5" text-anchor="middle" ${mono} fill="var(--muted)">${v[i].toFixed(1)}</text>`; });
+  s += `<circle cx="${X(iN).toFixed(1)}" cy="${(yA - v[iN] * sA).toFixed(1)}" r="2.6" fill="var(--bad)"/>`;
+  s += both(X(iN).toFixed(1), (yA - v[iN] * sA + 15).toFixed(1), `คอคอด ${v[iN].toFixed(1)}`, `neck ${v[iN].toFixed(1)}`, `font-size="10.5" text-anchor="middle" ${sans} fill="var(--bad)"`);
+  s += `<text x="300" y="${(yT + 4).toFixed(1)}" font-size="11" ${mono} fill="var(--accent2)">k·max = ${P.thr.toFixed(2)}</text>`;
+  s += both(300, (yT + 20).toFixed(1), 'เหนือเส้น: 2 ก้อน', 'above it: 2 blobs', `font-size="11" ${sans} fill="var(--muted)"`);
+  s += both(X(iP1).toFixed(1), yA + 13, 'marker 1', 'marker 1', `font-size="10.5" text-anchor="middle" ${sans} fill="var(--accent)"`);
+  s += both(X(iP2).toFixed(1), yA + 13, 'marker 2', 'marker 2', `font-size="10.5" text-anchor="middle" ${sans} fill="var(--warn)"`);
+  /* panel B: upside down, flooded from both markers up to the neck, the dam above it */
+  s += both(14, 146, '② พลิกเป็นแอ่ง เติมน้ำจาก marker ทั้งสอง', '② upside down: flood the basins from both markers', `font-size="12" font-weight="700" ${sans} fill="var(--ink)"`);
+  const yW = yB + v[iN] * sB, pathB = v.map((d, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${(yB + d * sB).toFixed(1)}`).join(' ');
+  [[0, iN, 'var(--accent)'], [iN, n - 1, 'var(--warn)']].forEach(([i0, i1, col]) => { const pts = []; for (let i = i0; i <= i1; i++) if (v[i] >= v[iN]) pts.push([X(i), yB + v[i] * sB]);
+    if (pts.length) s += `<path d="M${pts[0][0].toFixed(1)},${yW.toFixed(1)} ${pts.map(p => `L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')} L${pts[pts.length - 1][0].toFixed(1)},${yW.toFixed(1)} Z" fill="${col}" opacity="0.55"/>`; });
+  s += `<path d="${pathB}" fill="none" stroke="var(--ink)" stroke-width="1.4"/><line x1="${X(0)}" y1="${yB}" x2="${X(n - 1)}" y2="${yB}" stroke="var(--line)"/>`;
+  s += `<line x1="${X(iN).toFixed(1)}" y1="${yB}" x2="${X(iN).toFixed(1)}" y2="${yW.toFixed(1)}" stroke="var(--bad)" stroke-width="3"/>`;
+  s += both((X(iN) + 7).toFixed(1), yB + 12, 'เส้น −1 (เขื่อน)', 'line −1 (the dam)', `font-size="10.5" ${sans} fill="var(--bad)"`);
+  [[iP1, 'var(--accent)', '1'], [iP2, 'var(--warn)', '2']].forEach(([i, col, lab]) => { const y = yB + v[i] * sB; s += `<circle cx="${X(i).toFixed(1)}" cy="${(y - 6).toFixed(1)}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.2"/><text x="${X(i).toFixed(1)}" y="${(y - 2.4).toFixed(1)}" font-size="9" font-weight="700" text-anchor="middle" ${sans} fill="#fff">${lab}</text>`; });
+  s += both(300, 194, 'น้ำสองสีพบกันที่คอคอด', 'the two floods meet', `font-size="11" ${sans} fill="var(--muted)"`);
+  s += both(300, 216, 'ตรงนั้นได้ −1', 'at the neck: −1', `font-size="11" ${sans} fill="var(--muted)"`);
+  el('fig113').innerHTML = s; })();
+
+/* ================= 1: the distance transform on a grid ================= */
+const GW = W.GW, GH = W.GH, cv1 = el('cv1g');
+const MN = { l23: 'DIST_L2, 3 × 3', l25: 'DIST_L2, 5 × 5', l1: 'DIST_L1', c: 'DIST_C', exact: 'DIST_L2, PRECISE' };
+const S1 = { g: W.grid('block'), metric: 'l25', hl: null, step: 0 }; let D1 = null, GB1 = null;
+const calc1 = () => { D1 = W.dist(S1.g, S1.metric); g1.redraw(); read1(); code1(); };
+const noBg = () => !S1.g.d.some(v => v === 0);
+const fmt1 = (v, q) => v > 1e4 ? '∞' : Number.isInteger(+v.toFixed(4)) ? String(Math.round(v)) : v.toFixed(q >= 46 ? 3 : 2);
+const g1 = IPW.stage(cv1, { aspect: w => w >= 520 ? 0.62 : 0.82, maxH: 420, minH: 230, draw: (c, Wd, H) => { if (!D1) return; const CC = C(), q = Math.floor(Math.min((Wd - 30) / GW, (H - 46) / GH)), x0 = Math.round((Wd - q * GW) / 2) + 6, y0 = 28; GB1 = { x0, y0, q };
+  let mx = 0; for (const v of D1.f) if (v < 1e4) mx = Math.max(mx, v);
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(`cv.${MN[S1.metric]}`, x0, 13);
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'right'; c.fillText(`max = ${mx ? fmt1(mx, 60) : 0}`, x0 + q * GW, 13);
+  for (let r = 0; r < GH; r++) for (let cc = 0; cc < GW; cc++) { const i = r * GW + cc, x = x0 + cc * q, y = y0 + r * q, obj = S1.g.d[i], v = D1.f[i];
+    let fill, ink; if (!obj) { fill = '#222a36'; ink = '#9aa6b8'; } else { const k = mx ? Math.min(1, v / mx) : 0, a = [223, 232, 245], b = [37, 99, 235]; fill = `rgb(${a.map((u, j) => Math.round(u + (b[j] - u) * k)).join(',')})`; ink = k > 0.55 ? '#fff' : '#1f2937'; }
+    c.fillStyle = fill; c.fillRect(x, y, q - 1, q - 1);
+    c.fillStyle = ink; c.font = IPW.mono(Math.max(8, Math.min(12.5, q * 0.27))); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(fmt1(v, q), x + (q - 1) / 2, y + (q - 1) / 2 + 0.5); }
+  if (S1.hl) { const [r, cc] = S1.hl; c.strokeStyle = CC.warn; c.lineWidth = 2.5; c.strokeRect(x0 + cc * q - 1, y0 + r * q - 1, q + 1, q + 1); }
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; for (let cc = 0; cc < GW; cc++) c.fillText(String(cc), x0 + cc * q + (q - 1) / 2, y0 + GH * q + 3);
+  c.textAlign = 'right'; c.textBaseline = 'middle'; for (let r = 0; r < GH; r++) c.fillText(String(r), x0 - 4, y0 + r * q + (q - 1) / 2); } });
+const cell1 = e => { if (!GB1) return null; const r0 = cv1.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, cc = Math.floor((p.clientX - r0.left - GB1.x0) / GB1.q), r = Math.floor((p.clientY - r0.top - GB1.y0) / GB1.q); return r >= 0 && cc >= 0 && r < GH && cc < GW ? [r, cc] : null; };
+let paint1 = null, last1 = null;
+/* paint every cell on the way from the last cell to this one (a fast drag skips cells between mouse events) */
+const act1 = (q, first) => { if (!q) return; const [r, cc] = q, i0 = r * GW + cc; S1.hl = q;
+  if (first) { paint1 = S1.g.d[i0] ? 0 : 255; last1 = q; } if (paint1 === null) return;
+  const [r0, c0] = last1 || q, n = Math.max(Math.abs(r - r0), Math.abs(cc - c0), 1); let changed = false; const m = IP.img(GW, GH, Uint8ClampedArray.from(S1.g.d));
+  for (let s = 0; s <= n; s++) { const i = Math.round(r0 + (r - r0) * s / n) * GW + Math.round(c0 + (cc - c0) * s / n); if (m.d[i] !== paint1) { m.d[i] = paint1; changed = true; } }
+  last1 = q; if (changed) S1.g = m; later('c1', calc1); };
+cv1.addEventListener('mousedown', e => { const q = cell1(e); if (!q) return; e.preventDefault(); act1(q, true); });
+cv1.addEventListener('mousemove', e => { if (paint1 !== null) return; const q = cell1(e); if (q && (!S1.hl || q[0] !== S1.hl[0] || q[1] !== S1.hl[1])) { S1.hl = q; g1.redraw(); read1(); } });
+window.addEventListener('mousemove', e => { if (paint1 !== null) act1(cell1(e), false); });
+window.addEventListener('mouseup', () => { paint1 = null; last1 = null; });
+cv1.addEventListener('touchstart', e => { const q = cell1(e); if (!q) return; e.preventDefault(); act1(q, true); }, { passive: false });
+cv1.addEventListener('touchmove', e => { if (paint1 !== null) { e.preventDefault(); act1(cell1(e), false); } }, { passive: false });
+cv1.addEventListener('touchend', () => { paint1 = null; last1 = null; }, { passive: true });
+const read1 = () => { if (!D1) return; if (noBg()) { el('ro1').innerHTML = t('ไม่มีพิกเซลพื้นหลังเลย: ไม่มีอะไรให้วัดระยะถึง OpenCV ให้ค่าที่ใหญ่มาก (แสดงเป็น ∞) คลิกช่องใดช่องหนึ่งให้เป็นพื้นหลัง', 'There is no background pixel: nothing to measure the distance to, so OpenCV gives huge values (shown as ∞). Click a cell to make it background'); return; }
+  let mx = 0, at = null; D1.f.forEach((v, i) => { if (v > mx) { mx = v; at = i; } });
+  const h = S1.hl, hv = h ? D1.f[h[0] * GW + h[1]] : null, ex = h ? W.dist(S1.g, 'exact').f[h[0] * GW + h[1]] : null;
+  el('ro1').innerHTML = `cv.${MN[S1.metric]} · max = <b>${fmt1(mx, 60)}</b>${at !== null && mx ? ` ${t('ที่', 'at')} (${t('แถว', 'row')} ${Math.floor(at / GW)}, ${t('คอลัมน์', 'column')} ${at % GW})` : ''}` +
+    (h ? ` · ${t('ช่อง', 'cell')} (${t('แถว', 'row')} ${h[0]}, ${t('คอลัมน์', 'column')} ${h[1]}) = <b>${f4(hv)}</b>${S1.metric !== 'exact' && S1.g.d[h[0] * GW + h[1]] ? ` (${t('ระยะจริง', 'exact')} ${f4(ex)})` : ''}` : ''); };
+const code1 = IPW.code(el('code1'), () => { const h = S1.hl || [Math.floor(GH / 2), Math.floor(GW / 2)], v = D1 ? D1.f[h[0] * GW + h[1]] : 0, args = W.CVNAME[S1.metric];
+  return [`dist = cv.distanceTransform(bw, ⟦${args}⟧)`, `print(dist.dtype, round(float(dist[⟦${h[0]}⟧, ⟦${h[1]}⟧]), 4))   # float32 ${noBg() ? '' : f4(v)}`]; });
+const ctl1 = el('ctl1');
+const rm1 = ui.radio(ctl1, [{ id: 'p1-l23', label: 'L2 3 × 3' }, { id: 'p1-l25', label: 'L2 5 × 5', on: true }, { id: 'p1-l1', label: 'L1' }, { id: 'p1-c', label: 'C' }, { id: 'p1-exact', label: t('L2 ค่าจริง', 'L2 exact') }], id => { S1.metric = id.slice(3); calc1(); });
+ui.buttons(ctl1, [{ id: 'p1-block', label: t('แท่งในกรอบ', 'block in a frame'), onclick: () => { S1.g = W.grid('block'); calc1(); } },
+  { id: 'p1-notch', label: t('แท่งมีรอยบาก', 'block with a notch'), onclick: () => { S1.g = W.grid('notch'); calc1(); } },
+  { id: 'p1-clear', label: t('ล้างเป็นพื้นหลัง', 'all background'), onclick: () => { S1.g = W.grid('blank'); calc1(); } }]);
+wrapCols(ctl1); calc1();
+
+/* ---- 1, the 3-D landscape of two discs ---- */
+const S1t = { d: W.D0.d, k: W.D0.k, cam: { az: -116, el: 32, dist: 4.1, tgt: [0, 0, 0.12], fov: 30 } }, HMAX = 24, HZ = 0.62;
+let T1 = { o: null, mesh: null, plane: null, cut: null };
+const X1 = c => (c - (W.DW - 1) / 2) * 2.4 / (W.DW - 1), Y1 = r => ((W.DH - 1) / 2 - r) * 2.4 / (W.DW - 1), Z1 = v => v / HMAX * HZ;
+const calc1t = () => { const o = W.discs(S1t.d); T1.cut = W.cut(o, S1t.k);
+  if (GL) { if (T1.o !== o) { G3.free(T1.mesh); const im = IP.img(W.DW, W.DH); for (let i = 0; i < im.d.length; i++) im.d[i] = Math.round(255 * o.dist.f[i] / HMAX); T1.mesh = G3.terrain(im, { size: 2.4, hz: HZ }); T1.o = o; }
+    const thr = T1.cut.thr; G3.paint(T1.mesh, (v, r, c) => { const d = o.dist.f[r * W.DW + c]; if (!d) return [0.24, 0.27, 0.33, 1]; if (d > thr) return [0.97, 0.6, 0.2, 1]; const g = 0.42 + 0.45 * d / HMAX; return [g * 0.78, g * 0.86, g, 1]; }); }
+  T1.o = o; if (st1t) st1t.redraw(); read1t(); };
+const st1t = GL ? IPW.stage(el('cv1t'), { aspect: 0.56, maxH: 380, minH: 220, draw: (c, Wd, H, st) => { if (!T1.mesh) return; const o = T1.o, [x0, x1, y0, y1] = T1.mesh.span, z = Z1(T1.cut.thr);
+  if (!T1.plane) T1.plane = G3.plane(x0 - 0.05, x1 + 0.05, y0 - 0.05, y1 + 0.05, z, [0.3, 0.62, 0.98]); G3.setZ(T1.plane, z);
+  const pj = IPW.gl(c, st, [{ m: T1.mesh }, { m: T1.plane, a: 0.33 }], narrow(S1t.cam, Wd, H)), CC = C();
+  const xa = Math.round(60 - o.d / 2), xb = Math.round(60 + o.d / 2);
+  IPW.tag(c, pj, [X1(xa), Y1(40), Z1(o.pa)], `${o.pa.toFixed(2)}`, { col: CC.warn });
+  if (o.neck > 0) IPW.tag(c, pj, [X1(60), Y1(40), Z1(o.neck)], t(`คอคอด ${o.neck.toFixed(1)}`, `neck ${o.neck.toFixed(1)}`), { col: CC.bad, dy: 6 });
+  IPW.chip(c, 8, 8, `d = ${o.d} px · k·max = ${T1.cut.thr.toFixed(2)} → ${T1.cut.n} ${t('ก้อน', T1.cut.n === 1 ? 'blob' : 'blobs')}`, { col: CC.accent2 }); } }) : null;
+if (GL) G3.orbit(el('cv1t'), S1t.cam, () => st1t.redraw()); else el('cv1t').parentElement.innerHTML = `<div class="simnote">${t('เบราว์เซอร์นี้ไม่มี WebGL จึงไม่แสดงภาพสามมิติ', 'This browser has no WebGL, so the 3-D view is not shown.')}</div>`;
+const read1t = () => { const o = T1.o, cut = T1.cut; el('ro1t').innerHTML = `d = <b>${o.d}</b> px · ${t('ยอด', 'peaks')} <b>${o.max.toFixed(2)}</b> · ${o.neck > 0 ? `${t('คอคอด', 'neck')} <b>${o.neck.toFixed(2)}</b> (${t('ค่าจริง', 'exact')} ${o.exact.toFixed(2)})` : t('ไม่ติดกัน', 'apart')} · k·max = ${cut.thr.toFixed(2)} → <b>${cut.n}</b> ${t('ก้อน', cut.n === 1 ? 'blob' : 'blobs')}` +
+  (o.neck > 0 ? ` · ${t('แยกได้เมื่อ', 'splits when')} k ≥ ${(o.neck / o.max).toFixed(3)}` : ''); };
+const ctl1t = el('ctl1t');
+const sd1 = ui.slider(ctl1t, { id: 's1d', label: t('ระยะระหว่างศูนย์กลาง d', 'centre distance d'), min: 24, max: 52, step: 2, value: S1t.d, fmt: v => `${v} px`, oninput: v => { S1t.d = v; calc1t(); } });
+const sk1 = ui.slider(ctl1t, { id: 's1k', label: 'k', min: 0.2, max: 0.9, step: 0.05, value: S1t.k, fmt: v => (+v).toFixed(2), oninput: v => { S1t.k = +v; calc1t(); } });
+calc1t();
+
+LS.ask(el('ask1'), { fields: [{ label: 'L2 3 × 3 =', ok: x => Math.abs(x - W.ASK1.l23) < 0.002, w: 5 }, { label: 'L2 5 × 5 =', ok: x => Math.abs(x - W.ASK1.l25) < 0.002, w: 5 }, { label: 'L1 =', ok: x => x === W.ASK1.l1, w: 3 }, { label: 'C =', ok: x => x === W.ASK1.cheb, w: 3 }],
+  check: v => Math.abs(v[1] - 2.8284) < 0.002 || Math.abs(v[0] - 2.8284) < 0.002 ? t('2.8284 คือ √8 ระยะจริง หน้ากากของ OpenCV ก้าวทีละช่อง: ทแยงหนึ่งก้าวมีค่าเท่าไรในแต่ละหน้ากาก', '2.8284 is √8, the exact distance; OpenCV\'s masks step cell by cell: what is one diagonal step worth in each mask?')
+    : v[2] === 2 && v[3] === 4 ? t('สลับกัน: L1 บวกระยะแนวนอนกับแนวตั้ง C เอาค่าที่มากกว่า', 'Swapped: L1 adds the horizontal and vertical distances, C takes the larger one')
+    : Math.abs(v[0] - 2.8) < 0.002 ? t('2.8 คือหน้ากาก 5 × 5 หน้ากาก 3 × 3 ใช้ก้าวทแยง 1.3693', '2.8 is the 5 × 5 mask; the 3 × 3 mask steps 1.3693 diagonally') : null });
+const put1 = k => { S1.g = W.grid(k <= 4 ? 'corner' : 'block'); S1.hl = k <= 4 ? [2, 2] : [3, 5]; S1.metric = ['l25', 'exact', 'l1', 'l23', 'l25', 'l25'][k]; rm1.set('p1-' + S1.metric); calc1();
+  if (k === 5) { S1t.d = 36; S1t.k = 0.7; sd1.set(36); sk1.set(0.7); if (GL) G3.home(S1t.cam); calc1t(); } };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { Object.assign(S1, { g: W.grid('block'), metric: 'l25', hl: null }); rm1.set('p1-l25'); calc1(); S1t.d = W.D0.d; S1t.k = W.D0.k; sd1.set(S1t.d); sk1.set(S1t.k); calc1t(); } }, steps: [
+  { why: t('<b>ระยะจริง</b>: จาก (2, 2) ถึงพื้นหลังที่ (0, 0) ห่าง 2 แถว 2 คอลัมน์ ระยะ Euclidean คือ √8 นี่คือค่าที่ <code>DIST_MASK_PRECISE</code> ให้ ส่วนหน้ากากอื่นประมาณค่านี้', '<b>The exact distance</b>: from (2, 2) to the background at (0, 0) is 2 rows and 2 columns, so the Euclidean distance is √8. <code>DIST_MASK_PRECISE</code> gives this; the other masks approximate it'), tex: 'D_e = \\sqrt{2^2 + 2^2} = \\sqrt{8} = 2.8284' },
+  { why: t('<b>L1 และ C</b>: city-block (<code>DIST_L1</code>) เดินได้แค่แนวนอนและแนวตั้ง จึงบวกกัน chessboard (<code>DIST_C</code>) เดินทแยงได้หนึ่งก้าวเท่ากับหนึ่ง จึงเอาค่าที่มากกว่า ระยะจริงอยู่ระหว่างสองค่านี้เสมอ', '<b>L1 and C</b>: city-block (<code>DIST_L1</code>) moves only across and down, so the two add up; chessboard (<code>DIST_C</code>) counts a diagonal step as 1, so it takes the larger. The exact distance always lies between the two'), tex: 'D_4 = 2 + 2 = 4, \\qquad D_8 = \\max(2, 2) = 2' },
+  { why: t(`<b>L2 หน้ากาก 3 × 3</b>: ค่าของแต่ละช่องคือผลรวมของก้าวที่สั้นที่สุด ก้าวตรง a = 0.955 ก้าวทแยง b = 1.3693 ทางสั้นสุดไป (0, 0) คือทแยงสองก้าว OpenCV เก็บก้าวเป็นจำนวนเต็ม 16 บิต (คูณ 65536): b = ${W.FIX.b3} ผลจึงเป็น 2 × ${W.FIX.b3} / 65536 ช่องข้าง (0, 0) ได้ 0.955 ไม่ใช่ 1: หน้ากากนี้ยอมผิดเล็กน้อยทุกทิศเพื่อให้ผิดโดยเฉลี่ยน้อยที่สุด`, `<b>L2, 3 × 3 mask</b>: each cell holds the cheapest sum of steps, a = 0.955 straight and b = 1.3693 diagonally. The cheapest way to (0, 0) is two diagonal steps. OpenCV keeps the steps as 16-bit fixed point (times 65536): b = ${W.FIX.b3}, so the result is 2 × ${W.FIX.b3} / 65536. The cell next to (0, 0) gets 0.955, not 1: this mask accepts a small error in every direction to keep the average error small`), tex: '\\begin{aligned} D &= 2b = 2 \\times 1.3693 \\\\ &= \\tfrac{2 \\times 89738}{65536} = 2.7386 \\end{aligned}' },
+  { why: t('<b>L2 หน้ากาก 5 × 5</b>: ก้าวตรง 1 ทแยง 1.4 และก้าวแบบม้า (1 แถว 2 คอลัมน์) 2.1969 ไป (2, 2) ใช้ทแยงสองก้าว = 2.8 ใกล้ √8 = 2.828 กว่า ช่อง (1, 2) ใช้ก้าวม้าก้าวเดียว ได้ 2.1969 ระยะจริง √5 = 2.2361 ค่าเริ่มต้นของบทแนะนำ OpenCV คือหน้ากากนี้', '<b>L2, 5 × 5 mask</b>: 1 straight, 1.4 diagonally and 2.1969 for a knight\'s move (1 row, 2 columns). Two diagonal steps reach (2, 2): 2.8, closer to √8 = 2.828. Cell (1, 2) is one knight\'s move: 2.1969 against the exact √5 = 2.2361. OpenCV\'s tutorial uses this mask'), tex: '\\begin{aligned} D(2, 2) &= 2 \\times 1.4 = 2.8 \\\\ D(1, 2) &= 2.1969 \\approx \\sqrt{5} = 2.2361 \\end{aligned}' },
+  { why: t(`<b>เป็นภูมิประเทศ</b>: ในแท่งที่มีกรอบพื้นหลัง ค่าเพิ่มทีละ 1 จากขอบเข้าไปถึง 3 ตรงกลาง วงกลมแต่ละวงเป็นเนินหนึ่งลูก ยอดอยู่ที่ศูนย์กลาง (${W.discs(36).max.toFixed(2)} สำหรับรัศมี 22) วงกลมสองวงที่ศูนย์กลางห่าง 36 พิกเซลซ้อนกัน ได้สองยอดมีคอคอดสูง ${W.discs(36).neck.toFixed(1)} ระหว่างกัน (ค่าจริง √(22² − 18²) = ${W.discs(36).exact.toFixed(2)}) ตัดที่ k·max เหนือคอคอด (k = 0.7 ตัดที่ ${W.cut(W.discs(36), 0.7).thr.toFixed(2)}) เหลือสองก้อนแยกกัน: นี่คือ marker ของข้อ 3`, `<b>As a landscape</b>: in the block with a background frame the value rises by 1 from the edge to 3 in the middle. Each disc is one hill with its peak at the centre (${W.discs(36).max.toFixed(2)} for radius 22). Two discs whose centres are 36 pixels apart overlap: two peaks with a neck of ${W.discs(36).neck.toFixed(1)} between them (exact √(22² − 18²) = ${W.discs(36).exact.toFixed(2)}). A cut at k·max above the neck (k = 0.7 cuts at ${W.cut(W.discs(36), 0.7).thr.toFixed(2)}) leaves two separate blobs: the markers of problem 3`), tex: '\\text{neck} < k \\cdot \\max \\;\\Rightarrow\\; 2 \\text{ markers}' }],
+  answer: t(`L2 3 × 3 = <b>${f4(W.ASK1.l23)}</b> · L2 5 × 5 = <b>${f4(W.ASK1.l25)}</b> · L1 = <b>4</b> · C = <b>2</b> (ระยะจริง √8 = 2.8284)`, `L2 3 × 3 = <b>${f4(W.ASK1.l23)}</b> · L2 5 × 5 = <b>${f4(W.ASK1.l25)}</b> · L1 = <b>4</b> · C = <b>2</b> (exact √8 = 2.8284)`) });
+
+/* ================= 2: the watershed on a strip ================= */
+const SW = W.SW, cv2 = el('cv2s'), VMAX = 160;
+const S2 = { row: W.ROW.slice(), mk: W.MK0.slice(), k: 0, tool: 'h', step: 0 }; let F2 = null, GB2 = null, play2 = 0;
+const calc2 = () => { F2 = W.flood(S2.row, S2.mk); S2.k = Math.max(0, Math.min(S2.k, F2.steps.length - 1)); ss2.el.max = F2.steps.length - 1; ss2.set(S2.k); g2.redraw(); read2(); code2(); };
+const LC = lab => { const CC = C(); return lab === 1 ? CC.accent : lab === 2 ? CC.warn : lab === -1 ? CC.bad : null; };
+const g2 = IPW.stage(cv2, { aspect: w => w >= 520 ? 0.5 : 0.8, maxH: 360, minH: 240, draw: (c, Wd, H) => { if (!F2) return; const CC = C(), st = F2.steps[S2.k], top = 46, bot = H - 40, x0 = 8, cw = (Wd - 16) / SW, Y = v => bot - v / VMAX * (bot - top); GB2 = { x0, cw, top, bot };
+  const pri = {}; st.queued.forEach(([x, p]) => { pri[x] = p; });
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(S2.k ? t(`ขั้น ${S2.k}: คอลัมน์ ${st.col} จากคิว ${st.pri} → ${st.lab === -1 ? '−1' : t('ป้าย ', 'label ') + st.lab}`, `step ${S2.k}: column ${st.col} from queue ${st.pri} → ${st.lab === -1 ? '−1' : 'label ' + st.lab}`) : t('ขั้น 0: คิวเริ่มต้น', 'step 0: the first queue'), x0, 13);
+  c.fillStyle = CC.muted; c.font = IPW.font(11, 600); c.textAlign = 'right'; c.fillText(`${S2.k} / ${F2.steps.length - 1}`, Wd - 8, 13);
+  c.strokeStyle = CC.line; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, bot + 0.5); c.lineTo(Wd - 8, bot + 0.5); c.stroke();
+  for (let x = 0; x < SW; x++) { const bx = x0 + x * cw + cw * 0.11, bw = cw * 0.78, lab = st.labels[x], border = x === 0 || x === SW - 1;
+    if (border) { c.fillStyle = CC.bad; c.globalAlpha = 0.18; c.fillRect(bx, top, bw, bot - top); c.globalAlpha = 1; c.fillStyle = CC.bad; c.font = IPW.mono(11); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('−1', bx + bw / 2, (top + bot) / 2); }
+    else { const v = S2.row[x - 1], y = Y(v), col = LC(lab);
+      if (col) { c.fillStyle = col; c.fillRect(bx, y, bw, bot - y); } else { c.fillStyle = CC.muted; c.globalAlpha = 0.28; c.fillRect(bx, y, bw, bot - y); c.globalAlpha = 1; }
+      if (lab === -2) { c.strokeStyle = CC.accent2; c.lineWidth = 2; c.setLineDash([4, 3]); c.strokeRect(bx + 1, y + 1, bw - 2, bot - y - 2); c.setLineDash([]); }
+      c.fillStyle = CC.ink; c.font = IPW.mono(Math.min(11.5, cw * 0.36)); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(String(v), bx + bw / 2, y - 2);
+      if (lab === -2 && pri[x] !== undefined) { c.fillStyle = CC.accent2; c.font = IPW.mono(Math.min(11, cw * 0.34)); c.fillText(`q${pri[x]}`, bx + bw / 2, y - 15); }
+      const mi = S2.mk.indexOf(x); if (mi >= 0) { const r = Math.max(6, Math.min(10, cw * 0.28)), cy = bot - r - 3; c.beginPath(); c.arc(bx + bw / 2, cy, r, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2; c.strokeStyle = CC.ink; c.stroke();
+        c.fillStyle = CC.ink; c.font = IPW.font(Math.min(12, r * 1.3), 700); c.textBaseline = 'middle'; c.fillText(String(mi + 1), bx + bw / 2, cy + 0.5); }
+      if (S2.k && st.col === x) { c.strokeStyle = CC.ink; c.lineWidth = 2.5; c.strokeRect(bx - 2, y - 2, bw + 4, bot - y + 4); } }
+    c.fillStyle = CC.muted; c.font = IPW.mono(Math.min(10.5, cw * 0.34)); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(x), bx + bw / 2, bot + 4); }
+  c.fillStyle = CC.muted; c.font = IPW.font(10.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(t('คอลัมน์', 'column'), x0, bot + 20); } });
+const col2 = e => { if (!GB2) return null; const r0 = cv2.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, x = Math.floor((p.clientX - r0.left - GB2.x0) / GB2.cw);
+  const v = Math.round((GB2.bot - (p.clientY - r0.top)) / (GB2.bot - GB2.top) * VMAX); return x >= 0 && x < SW ? [x, Math.max(0, Math.min(VMAX, v))] : null; };
+let drag2 = false, last2 = null;
+const act2 = (q, first) => { if (!q) return; const [x, v] = q;
+  if (S2.tool !== 'h') { if (!first || x < 1 || x > SW - 2) return; const i = S2.tool === 'm1' ? 0 : 1; if (S2.mk[1 - i] === x) return; S2.mk[i] = x; stopPlay2(); S2.k = 0; later('c2', calc2); return; }
+  if (first) { drag2 = true; last2 = q; } if (!drag2) return; const [x0, v0] = last2 || q, n = Math.max(Math.abs(x - x0), 1); let changed = false; const row = S2.row.slice();
+  for (let s = 0; s <= n; s++) { const xx = Math.round(x0 + (x - x0) * s / n), vv = Math.round(v0 + (v - v0) * s / n); if (xx >= 1 && xx <= SW - 2 && row[xx - 1] !== vv) { row[xx - 1] = vv; changed = true; } }
+  last2 = q; if (!changed) return; S2.row = row; stopPlay2(); S2.k = 1e9; later('c2', calc2); };
+cv2.addEventListener('mousedown', e => { const q = col2(e); if (!q) return; e.preventDefault(); act2(q, true); });
+window.addEventListener('mousemove', e => { if (drag2) act2(col2(e), false); });
+window.addEventListener('mouseup', () => { drag2 = false; last2 = null; });
+cv2.addEventListener('touchstart', e => { const q = col2(e); if (!q) return; e.preventDefault(); act2(q, true); }, { passive: false });
+cv2.addEventListener('touchmove', e => { if (drag2) { e.preventDefault(); act2(col2(e), false); } }, { passive: false });
+cv2.addEventListener('touchend', () => { drag2 = false; last2 = null; }, { passive: true });
+const qtext = st => { const by = {}; st.queued.forEach(([x, p]) => { (by[p] = by[p] || []).push(x); }); const ks = Object.keys(by).map(Number).sort((a, b) => a - b); return ks.length ? ks.map(p => `${p}: [${by[p].join(', ')}]`).join(' · ') : t('ว่าง', 'empty'); };
+const read2 = () => { const st = F2.steps[S2.k], order = F2.steps.slice(1, S2.k + 1).map(s => s.lab === -1 ? `<b style="color:var(--bad)">${s.col}</b>` : s.col);
+  el('ro2').innerHTML = `${t('คิว (ความต่าง: คอลัมน์)', 'queues (difference: columns)')} <span class="qlist">${qtext(st)}</span><br>${t('ลำดับที่ได้ป้าย', 'order labelled')}: <span class="qlist">${order.length ? order.join(' → ') : '—'}</span>` +
+    (S2.k === F2.steps.length - 1 ? ` · ${t('เสร็จ', 'done')}` : ''); };
+const code2 = IPW.code(el('code2'), () => { const full = [90, ...S2.row, 90], fin = F2 ? F2.final.map(v => String(v).padStart(2)).join(' ') : '';
+  return [`row = [${full.map((v, i) => i >= 1 && i <= 11 ? `⟦${v}⟧` : v).join(', ')}]`, 'img = cv.cvtColor(np.uint8([row, row, row]), cv.COLOR_GRAY2BGR)', 'markers = np.zeros((3, 13), np.int32)',
+    `markers[1, ⟦${S2.mk[0]}⟧] = 1; markers[1, ⟦${S2.mk[1]}⟧] = 2`, 'markers = cv.watershed(img, markers)', `print(markers[1])   # [${fin}]`]; });
+const ctl2 = el('ctl2');
+const rt2 = ui.radio(ctl2, [{ id: 'p2-h', label: t('ลากเปลี่ยนความสูง', 'drag the heights'), on: true }, { id: 'p2-m1', label: t('ย้าย marker 1', 'move marker 1') }, { id: 'p2-m2', label: t('ย้าย marker 2', 'move marker 2') }], id => { S2.tool = id.slice(3); });
+const ss2 = ui.slider(ctl2, { id: 's2k', label: t('ขั้น', 'step'), min: 0, max: 9, step: 1, value: 0, fmt: v => String(v), oninput: v => { stopPlay2(); S2.k = +v; g2.redraw(); read2(); } });
+const stopPlay2 = () => { if (play2) { clearInterval(play2); play2 = 0; } };
+ui.buttons(ctl2, [{ id: 'p2-play', label: t('▶ เติมทีละพิกเซล', '▶ flood pixel by pixel'), onclick: () => { stopPlay2(); S2.k = 0; ss2.set(0); g2.redraw(); read2(); play2 = setInterval(() => { if (S2.k >= F2.steps.length - 1) { stopPlay2(); return; } S2.k++; ss2.set(S2.k); g2.redraw(); read2(); }, 700); } },
+  { id: 'p2-reset', label: t('แถบของโจทย์', 'the problem\'s strip'), onclick: () => { stopPlay2(); S2.row = W.ROW.slice(); calc2(); } }]);
+wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('คอลัมน์ที่ได้ −1 =', 'column with −1 ='), ok: x => x === W.ASK2.line[0], w: 3 }, { label: t('ได้ป้ายก่อน (1 หรือ 11) =', 'labelled first (1 or 11) ='), ok: x => x === 11, w: 3 }],
+  check: v => v[1] === 1 ? t('ถ้าเรียงตามความสูง 70 มาก่อน 75 แต่ OpenCV เรียงตามความต่างกับเพื่อนบ้านที่มีป้าย: |70 − 50| = 20 แต่ |75 − 60| = 15', 'By height 70 would come before 75, but OpenCV orders by the difference to the labelled neighbour: |70 − 50| = 20 but |75 − 60| = 15')
+    : v[0] === 5 || v[0] === 7 ? t('คอลัมน์นั้นได้ป้ายจากฝั่งเดียว พิกเซลที่ได้ −1 คือพิกเซลที่ตอนถูกหยิบจากคิว มีเพื่อนบ้านที่มีป้ายสองป้ายต่างกัน', 'That column gets a label from one side only; −1 goes to a pixel whose labelled neighbours carry two different labels when it leaves the queue') : null });
+const put2 = k => { stopPlay2(); S2.row = W.ROW.slice(); S2.mk = W.MK.slice(); S2.k = [0, 0, 4, 6, 9, 9][k]; calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { stopPlay2(); S2.row = W.ROW.slice(); S2.mk = W.MK0.slice(); S2.k = 0; calc2(); } }, steps: [
+  { why: t('<b>เริ่ม</b>: OpenCV ตั้งขอบภาพทั้งหมดเป็น −1 (แถว 0 แถว 2 คอลัมน์ 0 และ 12) จึงเหลือแถวกลางให้เติมน้ำ พิกเซลที่ยังไม่มีป้ายแต่อยู่ติด marker เข้าคิว ลำดับความสำคัญคือความต่างกับ marker นั้น: คอลัมน์ 2 และ 4 ติด marker 1 (ค่า 30) คอลัมน์ 8 และ 10 ติด marker 2 (ค่า 40) ทั้งสี่ได้ 20 เข้าคิวที่ 20 ตามลำดับการไล่ภาพ', '<b>Start</b>: OpenCV sets the whole border to −1 (rows 0 and 2, columns 0 and 12), leaving the middle row to flood. Every unlabelled pixel next to a marker joins a queue whose priority is its difference to that marker: columns 2 and 4 touch marker 1 (value 30), columns 8 and 10 touch marker 2 (value 40). All four get 20 and join queue 20 in scanning order'), tex: '|50 - 30| = |60 - 40| = 20' },
+  { why: t('<b>หยิบจากคิวที่ต่ำที่สุด</b>: ในคิวเดียวกันหยิบตามลำดับที่เข้า (FIFO) คอลัมน์ 2 และ 4 ได้ป้าย 1 คอลัมน์ 8 และ 10 ได้ป้าย 2 ทุกครั้งที่ได้ป้าย เพื่อนบ้านที่ยังว่างเข้าคิวด้วยความต่างกับพิกเซลนั้น: คอลัมน์ 1 → |70 − 50| = 20 คอลัมน์ 5 → |80 − 50| = 30 คอลัมน์ 7 → |90 − 60| = 30 คอลัมน์ 11 → |75 − 60| = 15', '<b>Take from the lowest queue</b>, first in first out within a queue: columns 2 and 4 get label 1, columns 8 and 10 label 2. Each newly labelled pixel queues its empty neighbours with their difference to it: column 1 → |70 − 50| = 20, column 5 → |80 − 50| = 30, column 7 → |90 − 60| = 30, column 11 → |75 − 60| = 15'), tex: '2, 4 \\to 1, \\qquad 8, 10 \\to 2' },
+  { why: t('<b>ความต่าง ไม่ใช่ความสูง</b>: คอลัมน์ 11 (ค่า 75) อยู่ในคิว 15 ซึ่งต่ำกว่า 20 จึงถูกหยิบก่อนคอลัมน์ 1 (ค่า 70) ที่เข้าคิว 20 ไว้ก่อนแล้ว OpenCV เรียงตามความต่างกับเพื่อนบ้าน ไม่ใช่ตามระดับความสูงแบบน้ำท่วมจริง ภาพที่มีสัญญาณรบกวนจึงได้เส้นแบ่งหยัก ๆ (ข้อ 3)', '<b>Difference, not height</b>: column 11 (value 75) sits in queue 15, below 20, so it leaves before column 1 (value 70), which joined queue 20 earlier. OpenCV orders by the difference to a neighbour, not by height as real water would; that is why a noisy picture gets ragged lines (problem 3)'), tex: '|75 - 60| = 15 < |70 - 50| = 20' },
+  { why: t('<b>เส้นแบ่ง</b>: คอลัมน์ 5 (คิว 30) ได้ป้าย 1 และส่งคอลัมน์ 6 เข้าคิว |120 − 80| = 40 คอลัมน์ 7 ได้ป้าย 2 (คอลัมน์ 6 อยู่ในคิวแล้ว ไม่เข้าซ้ำ) เมื่อหยิบคอลัมน์ 6 เพื่อนบ้านซ้ายมีป้าย 1 ขวามีป้าย 2 จึงได้ −1 คิวว่าง จบ', '<b>The line</b>: column 5 (queue 30) gets label 1 and queues column 6 at |120 − 80| = 40; column 7 gets label 2 (column 6 is already queued, it does not join twice). When column 6 leaves the queue its left neighbour has label 1 and its right label 2, so it gets −1. The queues are empty: done'), tex: '\\text{markers}[1] = [-1\\;1\\;1\\;1\\;1\\;1\\;{-1}\\;2\\;2\\;2\\;2\\;2\\;{-1}]' },
+  { why: t('<b>ความหมาย</b>: ได้บริเวณเท่ากับจำนวน marker เสมอ ไม่มากไม่น้อย ทุกพิกเซลที่ไม่รู้ได้ป้ายของ marker ที่น้ำไปถึงก่อน เส้น −1 อยู่ตรงที่น้ำสองฝั่งมาพบกัน ในตัวอย่างนี้คือยอดสันเขา (ค่า 120) ลองเริ่มที่ marker ผิดที่ (เช่นคอลัมน์ 3 และ 5 ตอนเปิดหน้า) เส้นจะย้ายไปคอลัมน์ 4 การวาง marker จึงสำคัญที่สุด', '<b>What it means</b>: there are always exactly as many regions as markers. Every unknown pixel takes the label of the marker whose flood reaches it first, and −1 sits where two floods meet, here on the ridge (value 120). Start from badly placed markers (columns 3 and 5, as when the page opens) and the line moves to column 4: placing the markers is what matters most'), tex: 'N_{\\text{regions}} = N_{\\text{markers}}' }],
+  answer: t('คอลัมน์ <b>6</b> ได้ −1 (ค่า 120 ติดทั้งป้าย 1 และ 2) · คอลัมน์ <b>11</b> ได้ป้ายก่อนคอลัมน์ 1 เพราะความต่าง 15 < 20', 'Column <b>6</b> gets −1 (value 120, next to labels 1 and 2) · column <b>11</b> is labelled before column 1, since its difference 15 < 20') });
+
+/* ================= 3: the pills ================= */
+const PL = W.pills(), N3 = W.necks();
+const S3 = { k: W.K0, view: 'ws', step: 0 }; let R3 = W.recipe(W.K0); const SEEN = new Map();
+const VN = { thr: ['threshold (Otsu)', 'threshold (Otsu)'], open: ['opening', 'opening'], bg: ['sure background', 'sure background'], dist: ['distance', 'distance'], mk: ['markers', 'markers'], ws: ['watershed', 'watershed'] };
+const viewOf = (r, v) => { const c = r._v = r._v || {}; if (c[v]) return c[v];
+  return (c[v] = v === 'thr' ? r.bw : v === 'open' ? r.open : v === 'bg' ? r.sureBg : v === 'dist' ? W.distView(r) : v === 'mk' ? W.mkView(r) : W.wsView(r)); };
+const calc3 = () => { S3.k = Math.round(S3.k * 100) / 100; R3 = W.recipe(S3.k); SEEN.set(S3.k, R3.nWs); w3.redraw(); p3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.69, maxH: 360, get: () => R3 ? { a: PL.img, b: viewOf(R3, S3.view), la: 'pills.png', lb: t(VN[S3.view][0], VN[S3.view][1]) } : null });
+const p3 = IPW.stage(el('cv3p'), { aspect: w => w >= 520 ? 0.34 : 0.6, maxH: 240, minH: 180, draw: (c, Wd, H) => { const CC = C(), x0 = 34, x1 = Wd - 12, y0 = 24, y1 = H - 28, X = k => x0 + (k - 0.2) / 0.7 * (x1 - x0), Y = v => y1 - v / 16 * (y1 - y0);
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(t('จำนวนบริเวณจาก watershed เทียบกับ k', 'watershed regions against k'), x0, 4);
+  if (S3.step >= 7) { c.fillStyle = CC.good; c.globalAlpha = 0.16; c.fillRect(X(N3.kLo), y0, X(N3.kHi) - X(N3.kLo), y1 - y0); c.globalAlpha = 1; }
+  c.strokeStyle = CC.line; c.lineWidth = 1; [0, 4, 8, 12, 16].forEach(v => { c.beginPath(); c.moveTo(x0, Y(v) + 0.5); c.lineTo(x1, Y(v) + 0.5); c.stroke(); c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(v), x0 - 4, Y(v)); });
+  [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].forEach(k => { c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(k.toFixed(1), X(k), y1 + 4); });
+  c.strokeStyle = CC.good; c.setLineDash([5, 4]); c.lineWidth = 1.4; c.beginPath(); c.moveTo(x0, Y(14)); c.lineTo(x1, Y(14)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = CC.good; c.font = IPW.font(10.5, 600); c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText(t('14 เม็ด', '14 pills'), x1, Y(14) - 2);
+  const pts = [...SEEN.entries()].sort((a, b) => a[0] - b[0]); c.strokeStyle = CC.accent; c.lineWidth = 1.6; c.beginPath(); pts.forEach(([k, n], i) => c[i ? 'lineTo' : 'moveTo'](X(k), Y(n))); c.stroke();
+  pts.forEach(([k, n]) => { c.fillStyle = CC.accent; c.beginPath(); c.arc(X(k), Y(n), 3, 0, 7); c.fill(); });
+  c.strokeStyle = CC.warn; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(S3.k), y0); c.lineTo(X(S3.k), y1); c.stroke();
+  if (R3) { c.fillStyle = CC.warn; c.beginPath(); c.arc(X(S3.k), Y(R3.nWs), 4.5, 0, 7); c.fill(); } } });
+const read3 = () => { const r = R3, v = S3.view;
+  el('ro3').innerHTML = v === 'thr' ? t(`Otsu ได้ T = <b>${r.T}</b>: พิกเซลที่สว่างกว่า T เป็น 255`, `Otsu gives T = <b>${r.T}</b>: pixels brighter than T become 255`)
+    : v === 'open' ? t(`opening 3 × 3 สองครั้ง: <code>connectedComponents</code> นับได้ <b>${r.nOpen}</b> วัตถุ`, `opening 3 × 3, twice: <code>connectedComponents</code> counts <b>${r.nOpen}</b> objects`)
+    : v === 'bg' ? t(`sure background (dilate 3 ครั้ง) <b>${nf(r.nBg)}</b> พิกเซล นอกจากนี้เป็นพื้นหลังแน่นอน`, `sure background (3 dilations): <b>${nf(r.nBg)}</b> pixels; everything outside it is surely background`)
+    : `k = <b>${r.k.toFixed(2)}</b> · k·max = ${r.k.toFixed(2)} × ${r.max.toFixed(2)} = <b>${r.thr.toFixed(2)}</b> · <b>${r.nMk}</b> markers → <b>${r.nWs}</b> ${t('บริเวณ', 'regions')} · ${t(`เม็ดที่ได้บริเวณของตัวเอง ${r.found} บริเวณที่มีหลายเม็ด ${r.merged} เม็ดที่ไม่มีบริเวณ ${r.missed}`, `pills alone in a region ${r.found}, regions holding 2+ pills ${r.merged}, pills with no region ${r.missed}`)}`; };
+const code3 = IPW.code(el('code3'), () => [`T, bw = cv.threshold(gray, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)   # T = ${R3.T}`, 'kernel = np.ones((3, 3), np.uint8)', 'opening = cv.morphologyEx(bw, cv.MORPH_OPEN, kernel, iterations=2)', 'sure_bg = cv.dilate(opening, kernel, iterations=3)',
+  'dist = cv.distanceTransform(opening, cv.DIST_L2, 5)', `_, sure_fg = cv.threshold(dist, ⟦${S3.k.toFixed(2)}⟧ * dist.max(), 255, 0)`, 'sure_fg = np.uint8(sure_fg)', 'unknown = cv.subtract(sure_bg, sure_fg)', 'n, markers = cv.connectedComponents(sure_fg)',
+  'markers = markers + 1; markers[unknown == 255] = 0', 'markers = cv.watershed(img, markers)', `print(n - 1, len(np.unique(markers)) - 2)   # ${R3.nMk} ${R3.nWs}`]);
+const ctl3 = el('ctl3');
+const rv3 = ui.radio(ctl3, Object.keys(VN).map(k => ({ id: 'p3-' + k, label: t(VN[k][0], VN[k][1]), on: k === S3.view })), id => { S3.view = id.slice(3); w3.redraw(); read3(); });
+const sk3 = ui.slider(ctl3, { id: 's3k', label: t('k (sure foreground = ระยะ > k·max)', 'k (sure foreground = distance > k·max)'), min: 0.3, max: 0.8, step: 0.01, value: S3.k, fmt: v => (+v).toFixed(2), oninput: v => { S3.k = +v; later('c3', calc3); } });
+sk3.block.style.gridColumn = '1 / -1'; wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('(ก) threshold อย่างเดียว =', '(a) threshold alone ='), ok: x => x === W.ASK3.n0, w: 3 }, { label: t('(ข) k = 0.7 →', '(b) k = 0.7 →'), ok: x => x === W.ASK3.n07, w: 3 }, { label: t('(ค) k = 0.5 →', '(c) k = 0.5 →'), ok: x => x === W.ASK3.nWs, w: 3 }],
+  check: v => v[0] === 9 ? t('9 คือก้อนของเม็ดยา แต่ฝุ่น 2 × 2 ทั้ง 6 จุดก็สว่างกว่า T และนับเป็นวัตถุด้วย', '9 counts the pill blobs, but the six 2 × 2 specks are brighter than T too and count as objects')
+    : v[0] === 20 ? t('threshold แยกเม็ดที่ติดกันไม่ได้: คู่ที่ติดกันเป็นก้อนเดียว', 'A threshold cannot split touching pills: each touching group is one blob')
+    : v[1] === 14 ? t('ด้วย k = 0.7 ระดับตัดคือ 0.7 × 18.78 = 13.15 เม็ดเล็กรัศมี 11 และ 13 มียอดต่ำกว่านั้น', 'With k = 0.7 the cut is 0.7 × 18.78 = 13.15; the small pills of radius 11 and 13 have lower peaks')
+    : v[2] === 9 || v[2] === 13 ? t('ดูคอคอดระหว่างเม็ดที่ติดกัน (ประมาณครึ่งหนึ่งของความกว้างตรงที่ติดกัน) เทียบกับ 0.5 × 18.78', 'Compare the necks between touching pills (about half the width where they touch) with 0.5 × 18.78') : null });
+const put3 = k => { S3.view = ['ws', 'thr', 'open', 'bg', 'dist', 'mk', 'ws', 'ws'][k]; rv3.set('p3-' + S3.view); S3.k = k === 7 ? W.K7 : W.K; if (k === 7) W.KS.filter(q => q >= 0.3 && q <= 0.8).forEach(q => SEEN.set(q, W.recipe(q).nWs)); sk3.set(S3.k); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.view = 'ws'; rv3.set('p3-ws'); S3.k = W.K0; sk3.set(S3.k); calc3(); } }, steps: () => { const r = W.recipe(W.K), r7 = W.recipe(W.K7), N = N3; return [
+  { why: t(`<b>threshold อย่างเดียว</b>: Otsu ได้ T = ${r.T} <code>connectedComponents</code> นับได้ ${r.n0}: ก้อนของเม็ดยา 9 ก้อน (เดี่ยว 5 คู่ 3 กลุ่มสามเม็ด 1) และฝุ่นอีก 6 จุด ปัญหาสองอย่าง: ฝุ่นถูกนับ และเม็ดที่ติดกันเป็นก้อนเดียว`, `<b>Threshold alone</b>: Otsu gives T = ${r.T}; <code>connectedComponents</code> counts ${r.n0}: 9 pill blobs (5 single, 3 pairs, 1 cluster of three) plus 6 specks. Two problems: the dust is counted and touching pills form one blob`), tex: `n_0 = 9 + 6 = ${r.n0}` },
+  { why: t(`<b>opening</b> 3 × 3 สองครั้ง (erode สองครั้งแล้ว dilate สองครั้ง) ลบฝุ่น 2 × 2 หมด เม็ดยายังรูปเดิม เหลือ ${r.nOpen} วัตถุ แต่ยังแยกเม็ดที่ติดกันไม่ได้`, `<b>Opening</b> 3 × 3 twice (two erosions, then two dilations) removes every 2 × 2 speck while the pills keep their shape: ${r.nOpen} objects, but touching pills are still joined`), tex: `${r.n0} \\to ${r.nOpen}` },
+  { why: t(`<b>sure background</b>: dilate ผล opening อีก 3 ครั้ง ได้ ${nf(r.nBg)} พิกเซล สิ่งที่อยู่นอกนี้เป็นพื้นหลังแน่นอน จะได้ป้าย 1`, `<b>Sure background</b>: dilate the opening 3 more times: ${nf(r.nBg)} pixels. Everything outside it is surely background and will get label 1`), tex: '\\text{sure\\_bg} = \\text{opening} \\oplus B \\oplus B \\oplus B' },
+  { why: t(`<b>distance transform</b> ของผล opening (L2 5 × 5): ยอดสูงสุด max = ${r.max.toFixed(2)} ที่กลางเม็ดใหญ่ (รัศมี 19) คอคอดระหว่างเม็ดที่ติดกันสูง ${N.necks.map(v => v.toFixed(1)).join(', ')} สูงสุด ${N.hiNeck.toFixed(1)} (คู่ที่ (95, 60) กับ (128, 60)) ยอดของเม็ดเล็กสองเม็ดคือ ${N.loPeak.toFixed(2)} และ ${N.peaks[2].toFixed(2)}`, `<b>Distance transform</b> of the opening (L2 5 × 5): the highest peak max = ${r.max.toFixed(2)} at the middle of the largest pill (radius 19). The necks between touching pills are ${N.necks.map(v => v.toFixed(1)).join(', ')}, highest ${N.hiNeck.toFixed(1)} (the pair at (95, 60) and (128, 60)). The two small pills peak at ${N.loPeak.toFixed(2)} and ${N.peaks[2].toFixed(2)}`), tex: `\\begin{aligned} \\max &= ${r.max.toFixed(2)} \\\\ \\text{necks} &\\le ${N.hiNeck.toFixed(1)}, \\quad \\text{peaks} \\ge ${N.loPeak.toFixed(2)} \\end{aligned}` },
+  { why: t(`<b>sure foreground</b> ด้วย k = 0.5: ตัดที่ ${r.thr.toFixed(2)} สูงกว่าคอคอดทุกจุด (≤ ${N.hiNeck.toFixed(1)}) ทุกคู่จึงแยกเป็นสองก้อน และต่ำกว่ายอดของเม็ดเล็กที่สุด (${N.loPeak.toFixed(2)}) ทุกเม็ดจึงยังมีก้อน ได้ ${r.nMk} ก้อน (${nf(r.nFg)} พิกเซล) unknown = sure background − sure foreground = ${nf(r.nUnknown)} พิกเซล markers = connectedComponents + 1 (พื้นหลัง 1 เม็ดยา 2–${r.nMk + 1}) แล้วตั้ง unknown เป็น 0`, `<b>Sure foreground</b> with k = 0.5: the cut at ${r.thr.toFixed(2)} lies above every neck (≤ ${N.hiNeck.toFixed(1)}), so every pair splits into two blobs, and below the smallest pill's peak (${N.loPeak.toFixed(2)}), so every pill keeps one: ${r.nMk} blobs (${nf(r.nFg)} pixels). unknown = sure background − sure foreground = ${nf(r.nUnknown)} pixels; markers = connectedComponents + 1 (background 1, pills 2–${r.nMk + 1}), then unknown set to 0`), tex: `0.5 \\times ${r.max.toFixed(2)} = ${r.thr.toFixed(2)}` },
+  { why: t(`<b>watershed</b>: <code>cv.watershed</code> เติม unknown จาก marker ทั้ง ${r.nMk + 1} ป้าย (รวมพื้นหลัง) ได้ ${r.nWs} บริเวณ ตรงกับจำนวนเม็ดยา เส้น −1 มี ${nf(r.line)} พิกเซล ทั้งระหว่างเม็ดที่ติดกัน รอบเม็ดแต่ละเม็ด (ระหว่างเม็ดกับพื้นหลัง) และขอบภาพ เส้นหยักเพราะ OpenCV เรียงตามความต่างของค่าเทา (ข้อ 2) ไม่ใช่ตามรูปร่าง`, `<b>Watershed</b>: <code>cv.watershed</code> floods the unknown pixels from all ${r.nMk + 1} labels (the background included): ${r.nWs} regions, one per pill. The −1 lines hold ${nf(r.line)} pixels: between touching pills, around each pill (between pill and background) and along the picture's border. They are ragged because OpenCV orders by gray-level differences (problem 2), not by shape`), tex: `N = ${r.nWs}` },
+  { why: t(`<b>k = 0.7 ของบทแนะนำ</b>: ตัดที่ ${r7.thr.toFixed(2)} สูงกว่ายอดของเม็ดเล็กสองเม็ด (${N.loPeak.toFixed(2)} และ ${N.peaks[2].toFixed(2)}) สองเม็ดนี้ไม่มี marker น้ำจากพื้นหลังจึงท่วมไป ได้ ${r7.nWs} บริเวณ ค่า k ที่ใช้ได้กับภาพนี้อยู่ระหว่างคอคอดสูงสุด/max และยอดต่ำสุด/max (แถบเขียวในกราฟ) ต่ำกว่านั้นเม็ดที่ติดกันรวมเป็นบริเวณเดียว (k = 0.45 ได้ ${W.recipe(0.45).nWs} k = 0.3 ได้ ${W.recipe(0.3).nWs}) สูงกว่านั้นเม็ดเล็กหาย ไม่มี k ค่าเดียวที่ใช้ได้กับทุกภาพ`, `<b>The tutorial's k = 0.7</b>: the cut at ${r7.thr.toFixed(2)} is above the two small pills' peaks (${N.loPeak.toFixed(2)} and ${N.peaks[2].toFixed(2)}), so they get no marker and the background floods them: ${r7.nWs} regions. The k that works for this picture lies between the highest neck / max and the lowest peak / max (the green band in the chart). Below it touching pills share a region (k = 0.45 gives ${W.recipe(0.45).nWs}, k = 0.3 gives ${W.recipe(0.3).nWs}); above it small pills are lost. No single k suits every picture`), tex: `\\frac{${N.hiNeck.toFixed(1)}}{${r.max.toFixed(2)}} = ${N.kLo.toFixed(3)} \\le k < \\frac{${N.loPeak.toFixed(2)}}{${r.max.toFixed(2)}} = ${N.kHi.toFixed(3)}` }]; },
+  answer: t(`(ก) <b>${W.ASK3.n0}</b> วัตถุ (เม็ดยา 9 ก้อน + ฝุ่น 6) · (ข) k = 0.7: <b>${W.ASK3.n07}</b> บริเวณ (เม็ดเล็กสองเม็ดไม่มี marker) · (ค) k = 0.5: <b>${W.ASK3.nWs}</b> บริเวณ ครบทุกเม็ด`, `(a) <b>${W.ASK3.n0}</b> objects (9 pill blobs + 6 specks) · (b) k = 0.7: <b>${W.ASK3.n07}</b> regions (the two small pills get no marker) · (c) k = 0.5: <b>${W.ASK3.nWs}</b> regions, every pill`) });
+
+/* ================= the program ================= */
+const grid6 = ims => { const w = ims[0].w, h = ims[0].h, g = 8, o = IP.rgb(3 * w + 2 * g, 2 * h + g); o.d.fill(255);
+  ims.forEach((m, k) => { const ox = (k % 3) * (w + g), oy = Math.floor(k / 3) * (h + g), C3 = m.c === 3; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, j = 3 * ((oy + y) * o.w + ox + x);
+    if (C3) { o.d[j] = m.d[3 * i]; o.d[j + 1] = m.d[3 * i + 1]; o.d[j + 2] = m.d[3 * i + 2]; } else o.d[j] = o.d[j + 1] = o.d[j + 2] = m.d[i]; } }); return o; };
+IPW.prog(el('prog1'), { file: 'pills.png', input: () => PL.img, start: 0, blocks: [
+  { t: ['อ่านภาพและ threshold แบบ Otsu', 'Read the picture, Otsu threshold'], params: [{ k: 'inv', label: ['วัตถุ', 'objects'], choices: [[0, 'สว่าง (BINARY)', 'bright (BINARY)'], [1, 'มืด (BINARY_INV)', 'dark (BINARY_INV)']], v: 0 }],
+    code: P => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('pills.png')                 # BGR, 3 channels: cv.watershed needs them", 'gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)',
+      `T, bw = cv.threshold(gray, 0, 255, cv.⟦${+P.inv ? 'THRESH_BINARY_INV' : 'THRESH_BINARY'}⟧ + cv.THRESH_OTSU)`, 'n0 = cv.connectedComponents(bw)[0] - 1        # ' + t('label 0 คือพื้นหลัง', 'label 0 is the background'), 'print(T, n0)'],
+    run: (p, P) => { const a = W.st.thr(p.img, !!+P.inv); return { img: a.bw, gray: p.img, ...a }; },
+    out: s => [`${s.T}.0 ${s.n0}`], nums: s => [{ k: ['T ของ Otsu', 'Otsu\'s T'], a: null, b: s.T, f: 0 }, { k: ['วัตถุ', 'objects'], a: null, b: s.n0, f: 0 }],
+    does: ['อ่านภาพสี (OpenCV เก็บเป็น BGR) แปลงเป็นเทา แล้วให้ Otsu เลือก T เอง (ส่ง 0 เป็น T แล้วบวก <code>THRESH_OTSU</code>) <code>connectedComponents</code> นับวัตถุ ลบ 1 เพราะ label 0 คือพื้นหลัง', 'Reads the picture in colour (OpenCV keeps it as BGR), converts it to gray and lets Otsu pick T (pass 0 as T and add <code>THRESH_OTSU</code>); <code>connectedComponents</code> counts the objects, minus 1 since label 0 is the background'],
+    change: s => [`ภาพขาวดำ เม็ดยาเป็นขาว นับได้ ${s.n0} วัตถุ รวมฝุ่น และเม็ดที่ติดกันนับเป็นชิ้นเดียว`, `A black-and-white picture with the pills white: ${s.n0} objects, the dust included, and touching pills counted as one`],
+    use: ['เม็ดยาสว่างบนถาดมืดใช้ <code>THRESH_BINARY</code> เหรียญมืดบนกระดาษขาว (ภาพของบทแนะนำ OpenCV) ใช้ <code>THRESH_BINARY_INV</code> วัตถุต้องเป็นขาวเสมอ เพราะ distance transform วัดระยะของพิกเซลที่ไม่ใช่ 0', 'Bright pills on a dark tray take <code>THRESH_BINARY</code>; dark coins on white paper (the picture of OpenCV\'s tutorial) take <code>THRESH_BINARY_INV</code>. The objects must always be white, since the distance transform measures the nonzero pixels'] },
+  { t: ['opening ลบจุดเล็ก', 'Opening removes small specks'], params: [{ k: 'it', label: ['iterations', 'iterations'], min: 0, max: 4, step: 1, v: 2 }],
+    code: P => ['kernel = np.ones((3, 3), np.uint8)', `opening = cv.morphologyEx(bw, cv.MORPH_OPEN, kernel, iterations=⟦${P.it}⟧)`, 'print(cv.connectedComponents(opening)[0] - 1)'],
+    run: (p, P) => { const b = W.st.open(p.bw, P.it); return { ...p, img: b.open, ...b }; },
+    out: s => [String(s.nOpen)], nums: s => [{ k: ['วัตถุ', 'objects'], a: s.n0, b: s.nOpen, f: 0 }],
+    does: ['opening = erode แล้ว dilate (iterations=2 คือ erode สองครั้งแล้ว dilate สองครั้ง) ด้วยสี่เหลี่ยม 3 × 3 สิ่งที่บางกว่าประมาณ 5 พิกเซลหายไป วัตถุใหญ่ได้รูปเดิมกลับมา', 'Opening = erode, then dilate (iterations=2 means two erosions, then two dilations) with a 3 × 3 square: anything thinner than about 5 pixels disappears, while large objects get their shape back'],
+    change: s => [`ฝุ่นหายไป เหลือ ${s.nOpen} วัตถุ เม็ดที่ติดกันยังเป็นก้อนเดียว`, `The dust is gone: ${s.nOpen} objects; touching pills are still one blob`],
+    use: ['ถ้าไม่ทำ (iterations = 0) ฝุ่นจะกลายเป็นวัตถุเล็ก ๆ ใน sure background และทำให้ distance transform ผิดที่ขอบวัตถุ ถ้ามากเกินไป วัตถุเล็กจะหายไปด้วย (หน้า 10.2)', 'Without it (iterations = 0) the dust stays as small objects in the sure background; too many iterations and small objects disappear too (page 10.2)'] },
+  { t: ['sure background', 'Sure background'], params: [{ k: 'n', label: ['iterations', 'iterations'], min: 1, max: 6, step: 1, v: 3 }],
+    code: P => [`sure_bg = cv.dilate(opening, kernel, iterations=⟦${P.n}⟧)`, 'print(cv.countNonZero(sure_bg))'],
+    run: (p, P) => { const c = W.st.bg(p.open, P.n); return { ...p, img: c.sureBg, ...c }; },
+    out: s => [String(s.nBg)], nums: s => [{ k: ['พิกเซลขาว', 'white pixels'], a: IP.nz(s.open), b: s.nBg, f: 0 }],
+    does: ['dilate ทำให้วัตถุอ้วนขึ้นทีละพิกเซล สิ่งที่อยู่นอกผลนี้อยู่ห่างวัตถุพอจะมั่นใจว่าเป็นพื้นหลัง', 'Dilation fattens the objects a pixel at a time; whatever lies outside the result is far enough from every object to be surely background'],
+    change: s => [`วัตถุใหญ่ขึ้นรอบตัว ${s.nBg - IP.nz(s.open)} พิกเซล ส่วนดำที่เหลือคือพื้นหลังแน่นอน`, `The objects grow by ${s.nBg - IP.nz(s.open)} pixels all round; the black that is left is surely background`],
+    use: ['iterations มากขึ้น แถบ unknown รอบวัตถุกว้างขึ้น watershed มีที่ให้หาขอบมากขึ้น แต่ถ้ามากเกินไปวัตถุที่อยู่ใกล้กันจะรวมกันในภาพนี้ (ไม่เป็นไร เพราะ marker ยังแยกกัน)', 'More iterations widen the unknown band around each object and give the watershed more room to find the edge; overlapping bands are harmless, since the markers stay separate'] },
+  { t: ['distance transform', 'Distance transform'],
+    code: () => ['dist = cv.distanceTransform(opening, cv.DIST_L2, 5)', 'print(dist.dtype, round(float(dist.max()), 2))'],
+    run: p => { const d = W.st.dist(p.open), view = IP.img(d.dist.w, d.dist.h); for (let i = 0; i < view.d.length; i++) view.d[i] = Math.round(255 * d.dist.f[i] / (d.max || 1)); return { ...p, img: view, ...d }; },
+    out: s => [`float32 ${s.max.toFixed(2)}`], nums: s => [{ k: ['ระยะสูงสุด', 'largest distance'], a: null, b: s.max, f: 2 }],
+    does: ['ทุกพิกเซลขาวได้ค่าเป็นระยะถึงพิกเซลดำที่ใกล้ที่สุด (L2 หน้ากาก 5 × 5 ข้อ 1) ผลเป็น float32 ภาพที่แสดงหารด้วยค่าสูงสุดแล้วคูณ 255 (ใน Python ใช้ <code>cv.normalize</code> ก่อน imshow)', 'Every white pixel gets its distance to the nearest black pixel (L2, 5 × 5 mask, problem 1); the result is float32. The picture shown is divided by the largest value and scaled to 255 (in Python, <code>cv.normalize</code> before showing it)'],
+    change: s => [`เม็ดยาแต่ละเม็ดกลายเป็นเนิน สว่างสุดที่กลางเม็ด ค่าสูงสุด ${s.max.toFixed(2)} คอคอดระหว่างเม็ดที่ติดกันมืดกว่า`, `Each pill becomes a hill, brightest at its middle (largest value ${s.max.toFixed(2)}); the necks between touching pills are darker`],
+    use: ['ใช้หาจุดกึ่งกลางของวัตถุ วัดความหนา (ค่าสูงสุดคือรัศมีของวงกลมใหญ่ที่สุดที่ใส่ได้) และเป็นฐานของ skeleton', 'Finds the middle of objects, measures thickness (the largest value is the radius of the largest circle that fits) and underlies the skeleton'] },
+  { t: ['sure foreground', 'Sure foreground'], params: [{ k: 'k', label: ['k', 'k'], min: 0.2, max: 0.9, step: 0.05, v: 0.5, fmt: v => (+v).toFixed(2) }],
+    code: P => [`_, sure_fg = cv.threshold(dist, ⟦${(+P.k).toFixed(2)}⟧ * dist.max(), 255, 0)`, 'sure_fg = np.uint8(sure_fg)                  # ' + t('float32 → uint8 ให้ connectedComponents ใช้ได้', 'float32 → uint8 for connectedComponents'), 'print(cv.connectedComponents(sure_fg)[0] - 1)'],
+    run: (p, P) => { const e = W.st.fg(p.dist, p.max, +P.k); return { ...p, img: e.sureFg, ...e }; },
+    out: s => [String(s.nMk)], nums: s => [{ k: ['ระดับตัด k·max', 'cut k·max'], a: null, b: s.thr, f: 2 }, { k: ['ก้อน (marker)', 'blobs (markers)'], a: s.nOpen, b: s.nMk, f: 0 }],
+    does: ['threshold บนภาพระยะ (float32): ส่วนที่ไกลจากพื้นหลังเกิน k เท่าของค่าสูงสุดเป็นวัตถุแน่นอน (sure foreground) แปลงเป็น uint8 เพราะผลของ threshold บน float32 ยังเป็น float32', 'A threshold on the distance picture (float32): whatever lies farther than k times the largest distance from the background is surely object (the sure foreground). It is converted to uint8, since thresholding a float32 picture gives float32'],
+    change: s => [`เหลือยอดเนิน ${s.nMk} ก้อน แต่ละก้อนจะเป็น marker หนึ่งตัว`, `${s.nMk} hilltops are left; each will be one marker`],
+    use: ['ค่า k ต้องสูงกว่าคอคอดระหว่างวัตถุที่ติดกัน (ไม่งั้นได้ marker เดียว) และต่ำกว่ายอดของวัตถุที่เล็กที่สุด (ไม่งั้นวัตถุนั้นไม่มี marker) บทแนะนำใช้ 0.7 ภาพนี้ต้องใช้ 0.48–0.57 (ข้อ 3) วัตถุขนาดต่างกันมาก ลองใช้ local maxima ของ dist แทน', 'k must be above the necks between touching objects (or they share a marker) and below the smallest object\'s peak (or it gets none). The tutorial uses 0.7; this picture needs 0.48–0.57 (problem 3). For objects of very different sizes, use the local maxima of dist instead'] },
+  { t: ['unknown และ markers', 'Unknown and markers'],
+    code: () => ['unknown = cv.subtract(sure_bg, sure_fg)', 'n, markers = cv.connectedComponents(sure_fg)', 'markers = markers + 1                        # ' + t('พื้นหลังเป็น 1 ไม่ใช่ 0', 'the background becomes 1, not 0'), 'markers[unknown == 255] = 0                  # ' + t('0 = ให้ watershed ตัดสิน', '0 = for the watershed to decide'), 'print(n, cv.countNonZero(unknown))'],
+    run: p => { const f = W.st.mk(p.sureBg, p.sureFg, p.cc), o = IP.rgb(p.img.w, p.img.h); for (let i = 0; i < f.markers0.length; i++) { const v = f.markers0[i], c = v === 0 ? [150, 150, 150] : v === 1 ? [24, 28, 36] : W.colorOf(v); o.d[3 * i] = c[0]; o.d[3 * i + 1] = c[1]; o.d[3 * i + 2] = c[2]; }
+      return { ...p, img: o, ...f }; },
+    out: s => [`${s.nMk + 1} ${s.nUnknown}`], nums: s => [{ k: ['ป้าย (รวมพื้นหลัง)', 'labels (background included)'], a: null, b: s.nMk + 1, f: 0 }, { k: ['พิกเซล unknown', 'unknown pixels'], a: null, b: s.nUnknown, f: 0 }],
+    does: ['unknown คือแถบระหว่าง sure background กับ sure foreground <code>connectedComponents</code> ให้ป้าย 0 กับพื้นหลังและ 1…n−1 กับก้อน บวก 1 ทั้งภาพเพราะ watershed ถือว่า 0 คือยังไม่รู้ แล้วตั้งแถบ unknown เป็น 0 ต้องเป็น int32', 'unknown is the band between the sure background and the sure foreground. <code>connectedComponents</code> labels the background 0 and the blobs 1…n−1; everything gets +1 because the watershed reads 0 as unknown, then the unknown band is set to 0. The array must be int32'],
+    change: s => [`พื้นหลังแน่นอน (เข้ม) เป็นป้าย 1 ก้อนสีเป็นป้าย 2–${s.nMk + 1} แถบเทา ${s.nUnknown} พิกเซลรอให้ watershed ตัดสิน`, `The sure background (dark) is label 1, the coloured blobs labels 2–${s.nMk + 1}; the gray band of ${s.nUnknown} pixels waits for the watershed`],
+    use: ['markers วาดเองก็ได้ (เช่น คลิกบนภาพ) หรือได้จากวิธีอื่น เช่น local maxima หรือ template matching ขอให้ 0 คือที่ที่ไม่รู้ และแต่ละวัตถุมีป้ายต่างกัน', 'Markers can be drawn by hand (clicks on the picture, say) or come from other methods such as local maxima or template matching; just keep 0 for unknown and a different label for each object'] },
+  { t: ['watershed และนับ', 'Watershed and count'],
+    code: () => ['markers = cv.watershed(img, markers)          # ' + t('img ต้องเป็นภาพสี 8 บิต', 'img must be 8-bit colour'), 'count = len(np.unique(markers)) - 2           # ' + t('ไม่นับ −1 และพื้นหลัง (1)', 'minus −1 and the background (1)'), 'print(count, np.count_nonzero(markers == -1))'],
+    run: p => { const h = W.st.ws(p.gray, p.markers0); return { ...p, ...h, img: W.wsView({ ws: h.ws }, p.gray) }; },
+    out: s => [`${s.nWs} ${s.line}`], nums: s => [{ k: ['บริเวณ', 'regions'], a: s.n0, b: s.nWs, f: 0 }, { k: ['พิกเซล −1', '−1 pixels'], a: null, b: s.line, f: 0 }],
+    does: ['<code>cv.watershed</code> เติมพิกเซลที่เป็น 0 จาก marker ทีละพิกเซลตามความต่างของสี (ข้อ 2) และเขียนผลทับลงใน markers: ป้ายของบริเวณ และ −1 บนเส้นแบ่งและขอบภาพ', '<code>cv.watershed</code> floods the 0 pixels from the markers pixel by pixel in order of colour difference (problem 2) and writes the result over markers: each region\'s label, and −1 on the dividing lines and the picture\'s border'],
+    change: s => [`ได้ ${s.nWs} บริเวณ (threshold อย่างเดียวนับได้ ${s.n0}) เส้น −1 ${s.line} พิกเซล`, `${s.nWs} regions (the threshold alone counted ${s.n0}); ${s.line} pixels on −1 lines`],
+    use: ['ภาพเทาก็ใช้ได้โดยแปลงเป็น 3 ช่องก่อน (<code>cv.COLOR_GRAY2BGR</code>) ผลเหมือนกันเพราะทุกช่องเท่ากัน ต่อไปวัดแต่ละเม็ดด้วย <code>markers == i</code> หรือหา contour ของแต่ละป้าย', 'A gray picture works once converted to 3 channels (<code>cv.COLOR_GRAY2BGR</code>); the result is the same, since all channels are equal. Then measure each pill with <code>markers == i</code> or find the contour of each label'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['out = img.copy()', 'out[markers == -1] = [0, 0, 255]               # ' + t('แดงใน BGR', 'red in BGR'), 'views = [(bw, \'Otsu\'), (opening, \'opening\'), (dist, \'distance\'), (sure_fg, \'sure foreground\'),', "         (markers, 'markers'), (cv.cvtColor(out, cv.COLOR_BGR2RGB), f'{count} regions')]",
+      'plt.figure(figsize=(12, 6))', 'for i, (im, name) in enumerate(views):', "    plt.subplot(2, 3, i + 1); plt.imshow(im, cmap='jet' if i == 4 else 'gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => { const out = IP.rgb(p.gray.w, p.gray.h); for (let i = 0; i < p.ws.length; i++) { const v = p.ws[i] === -1 ? [255, 0, 0] : [p.gray.d[i], p.gray.d[i], p.gray.d[i]]; out.d[3 * i] = v[0]; out.d[3 * i + 1] = v[1]; out.d[3 * i + 2] = v[2]; }
+      return { img: grid6([S[1].bw, S[2].open, S[4].img, S[5].sureFg, S[7].img, out]) }; }, plain: true,
+    does: ['ระบายเส้น −1 เป็นแดงบนภาพเดิม แล้ววางหกขั้นเป็นตาราง 2 × 3 OpenCV เก็บสีเป็น BGR: [0, 0, 255] คือแดง และต้องแปลงเป็น RGB ก่อน <code>plt.imshow</code> (บทแนะนำ OpenCV เขียน [255, 0, 0] ซึ่งเป็นสีน้ำเงินใน BGR)', 'Paints the −1 lines red on the original, then lays out six stages as a 2 × 3 grid. OpenCV keeps colour as BGR: [0, 0, 255] is red, and the picture must become RGB before <code>plt.imshow</code> (OpenCV\'s tutorial writes [255, 0, 0], which is blue in BGR)'],
+    change: () => ['เห็นทุกขั้นพร้อมกัน: ฝุ่นหายที่ opening เนินแยกกันที่ sure foreground และเส้นแดงแบ่งเม็ดที่ติดกันในภาพสุดท้าย', 'Every stage at once: the dust goes at the opening, the hills part at the sure foreground, and red lines divide the touching pills in the last picture'],
+    use: ['<code>cv.imshow</code> ใช้ใน Colab ไม่ได้ ใช้ matplotlib แทน ภาพที่ 5 (markers) ใช้ cmap สีเพื่อให้เห็นป้ายแต่ละป้าย', '<code>cv.imshow</code> does not work in Colab, so matplotlib is used; picture 5 (markers) uses a colour map to tell the labels apart'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

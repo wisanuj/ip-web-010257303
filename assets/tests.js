@@ -328,4 +328,47 @@ ALL.push(T => {
   T('skeleton of a 7 × 7 square with the 3 × 3 cross: K = 3, the centre pixel belongs', sk.K + ' ' + (sk.skel.d[5 * 11 + 5] ? 1 : 0), '3 1');
   T('the skeleton is inside the shape', (() => { for (let i = 0; i < sq.d.length; i++) if (sk.skel.d[i] && !sq.d[i]) return 'no'; return 'yes'; })(), 'yes');
 });
+/* chapter 11: segmentation */
+ALL.push(T => {
+  T('cv::RNG((uint64)-1).next() — the first value HoughLinesP draws', IP.cvRNG().next(), 130063605, 0);
+  const E = IP.img(200, 120); for (let x = 10; x < 190; x++) E.d[Math.round(0.5 * x + 20) * 200 + x] = 255; for (let y = 10; y < 110; y++) E.d[y * 200 + 150] = 255;
+  const HL = IP.houghLines(E, 1, Math.PI / 180, 50);
+  T('HoughLines: 180 angles and 2(w + h) + 1 = 641 rho cells', HL.numangle + ' ' + HL.numrho, '180 641');
+  T('HoughLines: the strongest line is y = x/2 + 20 (θ 117°, ρ 17)', [HL.lines[0].rho, Math.round(HL.lines[0].theta * 180 / Math.PI)].join(' '), '17 117');
+  T('HoughLines: the vertical line x = 150 at θ 0 with 100 votes', [HL.lines[1].rho, HL.lines[1].theta, HL.lines[1].votes].join(' '), '150 0 100');
+  T('HoughLines: sorted by votes', HL.lines.every((l, i) => !i || HL.lines[i - 1].votes >= l.votes) ? 'yes' : 'no', 'yes');
+  const one = IP.img(50, 50); one.d[20 * 50 + 30] = 255; const H1 = IP.houghLines(one, 1, Math.PI / 180, 0);
+  T('one point votes once per angle (a sinusoid in the accumulator)', H1.acc.reduce((a, b) => a + b, 0), 180, 0);
+  const LP = IP.houghLinesP(E, 1, Math.PI / 180, 30, 40, 5);
+  T('HoughLinesP finds the vertical segment from (150, 109) to (150, 10)', LP.some(s => s.join(',') === '150,109,150,10') ? 'yes' : 'no', 'yes');
+  T('HoughLinesP: every segment is at least 40 pixels long along x or y', LP.every(s => Math.abs(s[2] - s[0]) >= 40 || Math.abs(s[3] - s[1]) >= 40) ? 'yes' : 'no', 'yes');
+  const C = IP.img(200, 150); C.d.fill(40); for (let y = 0; y < 150; y++) for (let x = 0; x < 200; x++) { if (Math.hypot(x - 60, y - 70) <= 25) C.d[y * 200 + x] = 200; if (Math.hypot(x - 140, y - 80) <= 18) C.d[y * 200 + x] = 220; }
+  const HC = IP.houghCircles(IP.GaussianBlur(C, 5), 1, 30, 100, 20, 10, 40);
+  T('HoughCircles finds both discs, centres within 2 px and radii within 2 px', HC.circles.length === 2 && HC.circles.every(c => [[60, 70, 25], [140, 80, 18]].some(t => Math.hypot(c[0] - t[0], c[1] - t[1]) <= 2 && Math.abs(c[2] - t[2]) <= 2)) ? 'yes' : 'no', 'yes');
+  const bw = IP.img(9, 7); for (let y = 1; y < 6; y++) for (let x = 1; x < 8; x++) bw.d[y * 9 + x] = 255;
+  const row = (t, m) => Array.from(IP.distanceTransform(bw, t, m).f.slice(27, 36)).map(v => +v.toFixed(3)).join(' ');
+  T('distanceTransform L2 5×5 on a 7 × 5 block (middle row)', row('L2', 5), '0 1 2 3 3 3 2 1 0');
+  T('distanceTransform L2 3×3: a = 0.955', row('L2', 3), '0 0.955 1.91 2.865 2.865 2.865 1.91 0.955 0');
+  const dg = IP.img(5, 5); dg.d.fill(255); dg.d[0] = 0;
+  T('L2 5×5 chamfer: diagonal step 1.4, knight step 2.1969, (2, 2) = 2.8', [1 * 5 + 1, 1 * 5 + 2, 2 * 5 + 2].map(i => IP.distanceTransform(dg, 'L2', 5).f[i].toFixed(4)).join(' '), '1.4000 2.1969 2.8000');
+  T('precise L2: (2, 2) from (0, 0) is √8', IP.distanceTransform(dg, 'L2', 0).f[12], Math.sqrt(8), 1e-6);
+  T('L1 and C distances at (2, 2): 4 and 2', IP.distanceTransform(dg, 'L1', 3).f[12] + ' ' + IP.distanceTransform(dg, 'C', 3).f[12], '4 2');
+  const P = IP.img(120, 80); for (let y = 0; y < 80; y++) for (let x = 0; x < 120; x++) if (Math.hypot(x - 40, y - 40) <= 22 || Math.hypot(x - 78, y - 40) <= 22) P.d[y * 120 + x] = 255;
+  const DT = IP.distanceTransform(P, 'L2', 5); let mx = 0; DT.f.forEach(v => { mx = Math.max(mx, v); }); const fg = IP.img(120, 80); DT.f.forEach((v, i) => { if (v > 0.7 * mx) fg.d[i] = 255; });
+  const cc = IP.ccLabels(fg); T('two touching discs: the distance peaks give 2 markers', cc.n - 1, 2, 0);
+  const bg = IP.morph(P, 'dilate', IP.getSE('rect', 3), { iterations: 3 }), mk = new Int32Array(120 * 80); for (let i = 0; i < mk.length; i++) mk[i] = cc.labels[i] ? cc.labels[i] + 1 : (bg.d[i] ? 0 : 1);
+  const WS = IP.watershed(P, mk).markers;
+  T('watershed: the picture border becomes −1', [WS[0], WS[119], WS[79 * 120], WS[40 * 120 + 119]].join(','), '-1,-1,-1,-1');
+  T('watershed: the two discs get equal halves (1360 each) split by a −1 line', [2, 3].map(l => WS.filter(v => v === l).length).join(' ') + ' ' + (WS[40 * 120 + 59] === -1 ? 'line' : 'no line'), '1360 1360 line');
+  T('watershed: a pixel between two different labels becomes −1', (() => { const g = IP.img(5, 3); g.d.fill(10); const m = new Int32Array(15); m[6] = 1; m[8] = 2; return IP.watershed(g, m).markers[7]; })(), -1, 0);
+  const G = IP.img(10, 1, Uint8ClampedArray.from([100, 104, 108, 112, 116, 120, 160, 162, 164, 100]));
+  T('floodFill floating range ±5 climbs 100…120 (6 pixels), stops at the jump to 160', IP.floodRange(G, [0, 0], 5, 5).area, 6, 0);
+  T('floodFill FIXED_RANGE ±10 from 100: 100, 104, 108 (3 pixels)', IP.floodRange(G, [0, 0], 10, 10, true).area, 3, 0);
+  const X = new Float64Array([1, 1, 1.2, 0.8, 0.9, 1.1, 5, 5, 5.2, 4.8, 4.9, 5.1]), KM = IP.kmeans(X, 2, 2, { attempts: 3 });
+  T('k-means: two clusters around (1.03, 0.97) and (5.03, 4.97)', KM.centers.map(c => c.map(v => v.toFixed(2)).join(',')).sort().join(' '), '1.03,0.97 5.03,4.97');
+  T('k-means: compactness = Σ squared distances to the centres', KM.compactness, 0.18667, 1e-4);
+  T('Lab of white is (100, 0, 0)', IP.lab1(255, 255, 255).map(v => Math.round(v)).join(','), '100,0,0');
+  const SL = IP.slic(IP.synth.sorting().img, 20, 10, 10);
+  T('SLIC on the 360 × 220 colour picture with S 20: about 360·220/400 = 198 superpixels', SL.n >= 150 && SL.n <= 230 ? 'yes' : 'no', 'yes');
+});
 })(typeof window !== 'undefined' ? window : globalThis);

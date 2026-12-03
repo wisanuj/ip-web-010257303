@@ -655,6 +655,178 @@ IP.inpaint = (im, mask, radius = 3, method = 'telea') => {
       const o = (i - 1) * cols + j - 1; O[o] = Math.max(0, Math.min(255, v)); order.push(o); Tm[o] = T; f[q] = BAND; Hp.push(T, q); } }
   return { out, order, T: Tm }; };
 
+/* ---------- chapter 11: segmentation — Hough, region growing, distance transform, watershed, k-means, superpixels ----------
+   Ports follow OpenCV 4.x's code (hough.cpp, floodfill, distransform.cpp, segmentation.cpp), read through a web-fetch helper on 3 Dec 2026;
+   none was run against a real cv2. Pictures are { w, h, d }; points are (x = column, y = row) as in OpenCV. */
+/* cv.HoughLines(edges, rho, theta, threshold, min_theta = 0, max_theta = π): the standard transform. Returns { lines: [{ rho, theta, votes }],
+   acc (Int32Array, (numangle + 2) × (numrho + 2), padded), numangle, numrho } — lines sorted by votes (ties: smaller angle, then smaller rho) */
+IP.houghLines = (E, rho = 1, theta = Math.PI / 180, threshold = 100, minT = 0, maxT = Math.PI, linesMax = 1e9) => {
+  const fr = Math.fround, W = E.w, H = E.h; rho = fr(rho); theta = fr(theta);
+  let numangle = Math.floor((maxT - minT) / theta) + 1; if (numangle > 1 && Math.abs(Math.PI - (numangle - 1) * theta) < theta / 2) numangle--;
+  const numrho = IP.rint((2 * (W + H) + 1) / rho), irho = fr(1 / rho), tabSin = new Float32Array(numangle), tabCos = new Float32Array(numangle);
+  let ang = fr(minT); for (let n = 0; n < numangle; n++) { tabSin[n] = fr(Math.sin(ang) * irho); tabCos[n] = fr(Math.cos(ang) * irho); ang = fr(ang + theta); }
+  const st = numrho + 2, acc = new Int32Array((numangle + 2) * st), half = (numrho - 1) >> 1;
+  for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) if (E.d[i * W + j]) for (let n = 0; n < numangle; n++) { const r = IP.rint(fr(fr(j * tabCos[n]) + fr(i * tabSin[n]))) + half; acc[(n + 1) * st + r + 1]++; }
+  const peaks = [];
+  for (let n = 0; n < numangle; n++) for (let r = 0; r < numrho; r++) { const b = (n + 1) * st + r + 1, v = acc[b];
+    if (v > threshold && v > acc[b - 1] && v >= acc[b + 1] && v > acc[b - st] && v >= acc[b + st]) peaks.push(b); }
+  peaks.sort((a, b) => acc[b] - acc[a] || a - b);
+  const lines = peaks.slice(0, linesMax).map(idx => { const n = Math.floor(idx / st) - 1, r = idx - (n + 1) * st - 1; return { rho: fr((r - (numrho - 1) * 0.5) * rho), theta: fr(fr(minT) + n * theta), votes: acc[idx], n, r }; });
+  return { lines, acc, numangle, numrho, st }; };
+/* cv::RNG: state 64-bit, next() = (unsigned)state·4164903690 + (state >> 32), uniform(a, b) = a + next() % (b − a) */
+IP.cvRNG = (seed = 0xFFFFFFFFFFFFFFFFn) => { let s = BigInt.asUintN(64, BigInt(seed)) || 0xffffffffn; const M = 4164903690n, LO = 0xffffffffn;
+  const next = () => { s = BigInt.asUintN(64, (s & LO) * M + (s >> 32n)); return Number(s & LO); };
+  return { next, uniform: (a, b) => a === b ? a : (next() % (b - a)) + a }; };
+/* cv.HoughLinesP(edges, rho, theta, threshold, minLineLength, maxLineGap): OpenCV's randomized algorithm with its own RNG seed, so the same
+   segments in the same order as cv2 (if the edge picture is the same). Returns [[x1, y1, x2, y2], …] */
+IP.houghLinesP = (E, rho = 1, theta = Math.PI / 180, threshold = 50, lineLength = 0, lineGap = 0, linesMax = 1e9) => {
+  const fr = Math.fround, W = E.w, H = E.h, rng = IP.cvRNG(); rho = fr(rho); theta = fr(theta);
+  let numangle = Math.floor(Math.PI / theta) + 1; if (numangle > 1 && Math.abs(Math.PI - (numangle - 1) * theta) < theta / 2) numangle--;
+  const numrho = IP.rint((2 * (W + H) + 1) / rho), irho = fr(1 / rho), ttab = new Float32Array(2 * numangle), half = (numrho - 1) >> 1;
+  for (let n = 0; n < numangle; n++) { ttab[2 * n] = fr(Math.cos(n * theta) * irho); ttab[2 * n + 1] = fr(Math.sin(n * theta) * irho); }
+  const acc = new Int32Array(numangle * numrho), mask = new Uint8Array(W * H), nz = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (E.d[y * W + x]) { mask[y * W + x] = 1; nz.push([x, y]); }
+  const rOf = (j, i, n) => IP.rint(fr(fr(j * ttab[2 * n]) + fr(i * ttab[2 * n + 1]))) + half, out = [], SH = 16;
+  for (let count = nz.length; count > 0; count--) {
+    const idx = rng.uniform(0, count), [j, i] = nz[idx]; nz[idx] = nz[count - 1];
+    if (!mask[i * W + j]) continue;
+    let maxv = threshold - 1, maxn = 0;
+    for (let n = 0; n < numangle; n++) { const v = ++acc[n * numrho + rOf(j, i, n)]; if (maxv < v) { maxv = v; maxn = n; } }
+    if (maxv < threshold) continue;
+    const a = -ttab[2 * maxn + 1], b = ttab[2 * maxn]; let x0 = j, y0 = i, dx0, dy0, xflag;
+    if (Math.abs(a) > Math.abs(b)) { xflag = 1; dx0 = a > 0 ? 1 : -1; dy0 = IP.rint(b * (1 << SH) / Math.abs(a)); y0 = (y0 << SH) + (1 << (SH - 1)); }
+    else { xflag = 0; dy0 = b > 0 ? 1 : -1; dx0 = IP.rint(a * (1 << SH) / Math.abs(b)); x0 = (x0 << SH) + (1 << (SH - 1)); }
+    const end = [[j, i], [j, i]];
+    for (let k = 0; k < 2; k++) { let gap = 0, x = x0, y = y0; const dx = k ? -dx0 : dx0, dy = k ? -dy0 : dy0;
+      for (;; x += dx, y += dy) { const j1 = xflag ? x : Math.floor(x / 65536), i1 = xflag ? Math.floor(y / 65536) : y;
+        if (j1 < 0 || j1 >= W || i1 < 0 || i1 >= H) break;
+        if (mask[i1 * W + j1]) { gap = 0; end[k] = [j1, i1]; } else if (++gap > lineGap) break; } }
+    const good = Math.abs(end[1][0] - end[0][0]) >= lineLength || Math.abs(end[1][1] - end[0][1]) >= lineLength;
+    for (let k = 0; k < 2; k++) { let x = x0, y = y0; const dx = k ? -dx0 : dx0, dy = k ? -dy0 : dy0;
+      for (;; x += dx, y += dy) { const j1 = xflag ? x : Math.floor(x / 65536), i1 = xflag ? Math.floor(y / 65536) : y, p = i1 * W + j1;
+        if (mask[p]) { if (good) for (let n = 0; n < numangle; n++) acc[n * numrho + rOf(j1, i1, n)]--; mask[p] = 0; }
+        if (i1 === end[k][1] && j1 === end[k][0]) break; } }
+    if (good) { out.push([end[0][0], end[0][1], end[1][0], end[1][1]]); if (out.length >= linesMax) break; } }
+  return out; };
+/* cv.HoughCircles(img, cv.HOUGH_GRADIENT, dp, minDist, param1, param2, minRadius, maxRadius), following OpenCV's HoughCirclesGradient:
+   Canny (param1, param1/2) on the 3 × 3 Sobel gradient, votes along ± the gradient from minRadius to maxRadius in an accumulator dp times coarser,
+   centres = local maxima above param2, radius = the best-supported histogram window of edge distances, overlaps closer than minDist removed.
+   Returns { circles: [[x, y, r, votes]], acc, aw, ah, edges } */
+IP.houghCircles = (img, dp = 1, minDist = 20, param1 = 100, param2 = 30, minRadius = 0, maxRadius = 0) => {
+  const W = img.w, H = img.h; dp = Math.max(dp, 1); const idp = 1 / dp, ONE = 1024, SH = 10; minRadius = Math.max(0, minRadius); if (maxRadius <= 0) maxRadius = Math.max(W, H); if (maxRadius <= minRadius) maxRadius = minRadius + 2;
+  const thr = IP.rint(param1), accT = IP.rint(param2), cn = IP.Canny(img, Math.max(1, Math.floor(thr / 2)), thr), edges = cn.edges;
+  const aw = Math.ceil(W * idp), ah = Math.ceil(H * idp), ast = aw + 2, acc = new Int32Array((ah + 2) * ast), nz = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!edges.d[i]) continue; const vx = cn.dx.f[i], vy = cn.dy.f[i]; if (!vx && !vy) continue;
+    const mag = Math.sqrt(vx * vx + vy * vy); if (mag < 1) continue; nz.push([x, y]);
+    let sx = IP.rint(vx * idp * ONE / mag), sy = IP.rint(vy * idp * ONE / mag); const x0 = IP.rint(x * idp * ONE), y0 = IP.rint(y * idp * ONE);
+    for (let k1 = 0; k1 < 2; k1++) { let x1 = x0 + minRadius * sx, y1 = y0 + minRadius * sy;
+      for (let r = minRadius; r <= maxRadius; x1 += sx, y1 += sy, r++) { const x2 = x1 >> SH, y2 = y1 >> SH; if (x2 < 0 || x2 >= aw || y2 < 0 || y2 >= ah) break; acc[y2 * ast + x2]++; }
+      sx = -sx; sy = -sy; } }
+  if (!nz.length) return { circles: [], acc, aw, ah, edges };
+  const centres = []; for (let y = 1; y < ah + 1; y++) for (let x = 1; x < aw + 1; x++) { const b = y * ast + x, v = acc[b];
+    if (v > accT && v > acc[b - 1] && v >= acc[b + 1] && v > acc[b - ast] && v >= acc[b + ast]) centres.push(b); }
+  centres.sort((a, b) => acc[b] - acc[a] || a - b);
+  const nBins = IP.rint((maxRadius - minRadius) / dp * 10), cands = [], minR2 = minRadius * minRadius, maxR2 = maxRadius * maxRadius;
+  for (const b of centres) { const y = Math.floor(b / ast), x = b - y * ast, cx = (x + 0.5) * dp, cy = (y + 0.5) * dp, bins = new Int32Array(Math.max(1, nBins));
+    for (const [px, py] of nz) { const r2 = (px - cx) * (px - cx) + (py - cy) * (py - cy); if (r2 < minR2 || r2 > maxR2) continue; const bin = Math.max(0, Math.min(nBins - 1, IP.rint((Math.sqrt(r2) - minRadius) / dp * 10))); bins[bin]++; }
+    let rBest = 0, maxCount = 0;
+    for (let j = nBins - 1; j > 0; j--) if (bins[j]) { const up = j; let cur = 0; for (; j > up - 10 && j >= 0; j--) cur += bins[j]; const rCur = (up + j) / 2 / 10 * dp + minRadius;
+      if (cur > accT && ((cur * rBest >= maxCount * rCur) || (rBest < 1.1920929e-7 && cur >= maxCount))) { rBest = rCur; maxCount = cur; } }
+    if (maxCount > accT) cands.push([cx, cy, rBest, maxCount]); }
+  cands.sort((a, b) => b[3] - a[3] || b[2] - a[2] || a[0] - b[0] || a[1] - b[1]);
+  const kept = []; for (const c of cands) if (kept.every(k => (k[0] - c[0]) ** 2 + (k[1] - c[1]) ** 2 >= minDist * minDist)) kept.push(c);
+  return { circles: kept, acc, aw, ah, edges }; };
+/* cv.floodFill(img, mask, seed, newVal, loDiff, upDiff, flags) on a gray picture as region growing: a pixel joins when its value is within
+   [ref − lo, ref + up], ref = the seed's value (fixed = cv.FLOODFILL_FIXED_RANGE) or the neighbour it is reached from (floating, the default);
+   conn 4 or 8. Returns { mask (Uint8 0/255 picture), area } */
+IP.floodRange = (im, seed, lo = 0, up = 0, fixed = false, conn = 4) => { const W = im.w, H = im.h, s0 = seed[1] * W + seed[0], v0 = im.d[s0], m = IP.img(W, H), st = [s0]; m.d[s0] = 255; let area = 0;
+  const nb = conn === 8 ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  while (st.length) { const p = st.pop(), x = p % W, y = (p - x) / W, ref = fixed ? v0 : im.d[p]; area++;
+    for (const [dx, dy] of nb) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx; if (m.d[q]) continue; const v = im.d[q];
+      if (v >= ref - lo && v <= ref + up) { m.d[q] = 255; st.push(q); } } }
+  return { mask: m, area }; };
+/* cv.distanceTransform(bw, type, maskSize) on a 0/nonzero picture: the distance of every nonzero pixel to the nearest zero pixel (pixels outside the
+   picture do not count as zero). type 'L2' | 'L1' | 'C'; maskSize 3 or 5 = OpenCV's chamfer in 16-bit fixed point (L2: a = 0.955, b = 1.3693 for 3;
+   a = 1, b = 1.4, c = 2.1969 for 5); 0 = exact Euclidean (DIST_MASK_PRECISE). L1 and C always use 3. Returns a float picture { w, h, f } */
+IP.distanceTransform = (bw, type = 'L2', maskSize = 3) => { const W = bw.w, H = bw.h, out = IP.fimg(W, H);
+  if (type !== 'L2') maskSize = 3;
+  if (maskSize === 0) { /* exact: squared distances by Felzenszwalb's lower envelope, columns then rows */
+    const INF = 1e20, g = new Float64Array(W * H), f1 = (f, n) => { const d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1); let k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+      for (let q = 1; q < n; q++) { let s; for (;;) { s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); if (s <= z[k] && k > 0) k--; else break; } if (s <= z[k]) { v[0] = q; z[0] = -INF; z[1] = INF; k = 0; } else { k++; v[k] = q; z[k] = s; z[k + 1] = INF; } }
+      k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; } return d; };
+    const col = new Float64Array(H); for (let x = 0; x < W; x++) { for (let y = 0; y < H; y++) col[y] = bw.d[y * W + x] ? INF : 0; const d = f1(col, H); for (let y = 0; y < H; y++) g[y * W + x] = d[y]; }
+    const row = new Float64Array(W); for (let y = 0; y < H; y++) { for (let x = 0; x < W; x++) row[x] = g[y * W + x]; const d = f1(row, W); for (let x = 0; x < W; x++) out.f[y * W + x] = Math.fround(Math.sqrt(d[x])); }
+    return out; }
+  const M = type === 'C' ? [1, 1] : type === 'L1' ? [1, 2] : maskSize === 3 ? [0.955, 1.3693] : [1, 1.4, 2.1969], FX = v => IP.rint(Math.fround(v) * 65536);
+  const HV = FX(M[0]), DG = FX(M[1]), LG = maskSize === 5 ? FX(M[2]) : 0, B = maskSize === 5 ? 2 : 1, DMAX = 4294967295 - (maskSize === 5 ? LG : DG), SW = W + 2 * B, T = new Float64Array((H + 2 * B) * SW).fill(DMAX);
+  const at = (y, x) => (y + B) * SW + x + B, scale = Math.fround(1 / 65536);
+  const fw = maskSize === 5 ? [[-2, -1, LG], [-2, 1, LG], [-1, -2, LG], [-1, -1, DG], [-1, 0, HV], [-1, 1, DG], [-1, 2, LG], [0, -1, HV]] : [[-1, -1, DG], [-1, 0, HV], [-1, 1, DG], [0, -1, HV]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = at(y, x); if (!bw.d[y * W + x]) { T[p] = 0; continue; } let m = DMAX; for (const [dy, dx, c] of fw) { const t = T[at(y + dy, x + dx)] + c; if (t < m) m = t; } T[p] = Math.min(m, DMAX); }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const p = at(y, x); let t0 = T[p];
+    if (t0 > HV) { for (const [dy, dx, c] of fw) { const t = T[at(y - dy, x - dx)] + c; if (t < t0) t0 = t; } T[p] = t0; }
+    out.f[y * W + x] = Math.fround(Math.fround(t0) * scale); }
+  return out; };
+/* cv.watershed(img, markers): Meyer's flooding as OpenCV does it. img gray { w, h, d } or colour { c: 3 } (difference = the largest channel difference);
+   markers Int32Array (> 0 labels, 0 unknown). The picture's border becomes −1; the result: basin labels, −1 on the watershed lines.
+   Returns { markers (Int32Array), order (pixel indices in the order they were labelled) } */
+IP.watershed = (img, markers) => { const W = img.w, H = img.h, m = Int32Array.from(markers), C = img.c === 3 ? 3 : 1, d = img.d, IQ = -2, WS = -1, order = [];
+  const diff = (a, b) => { if (C === 1) return Math.abs(d[a] - d[b]); let t = 0; for (let c = 0; c < 3; c++) t = Math.max(t, Math.abs(d[3 * a + c] - d[3 * b + c])); return t; };
+  const Q = Array.from({ length: 256 }, () => []), head = new Int32Array(256);
+  for (let x = 0; x < W; x++) { m[x] = WS; m[(H - 1) * W + x] = WS; } for (let y = 0; y < H; y++) { m[y * W] = WS; m[y * W + W - 1] = WS; }
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (m[p] < 0) m[p] = 0;
+    if (m[p] === 0 && (m[p - 1] > 0 || m[p + 1] > 0 || m[p - W] > 0 || m[p + W] > 0)) { let idx = 256;
+      for (const q of [p - 1, p + 1, p - W, p + W]) if (m[q] > 0) idx = Math.min(idx, diff(p, q)); Q[idx].push(p); m[p] = IQ; } }
+  let act = 0; while (act < 256 && head[act] >= Q[act].length) act++; if (act === 256) return { markers: m, order };
+  for (;;) { if (head[act] >= Q[act].length) { let i = act + 1; while (i < 256 && head[i] >= Q[i].length) i++; if (i === 256) break; act = i; }
+    const p = Q[act][head[act]++]; let lab = 0;
+    for (const q of [p - 1, p + 1, p - W, p + W]) { const t = m[q]; if (t > 0) { if (lab === 0) lab = t; else if (t !== lab) lab = WS; } }
+    m[p] = lab; order.push(p); if (lab === WS) continue;
+    for (const q of [p - 1, p + 1, p - W, p + W]) if (m[q] === 0) { const t = diff(p, q); Q[t].push(q); act = Math.min(act, t); m[q] = IQ; } }
+  return { markers: m, order }; };
+/* cv.connectedComponents for markers: labels 1…n of the nonzero pixels (8-connected), background 0, as an Int32Array */
+IP.ccLabels = (bw, conn = 8) => { const L = IP.label(bw, conn); return { n: L.n, labels: L.labels }; };
+/* k-means on rows of features (Float64Array N × dim): k-means++ start with a seeded RNG (cv.kmeans uses its own random start, so its labels may be
+   numbered differently and its centres may differ slightly), attempts, stop after maxIter or when no centre moves more than eps.
+   Returns { labels (Int32Array), centers (array of arrays), compactness (Σ squared distances) } */
+IP.kmeans = (X, dim, K, o = {}) => { const N = X.length / dim, rnd = IP.rng(o.seed || 1), attempts = o.attempts || 1, maxIter = o.maxIter || 100, eps = o.eps === undefined ? 0.2 : o.eps; let best = null;
+  const d2 = (i, c) => { let s = 0; for (let k = 0; k < dim; k++) { const t = X[i * dim + k] - c[k]; s += t * t; } return s; };
+  for (let at = 0; at < attempts; at++) { const C = [], first = Math.floor(rnd() * N); C.push(Array.from(X.subarray(first * dim, first * dim + dim)));
+    const D = new Float64Array(N); for (let i = 0; i < N; i++) D[i] = d2(i, C[0]);
+    while (C.length < K) { let sum = 0; for (let i = 0; i < N; i++) sum += D[i]; let r = rnd() * sum, pick = N - 1; for (let i = 0; i < N; i++) { r -= D[i]; if (r <= 0) { pick = i; break; } }
+      const c = Array.from(X.subarray(pick * dim, pick * dim + dim)); C.push(c); for (let i = 0; i < N; i++) D[i] = Math.min(D[i], d2(i, c)); }
+    const lab = new Int32Array(N); let comp = 0;
+    for (let it = 0; it < maxIter; it++) { comp = 0; for (let i = 0; i < N; i++) { let bk = 0, bd = Infinity; for (let k = 0; k < K; k++) { const t = d2(i, C[k]); if (t < bd) { bd = t; bk = k; } } lab[i] = bk; comp += bd; }
+      const S = Array.from({ length: K }, () => new Float64Array(dim)), n = new Int32Array(K); for (let i = 0; i < N; i++) { n[lab[i]]++; for (let k = 0; k < dim; k++) S[lab[i]][k] += X[i * dim + k]; }
+      let move = 0; for (let k = 0; k < K; k++) { if (!n[k]) continue; const c = Array.from(S[k], v => v / n[k]); let s = 0; for (let j = 0; j < dim; j++) s += (c[j] - C[k][j]) ** 2; move = Math.max(move, Math.sqrt(s)); C[k] = c; }
+      if (move <= eps) { comp = 0; for (let i = 0; i < N; i++) comp += d2(i, C[lab[i]]); break; } }
+    if (!best || comp < best.compactness) best = { labels: Int32Array.from(lab), centers: C.map(c => c.slice()), compactness: comp }; }
+  return best; };
+/* sRGB (0…255) to CIE L*a*b* (D65), floats: L 0…100 */
+IP.lab1 = (r, g, b) => { const lin = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }, R = lin(r), G = lin(g), B = lin(b);
+  const X = (0.412453 * R + 0.357580 * G + 0.180423 * B) / 0.950456, Y = 0.212671 * R + 0.715160 * G + 0.072169 * B, Z = (0.019334 * R + 0.119193 * G + 0.950227 * B) / 1.088754;
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; };
+/* SLIC superpixels (Achanta et al. 2012) on a colour picture: grid step S, compactness m, distance √(d_lab² + (d_xy / S)²·m²), search 2S × 2S,
+   iterations; then small fragments merged into a neighbour (connectivity). The course's own version, like cv.ximgproc.createSuperpixelSLIC in idea.
+   Returns { labels (Int32Array), n, centres [[L, a, b, x, y]] } */
+IP.slic = (rgb, S = 20, m = 10, iters = 10) => { const W = rgb.w, H = rgb.h, N = W * H, L = new Float64Array(N * 3);
+  for (let i = 0; i < N; i++) { const t = IP.lab1(rgb.d[3 * i], rgb.d[3 * i + 1], rgb.d[3 * i + 2]); L[3 * i] = t[0]; L[3 * i + 1] = t[1]; L[3 * i + 2] = t[2]; }
+  const grad = (x, y) => { if (x < 1 || y < 1 || x >= W - 1 || y >= H - 1) return Infinity; let s = 0; for (let c = 0; c < 3; c++) { const a = L[3 * (y * W + x + 1) + c] - L[3 * (y * W + x - 1) + c], b = L[3 * ((y + 1) * W + x) + c] - L[3 * ((y - 1) * W + x) + c]; s += a * a + b * b; } return s; };
+  const C = []; for (let y = S >> 1; y < H; y += S) for (let x = S >> 1; x < W; x += S) { let bx = x, by = y, bg = grad(x, y); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const g = grad(x + i, y + j); if (g < bg) { bg = g; bx = x + i; by = y + j; } }
+    const p = by * W + bx; C.push([L[3 * p], L[3 * p + 1], L[3 * p + 2], bx, by]); }
+  const lab = new Int32Array(N).fill(-1), dist = new Float64Array(N), k2 = (m / S) * (m / S);
+  for (let it = 0; it < iters; it++) { dist.fill(Infinity);
+    C.forEach((c, k) => { for (let y = Math.max(0, Math.round(c[4]) - S); y < Math.min(H, Math.round(c[4]) + S); y++) for (let x = Math.max(0, Math.round(c[3]) - S); x < Math.min(W, Math.round(c[3]) + S); x++) { const p = y * W + x;
+      const dl = L[3 * p] - c[0], da = L[3 * p + 1] - c[1], db = L[3 * p + 2] - c[2], dx = x - c[3], dy = y - c[4], D = dl * dl + da * da + db * db + (dx * dx + dy * dy) * k2; if (D < dist[p]) { dist[p] = D; lab[p] = k; } } });
+    const S5 = C.map(() => [0, 0, 0, 0, 0, 0]); for (let p = 0; p < N; p++) { const k = lab[p]; if (k < 0) continue; const s = S5[k]; s[0] += L[3 * p]; s[1] += L[3 * p + 1]; s[2] += L[3 * p + 2]; s[3] += p % W; s[4] += (p / W) | 0; s[5]++; }
+    S5.forEach((s, k) => { if (s[5]) C[k] = [s[0] / s[5], s[1] / s[5], s[2] / s[5], s[3] / s[5], s[4] / s[5]]; }); }
+  /* connectivity: relabel 4-connected pieces; pieces smaller than S²/4 join the label of their neighbour */
+  const out = new Int32Array(N).fill(-1), minSz = (S * S) >> 2; let n = 0;
+  for (let p0 = 0; p0 < N; p0++) { if (out[p0] >= 0) continue; const st = [p0], piece = [p0]; out[p0] = n; let adj = -1;
+    while (st.length) { const p = st.pop(), x = p % W, y = (p - x) / W; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx;
+        if (out[q] >= 0 && out[q] !== n) adj = out[q]; if (out[q] < 0 && lab[q] === lab[p0]) { out[q] = n; st.push(q); piece.push(q); } } }
+    if (piece.length < minSz && adj >= 0) for (const p of piece) out[p] = adj; else n++; }
+  return { labels: out, n, centres: C }; };
+
 /* ---------- binary/gray morphology with a k × k square (cv.erode / cv.dilate with the default border: outside counts as "no effect") ---------- */
 IP.erode = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h); for (let y = 0; y < im.h; y++) for (let x = 0; x < im.w; x++) { let m = 255;
     for (let j = -r; j <= r; j++) { const yy = y + j; if (yy < 0 || yy >= im.h) continue; for (let i = -r; i <= r; i++) { const xx = x + i; if (xx < 0 || xx >= im.w) continue; const v = im.d[yy * im.w + xx]; if (v < m) m = v; } }

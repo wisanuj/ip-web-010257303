@@ -19,6 +19,7 @@ Interactive Thai/English teaching site for an image processing course: every pic
 | 8 Frequency domain | `ch8_1_frequency` ความถี่ของภาพ · `ch8_2_dft2` DFT สองมิติ ขนาดและเฟส · `ch8_3_lowpass` ตัวกรองความถี่ต่ำ · `ch8_4_highpass` ความถี่สูงและ homomorphic |
 | 9 Image restoration | `ch9_1_degradation` แบบจำลองความเสื่อม · `ch9_2_noise_filters` ตัวกรองเมื่อมีแต่ noise · `ch9_3_periodic_notch` noise เป็นคาบและ notch filter · `ch9_4_inverse_wiener` inverse, Wiener, CLS · `ch9_5_inpainting` inpainting |
 | 10 Morphology | `ch10_1_erode_dilate` erosion และ dilation · `ch10_2_open_close` opening และ closing · `ch10_3_algorithms` hit-or-miss ขอบ รู โครงร่าง · `ch10_4_reconstruction` reconstruction · `ch10_5_grayscale` morphology บนภาพเทา |
+| 11 Segmentation | `ch11_1_hough` Hough เส้นตรงและวงกลม · `ch11_2_region_growing` region growing และ flood fill · `ch11_3_watershed` distance transform และ watershed · `ch11_4_kmeans` k-means และ superpixel |
 
 บทอื่นจะเพิ่มทีละบท (แผนที่การเรียนใน `index.html` แสดงเป็น "ตามแผน")
 

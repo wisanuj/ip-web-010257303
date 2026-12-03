@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="11.4 — k-means and superpixels">11.4 — k-means and superpixels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=19">
+<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
+<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch11_4.js?v=19"></script>
+<style>
+  /* page 11.4: colour swatches in the readouts, the draggable number line */
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); vertical-align: -1px; margin-right: 4px; }
+  .alist { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; overflow-wrap: anywhere; line-height: 1.7; }
+  .alist .it { display: inline-block; margin-right: 12px; white-space: nowrap; }
+  #cv1n { touch-action: pan-y; cursor: grab; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">k-means และ superpixel <span class="en">k-means and superpixels</span></h1>
+<h1 data-l="en">k-means and superpixels <span class="en">Group the pixels by colour, then into regions</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="top: eight gray values on a number line with the two centres of k-means after the start, round 1 and round 2, and the cut between the groups; bottom left: the seven colour groups of the sorting picture with their pixel counts; bottom right: a mosaic of the picture's 198 superpixels, each painted with its mean colour">
+      <g id="fig114"></g>
+    </svg>
+    <figcaption data-l="th">บน: k-means บนค่าเทา 8 ค่า จุดศูนย์กลางสองจุดเลื่อนทีละรอบไปที่ค่าเฉลี่ยของกลุ่ม จนรอบที่ไม่มีค่าใดย้ายกลุ่ม ล่างซ้าย: พิกเซล 79,200 จุดของภาพคัดแยกชิ้นงานแบ่งเป็น 7 กลุ่ม เมื่อหารความสว่างออกก่อน ล่างขวา: SLIC รวมพิกเซลเป็น 198 superpixel แต่ละช่องระบายด้วยสีเฉลี่ยของ superpixel นั้น</figcaption>
+    <figcaption data-l="en">Top: k-means on 8 gray values; the two centres move round by round to the mean of their group until a round moves no value. Bottom left: the 79,200 pixels of the sorting picture split into 7 groups once the brightness is divided out. Bottom right: SLIC gathers the pixels into 198 superpixels; each cell is painted with its superpixel's mean colour.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">threshold ใน<a href="ch5_1_global_threshold.html">บทที่ 5</a> แบ่งภาพด้วยค่าเดียว ส่วน <b>k-means</b> แบ่งพิกเซลเป็น K กลุ่มตามคุณลักษณะ (ค่าเทา สี หรือสีกับตำแหน่ง) โดยไม่ต้องบอกขอบเขตของกลุ่ม: ให้แต่ละจุดอยู่กับจุดศูนย์กลางที่ใกล้ที่สุด แล้วย้ายจุดศูนย์กลางไปที่ค่าเฉลี่ย ทำซ้ำจนนิ่ง งาน machine vision ใช้แยกสีชิ้นงานบนสายพาน ลดจำนวนสีของภาพ และหาพื้นหลัง ส่วน <b>superpixel</b> รวมพิกเซลที่สีใกล้กันและอยู่ติดกันเป็นชิ้นเล็ก ๆ ราวสองร้อยชิ้นแทนพิกเซลเจ็ดหมื่นกว่าจุด (Gonzalez 4e หัวข้อ 10.5)</p>
+    <p class="sub" data-l="th">ข้อ 1 ทำ k-means ด้วยมือบนเส้นจำนวนทีละรอบ ข้อ 2 ใช้ <code>cv.kmeans</code> แบ่งสีของภาพคัดแยกชิ้นงาน เลือก K จาก compactness และแก้ปัญหาเงาด้วยการหารความสว่างออก ข้อ 3 แบ่งภาพเป็น superpixel ด้วย SLIC ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">The threshold of <a href="ch5_1_global_threshold.html">chapter 5</a> splits a picture with one value. <b>k-means</b> splits the pixels into K groups by their features (gray value, colour, or colour and position) without being told where the groups end: every point joins its nearest centre, every centre moves to the mean of its points, again and again until nothing changes. Machine vision uses it to tell the colours of parts on a belt apart, to cut a picture down to a few colours, and to find the background. <b>Superpixels</b> gather neighbouring pixels of similar colour into small pieces: about two hundred pieces instead of seventy-nine thousand pixels (Gonzalez 4e section 10.5).</p>
+    <p class="sub" data-l="en">Problem 1 runs k-means by hand on a number line, round by round. Problem 2 uses <code>cv.kmeans</code> on the colours of the sorting picture, chooses K from the compactness, and beats the shade by dividing the brightness out. Problem 3 splits the picture into SLIC superpixels. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch11/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: Part 4 divider: k-means and superpixels"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>k-means</b> หา K กลุ่ม \(C_1, \dots, C_K\) ที่ทำให้ผลรวมกำลังสองของระยะถึงจุดศูนย์กลางของกลุ่มตัวเองน้อยที่สุด \(J = \sum_{k=1}^{K} \sum_{\mathbf{x} \in C_k} \lVert \mathbf{x} - \mathbf{m}_k \rVert^2\) (Gonzalez 4e หัวข้อ 10.5) OpenCV เรียก J ว่า <b>compactness</b></li>
+  <li>ขั้นตอน: เริ่มจากจุดศูนย์กลาง K จุด (1) ให้แต่ละจุดอยู่กลุ่มของจุดศูนย์กลางที่ใกล้ที่สุด (2) ย้ายจุดศูนย์กลางไปที่ค่าเฉลี่ยของกลุ่ม ทำซ้ำจนไม่มีอะไรเปลี่ยน (หรือครบ <code>criteria</code>: ขยับน้อยกว่า eps หรือครบจำนวนรอบ) J ไม่เคยเพิ่ม แต่อาจหยุดที่ค่าต่ำสุดเฉพาะที่ จึงเริ่มหลายครั้ง (<code>attempts</code>) และวางจุดเริ่มแบบ k-means++ (<code>cv.KMEANS_PP_CENTERS</code>)</li>
+  <li>ภาพสี: ทุกพิกเซลเป็นจุด (B, G, R) <code>img.reshape(-1, 3).astype(np.float32)</code> ได้ N × 3 คุณลักษณะที่เลือกสำคัญ: เงาคูณ R, G, B ด้วยค่าเดียวกัน สีจึงเลื่อนไปตามเส้นตรงเข้าหาสีดำ การหารด้วย R + G + B (chromaticity) หรือใช้ H และ S ของ HSV (hue, saturation, value) ตัดผลของเงาออก</li>
+  <li>เลือก K: compactness ลดลงเสมอเมื่อ K เพิ่ม เลือก K ที่ "ข้อศอก" (elbow) ซึ่งเพิ่ม K ต่อไปแล้ว compactness ลดลงน้อย</li>
+  <li><b>SLIC</b> (simple linear iterative clustering) วางจุดเริ่มเป็นตารางห่างกัน \(S = \sqrt{N/n}\) แล้วทำ k-means เฉพาะในหน้าต่าง 2S × 2S รอบแต่ละจุด บนคุณลักษณะ (L, a, b, x, y) ระยะ \(D = \sqrt{d_{lab}^2 + (d_{xy}/S)^2 m^2}\) ได้ superpixel ราว n ชิ้น m เล็กตามขอบสี m ใหญ่เป็นช่องสี่เหลี่ยม</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>k-means</b> looks for K groups \(C_1, \dots, C_K\) that make the sum of squared distances to each group's own centre smallest: \(J = \sum_{k=1}^{K} \sum_{\mathbf{x} \in C_k} \lVert \mathbf{x} - \mathbf{m}_k \rVert^2\) (Gonzalez 4e section 10.5). OpenCV calls J the <b>compactness</b>.</li>
+  <li>The steps: start from K centres; (1) give every point to the group of its nearest centre; (2) move each centre to the mean of its group; repeat until nothing changes (or the <code>criteria</code> say stop: the centres move less than eps, or the round count is reached). J never grows, but it can stop in a local minimum, so k-means is started several times (<code>attempts</code>) from k-means++ starting points (<code>cv.KMEANS_PP_CENTERS</code>).</li>
+  <li>Colour pictures: every pixel is a point (B, G, R); <code>img.reshape(-1, 3).astype(np.float32)</code> gives N × 3. The features matter: shade multiplies R, G and B by the same number, so a colour slides along the straight line to black. Dividing by R + G + B (chromaticity), or using H and S of HSV (hue, saturation, value), takes the shade out.</li>
+  <li>Choosing K: the compactness always falls as K grows; pick the K at the <b>elbow</b>, after which more clusters gain little.</li>
+  <li><b>SLIC</b> (simple linear iterative clustering) lays its starting points on a grid with step \(S = \sqrt{N/n}\) and runs k-means only in a 2S × 2S window around each, on the features (L, a, b, x, y) with the distance \(D = \sqrt{d_{lab}^2 + (d_{xy}/S)^2 m^2}\): about n superpixels. A small m follows colour edges, a big m gives square cells.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>k-means ด้วยมือ</a><a href="#ex2"><b>2</b>แบ่งสีด้วย cv.kmeans</a><a href="#ex3"><b>3</b>superpixel แบบ SLIC</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>k-means by hand</a><a href="#ex2"><b>2</b>Colours with cv.kmeans</a><a href="#ex3"><b>3</b>SLIC superpixels</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">k-means ทีละรอบบนเส้นจำนวน</h2><h2 data-l="en">k-means round by round on a number line</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.5 · ลากสามเหลี่ยม (จุดศูนย์กลางเริ่มต้น) หรือลากจุดค่าเทาไปทางซ้ายขวา</div><div class="src" data-l="en">Gonzalez 4e section 10.5 · drag a triangle (a start centre) or a gray value left and right</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: k-means by hand on eight values on a number line"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1n"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">สามเหลี่ยม = จุดศูนย์กลาง วงกลม = ค่าเทา สีบอกกลุ่ม เส้นประ = จุดตัดกึ่งกลางระหว่างจุดศูนย์กลาง ลูกศร = จุดศูนย์กลางย้ายไปที่ค่าเฉลี่ย แถวล่างคือสมาชิกของแต่ละกลุ่ม เลื่อนแถบหรือกด ▶ เพื่อดูทีละครึ่งรอบ (จัดกลุ่ม แล้วย้ายจุดศูนย์กลาง)</div>
+      <div class="simnote" data-l="en">Triangles = centres, circles = gray values, colours = groups; dashed lines = the cuts half way between centres; arrows = a centre moving to its group's mean. The rows below list each group's members. Move the slider or press ▶ to go half a round at a time (assign, then update).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ค่าเทา 8 ค่าจากพิกเซลของชิ้นงานและพื้นหลัง: 12, 18, 25, 40, 150, 160, 190, 205 แบ่งเป็น K = 2 กลุ่มด้วย k-means เริ่มที่จุดศูนย์กลาง c₁ = 12 และ c₂ = 40 แต่ละรอบ: (ก) ให้แต่ละค่าอยู่กลุ่มของจุดศูนย์กลางที่ใกล้ที่สุด (ข) ย้ายจุดศูนย์กลางไปที่ค่าเฉลี่ยของกลุ่ม ทำซ้ำจนถึงรอบที่ไม่มีค่าใดย้ายกลุ่ม จุดศูนย์กลางสุดท้ายเป็นเท่าใด และรอบที่ไม่มีค่าใดย้ายกลุ่มคือรอบที่เท่าไร</div>
+        <div data-l="en">Eight gray values from the pixels of parts and background: 12, 18, 25, 40, 150, 160, 190, 205. Split them into K = 2 groups with k-means, starting from the centres c₁ = 12 and c₂ = 40. Each round: (a) give every value to the group of its nearest centre; (b) move each centre to the mean of its group. Repeat until a round moves no value. What are the final centres, and in which round does no value move any more?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">แบ่งสีชิ้นงานด้วย cv.kmeans และปัญหาเงา</h2><h2 data-l="en">Split the parts' colours with cv.kmeans, and the shade problem</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.5 · ลากภาพสามมิติเพื่อหมุน ลากเส้นแบ่งเพื่อเทียบภาพเดิมกับผล</div><div class="src" data-l="en">Gonzalez 4e section 10.5 · drag the 3-D view to turn it; drag the divider to compare the picture with the result</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: cv.kmeans on colours: the sorting picture in shade and the compactness against K"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <div class="c3"><canvas id="cv2c" class="grab"></canvas></div>
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: พิกเซลส่วนหนึ่งของภาพเป็นจุดในลูกบาศก์ RGB ทรงกลม = สีเฉลี่ยของแต่ละกลุ่ม เส้นประ = เส้นจากสีดำผ่านสีนั้น (เงาเลื่อนสีไปตามเส้นนี้) กลาง: ภาพเดิม | ทุกพิกเซลระบายด้วยสีเฉลี่ยของกลุ่ม ล่าง: compactness เทียบกับ K (คำนวณเพิ่มทีละค่าเบื้องหลัง)</div>
+      <div class="simnote" data-l="en">Top: some of the picture's pixels as points in the RGB cube; spheres = each cluster's mean colour; dashed lines = the line from black through that colour (shade slides a colour along it). Middle: the picture | every pixel painted with its cluster's mean colour. Bottom: compactness against K (filled in, one K at a time, in the background).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพคัดแยกชิ้นงาน 360 × 220 (79,200 พิกเซล) มีชิ้นงานหกสี (แดง ส้ม เหลือง เขียว น้ำเงิน ม่วง) บนถาดเทา หนึ่งในสามด้านขวาอยู่ในเงา (แสง 45 %) ใช้ <code>cv.kmeans</code> กับทุกพิกเซล (criteria EPS + MAX_ITER, 100, 0.2; attempts 3; KMEANS_PP_CENTERS) ถ้าใช้สีหารความสว่าง 255·(R, G, B)/(R + G + B + 1) เป็นคุณลักษณะ K น้อยที่สุดที่ทำให้ถาดและสีทั้งหกได้กลุ่มของตัวเองครบทุกกลุ่มคือเท่าใด compactness ลดลงกี่เปอร์เซ็นต์จาก K = 6 ไป K = 7 และทำไมการใช้ B, G, R ตรง ๆ ที่ K = 7 จึงแยกหกสีไม่ได้</div>
+        <div data-l="en">The sorting picture is 360 × 220 (79,200 pixels): parts of six colours (red, orange, yellow, green, blue, purple) on a gray tray, the right third in shade (45 % light). Run <code>cv.kmeans</code> on every pixel (criteria EPS + MAX_ITER, 100, 0.2; attempts 3; KMEANS_PP_CENTERS). With the colour divided by its brightness, 255·(R, G, B)/(R + G + B + 1), as the feature: what is the smallest K that gives the tray and each of the six colours a cluster of its own? By how many percent does the compactness fall from K = 6 to K = 7? And why does K = 7 on plain B, G, R fail to split the six colours?</div></div>
+      <div id="ask2"></div><div id="ask2b" style="margin-top:8px"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">superpixel แบบ SLIC: สองร้อยชิ้นแทนเจ็ดหมื่นพิกเซล</h2><h2 data-l="en">SLIC superpixels: two hundred pieces instead of seventy thousand pixels</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.5 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 10.5 · drag the divider to compare, point at the picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: SLIC superpixels and the distance D that mixes colour and position"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ภาพเดิม ขวา: ผลที่เลือก ขอบ superpixel (เส้นขาว หนา 2 พิกเซล) สีเฉลี่ยของแต่ละ superpixel หรือผล k-means ของ superpixel (K = 7 บนสีหารความสว่าง) จุดสีส้ม = จุดเริ่มบนตาราง S × S</div>
+      <div class="simnote" data-l="en">Left of the divider: the picture. Right: the chosen view: the superpixels' boundaries (white, 2 pixels thick), each superpixel's mean colour, or k-means on the superpixels (K = 7 on colour ÷ brightness). Orange dots = the starting points on the S × S grid.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">SLIC แบ่งภาพเดียวกัน (360 × 220) เป็น superpixel: วางจุดเริ่มเป็นตารางห่างกัน S พิกเซล แล้วจัดกลุ่มด้วยระยะที่รวมความต่างของสี (Lab: CIE L*a*b*) กับระยะในภาพ ถ่วงด้วย m (compactness) ใช้ m = 10 ถ้า S = 20 ได้ superpixel กี่ชิ้น ถ้า S = 10 ได้กี่ชิ้น และถ้า m ใหญ่มาก (80) superpixel มีรูปร่างอย่างไร</div>
+        <div data-l="en">SLIC splits the same picture (360 × 220) into superpixels: starting points on a grid S pixels apart, then grouping with a distance that adds the colour difference (Lab: CIE L*a*b*) to the distance in the picture, weighted by m (the compactness). With m = 10: how many superpixels does S = 20 give, and S = 10? And what shape do the superpixels take with a very large m (80)?</div></div>
+      <div id="ask3"></div><div id="ask3b" style="margin-top:8px"></div><div id="st3"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch11/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: Chapter 11 summary: which method for which picture"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพคัดแยกชิ้นงาน (<code>sorting.png</code>) ทำทุกพิกเซลเป็นจุด แบ่งกลุ่มด้วย <code>cv.kmeans</code> บน B, G, R แล้วบนสีหารความสว่าง เลือก K จาก compactness แล้วแบ่งภาพเป็น superpixel ด้วย <code>slic</code> ของ scikit-image (ติดตั้งมากับ Colab) หน้าเว็บคำนวณด้วย k-means และ SLIC ของวิชาเอง: <code>cv.kmeans</code> สุ่มจุดเริ่มด้วยเลขสุ่มของตัวเอง หมายเลขกลุ่มและลำดับจึงต่างจากที่แสดง และตัวเลขอาจต่างเล็กน้อย superpixel ของ scikit-image มีจำนวนใกล้เคียงแต่ขอบไม่ตรงกันทุกพิกเซล</p>
+  <p class="sub" data-l="en">The program reads the sorting picture (<code>sorting.png</code>), turns every pixel into a point, groups the points with <code>cv.kmeans</code> on B, G, R and then on the colour divided by its brightness, chooses K from the compactness, and splits the picture into superpixels with scikit-image's <code>slic</code> (installed in Colab). The page computes with the course's own k-means and SLIC: <code>cv.kmeans</code> draws its starting points with its own random numbers, so its cluster numbers and order differ from the ones shown and its numbers may differ a little; scikit-image's superpixels come out about as many, but their boundaries do not match pixel for pixel.</p>
+  <figure class="slide q wide"><img src="slides/ch11/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: The OpenCV program for cv.kmeans and SLIC"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>บทที่ 11 จบแล้ว: Hough transform (<a href="ch11_1_hough.html">หน้า 11.1</a>) region growing (11.2) distance transform และ watershed (11.3) และ k-means กับ superpixel (หน้านี้) เมื่อแบ่งภาพเป็นวัตถุได้แล้ว ขั้นต่อไปคือวัดวัตถุ: บทที่ 12 (การสกัดคุณลักษณะและการวัด: นับวัตถุด้วย connected components พื้นที่ เส้นรอบรูป ความกลม การวัดเป็นมิลลิเมตร และ template matching) ยังไม่ได้เขียน ดูแผนทั้งวิชาที่ <a href="index.html">หน้าแรก</a></p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Chapter 11 is complete: the Hough transform (<a href="ch11_1_hough.html">page 11.1</a>), region growing (11.2), the distance transform and the watershed (11.3), and k-means with superpixels (this page). Once a picture is split into objects, the next step is to measure them: chapter 12 (feature extraction and measurement: counting with connected components, area, perimeter, circularity, measuring in millimetres, and template matching) is not written yet. The whole course plan is on the <a href="index.html">home page</a>.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), K = CH11.km, GL = G3.ok();
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const nf = v => Number(v).toLocaleString('en-US'), f2 = v => (+v).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1');
+const sw = rgb => `<span class="sw" style="background:rgb(${rgb.join(',')})"></span>`;
+const GNAME = g => g === -1 ? t('ถาด', 'tray') : [t('แดง', 'red'), t('ส้ม', 'orange'), t('เหลือง', 'yellow'), t('เขียว', 'green'), t('น้ำเงิน', 'blue'), t('ม่วง', 'purple')][g];
+const PIC = K.pic().img, E2 = K.EX2, E3 = K.EX3;
+
+/* ---------- the intro figure: k-means on 8 values, the 7 colour groups, the superpixel mosaic ---------- */
+(() => { const R = K.R1, X = v => 70 + v * 350 / 255, sans = 'font-family="IBM Plex Sans Thai, sans-serif"', mono = 'font-family="IBM Plex Mono, monospace"', cols = ['var(--accent)', 'var(--warn)'];
+  const both = (x, y, th, en, a) => `<text x="${x}" y="${y}" ${a} data-l="th">${th}</text><text x="${x}" y="${y}" ${a} data-l="en">${en}</text>`; let s = '';
+  s += both(8, 16, 'k-means บนค่าเทา 8 ค่า (K = 2)', 'k-means on 8 gray values (K = 2)', `font-size="12" font-weight="700" ${sans} fill="var(--ink)"`);
+  s += both(432, 16, 'รอบที่ 3 ไม่มีค่าย้ายกลุ่ม: หยุด', 'round 3 moves nothing: stop', `font-size="10.5" text-anchor="end" ${sans} fill="var(--muted)"`);
+  const rows = [[K.START1, 'เริ่ม', 'start'], [R[0].cn, 'รอบ 1', 'round 1'], [R[1].cn, 'รอบ 2', 'round 2']], ys = [36, 53, 70];
+  rows.forEach(([c, th, en], j) => { const y = ys[j]; s += both(8, y + 4, th, en, `font-size="10.5" ${sans} fill="var(--muted)"`);
+    if (j) c.forEach((v, k) => { s += `<line x1="${X(rows[j - 1][0][k])}" y1="${ys[j - 1] + 4}" x2="${X(v)}" y2="${y - 6}" stroke="${cols[k]}" stroke-width="1.2" stroke-dasharray="3 2"/>`; });
+    c.forEach((v, k) => { s += `<path d="M${X(v) - 5} ${y - 5} L${X(v) + 5} ${y - 5} L${X(v)} ${y + 4} Z" fill="${cols[k]}"/>`; }); });
+  s += `<text x="${X(R[1].cn[0]) + 9}" y="${ys[2] + 4}" font-size="10.5" ${mono} fill="var(--accent)">c₁ = ${R[1].cn[0]}</text><text x="${X(R[1].cn[1]) + 9}" y="${ys[2] + 4}" font-size="10.5" ${mono} fill="var(--warn)">c₂ = ${R[1].cn[1]}</text>`;
+  const cut = K.cuts(R[2].c)[0]; s += `<line x1="${X(cut)}" y1="26" x2="${X(cut)}" y2="98" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/>`;
+  s += both(X(cut) + 4, 32, `ตัดที่ ${cut}`, `cut ${cut}`, `font-size="10" ${sans} fill="var(--muted)"`);
+  s += `<line x1="70" y1="92" x2="420" y2="92" stroke="var(--line)" stroke-width="1.5"/><text x="64" y="95" font-size="9" text-anchor="end" ${mono} fill="var(--muted)">0</text><text x="420" y="106" font-size="9" text-anchor="middle" ${mono} fill="var(--muted)">255</text>`;
+  K.V1.forEach((v, i) => { s += `<circle cx="${X(v)}" cy="92" r="4" fill="${cols[R[2].lab[i]]}" stroke="var(--panel)" stroke-width="1"/><text x="${X(v)}" y="${i % 2 ? 119 : 105}" font-size="9" text-anchor="middle" ${mono} fill="var(--ink)">${v}</text>`; });
+  s += `<rect x="4" y="128" width="432" height="130" rx="8" fill="var(--panel2)" stroke="var(--line)"/>`;
+  const c7 = K.EX2.c7; s += both(14, 146, 'สีหารความสว่าง, K = 7', 'colour ÷ brightness, K = 7', `font-size="11.5" font-weight="700" ${sans} fill="var(--accent)"`);
+  c7.sizes.forEach((n, j) => { const m = c7.means[j], g = c7.groups[j], x = j < 4 ? 14 : 116, y = 170 + 21 * (j % 4), nm = g === -1 ? ['ถาด', 'tray'] : [['แดง', 'red'], ['ส้ม', 'orange'], ['เหลือง', 'yellow'], ['เขียว', 'green'], ['น้ำเงิน', 'blue'], ['ม่วง', 'purple']][g];
+    s += `<rect x="${x}" y="${y - 9}" width="11" height="11" rx="2" fill="rgb(${m.join(',')})" stroke="var(--line)"/><text x="${x + 16}" y="${y}" font-size="10" ${mono} fill="var(--ink)">${nf(n)}</text>`;
+    s += both(x + 56, y, nm[0], nm[1], `font-size="10" ${sans} fill="var(--muted)"`); });
+  const mo = K.mosaic(20); s += both(232, 146, `SLIC, S = 20: ${mo.n} superpixel`, `SLIC, S = 20: ${mo.n} superpixels`, `font-size="11.5" font-weight="700" ${sans} fill="var(--accent)"`);
+  mo.cells.forEach(q => { s += `<rect x="${240 + q.i * 8}" y="${154 + q.j * 8}" width="8" height="8" fill="rgb(${q.col.join(',')})"/>`; });
+  s += `<rect x="240" y="154" width="${mo.nx * 8}" height="${mo.ny * 8}" fill="none" stroke="var(--line)"/>`;
+  el('fig114').innerHTML = s; })();
+
+/* ================= 1: k-means by hand on a number line ================= */
+const cv1 = el('cv1n');
+const S1 = { v: K.V1.slice(), c0: K.SIM1.c.slice(), ph: 0, step: 0 }; let R1 = [], play1 = 0, H1 = null;
+const COLS = () => { const CC = C(); return [CC.accent, CC.warn, CC.good, CC.accent2]; };
+const at1 = ph => { if (!ph) return { c: S1.c0, lab: null }; const r = R1[Math.ceil(ph / 2) - 1]; return ph % 2 ? { c: r.c, lab: r.lab, r, assign: true } : { c: r.cn, lab: r.lab, from: r.c, r }; };
+const phName = ph => !ph ? t('เริ่ม', 'start') : `${t('รอบ', 'round')} ${Math.ceil(ph / 2)}: ${ph % 2 ? t('จัดกลุ่ม', 'assign') : t('ย้ายจุดศูนย์กลาง', 'update')}`;
+const calc1 = () => { R1 = K.run1(S1.v, S1.c0); const mx = 2 * R1.length; S1.ph = Math.min(S1.ph, mx); sp1.el.max = mx; sp1.set(S1.ph); g1.redraw(); read1(); code1(); };
+const g1 = IPW.stage(cv1, { aspect: w => w >= 520 ? 0.4 : 0.66, maxH: 300, minH: 230, draw: (c, W, H) => { if (!R1.length) return; const CC = C(), cols = COLS(), A = at1(S1.ph), k = S1.c0.length;
+  const x0 = 22, x1 = W - 18, X = v => x0 + v / 255 * (x1 - x0), yC = 54, yL = 112; H1 = { X, x0, x1, yC, yL };
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(phName(S1.ph), x0, 13);
+  if (A.r) { c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'right'; c.fillText(`J = ${f2(A.assign ? K.J(S1.v, A.lab, A.r.c) : A.r.J)}${!A.assign && A.r.same ? ' · ' + t('หยุด', 'stop') : ''}`, x1, 13); }
+  /* the axis */
+  c.strokeStyle = CC.line; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0, yL); c.lineTo(x1, yL); c.stroke();
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; [0, 50, 100, 150, 200, 250].forEach(v => { c.beginPath(); c.moveTo(X(v), yL); c.lineTo(X(v), yL + 4); c.stroke(); c.fillText(String(v), X(v), yL + 6); });
+  /* the cuts half way between neighbouring centres */
+  c.strokeStyle = CC.muted; c.lineWidth = 1; c.setLineDash([4, 3]); K.cuts(A.c).forEach(q => { c.beginPath(); c.moveTo(X(q), yC + 8); c.lineTo(X(q), yL + 2); c.stroke(); }); c.setLineDash([]);
+  /* the values (labels in lanes so that close values do not overlap) */
+  const idx = S1.v.map((v, i) => i).sort((a, b) => S1.v[a] - S1.v[b]), lane = [], ends = [-1e9, -1e9, -1e9]; c.font = IPW.mono(10);
+  idx.forEach(i => { const x = X(S1.v[i]), w = c.measureText(String(S1.v[i])).width; let L = 0; while (L < 2 && ends[L] > x - w / 2 - 3) L++; lane[i] = L; ends[L] = x + w / 2; });
+  idx.forEach(i => { const x = X(S1.v[i]); c.fillStyle = CC.ink; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(String(S1.v[i]), x, yL - 10 - lane[i] * 12);
+    c.beginPath(); c.arc(x, yL, 6.5, 0, 7); c.fillStyle = A.lab ? cols[A.lab[i]] : CC.panel2; c.fill(); c.lineWidth = 1.5; c.strokeStyle = A.lab ? CC.panel : CC.muted; c.stroke(); });
+  /* the centres: an arrow from the old place in the update half of a round */
+  const tri = (x, col, fill) => { c.beginPath(); c.moveTo(x - 7, yC - 7); c.lineTo(x + 7, yC - 7); c.lineTo(x, yC + 6); c.closePath(); if (fill) { c.fillStyle = col; c.fill(); } c.lineWidth = 1.6; c.strokeStyle = col; c.stroke(); };
+  A.c.forEach((v, j) => { const col = cols[j % 4];
+    if (A.from && Math.abs(A.from[j] - v) > 1e-9) { const xa = X(A.from[j]), xb = X(v), d = Math.sign(xb - xa); tri(xa, col, false); c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath(); c.moveTo(xa + d * 8, yC - 1); c.lineTo(xb - d * 9, yC - 1); c.stroke();
+      c.beginPath(); c.moveTo(xb - d * 9, yC - 1); c.lineTo(xb - d * 15, yC - 5); c.lineTo(xb - d * 15, yC + 3); c.closePath(); c.fillStyle = col; c.fill(); }
+    tri(X(v), col, true); });
+  /* the centres' values above them, in two rows when they would overlap */
+  c.font = IPW.mono(10.5); const cl = A.c.map((v, j) => j).sort((a, b) => A.c[a] - A.c[b]), cend = [-1e9, -1e9];
+  cl.forEach(j => { const s = f2(A.c[j]), w = c.measureText(s).width, x = Math.max(x0 + w / 2, Math.min(x1 - w / 2, X(A.c[j]))), L = cend[0] > x - w / 2 - 4 ? 1 : 0; cend[L] = x + w / 2;
+    c.fillStyle = cols[j % 4]; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(s, x, yC - 9 - L * 12); });
+  /* the members of each group */
+  if (A.lab) { c.font = IPW.mono(11); c.textAlign = 'left'; c.textBaseline = 'middle'; for (let j = 0; j < k; j++) { const y = yL + 34 + j * 17; if (y > H - 6) break; const m = K.members(S1.v, A.lab, j);
+      c.fillStyle = cols[j % 4]; c.fillText(`c${j + 1} = ${f2(A.c[j])}: { ${m.join(', ')} }`, x0, y); } } } });
+let drag1 = null;
+const hit1 = e => { if (!H1) return null; const r0 = cv1.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, x = p.clientX - r0.left, y = p.clientY - r0.top, A = at1(S1.ph);
+  if (y < (H1.yC + H1.yL) / 2 + 4) { let b = -1, bd = 20; S1.c0.forEach((v, j) => { const d = Math.abs(H1.X(S1.ph ? A.c[j] : v) - x); if (d < bd) { bd = d; b = j; } }); return b >= 0 ? { kind: 'c', j: b, x } : null; }
+  if (y < H1.yL + 18) { let b = -1, bd = 14; S1.v.forEach((v, i) => { const d = Math.abs(H1.X(v) - x); if (d < bd) { bd = d; b = i; } }); return b >= 0 ? { kind: 'v', j: b, x } : null; } return null; };
+const val1 = x => Math.max(0, Math.min(255, Math.round((x - H1.x0) / (H1.x1 - H1.x0) * 255)));
+const move1 = e => { if (!drag1) return; const r0 = cv1.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, v = val1(p.clientX - r0.left);
+  if (drag1.kind === 'c') { if (S1.ph) { S1.c0 = at1(S1.ph).c.map(x => Math.round(x)); S1.ph = 0; } S1.c0[drag1.j] = v; } else S1.v[drag1.j] = v; stopPlay1(); later('c1', calc1); };
+const down1 = e => { const h = hit1(e); if (!h) return; e.preventDefault(); drag1 = h; cv1.style.cursor = 'grabbing'; move1(e); };
+cv1.addEventListener('mousedown', down1); window.addEventListener('mousemove', move1); window.addEventListener('mouseup', () => { drag1 = null; cv1.style.cursor = ''; });
+cv1.addEventListener('touchstart', down1, { passive: false }); cv1.addEventListener('touchmove', e => { if (drag1) { e.preventDefault(); move1(e); } }, { passive: false }); cv1.addEventListener('touchend', () => { drag1 = null; }, { passive: true });
+const read1 = () => { const A = at1(S1.ph), cuts = K.cuts(A.c).map(f2).join(', '), last = R1[R1.length - 1];
+  el('ro1').innerHTML = !S1.ph ? `${t('จุดศูนย์กลางเริ่มต้น', 'start centres')} c = (${S1.c0.map(f2).join(', ')}) · ${t('จุดตัด', 'cuts')} ${cuts} · ${t('กด ▶ หรือเลื่อนแถบเพื่อเริ่มรอบที่ 1', 'press ▶ or move the slider to run round 1')}`
+    : A.assign ? `<b>${phName(S1.ph)}</b>: ${t('ทุกค่าไปอยู่กับจุดศูนย์กลางที่ใกล้ที่สุด จุดตัด', 'every value joins its nearest centre; cuts')} ${cuts} · ${A.r.moved === null ? t('รอบแรก: จัดกลุ่มทุกค่า', 'first round: every value is placed') : `${t('ย้ายกลุ่ม', 'changed group')} <b>${A.r.moved}</b> ${t('ค่า', 'values')}`}`
+    : `<b>${phName(S1.ph)}</b>: c = (${A.c.map(f2).join(', ')}) · J = <b>${f2(A.r.J)}</b> · ${A.r.same ? t(`ไม่มีอะไรเปลี่ยน: หยุดที่รอบที่ ${A.r.r}`, `nothing changed: stop at round ${A.r.r}`) : t('ยังเปลี่ยนอยู่ ทำรอบต่อไป', 'still changing: run another round')}`;
+  if (S1.ph === 2 * R1.length) el('ro1').innerHTML += `<div class="alist">${t('ผลสุดท้าย', 'final')}: c = (${last.cn.map(f2).join(', ')}), J = ${f2(last.J)}, ${R1.length} ${t('รอบ', 'rounds')}</div>`; };
+const code1 = IPW.code(el('code1'), () => { const L = R1[R1.length - 1]; return ['v = np.array([' + S1.v.join(', ') + '], float)', `c = np.array([⟦${S1.c0.map(f2).join(', ')}⟧], float)          # ` + t('จุดศูนย์กลางเริ่มต้น', 'start centres'),
+  'for r in range(1, 31):', '    lab = np.argmin(np.abs(v[:, None] - c[None, :]), axis=1)    # ' + t('จัดกลุ่ม: จุดศูนย์กลางที่ใกล้สุด', 'assign: the nearest centre'),
+  '    new = np.array([v[lab == k].mean() if np.any(lab == k) else c[k] for k in range(len(c))])', '    if np.array_equal(new, c): break                             # ' + t('ไม่มีอะไรขยับ: หยุด', 'nothing moved: stop'), '    c = new',
+  `print(r, np.round(c, 2))      # ${L ? `${R1.length} ${K.npFloat(L.cn)}` : ''}`]; });
+const ctl1 = el('ctl1');
+const rk1 = ui.radio(ctl1, [{ id: 'p1-k2', label: 'K = 2' }, { id: 'p1-k3', label: 'K = 3', on: true }, { id: 'p1-k4', label: 'K = 4' }], id => { stopPlay1(); S1.c0 = K.DEF1[+id.slice(-1)].slice(); S1.ph = 0; calc1(); });
+const sp1 = ui.slider(ctl1, { id: 's1p', label: t('ขั้น', 'step'), min: 0, max: 6, step: 1, value: 0, fmt: v => !v ? t('เริ่ม', 'start') : `${Math.ceil(v / 2)}: ${v % 2 ? t('จัดกลุ่ม', 'assign') : t('ย้าย', 'update')}`, oninput: v => { stopPlay1(); S1.ph = v; g1.redraw(); read1(); } });
+const stopPlay1 = () => { if (play1) { clearInterval(play1); play1 = 0; } };
+ui.buttons(ctl1, [{ id: 'p1-play', label: t('▶ เล่นทีละครึ่งรอบ', '▶ play half-rounds'), onclick: () => { stopPlay1(); S1.ph = 0; sp1.set(0); g1.redraw(); read1(); play1 = setInterval(() => { if (S1.ph >= 2 * R1.length) { stopPlay1(); return; } S1.ph++; sp1.set(S1.ph); g1.redraw(); read1(); }, 900); } },
+  { id: 'p1-bad', label: t('จุดเริ่มไม่ดี (12, 18, 25)', 'a bad start (12, 18, 25)'), onclick: () => { stopPlay1(); S1.c0 = K.BAD1.slice(); rk1.set('p1-k3'); S1.ph = 0; calc1(); } },
+  { id: 'p1-reset', label: t('↺ ค่าเริ่มต้น', '↺ start again'), onclick: () => { stopPlay1(); S1.v = K.V1.slice(); S1.c0 = K.SIM1.c.slice(); rk1.set('p1-k3'); S1.ph = 0; calc1(); } }]);
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: 'c₁ =', ok: x => Math.abs(x - K.ASK1.c1) < 0.06, w: 4.5 }, { label: 'c₂ =', ok: x => Math.abs(x - K.ASK1.c2) < 0.06, w: 4.5 }, { label: t('รอบที่ไม่มีค่าย้าย =', 'round with no move ='), ok: x => x === K.ASK1.rounds, w: 3 }],
+  check: v => Math.abs(v[0] - 18.33) < 0.05 || v[1] === 149 ? t('นั่นคือจุดศูนย์กลางหลังรอบที่ 1: รอบที่ 2 จุดตัดเลื่อนไปที่ 83.67 และ 40 ย้ายกลุ่ม', 'Those are the centres after round 1: in round 2 the cut moves to 83.67 and 40 changes group')
+    : v[2] === 2 ? t('รอบที่ 2 ยังมีค่าย้ายกลุ่ม (40) ต้องรันรอบที่ 3 จึงเห็นว่าไม่มีอะไรเปลี่ยน', 'Round 2 still moves a value (40); it takes round 3 to see that nothing changes') : null });
+const put1 = k => { stopPlay1(); S1.v = K.V1.slice(); if (k === 6) { S1.c0 = K.BAD1.slice(); rk1.set('p1-k3'); } else { S1.c0 = K.START1.slice(); rk1.set('p1-k2'); }
+  R1 = K.run1(S1.v, S1.c0); S1.ph = [0, 0, 1, 2, 4, 6, 2 * R1.length][k]; calc1(); };
+const RR = K.R1, AQ = K.ASK1;
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { stopPlay1(); Object.assign(S1, { v: K.V1.slice(), c0: K.SIM1.c.slice(), ph: 0 }); rk1.set('p1-k3'); calc1(); } }, steps: [
+  { why: t('<b>เริ่ม</b>: จุดศูนย์กลาง c₁ = 12 และ c₂ = 40 ค่าที่น้อยกว่าจุดกึ่งกลาง 26 ใกล้ c₁ มากกว่า ค่าที่มากกว่าใกล้ c₂ มากกว่า บนเส้นจำนวน "ใกล้ที่สุด" จึงแบ่งด้วยจุดตัดกึ่งกลางระหว่างจุดศูนย์กลาง', '<b>Start</b>: centres c₁ = 12 and c₂ = 40. A value below the half-way point 26 is closer to c₁, one above it closer to c₂; on a number line "nearest" is a cut half way between the centres'), tex: '\\text{cut} = \\tfrac{12 + 40}{2} = 26' },
+  { why: t('<b>รอบ 1 จัดกลุ่ม</b>: 12, 18, 25 อยู่กับ c₁ ส่วน 40, 150, 160, 190, 205 อยู่กับ c₂ ค่า 25 เกือบเท่ากัน: ห่าง c₁ 13 ห่าง c₂ 15', '<b>Round 1, assign</b>: 12, 18, 25 go to c₁; 40, 150, 160, 190, 205 go to c₂. 25 is a close call: 13 from c₁, 15 from c₂'), tex: '|25 - 12| = 13 < |25 - 40| = 15' },
+  { why: t(`<b>รอบ 1 ย้ายจุดศูนย์กลาง</b> ไปที่ค่าเฉลี่ยของกลุ่ม c₂ ถูก 150–205 ดึงไปไกล แต่ยังลาก 40 ไว้ด้วย J = ${nf(+RR[0].J.toFixed(2))}`, `<b>Round 1, update</b>: each centre moves to its group's mean. c₂ is pulled far by 150–205 but still drags 40 along: J = ${nf(+RR[0].J.toFixed(2))}`), tex: '\\begin{aligned} c_1 &= \\tfrac{12 + 18 + 25}{3} = 18.33 \\\\ c_2 &= \\tfrac{40 + 150 + 160 + 190 + 205}{5} = 149 \\end{aligned}' },
+  { why: t(`<b>รอบ 2</b>: จุดตัดเลื่อนไปที่ 83.67 ค่า 40 จึงย้ายไปกลุ่ม c₁ (ย้าย ${RR[1].moved} ค่า) แล้วย้ายจุดศูนย์กลางใหม่ J ลดเหลือ ${nf(RR[1].J)}`, `<b>Round 2</b>: the cut moves to 83.67, so 40 changes to c₁'s group (${RR[1].moved} value moves); the centres move again and J falls to ${nf(RR[1].J)}`), tex: '\\begin{aligned} \\text{cut} &= \\tfrac{18.33 + 149}{2} = 83.67 \\\\ c_1 &= \\tfrac{95}{4} = 23.75,\\quad c_2 = \\tfrac{705}{4} = 176.25 \\end{aligned}' },
+  { why: t(`<b>รอบ 3</b>: จุดตัดอยู่ที่ 100 ไม่มีค่าใดย้ายกลุ่ม ค่าเฉลี่ยจึงเท่าเดิม หยุด: c₁ = ${AQ.c1}, c₂ = ${AQ.c2} รอบที่ ${AQ.rounds} เป็นรอบที่ไม่มีอะไรเปลี่ยน J = 436.75 + 1,968.75 = ${nf(AQ.J)}`, `<b>Round 3</b>: the cut sits at 100 and no value changes group, so the means stay put. Stop: c₁ = ${AQ.c1}, c₂ = ${AQ.c2}; round ${AQ.rounds} is the one that changes nothing. J = 436.75 + 1,968.75 = ${nf(AQ.J)}`), tex: 'J = \\sum_{k} \\sum_{x \\in C_k} (x - c_k)^2 = 2405.5' },
+  { why: t(`<b>ค่าต่ำสุดเฉพาะที่</b>: k-means ไม่รับประกันคำตอบที่ดีที่สุด ด้วย K = 3 ถ้าเริ่มที่ 12, 100, 205 ได้ (${K.GOOD3.cn.join(', ')}) J = ${K.GOOD3.J} แต่ถ้าเริ่มที่ 12, 18, 25 ได้ (${K.BADR3.cn.join(', ')}) J = ${nf(K.BADR3.J)}: ค่ามืดถูกแบ่งเป็นสองกลุ่มและค่าสว่างทั้งหมดรวมกลุ่มเดียว จึงต้องเริ่มหลายครั้ง (<code>attempts</code>) เก็บผลที่ J น้อยที่สุด และวางจุดเริ่มให้กระจายด้วย k-means++ (<code>cv.KMEANS_PP_CENTERS</code>)`, `<b>Local minima</b>: k-means does not promise the best answer. With K = 3, starting at 12, 100, 205 gives (${K.GOOD3.cn.join(', ')}) with J = ${K.GOOD3.J}, but starting at 12, 18, 25 gives (${K.BADR3.cn.join(', ')}) with J = ${nf(K.BADR3.J)}: the dark values are split in two and all the bright ones share one group. So k-means is started several times (<code>attempts</code>), the run with the smallest J is kept, and k-means++ (<code>cv.KMEANS_PP_CENTERS</code>) spreads the starting points`), tex: 'J_{12,\\,18,\\,25} = 2099.25 \\;>\\; J_{12,\\,100,\\,205} = 599.25' }],
+  answer: t(`c₁ = <b>${AQ.c1}</b>, c₂ = <b>${AQ.c2}</b> · รอบที่ <b>${AQ.rounds}</b> ไม่มีค่าใดย้ายกลุ่ม (จุดตัดที่ 100) · J = ${nf(AQ.J)}`, `c₁ = <b>${AQ.c1}</b>, c₂ = <b>${AQ.c2}</b> · round <b>${AQ.rounds}</b> moves no value (the cut at 100) · J = ${nf(AQ.J)}`) });
+
+/* ================= 2: colour k-means on the sorting picture ================= */
+const narrow = (cam, W, H, base = 0.85) => ({ ...cam, dist: cam.dist * Math.max(1, (H / W) / base) });
+const P3 = rgb => [rgb[0] / 255 - 0.5, rgb[1] / 255 - 0.5, rgb[2] / 255 - 0.5];
+const SAMP = K.sample3(), pxOf = i => [PIC.d[3 * i], PIC.d[3 * i + 1], PIC.d[3 * i + 2]];
+const S2 = { kind: 'rgb', k: 3, dots: 'cl', rays: 'cl', tags: [], step: 0, cam: { az: -50, el: 22, dist: 3.4, tgt: [0, 0, 0], fov: 30 } };
+let V2 = null, M2 = null, FR2 = null; const SEG = {};
+const kindName = kind => kind === 'rgb' ? 'B, G, R' : t('สี ÷ ความสว่าง', 'colour ÷ brightness');
+const calc2 = () => { V2 = K.km(S2.kind, S2.k); c2 && c2.redraw(); w2.redraw(); p2.redraw(); read2(); code2(); warm(); };
+const segOf = () => { const key = S2.kind + S2.k; return SEG[key] || (SEG[key] = K.segPic(PIC, V2)); };
+/* the 3-D view: the cube's frame once, the dots again when the clusters change */
+const CORN = [[0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 0], [0, 255, 255], [255, 0, 255], [255, 255, 255]];
+const CN = { '0,0,0': ['ดำ', 'black'], '255,0,0': ['R', 'R'], '0,255,0': ['G', 'G'], '0,0,255': ['B', 'B'], '255,255,255': ['ขาว', 'white'] };
+const build2 = () => { if (!FR2) { const ed = []; CORN.forEach(a => CORN.forEach(b => { const d = a.map((v, i) => Math.abs(v - b[i])); if (d.filter(x => x).length === 1 && a.join() < b.join()) ed.push([a, b]); }));
+    FR2 = G3.merge([...ed.map(([a, b]) => G3.cyl(P3(a), P3(b), 0.005, [0.55, 0.58, 0.62], { caps: false, n: 6 })), ...CORN.map(c => G3.sphere(P3(c), 0.03, c.map(v => Math.max(0.08, v / 255)), { n: 12, m: 8 }))]); }
+  const key = S2.kind + S2.k + S2.dots; if (M2 && M2.key === key) return; if (M2) { G3.free(M2.dots); G3.free(M2.ctr); }
+  const dot = (p, s, col) => ({ x: p[0], y: p[1], z0: p[2] - s / 2, z1: p[2] + s / 2, sx: s, sy: s, col });
+  M2 = { key, dots: G3.boxes(SAMP.map(i => dot(P3(pxOf(i)), 0.02, (S2.dots === 'cl' ? V2.means[V2.labels[i]] : pxOf(i)).map(v => v / 255)))),
+    ctr: G3.merge(V2.order.map(l => G3.sphere(P3(V2.means[l]), 0.045, V2.means[l].map(v => Math.max(0.05, v / 255)), { n: 14, m: 8 }))) }; };
+const c2 = GL ? IPW.stage(el('cv2c'), { aspect: w => w >= 520 ? 0.62 : 0.85, maxH: 340, minH: 220, draw: (c, W, H, st) => { if (!V2) return; build2(); const CC = C();
+  const pj = IPW.gl(c, st, [{ m: FR2 }, { m: M2.dots }, { m: M2.ctr }], narrow(S2.cam, W, H));
+  CORN.forEach(q => { const n = CN[q.join()]; if (n) IPW.tag(c, pj, P3(q), t(n[0], n[1]), { px: 11, col: CC.muted, dx: 8, dy: -8 }); });
+  /* lines from black through colours: the clusters' mean colours, or the six part colours */
+  const ray = (m, col) => { const mx = Math.max(...m, 1), e = m.map(v => v * 255 / mx); IPW.seg(c, pj, P3([0, 0, 0]), P3(e), col, 1.4, [5, 4]); };
+  if (S2.rays === 'cl') V2.order.forEach(l => { const m = V2.means[l]; if (Math.max(...m) - Math.min(...m) > 25) ray(m, `rgb(${m.join(',')})`); });
+  if (S2.rays === 'parts') IP.synth.SORT.forEach(s => ray(s.rgb, `rgb(${s.rgb.join(',')})`));
+  S2.tags.forEach(([rgb, text, dy]) => { const q = pj(P3(rgb)); if (!q) return; c.beginPath(); c.arc(q[0], q[1], 7, 0, 7); c.lineWidth = 2; c.strokeStyle = CC.warn; c.stroke();
+    c.beginPath(); c.moveTo(q[0] + 5, q[1] + Math.sign(dy) * 5); c.lineTo(q[0] + 14, q[1] + dy + (dy < 0 ? 18 : 0)); c.lineWidth = 1; c.stroke(); IPW.tag(c, pj, P3(rgb), text, { px: 11, col: CC.warn, dx: 10, dy }); });
+  IPW.chip(c, 6, 6, `${t('ลูกบาศก์ RGB', 'the RGB cube')} · ${kindName(S2.kind)} · K = ${S2.k}`, { px: 11.5 }); } }) : null;
+if (GL) G3.orbit(el('cv2c'), S2.cam, () => c2.redraw()); else el('cv2c').parentElement.innerHTML = `<div class="simnote">${t('เบราว์เซอร์นี้ไม่มี WebGL จึงไม่แสดงภาพสามมิติ', 'This browser has no WebGL, so the 3-D view is not shown.')}</div>`;
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.62, maxH: 300, get: () => V2 ? { a: PIC, b: segOf(), la: t('ภาพเดิม', 'picture'), lb: `K = ${S2.k} · ${kindName(S2.kind)}` } : null });
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.3 : 0.55, maxH: 230, minH: 170, draw: (c, W, H) => { const CC = C(), pts = K.KS.filter(k => K.has(S2.kind, k)).map(k => ({ k, v: K.km(S2.kind, k).compactness }));
+  const x0 = 46, x1 = W - 14, y0 = 26, y1 = H - 28, top = Math.max(1, ...pts.map(p => p.v)) * 1.05, X = k => x0 + (k - 2) / 7 * (x1 - x0), Y = v => y1 - v / top * (y1 - y0);
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(t(`compactness (ล้าน) เทียบกับ K · ${kindName(S2.kind)}`, `compactness (million) against K · ${kindName(S2.kind)}`), x0 - 38, 4);
+  const stp = [1, 2, 5, 10, 20, 50, 100].find(s => top / 1e6 / s <= 5) || 100; c.strokeStyle = CC.line; c.lineWidth = 1;
+  for (let v = 0; v * 1e6 <= top; v += stp) { const y = Y(v * 1e6); c.beginPath(); c.moveTo(x0, y + 0.5); c.lineTo(x1, y + 0.5); c.stroke(); c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(v), x0 - 4, y); }
+  K.KS.forEach(k => { c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(k), X(k), y1 + 4); });
+  c.fillStyle = CC.muted; c.font = IPW.font(11, 500); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText('K', (x0 + x1) / 2, H - 1);
+  c.strokeStyle = CC.accent2; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(X(S2.k), y0); c.lineTo(X(S2.k), y1); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = CC.accent; c.lineWidth = 2.2; c.beginPath(); pts.forEach((p, i) => { if (i && pts[i - 1].k === p.k - 1) c.lineTo(X(p.k), Y(p.v)); else c.moveTo(X(p.k), Y(p.v)); }); c.stroke();
+  pts.forEach(p => { c.fillStyle = p.k === S2.k ? CC.warn : CC.accent; c.beginPath(); c.arc(X(p.k), Y(p.v), p.k === S2.k ? 4.5 : 3, 0, 7); c.fill(); });
+  if (pts.length < K.KS.length) { c.fillStyle = CC.muted; c.font = IPW.font(11, 500); c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(t(`คำนวณแล้ว ${pts.length}/${K.KS.length}`, `computed ${pts.length}/${K.KS.length}`), x1, y0 + 2); } } });
+const read2 = () => { if (!V2) return; const prev = K.has(S2.kind, S2.k - 1) ? K.km(S2.kind, S2.k - 1) : null, F = V2.fit;
+  el('ro2').innerHTML = `${kindName(S2.kind)} · K = <b>${S2.k}</b> · compactness <b>${nf(Math.round(V2.compactness))}</b>${prev ? ` (${t(`ลดลง ${K.drop(prev.compactness, V2.compactness).toFixed(1)} % จาก K − 1`, `down ${K.drop(prev.compactness, V2.compactness).toFixed(1)} % from K − 1`)})` : ''} · ${t('กลุ่มที่แยกได้ครบ', 'groups found whole')} <b>${F.whole.length}</b> ${t('จาก 7 (ถาด + หกสี)', 'of 7 (tray + six colours)')} · ${t('กลุ่มที่เป็นถาด', 'clusters on the tray')} ${F.trayClusters}` +
+    `<div class="alist">${V2.order.map(l => `<span class="it">${sw(V2.means[l])}${nf(V2.counts[l])} ${GNAME(F.main[l].group)} ${Math.round(100 * F.main[l].share)} %</span>`).join('')}</div>`; };
+const code2 = IPW.code(el('code2'), () => ['Z = img.reshape(-1, 3).astype(np.float32)            # 79,200 × 3: B, G, R', ...(S2.kind === 'chr' ? ['Z = 255 * Z / (Z.sum(axis=1, keepdims=True) + 1)     # ' + t('หารความสว่างออก', 'brightness divided out')] : []),
+  'criteria = (cv.TERM_CRITERIA_EPS + cv.TERM_CRITERIA_MAX_ITER, 100, 0.2)', `comp, labels, centers = cv.kmeans(Z, ⟦${S2.k}⟧, None, criteria, 3, cv.KMEANS_PP_CENTERS)`, `print(round(comp))   # ${V2 ? Math.round(V2.compactness) : ''}`]);
+const ctl2 = el('ctl2');
+const rf2 = ui.radio(ctl2, [{ id: 'p2-rgb', label: t('คุณลักษณะ: B, G, R ตามที่อ่าน', 'features: B, G, R as read'), on: true }, { id: 'p2-chr', label: t('คุณลักษณะ: สี ÷ ความสว่าง', 'features: colour ÷ brightness') }], id => { S2.kind = id.slice(3); S2.tags = []; later('c2', calc2); });
+const sk2 = ui.slider(ctl2, { id: 's2k', label: t('จำนวนกลุ่ม K', 'clusters K'), min: 2, max: 9, step: 1, value: S2.k, fmt: v => String(v), oninput: v => { S2.k = v; S2.tags = []; later('c2', calc2); } });
+const rd2 = ui.radio(ctl2, [{ id: 'p2-dcl', label: t('จุด: สีของกลุ่ม', 'dots: cluster colour'), on: true }, { id: 'p2-dpx', label: t('จุด: สีของพิกเซล', 'dots: pixel colour') }], id => { S2.dots = id === 'p2-dcl' ? 'cl' : 'px'; c2 && c2.redraw(); });
+wrapCols(ctl2);
+/* the work in the background: k-means for every K of the shown features first, then the other features, then the program (one piece per tick) */
+let progBuilt = false, warmT = 0;
+const warm = () => { if (warmT) return; warmT = setTimeout(() => { warmT = 0; const t0 = performance.now(), other = S2.kind === 'rgb' ? 'chr' : 'rgb'; let shown = false;
+    while (performance.now() - t0 < 120) { const k = K.KS.find(q => !K.has(S2.kind, q)); if (k !== undefined) { K.km(S2.kind, k); shown = true; continue; }
+      const k2 = K.KS.find(q => !K.has(other, q)); if (k2 !== undefined) { K.km(other, k2); continue; } break; }
+    if (shown) { p2.redraw(); read2(); }
+    if (K.KS.some(q => !K.has(S2.kind, q) || !K.has(other, q))) warm(); else if (!progBuilt) buildProg(); }, 40); };
+LS.ask(el('ask2'), { fields: [{ label: t('K น้อยที่สุด =', 'smallest K ='), ok: x => x === E2.k, w: 3 }, { label: t('compactness ลดลงจาก 6 ไป 7 (%) =', 'compactness drop from 6 to 7 (%) ='), ok: x => Math.abs(x - E2.drop67) < 1, w: 4.5 }],
+  check: v => v[0] === 6 ? t('สีมีหกสี แต่ถาดต้องมีกลุ่มของตัวเองด้วย', 'There are six colours, but the tray needs a cluster of its own too') : v[0] === 8 ? t('K = 8 แยกได้ แต่ถาดถูกแบ่งเป็นสองกลุ่ม ถามค่าที่น้อยที่สุด', 'K = 8 works, but it splits the tray in two; the question asks for the smallest K') : Math.abs(v[1] - 13.1) < 1 ? t('13.1 % คือจาก 7 ไป 8', '13.1 % is from 7 to 8') : null });
+LS.choose(el('ask2b'), { options: [t('เงาทำให้สีเดียวกันมีสองสำเนา (สว่างและมืด) ที่ห่างกันมากใน RGB ถาดใช้ไปสองกลุ่ม สีจึงเหลือกลุ่มไม่พอ', 'Shade makes two copies of one colour (lit and dark) far apart in RGB; the tray uses up two clusters, so too few are left for the colours'), t('cv.kmeans ต้องรันหลายรอบกว่านี้', 'cv.kmeans needs more iterations'), t('RGB แยกส้มกับแดงไม่ได้', 'RGB cannot tell orange from red')], answer: 0,
+  onPick: i => { el('ask2b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + [t('ดูภาพสามมิติ: สีของชิ้นในเงาอยู่บนเส้นเดียวกับสีของชิ้นที่สว่าง แต่ใกล้สีดำกว่า', 'look at the 3-D view: a shaded part\'s colour lies on the same line as the lit one, closer to black'), t('ผลหยุดเพราะไม่มีอะไรเปลี่ยนแล้ว รันต่อก็ได้ผลเดิม', 'the run stops because nothing changes any more; running longer gives the same'), t('ส้มกับแดงที่ได้แสงเท่ากันห่างกันมากใน RGB ปัญหาอยู่ที่แสงต่างกัน', 'orange and red under the same light are far apart in RGB; the trouble is the different light')][i]); } });
+const put2 = k => { const od = K.litDark('orange'); S2.kind = k >= 3 ? 'chr' : 'rgb'; S2.k = [3, 7, 7, 6, 7, 7, 7][k]; S2.dots = k === 2 ? 'px' : 'cl'; S2.rays = k === 2 ? 'parts' : 'cl';
+  S2.tags = k === 2 ? [[od.lit, t(`ส้มสว่าง (${od.lit.join(', ')})`, `lit orange (${od.lit.join(', ')})`), -40], [od.dark, t(`ส้มในเงา (${od.dark.join(', ')})`, `shaded orange (${od.dark.join(', ')})`), 14]] : k === 1 ? [[[175, 175, 175], t('ถาด 175', 'tray 175'), -40], [[80, 80, 80], t('ถาดในเงา 80', 'tray in shade 80'), 14]] : [];
+  if (k === 2) G3.home(S2.cam); rf2.set('p2-' + S2.kind); rd2.set(S2.dots === 'cl' ? 'p2-dcl' : 'p2-dpx'); sk2.set(S2.k); calc2(); };
+const OD = E2.orange, YL = E2.yellowLit, dOD = E2.dLitDark, dYL = E2.dOrangeYellow, sizes = a => a.map(nf).join(', ');
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { Object.assign(S2, { kind: 'rgb', k: 3, dots: 'cl', rays: 'cl', tags: [] }); rf2.set('p2-rgb'); rd2.set('p2-dcl'); sk2.set(3); calc2(); } }, steps: () => { const A2 = E2, cp = k => nf(E2.chr[k]); return [
+  { why: t(`<b>พิกเซลเป็นจุด</b>: <code>img.reshape(-1, 3)</code> ได้ 79,200 แถว แถวละ (B, G, R) แล้ว k-means ด้วย K = 7 ได้ compactness ${nf(E2.rgb7.comp)} กลุ่มมีขนาด ${sizes(E2.rgb7.sizes)}: ถาดถูกแบ่งเป็นสองกลุ่ม (สว่าง 175 และในเงา 80) ส้มกับเหลืองรวมกัน น้ำเงินกับม่วงรวมกัน มีแค่เขียวที่ได้กลุ่มของตัวเองครบ (1 จาก 7)`, `<b>Pixels as points</b>: <code>img.reshape(-1, 3)</code> gives 79,200 rows of (B, G, R). k-means with K = 7 gives compactness ${nf(E2.rgb7.comp)} and clusters of ${sizes(E2.rgb7.sizes)}: the tray takes two (lit 175 and shaded 80), orange shares with yellow, blue with purple; only green gets a whole cluster of its own (1 of 7)`), tex: 'Z \\in \\mathbb{R}^{79\\,200 \\times 3}' },
+  { why: t(`<b>ทำไม</b>: เงาคูณ R, G, B ด้วย 0.45 เท่ากันทุกช่อง สีจึงเลื่อนไปตามเส้นตรงเข้าหาสีดำ (เส้นประในภาพสามมิติ) ชิ้นส้มที่สว่างเฉลี่ย (${OD.lit.join(', ')}) ชิ้นส้มในเงา (${OD.dark.join(', ')}) ห่างกันราว ${Math.round(dOD)} ใน RGB ไกลกว่าส้มสว่างกับเหลืองสว่าง (${YL.join(', ')}) ซึ่งห่างกันเพียง ${dYL.toFixed(0)} k-means ที่ใช้ระยะ RGB จึงจัดสองชิ้นนี้คนละกลุ่ม`, `<b>Why</b>: shade multiplies R, G and B all by 0.45, so a colour slides along the straight line to black (the dashed lines in the 3-D view). The lit orange part averages (${OD.lit.join(', ')}), the shaded one (${OD.dark.join(', ')}): about ${Math.round(dOD)} apart in RGB, farther than lit orange is from lit yellow (${YL.join(', ')}), only ${dYL.toFixed(0)} away. k-means on RGB distances puts the two in different clusters`), tex: '0.45 \\times (235, 130, 30) = (106,\\ 59,\\ 14)' },
+  { why: t(`<b>หารความสว่างออก</b>: ใช้ 255·(R, G, B)/(R + G + B + 1) ทิศของเส้นจากสีดำเหลืออยู่ ความสว่างหายไป ส้มสว่างและส้มในเงาได้ค่าเกือบเท่ากัน ถาด 175 และ 80 ได้ 84.8 และ 84.6 ที่ K = 6 ได้ ${E2.chr6whole} จาก 7 กลุ่ม: น้ำเงินกับม่วงยังรวมกันเพราะกลุ่มไม่พอ`, `<b>Divide the brightness out</b>: with 255·(R, G, B)/(R + G + B + 1) the direction of the line from black stays and the brightness goes. Lit and shaded orange give almost the same numbers; the tray at 175 and at 80 gives 84.8 and 84.6. With K = 6, ${E2.chr6whole} of 7 groups are whole: blue and purple still share, for lack of a cluster`), tex: '\\begin{aligned} (r, g, b) &= \\tfrac{255\\,(R,\\,G,\\,B)}{R + G + B + 1} \\\\ (235, 130, 30) &\\to (151.3,\\ 83.7,\\ 19.3) \\\\ (106, 59, 14) &\\to (150.2,\\ 83.6,\\ 19.8) \\end{aligned}' },
+  { why: t(`<b>K = 7</b>: ได้ครบ 7 กลุ่ม ขนาด ${sizes(E2.c7.sizes)} พิกเซล ตรงกับจำนวนจริงของถาดและแต่ละสีทุกพิกเซล ถาดทั้งส่วนสว่างและส่วนในเงาเป็นกลุ่มเดียว compactness ${cp(7)} (ตัวเลขเล็กกว่า RGB มาก เพราะคุณลักษณะต่างกัน เทียบกันข้ามชนิดคุณลักษณะไม่ได้)`, `<b>K = 7</b>: all 7 groups come out whole, of ${sizes(E2.c7.sizes)} pixels: exactly the true counts of the tray and of each colour. The lit and the shaded tray form one cluster. Compactness ${cp(7)} (much smaller than with RGB because the features differ; compactness cannot be compared across kinds of features)`), tex: 'K = 7:\\; 7 \\text{ of } 7 \\text{ groups whole}' },
+  { why: t(`<b>เลือก K จากข้อศอก</b>: compactness ที่ K = 5, 6, 7, 8 คือ ${cp(5)}, ${cp(6)}, ${cp(7)}, ${cp(8)} ลดลง ${E2.drop56} %, ${E2.drop67} % และ ${E2.drop78} % การลดใหญ่สุดอยู่ที่ 6 → 7 หลังจากนั้นเพิ่ม K ได้น้อย (K = 8 แค่แบ่งถาดเป็นสองส่วน) ข้อศอกจึงอยู่ที่ K = ${A2.k}`, `<b>Choose K at the elbow</b>: the compactness at K = 5, 6, 7, 8 is ${cp(5)}, ${cp(6)}, ${cp(7)}, ${cp(8)}, falling ${E2.drop56} %, ${E2.drop67} % and ${E2.drop78} %. The big fall is from 6 to 7; after it more clusters gain little (K = 8 only cuts the tray in two). The elbow is at K = ${A2.k}`), tex: '\\tfrac{7\\,988\\,606 - 1\\,820\\,871}{7\\,988\\,606} = 77.2\\,\\%' },
+  { why: t('<b>ข้อควรรู้</b>: <code>cv.kmeans</code> สุ่มจุดเริ่มเอง หมายเลขกลุ่มและลำดับจึงเปลี่ยนทุกครั้งที่รัน ใช้สีเฉลี่ยหรือขนาดของกลุ่มบอกว่ากลุ่มไหนคือสีอะไร ไม่ใช่หมายเลข H และ S ของ HSV ก็ไม่เปลี่ยนเมื่อ R, G, B ถูกคูณด้วยค่าเดียวกัน (ใช้แทนได้ แต่ H วนรอบ: แดงอยู่ทั้งที่ 0 และ 179) ส่วน a*, b* ของ Lab ช่วยได้แค่บางส่วน เพราะค่าหดเข้าหา 0 ในเงา: K = 7 บน a*, b* แยกได้ครบแค่ ${E2.ab7whole} จาก 7 กลุ่ม (น้ำเงินกับม่วงรวมกัน) ในงานจริงควบคุมแสงให้สม่ำเสมอก่อน แล้วเลือกคุณลักษณะที่ไม่ขึ้นกับความสว่าง', '<b>Good to know</b>: <code>cv.kmeans</code> draws its own starting points, so the cluster numbers and their order change from run to run: tell the clusters apart by their mean colour or size, not by number. H and S of HSV do not change either when R, G, B are multiplied by one number (usable instead, but H wraps around: red sits at both 0 and 179). Lab\'s a*, b* help only partly, because they shrink towards 0 in the shade: K = 7 on a*, b* finds only ${E2.ab7whole} of the 7 groups whole (blue and purple share). On a real line, even out the light first, then pick features that do not depend on brightness') }]; },
+  answer: () => t(`K = <b>${E2.k}</b> (ถาด + หกสี) · compactness ลดลง <b>${E2.drop67} %</b> จาก K = 6 ไป 7 · B, G, R ใช้ไม่ได้เพราะ<b>เงา</b>ทำให้สีเดียวกันอยู่สองที่ และถาดใช้ไปสองกลุ่ม`, `K = <b>${E2.k}</b> (tray + six colours) · the compactness falls <b>${E2.drop67} %</b> from K = 6 to 7 · plain B, G, R fails because the <b>shade</b> puts one colour in two places and the tray takes two clusters`) });
+calc2();
+
+/* ================= 3: SLIC superpixels ================= */
+const S3 = { S: K.SIM3.S, m: K.SIM3.m, view: 'edge', seeds: false, step: 0 }; let V3 = null; const VIEW3 = {};
+const calc3 = () => { V3 = K.slic(S3.S, S3.m); w3.redraw(); read3(); code3(); };
+const view3 = () => { const key = `${S3.S},${S3.m},${S3.view}`; if (VIEW3[key]) return VIEW3[key];
+  const im = S3.view === 'edge' ? K.paint(PIC, V3.labels, null, V3.edge) : S3.view === 'mean' ? K.paint(PIC, V3.labels, V3.cols, null) : K.paint(PIC, V3.labels, K.spKm(S3.S, S3.m, 7).cols, null); return (VIEW3[key] = im); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.62, maxH: 320, get: () => V3 ? { a: PIC, b: view3(), la: t('ภาพเดิม', 'picture'), lb: `S = ${S3.S}, m = ${S3.m}: ${V3.n} superpixel${t('', 's')}` } : null,
+  overlay: (c, B) => { if (!S3.seeds) return; const CC = C(); K.grid(PIC.w, PIC.h, S3.S).forEach(([x, y]) => { c.beginPath(); c.arc(B.x + (x + 0.5) * B.k, B.y + (y + 0.5) * B.k, Math.max(2, B.k * 1.6), 0, 7); c.fillStyle = CC.warn; c.fill(); c.lineWidth = 1; c.strokeStyle = '#fff'; c.stroke(); }); } });
+const read3 = () => { if (!V3) return; const est = PIC.w * PIC.h / (S3.S * S3.S);
+  el('ro3').innerHTML = `S = ${S3.S}, m = ${S3.m} → <b>${V3.n}</b> superpixel${t('', 's')} · ${t('จุดเริ่มบนตาราง', 'grid seeds')} ${V3.grid}, W·H/S² = ${(+est.toFixed(1))} · ${t('เฉลี่ย', 'on average')} ${Math.round(PIC.w * PIC.h / V3.n)} ${t('พิกเซลต่อชิ้น', 'pixels each')} · ${t('ขอบของชิ้นงานที่อยู่ห่างขอบ superpixel ไม่เกิน 1 พิกเซล', 'outline of the parts within 1 pixel of a superpixel boundary')} <b>${(100 * V3.recall).toFixed(0)} %</b>` +
+    (S3.view === 'km' ? ` · k-means ${t('บน', 'on')} ${V3.n} ${t('จุดแทน', 'points instead of')} 79,200: ${t('กลุ่มที่แยกได้ครบ', 'groups found whole')} ${K.spKm(S3.S, S3.m, 7).fit.whole.length} ${t('จาก', 'of')} 7` : ''); };
+const code3 = IPW.code(el('code3'), () => ['from skimage.segmentation import slic, find_boundaries', 'rgb = cv.cvtColor(img, cv.COLOR_BGR2RGB)          # ' + t('scikit-image ใช้ RGB', 'scikit-image works in RGB'),
+  `sp = slic(rgb, n_segments=⟦${Math.floor(PIC.w * PIC.h / (S3.S * S3.S))}⟧, compactness=⟦${S3.m}⟧, start_label=0)   # S = ${S3.S}`, `print(sp.max() + 1)   # ${V3 ? V3.n : ''}  (${t('SLIC ของหน้านี้ ของ scikit-image อาจต่างเล็กน้อย', 'this page\'s SLIC; scikit-image may differ a little')})`]);
+const ctl3 = el('ctl3');
+const ss3 = ui.slider(ctl3, { id: 's3s', label: t('ระยะตาราง S', 'grid step S'), min: 10, max: 40, step: 5, value: S3.S, fmt: v => `${v} px`, oninput: v => { S3.S = v; later('c3', calc3); } });
+const sm3 = ui.slider(ctl3, { id: 's3m', label: 'compactness m', min: 1, max: 80, step: 1, value: S3.m, fmt: v => String(v), oninput: v => { S3.m = v; later('c3', calc3); } });
+const rv3 = ui.radio(ctl3, [{ id: 'p3-edge', label: t('ขอบ superpixel', 'boundaries'), on: true }, { id: 'p3-mean', label: t('สีเฉลี่ย', 'mean colours') }, { id: 'p3-km', label: t('k-means ของ superpixel', 'k-means of superpixels') }], id => { S3.view = id.slice(3); w3.redraw(); read3(); });
+ui.buttons(ctl3, [{ id: 'p3-seed', label: t('แสดง/ซ่อนจุดเริ่ม', 'show/hide the seeds'), onclick: () => { S3.seeds = !S3.seeds; w3.redraw(); } }]);
+wrapCols(ctl3); ctl3.querySelectorAll('.slider-block').forEach(x => { x.style.gridColumn = '1 / -1'; }); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('S = 20: จำนวน =', 'S = 20: count ='), ok: x => x === E3.n[20], w: 4 }, { label: t('S = 10: จำนวน =', 'S = 10: count ='), ok: x => x === E3.n[10], w: 4 }],
+  check: v => v[0] === 18 || v[0] === 11 ? t('18 และ 11 คือจำนวนคอลัมน์และแถวของตาราง คูณกัน', '18 and 11 are the grid\'s columns and rows: multiply them') : v[1] === 396 ? t('S ลดลงครึ่งหนึ่ง จำนวนเพิ่มเป็นสี่เท่า (ทั้งสองแกน)', 'Halving S makes four times as many (both directions)') : null });
+LS.choose(el('ask3b'), { options: [t('m = 80 ได้ช่องเกือบเป็นสี่เหลี่ยมที่ตัดผ่านขอบของชิ้นงาน ส่วน m = 10 ตามขอบ', 'm = 80 gives nearly square cells that cut across the parts\' edges; m = 10 follows them'), t('m = 80 ตามขอบสีได้ดีกว่า m = 10', 'm = 80 follows the colour edges better than m = 10'), t('m เปลี่ยนแค่จำนวน superpixel ไม่เปลี่ยนรูปร่าง', 'm changes only the number of superpixels, not their shape')], answer: 0,
+  onPick: i => { S3.m = i === 0 || i === 1 ? 80 : S3.m; sm3.set(S3.m); calc3(); } });
+const put3 = k => { S3.S = [30, 20, 20, 20, 10, 20, 20, 20][k]; S3.m = k === 6 ? 80 : 10; S3.view = k === 5 ? 'mean' : k === 7 ? 'km' : 'edge'; S3.seeds = k === 1 || k === 2; ss3.set(S3.S); sm3.set(S3.m); rv3.set('p3-' + S3.view); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { Object.assign(S3, { S: K.SIM3.S, m: K.SIM3.m, view: 'edge', seeds: false }); ss3.set(S3.S); sm3.set(S3.m); rv3.set('p3-edge'); calc3(); } }, steps: () => { const A3 = { n20: E3.n[20], n10: E3.n[10] }, r = m => E3.recall[m]; return [
+  { why: t(`<b>ตาราง</b>: วางจุดเริ่มห่างกัน S = 20 พิกเซล เริ่มที่ S/2 = 10: ภาพกว้าง 360 ได้ 18 คอลัมน์ สูง 220 ได้ 11 แถว รวม ${18 * 11} จุด เท่ากับ W·H/S² ถ้าอยากได้ประมาณ n ชิ้น ให้ใช้ S = √(N/n)`, `<b>The grid</b>: starting points S = 20 pixels apart, the first at S/2 = 10: 360 wide gives 18 columns, 220 high gives 11 rows, ${18 * 11} points, equal to W·H/S². For about n pieces, use S = √(N/n)`), tex: '\\tfrac{360}{20} \\times \\tfrac{220}{20} = 18 \\times 11 = 198 = \\tfrac{W H}{S^2}' },
+  { why: t('<b>จัดกลุ่มเฉพาะที่</b>: เลื่อนจุดเริ่มไปที่ gradient ต่ำสุดใน 3 × 3 (ไม่ให้เริ่มบนขอบ) แต่ละพิกเซลเทียบเฉพาะจุดศูนย์กลางที่อยู่ในหน้าต่าง 2S × 2S = 40 × 40 รอบตัว ด้วยระยะ D ที่รวมความต่างของสี Lab กับระยะในภาพหารด้วย S คูณ m แล้วย้ายจุดศูนย์กลางไปที่ค่าเฉลี่ยของ (L, a, b, x, y) เหมือน k-means', '<b>Local grouping</b>: each starting point moves to the lowest gradient in its 3 × 3 (so it does not start on an edge). Each pixel is compared only with the centres whose 2S × 2S = 40 × 40 window covers it, by a distance D that adds the Lab colour difference to the distance in the picture divided by S, times m; then each centre moves to the mean of its (L, a, b, x, y), as in k-means'), tex: 'D = \\sqrt{d_{lab}^2 + \\left(\\tfrac{d_{xy}}{S}\\right)^{2} m^2}' },
+  { why: t(`<b>ผล</b>: ทำซ้ำ 10 รอบ แล้วรวมชิ้นเล็ก ๆ ที่หลุดออกมา (เล็กกว่า S²/4 = 100 พิกเซล) เข้ากับชิ้นข้างเคียง ได้ <b>${A3.n20}</b> superpixel เท่าจำนวนจุดเริ่ม (บางภาพอาจได้มากหรือน้อยกว่าไม่กี่ชิ้น เช่น S = 25 ได้ ${E3.n[25]} จากตาราง ${E3.grid25})`, `<b>The result</b>: 10 rounds, then the small stray pieces (under S²/4 = 100 pixels) join a neighbour: <b>${A3.n20}</b> superpixels, as many as the starting points (some pictures give a few more or fewer: S = 25 gives ${E3.n[25]} from a grid of ${E3.grid25})`) },
+  { why: t(`<b>S = 10</b>: ตารางละเอียดขึ้นสองเท่าทั้งสองแกน 36 × 22 = <b>${A3.n10}</b> ชิ้น ชิ้นละราว 100 พิกเซล`, `<b>S = 10</b>: the grid is twice as fine in both directions: 36 × 22 = <b>${A3.n10}</b> pieces of about 100 pixels each`), tex: '\\tfrac{360}{10} \\times \\tfrac{220}{10} = 36 \\times 22 = 792' },
+  { why: t(`<b>ได้อะไร</b>: แทนภาพด้วยสีเฉลี่ยของ ${A3.n20} ชิ้น แทนพิกเซล 79,200 จุด สิ่งที่ต้องประมวลผลลดลง 400 เท่า (= S²) และขอบของชิ้นงานทุกชิ้นอยู่ห่างขอบ superpixel ไม่เกิน 1 พิกเซล (${r(10)} %) จึงแทบไม่เสียรายละเอียดที่สำคัญ`, `<b>What it buys</b>: the picture as the mean colours of ${A3.n20} pieces instead of 79,200 pixels: 400 times (= S²) fewer things to process, and every part's outline lies within 1 pixel of a superpixel boundary (${r(10)} %), so hardly any important detail is lost`), tex: '\\tfrac{79\\,200}{198} = 400 = S^2' },
+  { why: t(`<b>ผลของ m</b>: m = 80 ให้ระยะในภาพมีน้ำหนักมาก ได้ช่องเกือบเป็นสี่เหลี่ยมที่ตัดผ่านชิ้นงาน (ขอบที่พบ ${r(80)} %) m = 1 ให้สีมีน้ำหนักมาก ชิ้นบิดเบี้ยวตามสัญญาณรบกวนบนถาดและถูกรวม เหลือ ${E3.nM1} ชิ้น (${r(1)} %) m = 10–40 ได้ ${r(10)} % บนภาพนี้`, `<b>The effect of m</b>: m = 80 weights the distance in the picture heavily: nearly square cells that cut across the parts (outline found ${r(80)} %). m = 1 weights colour heavily: the pieces twist with the noise on the tray and get merged, leaving ${E3.nM1} (${r(1)} %). m = 10–40 gives ${r(10)} % on this picture`) },
+  { why: t(`<b>ใช้ต่อ</b>: k-means บนสีหารความสว่างของ ${A3.n20} superpixel (K = 7) แยกถาดและหกสีได้ครบ ${E3.spWhole} กลุ่ม เหมือนข้อ 2 แต่ใช้ ${A3.n20} จุดแทน 79,200 ใน OpenCV ใช้ <code>cv.ximgproc.createSuperpixelSLIC(img, cv.ximgproc.SLIC, region_size=S, ruler=m)</code> (ต้องติดตั้ง opencv-contrib-python) หรือ <code>skimage.segmentation.slic</code> ขอบที่ได้ต่างจากหน้านี้เล็กน้อย`, `<b>Use it</b>: k-means on the colour ÷ brightness of the ${A3.n20} superpixels (K = 7) finds the tray and all six colours, ${E3.spWhole} whole groups, like problem 2 but from ${A3.n20} points instead of 79,200. In OpenCV: <code>cv.ximgproc.createSuperpixelSLIC(img, cv.ximgproc.SLIC, region_size=S, ruler=m)</code> (needs opencv-contrib-python), or <code>skimage.segmentation.slic</code>; their boundaries differ a little from this page's`) }]; },
+  answer: () => t(`S = 20: <b>${E3.n[20]}</b> superpixel · S = 10: <b>${E3.n[10]}</b> · m = 80 ได้<b>ช่องเกือบเป็นสี่เหลี่ยม</b>ที่ตัดผ่านขอบชิ้นงาน`, `S = 20: <b>${E3.n[20]}</b> superpixels · S = 10: <b>${E3.n[10]}</b> · m = 80 gives <b>nearly square cells</b> that cut across the parts' edges`) });
+
+/* ================= the program, block by block ================= */
+const isPic = im => im === PIC;
+const pyF = x => Number.isInteger(x) ? x.toFixed(1) : String(x);
+const BGR = c => [c[2], c[1], c[0]];
+function buildProg() { if (progBuilt) return; progBuilt = true;
+IPW.prog(el('prog1'), { file: K.FILE, input: () => PIC, rgb: true, maxSide: 360, start: 2, blocks: [
+  { t: ['อ่านภาพ ทำพิกเซลเป็นจุด', 'Read the picture, make the points'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('sorting.png')                  # " + t('สีเรียง B, G, R', 'colour in B, G, R order'), 'h, w = img.shape[:2]', 'Z = img.reshape(-1, 3).astype(np.float32)       # ' + t('หนึ่งแถว (B, G, R) ต่อพิกเซล', 'one row (B, G, R) per pixel'), 'print(img.shape, Z.shape)'],
+    run: p => ({ img: p.img, im: p.img, w: p.img.w, h: p.img.h }),
+    out: s => [`(${s.h}, ${s.w}, 3) (${s.w * s.h}, 3)`], nums: s => [{ k: ['จุด (แถวของ Z)', 'points (rows of Z)'], a: null, b: s.w * s.h, f: 0 }],
+    does: ['<code>cv.imread</code> อ่านภาพสีเป็นอาร์เรย์ h × w × 3 เรียง B, G, R <code>reshape(-1, 3)</code> เรียงพิกเซลทั้งหมดเป็นแถว แถวละสามค่า และ <code>astype(np.float32)</code> เพราะ <code>cv.kmeans</code> รับเฉพาะ float32', '<code>cv.imread</code> reads the colour picture as an h × w × 3 array in B, G, R order; <code>reshape(-1, 3)</code> lines all the pixels up as rows of three values, and <code>astype(np.float32)</code> because <code>cv.kmeans</code> takes float32 only'],
+    change: s => [`ภาพยังเหมือนเดิม แต่ข้อมูลเปลี่ยนรูปเป็นตาราง ${nf(s.w * s.h)} × 3: ตำแหน่งของพิกเซลหายไป เหลือแค่สี`, `The picture looks the same, but the data is now a ${nf(s.w * s.h)} × 3 table: the pixels' positions are gone, only their colours are left`],
+    use: ['รูปแบบเดียวกันใช้กับการจัดกลุ่มทุกแบบ: หนึ่งแถวต่อหนึ่งตัวอย่าง หนึ่งคอลัมน์ต่อหนึ่งคุณลักษณะ ถ้าอยากให้ตำแหน่งมีผล ให้เพิ่มคอลัมน์ x, y (คูณน้ำหนัก) เข้าไป', 'The same layout serves every clustering method: one row per sample, one column per feature. To let position count, add x and y columns (with a weight)'] },
+  { t: ['cv.kmeans บน B, G, R', 'cv.kmeans on B, G, R'], params: [{ k: 'K', label: ['จำนวนกลุ่ม K', 'clusters K'], min: 2, max: 10, step: 1, v: 7 }, { k: 'A', label: ['attempts', 'attempts'], min: 1, max: 5, step: 1, v: 3 }],
+    code: P => ['criteria = (cv.TERM_CRITERIA_EPS + cv.TERM_CRITERIA_MAX_ITER, 100, 0.2)', `comp, labels, centers = cv.kmeans(Z, ⟦${P.K}⟧, None, criteria, ⟦${P.A}⟧, cv.KMEANS_PP_CENTERS)`, 'counts = np.bincount(labels.ravel())', 'print(round(comp))', 'print(np.sort(counts)[::-1])'],
+    run: (p, P) => { const r = K.progKm(p.im, 'rgb', P.K, P.A); return { ...p, img: K.labelPic(p.w, p.h, r.labels, P.K), r1: r }; },
+    out: s => [String(Math.round(s.r1.compactness)), K.npInt(s.r1.order.map(l => s.r1.counts[l]))], nums: s => [{ k: ['compactness', 'compactness'], a: null, b: Math.round(s.r1.compactness), f: 0 }, { k: ['กลุ่มใหญ่สุด (พิกเซล)', 'largest cluster (pixels)'], a: null, b: s.r1.counts[s.r1.order[0]], f: 0 }],
+    does: ['<code>cv.kmeans(data, K, None, criteria, attempts, flags)</code> คืน compactness (ผลรวมกำลังสองของระยะ), labels (N × 1 หมายเลขกลุ่ม) และ centers (K × 3) criteria บอกให้หยุดเมื่อจุดศูนย์กลางขยับไม่เกิน 0.2 หรือครบ 100 รอบ attempts = เริ่มใหม่กี่ครั้งแล้วเก็บผลดีที่สุด KMEANS_PP_CENTERS = วางจุดเริ่มแบบ k-means++', '<code>cv.kmeans(data, K, None, criteria, attempts, flags)</code> returns the compactness (sum of squared distances), labels (N × 1 cluster numbers) and centers (K × 3). The criteria stop a run when no centre moves more than 0.2 or after 100 rounds; attempts = how many fresh starts, keeping the best; KMEANS_PP_CENTERS = k-means++ starting points'],
+    change: s => [`ภาพแสดงหมายเลขกลุ่มเป็นระดับเทา (หมายเลขสุ่ม ไม่มีความหมาย) ${s.r1.fit ? `ถาดใช้ไป ${s.r1.fit.trayClusters} กลุ่ม (สว่างและในเงา)` : ''}`, `The picture shows the cluster numbers as gray levels (the numbers are arbitrary)${s.r1.fit ? `; the tray uses ${s.r1.fit.trayClusters} clusters (lit and shaded)` : ''}`],
+    use: ['ตัวเลข compactness ของ cv.kmeans อาจต่างจากที่แสดงเล็กน้อย และหมายเลขกลุ่มต่างกันทุกครั้งที่รัน เพราะจุดเริ่มสุ่ม ถ้าต้องการผลเดิมทุกครั้ง ตั้ง <code>cv.setRNGSeed(0)</code> ก่อนเรียก', 'cv.kmeans\'s compactness may differ a little from the one shown, and its cluster numbers change from run to run because the starts are random; call <code>cv.setRNGSeed(0)</code> first for the same result every time'] },
+  { t: ['สร้างภาพจากจุดศูนย์กลาง', 'Rebuild the picture from the centres'],
+    code: () => ['centers8 = np.uint8(np.clip(np.round(centers), 0, 255))', 'seg = centers8[labels.ravel()].reshape(img.shape)     # ' + t('ทุกพิกเซลได้สีของจุดศูนย์กลาง', 'every pixel gets its centre\'s colour'), 'for k in np.argsort(-counts):', '    print(centers8[k], counts[k])                     # B, G, R'],
+    run: p => { const seg = K.centrePic(p.im, p.r1); return { ...p, img: seg, seg }; },
+    out: s => s.r1.order.map(l => `${K.npPix(BGR(s.r1.centers[l].map(v => Math.max(0, Math.min(255, Math.round(v))))))} ${s.r1.counts[l]}`),
+    does: ['ปัดจุดศูนย์กลางเป็นจำนวนเต็ม 0–255 แล้วใช้ labels เป็นดัชนีเลือกสีให้ทุกพิกเซล (fancy indexing ของ NumPy) ได้ภาพที่มีแค่ K สี พิมพ์จุดศูนย์กลางเรียงจากกลุ่มใหญ่ไปเล็ก ค่าเรียง B, G, R', 'Rounds the centres to integers 0–255 and uses the labels as indices to give every pixel its centre\'s colour (NumPy fancy indexing): a picture of only K colours. The centres are printed from the largest cluster down, in B, G, R order'],
+    change: s => [`ภาพเหลือ ${s.r1.k} สี ถาดเป็นสองสี (สว่างและในเงา) สีของชิ้นงานในเงาไปรวมกับสีอื่น`, `The picture is down to ${s.r1.k} colours: the tray in two (lit and shaded), and the shaded parts' colours merged with others`],
+    use: ['ลดจำนวนสีของภาพ (color quantization) เพื่อเก็บภาพให้เล็กลง หรือเพื่อนับสีหลักของชิ้นงาน ระวังกับดัก BGR: ค่าที่พิมพ์เรียง B, G, R ไม่ใช่ R, G, B', 'Cutting a picture down to a few colours (colour quantization), to store it smaller or to count a part\'s main colours. Mind the BGR trap: the printed values are B, G, R, not R, G, B'] },
+  { t: ['หารความสว่างออกแล้ว k-means อีกครั้ง', 'Divide the brightness out, k-means again'], params: [{ k: 'K', label: ['จำนวนกลุ่ม K', 'clusters K'], min: 2, max: 10, step: 1, v: 7 }],
+    code: P => ['Zc = 255 * Z / (Z.sum(axis=1, keepdims=True) + 1)    # ' + t('เงาไม่เปลี่ยนค่านี้', 'shade does not change this'), `comp2, labels2, _ = cv.kmeans(Zc, ⟦${P.K}⟧, None, criteria, 3, cv.KMEANS_PP_CENTERS)`, 'lab2 = labels2.ravel()',
+      `means = np.array([Z[lab2 == k].mean(axis=0) for k in range(⟦${P.K}⟧)])   # ` + t('สีเฉลี่ยจริงของกลุ่ม', 'each cluster\'s true mean colour'), 'seg2 = np.uint8(np.clip(np.round(means), 0, 255))[lab2].reshape(img.shape)', 'print(round(comp2))', 'print(np.sort(np.bincount(lab2))[::-1])'],
+    run: (p, P) => { const r = K.progKm(p.im, 'chr', P.K, 3); return { ...p, img: K.segPic(p.im, r), seg2: K.segPic(p.im, r), r2: r }; },
+    out: s => [String(Math.round(s.r2.compactness)), K.npInt(s.r2.order.map(l => s.r2.counts[l]))], nums: s => [{ k: ['compactness', 'compactness'], a: null, b: Math.round(s.r2.compactness), f: 0 }],
+    does: ['หารแต่ละพิกเซลด้วยผลรวม B + G + R (บวก 1 กันหารด้วยศูนย์) แล้วคูณ 255: เหลือแค่สัดส่วนของสี k-means บนค่านี้ แล้วระบายแต่ละกลุ่มด้วยค่าเฉลี่ยของสีเดิม (ไม่ใช่จุดศูนย์กลาง ซึ่งเป็นสีที่หารความสว่างแล้ว)', 'Divides every pixel by B + G + R (plus 1 against dividing by zero) and multiplies by 255: only the colour\'s proportions are left. k-means runs on these, and each cluster is painted with the mean of the original colours (not the centre, which is a brightness-free colour)'],
+    change: s => [s.r2.fit ? `ถาดทั้งส่วนสว่างและในเงาเป็นกลุ่มเดียว แยกได้ครบ ${s.r2.fit.whole.length} จาก 7 กลุ่ม` : 'สีเดียวกันที่สว่างและอยู่ในเงาไปอยู่กลุ่มเดียวกัน', s.r2.fit ? `The lit and the shaded tray are one cluster; ${s.r2.fit.whole.length} of the 7 groups come out whole` : 'The same colour, lit or in shade, lands in one cluster'],
+    use: ['ใช้เมื่อแสงไม่สม่ำเสมอแต่สีของแสงคงที่ ใช้ H และ S จาก <code>cv.cvtColor(img, cv.COLOR_BGR2HSV)</code> ได้เช่นกัน (ระวัง H วนรอบที่สีแดง) วัตถุสีเทา ขาว ดำ แยกกันไม่ได้ด้วยวิธีนี้ เพราะทุกเฉดของเทามีสัดส่วนเท่ากัน', 'Use it when the light is uneven but its colour is constant. H and S from <code>cv.cvtColor(img, cv.COLOR_BGR2HSV)</code> work too (mind H wrapping around at red). Gray, white and black objects cannot be told apart this way: every shade of gray has the same proportions'] },
+  { t: ['เลือก K: compactness ของ K = 2…9', 'Choose K: compactness for K = 2…9'],
+    code: () => ['Ks, comps = range(2, 10), []', 'for k in Ks:', '    comps.append(cv.kmeans(Zc, k, None, criteria, 3, cv.KMEANS_PP_CENTERS)[0])', '    print(k, round(comps[-1]))', "plt.plot(Ks, comps, 'o-'); plt.xlabel('K'); plt.ylabel('compactness'); plt.show()"],
+    run: (p, P, S, PA) => { const sw = K.sweep(p.im, 'chr'); return { ...p, sw, chart: K.chartPic(sw, PA[3].K) }; }, show: s => s.chart, plain: true,
+    out: s => s.sw.map(q => `${q.k} ${Math.round(q.comp)}`), nums: s => { const d = (a, b) => K.drop(s.sw.find(q => q.k === a).comp, s.sw.find(q => q.k === b).comp); return [{ k: ['ลดลง 6 → 7 (%)', 'drop 6 → 7 (%)'], a: null, b: d(6, 7), f: 1 }, { k: ['ลดลง 7 → 8 (%)', 'drop 7 → 8 (%)'], a: null, b: d(7, 8), f: 1 }]; },
+    does: ['รัน k-means ซ้ำด้วย K ต่าง ๆ เก็บ compactness (ค่าแรกที่ cv.kmeans คืน) แล้ววาดกราฟ จุดสีส้มคือ K ของบล็อก 4', 'Runs k-means again for several K, keeps the compactness (the first value cv.kmeans returns) and plots it; the orange dot is block 4\'s K'],
+    change: s => { let i = 1; for (let j = 2; j < s.sw.length; j++) if (K.drop(s.sw[j - 1].comp, s.sw[j].comp) > K.drop(s.sw[i - 1].comp, s.sw[i].comp)) i = j; return [`กราฟลดลงมากที่สุดจาก K = ${s.sw[i - 1].k} ไป ${s.sw[i].k} แล้วแบนลง: ข้อศอกอยู่ที่ K = ${s.sw[i].k}`, `The curve falls most from K = ${s.sw[i - 1].k} to ${s.sw[i].k}, then flattens: the elbow is at K = ${s.sw[i].k}`]; },
+    use: ['ข้อศอกเห็นชัดเมื่อจำนวนกลุ่มจริงชัด ภาพจริงมักไม่ชัด ให้ใช้ความรู้เรื่องงานช่วย (รู้ว่ามีกี่สี) การสุ่มพิกเซลบางส่วน เช่น <code>Zc[::4]</code> เร็วกว่า แต่บนภาพนี้ attempts 3 ทำให้ K = 7 ติดค่าต่ำสุดเฉพาะที่ (1,051,385 แทบไม่ต่ำกว่า K = 6 ที่ 1,091,372) ต้องใช้ attempts 5 จึงได้ 442,887', 'The elbow is clear when the true number of groups is clear; on real pictures it often is not, so use what you know about the job (how many colours there are). A sample such as <code>Zc[::4]</code> is faster, but on this picture 3 attempts leave K = 7 in a local minimum (1,051,385, hardly below K = 6\'s 1,091,372); 5 attempts find 442,887'] },
+  { t: ['superpixel ด้วย SLIC (scikit-image)', 'SLIC superpixels (scikit-image)'], params: [{ k: 'S', label: ['ระยะตาราง S', 'grid step S'], min: 10, max: 40, step: 5, v: 20 }, { k: 'm', label: ['compactness m', 'compactness m'], min: 1, max: 80, step: 1, v: 10 }],
+    code: P => ['from skimage.segmentation import slic, find_boundaries', 'rgb = cv.cvtColor(img, cv.COLOR_BGR2RGB)              # ' + t('scikit-image ใช้ RGB', 'scikit-image works in RGB'), `S, m = ⟦${P.S}⟧, ⟦${P.m}⟧`, 'sp = slic(rgb, n_segments=h * w // (S * S), compactness=m, start_label=0)', 'n = sp.max() + 1', 'print(h * w // (S * S), n)'],
+    run: (p, P) => { const r = K.progSlic(p.im, P.S, P.m); return { ...p, img: K.paint(p.im, r.labels, null, r.edge), sp: r, S: P.S }; },
+    out: s => [`${Math.floor(s.w * s.h / (s.S * s.S))} ${s.sp.n}`], nums: s => [{ k: ['superpixel', 'superpixels'], a: null, b: s.sp.n, f: 0 }],
+    does: ['<code>slic</code> แปลง RGB เป็น Lab เอง วางจุดเริ่มเป็นตารางให้ได้ประมาณ n_segments ชิ้น (ระยะ S = √(N/n)) ทำ 10 รอบ แล้วรวมชิ้นเล็กเข้ากับข้างเคียง คืนภาพ label เบอร์ 0 ถึง n − 1 ภาพนี้แสดงขอบ superpixel เป็นเส้นขาว', '<code>slic</code> converts RGB to Lab itself, lays a grid for about n_segments pieces (step S = √(N/n)), runs 10 rounds and joins small pieces to a neighbour; it returns a label picture numbered 0 to n − 1. The picture shows the superpixels\' boundaries in white'],
+    change: s => [`ภาพถูกแบ่งเป็น ${s.sp.n} ชิ้นเล็ก ๆ ที่ขอบตามขอบของชิ้นงาน (ตัวเลขจาก SLIC ของหน้านี้ ของ scikit-image อาจต่างเล็กน้อย)`, `The picture is cut into ${s.sp.n} small pieces whose borders follow the parts' edges (the count is this page's SLIC; scikit-image's may differ a little)`],
+    use: ['ทางเลือกใน OpenCV: <code>sp = cv.ximgproc.createSuperpixelSLIC(img, cv.ximgproc.SLIC, region_size=S, ruler=m)</code> แล้ว <code>sp.iterate(10)</code>, <code>sp.enforceLabelConnectivity()</code>, <code>sp.getLabels()</code> ต้องติดตั้ง <code>opencv-contrib-python</code> superpixel ใช้ลดงานก่อนแบ่งส่วนภาพ จัดกลุ่ม หรือ graph cut', 'The OpenCV way: <code>sp = cv.ximgproc.createSuperpixelSLIC(img, cv.ximgproc.SLIC, region_size=S, ruler=m)</code>, then <code>sp.iterate(10)</code>, <code>sp.enforceLabelConnectivity()</code>, <code>sp.getLabels()</code>; it needs <code>opencv-contrib-python</code>. Superpixels cut the work before segmentation, clustering or graph cuts'] },
+  { t: ['สีเฉลี่ยของแต่ละ superpixel', 'The mean colour of every superpixel'],
+    code: () => ['mean = np.zeros_like(img)', 'for k in range(n):', '    mean[sp == k] = np.round(img[sp == k].mean(axis=0))', 'edge = find_boundaries(sp)                             # ' + t('ขอบหนา 2 พิกเซล', 'boundaries 2 pixels thick'), 'out = mean.copy(); out[edge] = 255', 'print(n, h * w / n)'],
+    run: p => { const out = K.paint(p.im, p.sp.labels, p.sp.cols, p.sp.edge); return { ...p, img: out, out }; },
+    out: s => [`${s.sp.n} ${pyF(s.w * s.h / s.sp.n)}`], nums: s => [{ k: ['พิกเซลต่อ superpixel', 'pixels per superpixel'], a: null, b: s.w * s.h / s.sp.n, f: 1 }],
+    does: ['สำหรับแต่ละ label เลือกพิกเซลของมันด้วย <code>sp == k</code> หาค่าเฉลี่ยของ B, G, R แล้วปัด (ถ้าไม่ปัด NumPy จะตัดทศนิยมทิ้งเมื่อใส่ลงอาร์เรย์ uint8) <code>find_boundaries</code> ให้ภาพจริงเท็จของขอบ', 'For each label, <code>sp == k</code> picks its pixels; their mean B, G, R is rounded (without the rounding NumPy would cut the decimals off when storing into a uint8 array). <code>find_boundaries</code> gives a true/false picture of the boundaries'],
+    change: s => [`ภาพเหลือ ${s.sp.n} สี (หนึ่งสีต่อหนึ่งชิ้น) แต่ยังดูเหมือนภาพเดิม: ชิ้นละราว ${Math.round(s.w * s.h / s.sp.n)} พิกเซล`, `The picture is down to ${s.sp.n} colours (one per piece) yet still looks like the original: about ${Math.round(s.w * s.h / s.sp.n)} pixels a piece`],
+    use: ['แทนภาพด้วยตารางเล็ก ๆ ของ superpixel (สีเฉลี่ย ตำแหน่ง ขนาด) แล้วจัดกลุ่มหรือจำแนกทีละชิ้นแทนทีละพิกเซล เช่น k-means บนสีหารความสว่างของ 198 ชิ้นแยกหกสีและถาดได้ครบเหมือนบล็อก 4', 'Describe the picture by a small table of superpixels (mean colour, position, size) and cluster or classify pieces instead of pixels: k-means on the colour ÷ brightness of the 198 pieces finds the six colours and the tray, as block 4 did'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 6.5))', "for i, (im, name) in enumerate([(img, 'picture'), (seg, 'k-means B, G, R'), (seg2, 'k-means colour / brightness'), (out, 'SLIC mean colours')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(cv.cvtColor(im, cv.COLOR_BGR2RGB)); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: K.grid4([S[1].im, S[3].seg, S[4].seg2, S[7].out]) }), plain: true,
+    does: ['วางภาพสี่ภาพเป็นตาราง 2 × 2 ต้องแปลง BGR เป็น RGB ก่อน <code>plt.imshow</code> มิฉะนั้นแดงกับน้ำเงินสลับกัน (<code>cv.imshow</code> ใช้ใน Colab ไม่ได้)', 'Lays four pictures out as a 2 × 2 grid. Convert BGR to RGB before <code>plt.imshow</code>, or red and blue swap (<code>cv.imshow</code> does not work in Colab)'],
+    change: () => ['ซ้ายบนภาพเดิม ขวาบน k-means บน B, G, R (เงาแยกถาดเป็นสองสี) ซ้ายล่าง k-means บนสีหารความสว่าง ขวาล่าง superpixel', 'Top left the picture, top right k-means on B, G, R (the shade splits the tray in two), bottom left k-means on colour ÷ brightness, bottom right the superpixels'],
+    use: ['เทียบผลหลายวิธีไว้ด้วยกันเสมอ ปัญหาอย่างเงาเห็นได้ทันทีเมื่อวางคู่กัน', 'Always set the results of several methods side by side: a problem such as the shade shows at once'] }] }); }
+/* the program needs every k-means of problem 2: build it when the background work is done, or as soon as the reader comes near it */
+if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); buildProg(); } }, { rootMargin: '600px' }); io.observe(el('prog1')); }
+setTimeout(warm, 200);
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

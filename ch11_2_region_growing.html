@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="11.2 — Region growing and flood fill">11.2 — Region growing และ flood fill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=19">
+<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
+<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch11_2.js?v=19"></script>
+<style>
+  #cv1g { touch-action: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Region growing และ flood fill <span class="en">Region growing and flood fill</span></h1>
+<h1 data-l="en">Region growing and flood fill <span class="en">Grow a region outwards from a seed point</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 250" role="img" aria-label="a row of ten gray values with the seed at 100: a fixed range of plus or minus 5 around the seed takes 3 cells and stops at 108; a floating range of plus or minus 5 from each neighbour climbs the gentle ramp to 120, 7 cells, and stops at the jump to 160">
+      <g id="fig112"></g>
+    </svg>
+    <figcaption data-l="th">แถวค่าเทาหนึ่งแถว seed = 100 T = 5 ช่วงคงที่เทียบกับค่าของ seed ทุกครั้ง จึงหยุดเมื่อค่าห่างจาก 100 เกิน 5 ช่วงลอยตัวเทียบกับเพื่อนบ้านที่อยู่ในบริเวณแล้ว ก้าวละ 4 ผ่านทุกก้าว จึงไต่ทางลาดไปจนถึงขั้นกระโดดไป 160</figcaption>
+    <figcaption data-l="en">One row of gray values, seed = 100, T = 5. The fixed range always compares with the seed's value, so it stops once a value is more than 5 from 100. The floating range compares with the neighbour already in the region; every step of 4 passes, so it climbs the ramp until the jump to 160.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">threshold ใน<a href="ch5_1_global_threshold.html">บทที่ 5</a> ตัดสินทีละพิกเซลจากค่าเทาอย่างเดียว ไม่ดูว่าพิกเซลอยู่ติดกันหรือไม่ <b>region growing</b> เริ่มจากจุดที่เลือก (<b>seed</b>) แล้วรวมพิกเซลข้างเคียงที่ผ่านเงื่อนไข เช่น ค่าเทาต่างจาก seed ไม่เกิน T ทีละวงจนไม่มีพิกเซลใหม่ ได้บริเวณที่ต่อกันหนึ่งบริเวณ OpenCV ทำสิ่งนี้ด้วย <code>cv.floodFill</code> (ถังเทสีในโปรแกรมวาดภาพ) งาน machine vision ใช้เลือกชิ้นงานจากจุดที่คลิก วัดพื้นที่ หรือหารอยบกพร่องโดยเริ่มจากจุดที่สว่างที่สุด (Gonzalez 4e หัวข้อ 10.4)</p>
+    <p class="sub" data-l="th">ข้อ 1 นับขนาดบริเวณด้วยมือบนตาราง เทียบช่วงคงที่กับช่วงลอยตัว และการเชื่อมต่อแบบ 4 กับ 8 ข้อ 2 ใช้ <code>cv.floodFill</code> กับแผ่นงานบนสายพานที่แสงไม่สม่ำเสมอ และดูว่าช่วงลอยตัวรั่วลงสายพานอย่างไร ข้อ 3 หา seed อัตโนมัติในภาพเอกซเรย์รอยเชื่อมแล้วเทียบกับ threshold ค่าเดียว ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">The thresholds of <a href="ch5_1_global_threshold.html">chapter 5</a> decide pixel by pixel from the gray value alone, without looking at whether pixels touch. <b>Region growing</b> starts at a chosen point (the <b>seed</b>) and adds the neighbouring pixels that pass a rule, such as a gray value within T of the seed's, ring by ring until no new pixel joins: one connected region. OpenCV does this with <code>cv.floodFill</code> (the paint bucket of a drawing program). Machine vision uses it to pick a part from a clicked point, to measure an area, or to find defects starting from the brightest points (Gonzalez 4e section 10.4).</p>
+    <p class="sub" data-l="en">Problem 1 counts a region by hand on a grid and compares the fixed and floating ranges and 4- and 8-connectivity. Problem 2 runs <code>cv.floodFill</code> on a plate on a conveyor under uneven light and shows how a floating range leaks onto the belt. Problem 3 finds seeds automatically in an X-ray of a weld and compares the result with one global threshold. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch11/s10.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 10: Part 2 divider: region growing and flood fill"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>region growing</b> (Gonzalez 4e หัวข้อ 10.4): เริ่มจาก seed แล้วเพิ่มพิกเซลข้างเคียงที่เงื่อนไข Q เป็นจริงเข้าไปทีละวง หยุดเมื่อไม่มีพิกเซลใหม่ ผลคือบริเวณที่ต่อกันและมี seed อยู่ข้างใน ต่างจาก threshold ที่ได้ทุกพิกเซลที่ผ่าน ไม่ว่าจะอยู่ที่ไหน</li>
+  <li><b>ช่วงคงที่</b> (<code>cv.FLOODFILL_FIXED_RANGE</code>): \(f_{\text{seed}} - \text{lo} \le f(p) \le f_{\text{seed}} + \text{up}\) ทุกพิกเซลเทียบกับค่าของ seed บริเวณมีค่าเทาอยู่ในแถบกว้าง lo + up เสมอ แต่ถ้าแสงไม่สม่ำเสมอ วัตถุชิ้นเดียวอาจได้มาไม่ครบ</li>
+  <li><b>ช่วงลอยตัว</b> (ค่าเริ่มต้นของ OpenCV): \(f(q) - \text{lo} \le f(p) \le f(q) + \text{up}\) เมื่อ q คือเพื่อนบ้านที่อยู่ในบริเวณแล้ว ตามความสว่างที่เปลี่ยนช้า ๆ ได้ แต่<b>รั่ว</b>ไปตามทางลาดใดก็ได้ที่ก้าวละไม่เกิน T แม้ค่าเทาจะเปลี่ยนไปรวมกันมากเท่าใดก็ตาม</li>
+  <li><b>การเชื่อมต่อ</b>: 4 (บน ล่าง ซ้าย ขวา) หรือ 8 (รวมทแยง) เลือกด้วยบิตล่างของ flags พิกเซลที่แตะกันทางทแยงเท่านั้นจะเข้าบริเวณเฉพาะแบบ 8</li>
+  <li><code>cv.floodFill(img, mask, seed, newVal, loDiff, upDiff, flags)</code>: seed เป็น (x, y) = (คอลัมน์, แถว) mask มีขนาด (h + 2) × (w + 2) flags <code>4 | cv.FLOODFILL_FIXED_RANGE | cv.FLOODFILL_MASK_ONLY | (255 &lt;&lt; 8)</code> เขียน 255 ลง mask โดยไม่แตะภาพ ค่าที่คืนตัวแรกคือพื้นที่ (จำนวนพิกเซล) mask ที่มีค่าอยู่แล้วกั้นไม่ให้บริเวณผ่าน</li>
+  <li><b>seed อัตโนมัติ</b> (ตัวอย่างรอยเชื่อมของ Gonzalez): seed = พิกเซลที่สว่างที่สุด (255) ย่อแต่ละก้อนเหลือจุดเดียว เงื่อนไข \(|f - 255| \le T\) แบบ 8-connected ผลเท่ากับก้อนของ threshold \(f \ge 255 - T\) เฉพาะก้อนที่มี seed อยู่ข้างใน</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Region growing</b> (Gonzalez 4e section 10.4): start at a seed and add, ring by ring, the neighbouring pixels for which a predicate Q is true; stop when no new pixel joins. The result is a connected region that contains the seed, unlike a threshold, which gives every pixel that passes wherever it is.</li>
+  <li><b>Fixed range</b> (<code>cv.FLOODFILL_FIXED_RANGE</code>): \(f_{\text{seed}} - \text{lo} \le f(p) \le f_{\text{seed}} + \text{up}\). Every pixel is compared with the seed's value, so the region's gray values always lie in a band lo + up wide; under uneven light one object may not come back whole.</li>
+  <li><b>Floating range</b> (OpenCV's default): \(f(q) - \text{lo} \le f(p) \le f(q) + \text{up}\), q being the neighbour already in the region. It follows a slow change in brightness, but it <b>leaks</b> along any slope whose steps are at most T, however much the gray value changes in total.</li>
+  <li><b>Connectivity</b>: 4 (up, down, left, right) or 8 (diagonals too), set by the low bits of flags. Pixels that touch only diagonally join the region only with 8.</li>
+  <li><code>cv.floodFill(img, mask, seed, newVal, loDiff, upDiff, flags)</code>: the seed is (x, y) = (column, row); the mask is (h + 2) × (w + 2); flags <code>4 | cv.FLOODFILL_FIXED_RANGE | cv.FLOODFILL_MASK_ONLY | (255 &lt;&lt; 8)</code> write 255 into the mask and leave the picture alone. The first value returned is the area (pixel count). Pixels already set in the mask stop the region.</li>
+  <li><b>Automatic seeds</b> (Gonzalez's weld example): the seeds are the brightest pixels (255), each piece shrunk to one point; the predicate \(|f - 255| \le T\), 8-connected. The result equals the pieces of the threshold \(f \ge 255 - T\) that hold a seed.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>นับบริเวณด้วยมือ</a><a href="#ex2"><b>2</b>cv.floodFill บนแผ่นงาน</a><a href="#ex3"><b>3</b>seed อัตโนมัติ: รอยเชื่อม</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>A region by hand</a><a href="#ex2"><b>2</b>cv.floodFill on a plate</a><a href="#ex3"><b>3</b>Automatic seeds: a weld</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ขยายบริเวณจาก seed บนตาราง: ช่วงคงที่กับช่วงลอยตัว</h2><h2 data-l="en">Growing from a seed on a grid: fixed against floating range</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.4 · คลิกหรือแตะช่องในตารางเพื่อย้าย seed</div><div class="src" data-l="en">Gonzalez 4e section 10.4 · click or tap a cell to move the seed</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: Region growing by hand on a gray grid with a seed, fixed and floating range"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1g"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ตัวเลขในช่อง = ค่าเทา (สีของช่องคือค่านั้น) · ส้ม = บริเวณที่โตจาก seed (กรอบหนา) · ตัวเลขเล็กมุมบนซ้าย = วงที่พิกเซลนั้นเข้าร่วม นับจาก seed · กด ▶ เพื่อดูการโตทีละวง</div>
+      <div class="simnote" data-l="en">The numbers are the gray values (each cell is drawn in its value) · orange = the region grown from the seed (thick frame) · the small number top left = the ring in which that pixel joined, counted from the seed · press ▶ to watch it grow ring by ring.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพเทา 10 × 7 ในรูป: ชิ้นงานค่าราว 100 (คอลัมน์ 1–3 แถว 1–3) ต่อด้วยทางลาดที่สว่างขึ้นคอลัมน์ละ 4 (แถว 2: 103, 107, 111, 115, 119) ล้อมด้วยกรอบค่า 160 และมีขาสามพิกเซล (99, 100, 101) ที่คอลัมน์ 0 แถว 4–6 ซึ่งแตะชิ้นงานทางทแยงเท่านั้น seed อยู่ที่ (แถว 2, คอลัมน์ 2) ค่า 98 และ T = 5 บริเวณมีกี่พิกเซลเมื่อใช้ (ก) ช่วงคงที่ \(|f - f_{\text{seed}}| \le 5\) แบบ 4-connected (ข) ช่วงลอยตัว \(|f(p) - f(q)| \le 5\) แบบ 4-connected (ค) ช่วงคงที่แบบ 8-connected (ง) ช่วงลอยตัวแบบ 8-connected</div>
+        <div data-l="en">The 10 × 7 gray picture shown: a part of about 100 (columns 1–3, rows 1–3), then a ramp that brightens by 4 a column (row 2: 103, 107, 111, 115, 119), a frame of 160 around it, and a three-pixel leg (99, 100, 101) in column 0, rows 4–6, that touches the part only diagonally. The seed is at (row 2, column 2), value 98, and T = 5. How many pixels does the region hold with (a) the fixed range \(|f - f_{\text{seed}}| \le 5\), 4-connected; (b) the floating range \(|f(p) - f(q)| \le 5\), 4-connected; (c) the fixed range, 8-connected; (d) the floating range, 8-connected?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">cv.floodFill บนแผ่นงานที่แสงไม่สม่ำเสมอ</h2><h2 data-l="en">cv.floodFill on a plate under uneven light</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.4 · คลิกหรือแตะภาพเพื่อวาง seed · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 10.4 · click or tap the picture to place the seed · drag the divider to compare, point at the picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: cv.floodFill on a plate: fixed or floating range"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ภาพจากกล้อง ขวา: บริเวณที่ floodFill ได้ (ส้ม) · กากบาท = seed · กรอบแดงประรอบภาพ = บริเวณแตะขอบภาพ คือรั่วลงสายพานแล้ว</div>
+      <div class="simnote" data-l="en">Left of the divider: the camera's picture. Right: the region floodFill finds (orange) · cross = the seed · a dashed red frame round the picture = the region touches the border, so it has leaked onto the belt.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องเหนือสายพานถ่ายแผ่นโลหะ ภาพ 320 × 200 แสงเข้าทางขวา แผ่นจึงสว่างจาก 152 ทางซ้ายถึง 186 ทางขวา ขอบขวาของแผ่นเป็นมุมลบเอียง (bevel) ที่ค่าเทาลดลงราว 4 ระดับต่อพิกเซลจนถึงสายพาน (70–76) และมีรูพรุนมืด (62) หนึ่งรู seed อยู่กลางแผ่นที่ (x, y) = (155, 100) ค่า 169 (ก) ช่วงคงที่ loDiff = upDiff = 20 รับค่าเทาช่วงใด (ข) ระหว่างช่วงคงที่ ±20 กับช่วงลอยตัว ±5 (4-connected ทั้งคู่) แบบใดได้บริเวณที่อยู่ในแผ่นงาน ไม่รั่วลงสายพาน</div>
+        <div data-l="en">A camera above a conveyor sees a metal plate, 320 × 200 pixels. The light comes from the right, so the plate brightens from 152 on the left to 186 on the right. Its right edge is a bevel whose gray value falls by about 4 a pixel down to the belt (70–76), and it has one dark pore (62). The seed is in the middle of the plate at (x, y) = (155, 100), value 169. (a) Which gray values does the fixed range with loDiff = upDiff = 20 accept? (b) Of the fixed range ±20 and the floating range ±5 (both 4-connected), which gives a region that stays on the plate instead of leaking onto the belt?</div></div>
+      <div id="ask2"></div><div id="ask2b" style="margin-top:8px"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">seed อัตโนมัติ: หารอยบกพร่องในภาพเอกซเรย์รอยเชื่อม</h2><h2 data-l="en">Automatic seeds: defects in an X-ray of a weld</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.4 (ตัวอย่างรอยเชื่อม) · ภาพสังเคราะห์ · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 10.4 (the weld example) · a synthetic picture · drag the divider to compare, point at the picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: Automatic seeds on a weld X-ray, and a table of the tolerance T"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ภาพเอกซเรย์ ขวา: แดง = พิกเซลค่า 255 · ส้ม = region growing จาก seed · ฟ้า = threshold ระดับเดียวกัน (f ≥ 255 − T) · วงกลม = seed · ตัวเลข = พื้นที่ของแต่ละก้อน (พิกเซล)</div>
+      <div class="simnote" data-l="en">Left of the divider: the X-ray. Right: red = the pixels at 255 · orange = region growing from the seeds · blue = a threshold at the same level (f ≥ 255 − T) · circles = the seeds · numbers = each piece's area (pixels).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพเอกซเรย์ 320 × 160 ของรอยเชื่อม: แผ่นโลหะราว 100 แนวเชื่อมสว่างตามแนวนอนกลางภาพ (สว่างสุดราว 188) รอยบกพร่อง (รูพรุนสามรูและรอยร้าวหนึ่งเส้น) สว่างจนอิ่มที่ 255 และมีสะเก็ดเชื่อมสองจุดบนแผ่น (สว่างสุด 224 และ 229) seed = พิกเซลค่า 255 แต่ละก้อนย่อเหลือจุดเดียว เงื่อนไข \(|f - 255| \le T\) กับ T = 60 แบบ 8-connected region growing ได้กี่บริเวณ และ threshold ค่าเดียวที่ระดับเดียวกัน (\(f \ge 195\)) ได้กี่ก้อน (8-connected)</div>
+        <div data-l="en">An X-ray of a weld, 320 × 160: the plate is about 100, the weld bead a bright horizontal band across the middle (at most about 188), the defects (three pores and one crack) so bright they saturate at 255, and two spots of weld spatter on the plate (peaks 224 and 229). The seeds are the pixels at 255, each piece shrunk to one point; the predicate is \(|f - 255| \le T\) with T = 60, 8-connected. How many regions does region growing give, and how many pieces (8-connected) does one global threshold at the same level (\(f \ge 195\)) give?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้รับภาพเอกซเรย์รอยเชื่อม (<code>weld.png</code>) หาพิกเซลที่สว่างที่สุด แล้วใช้ <code>cv.floodFill</code> สองแบบจากจุดนั้น: ช่วงคงที่ได้รอยบกพร่องหนึ่งรอย ช่วงลอยตัวรั่วไปทั้งภาพ จากนั้นหา seed อัตโนมัติจากพิกเซลค่า 255 ทุกก้อน ขยายบริเวณจากทุก seed ลง mask เดียวกัน นับและวัดพื้นที่ด้วย <code>cv.connectedComponentsWithStats</code> แล้วเทียบกับ threshold ค่าเดียว ภาพของหน้านี้สร้างด้วย random ของเว็บเอง ดาวน์โหลดภาพตั้งต้นไปใช้ตัวเลขจะตรงกับที่หน้านี้พิมพ์</p>
+  <p class="sub" data-l="en">The program takes the X-ray of a weld (<code>weld.png</code>), finds the brightest pixel and runs <code>cv.floodFill</code> from it two ways: the fixed range gives one defect, the floating range leaks over the whole picture. Then it finds seeds automatically from every piece of pixels at 255, grows from every seed into one mask, counts and measures with <code>cv.connectedComponentsWithStats</code>, and compares with one global threshold. The picture is made with the site's own seeded random numbers; download the input picture and the numbers match the ones printed here.</p>
+  <figure class="slide q wide"><img src="slides/ch11/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: The OpenCV program for seeds and flood fill"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>region growing ต้องมี seed และหยุดได้เฉพาะที่ขอบชัด ถ้าวัตถุสองชิ้นแตะกัน (เม็ดยาที่ติดกัน) บริเวณจะรวมเป็นก้อนเดียว <a href="ch11_3_watershed.html">หน้า 11.3</a> ใช้ distance transform หา seed หนึ่งจุดต่อวัตถุ แล้วให้ watershed ขยายบริเวณจากทุก seed พร้อมกันทีละระดับจนชนกัน เส้นที่ชนกันคือเส้นแบ่งวัตถุ</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Region growing needs seeds and stops only at clear edges; when two objects touch (pills lying against each other) their regions merge into one. <a href="ch11_3_watershed.html">Page 11.3</a> finds one seed per object with the distance transform and lets the watershed grow from every seed at once, level by level, until the regions meet: where they meet is the line between the objects.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), G = CH11.grow;
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const nf = v => Number(v).toLocaleString('en-US');
+const ORANGE = '#ff8c28';
+
+/* ---------- the intro figure: one row, fixed against floating ---------- */
+(() => { const R = G.ROW, q = 38, x0 = 30, sans = 'font-family="IBM Plex Sans Thai, sans-serif"', mono = 'font-family="IBM Plex Mono, monospace"', fx = G.rowRegion(5, true), fl = G.rowRegion(5, false); let s = '';
+  s += `<text x="220" y="20" font-size="12.5" font-weight="700" text-anchor="middle" ${mono} fill="var(--ink)">seed f = ${R[1]} · T = 5</text>`;
+  const row = (y, m, th, en, n) => { s += `<text x="${x0}" y="${y - 9}" font-size="12" font-weight="700" ${sans} fill="var(--accent)" data-l="th">${th}</text><text x="${x0}" y="${y - 9}" font-size="12" font-weight="700" ${sans} fill="var(--accent)" data-l="en">${en}</text>`;
+    s += `<text x="${x0 + 10 * q}" y="${y - 9}" font-size="12" font-weight="700" text-anchor="end" ${mono} fill="var(--warn)">${n} px</text>`;
+    R.forEach((v, i) => { const x = x0 + i * q; s += `<rect x="${x}" y="${y}" width="${q - 2}" height="34" rx="3" fill="rgb(${v},${v},${v})" stroke="var(--line)"/>`;
+      if (m[i]) s += `<rect x="${x}" y="${y}" width="${q - 2}" height="34" rx="3" fill="${ORANGE}" opacity="0.6"/>`;
+      s += `<text x="${x + (q - 2) / 2}" y="${y + 21.5}" font-size="12" font-weight="600" text-anchor="middle" ${mono} fill="${v > 128 || m[i] ? '#111' : '#fff'}">${v}</text>`; });
+    s += `<rect x="${x0 + q - 1.5}" y="${y - 1.5}" width="${q + 1}" height="37" rx="4" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`; };
+  row(46, fx, `ช่วงคงที่: ${R[1] - 5} ≤ f ≤ ${R[1] + 5}`, `fixed range: ${R[1] - 5} ≤ f ≤ ${R[1] + 5}`, fx.reduce((a, v) => a + v, 0));
+  row(128, fl, 'ช่วงลอยตัว: |f − เพื่อนบ้าน| ≤ 5', 'floating range: |f − neighbour| ≤ 5', fl.reduce((a, v) => a + v, 0));
+  for (let i = 1; i < 8; i++) { const d = R[i + 1] - R[i], ok = Math.abs(d) <= 5, x = x0 + (i + 1) * q - 1; s += `<text x="${x}" y="182" font-size="10.5" text-anchor="middle" ${mono} fill="${ok ? 'var(--good)' : 'var(--bad)'}">${d > 0 ? '+' : ''}${d}${ok ? '' : ' ✗'}</text>`; }
+  s += `<text x="${x0 + 1.5 * q}" y="${46 + 50}" font-size="11" text-anchor="middle" ${sans} fill="var(--muted)" data-l="th">seed</text><text x="${x0 + 1.5 * q}" y="${46 + 50}" font-size="11" text-anchor="middle" ${sans} fill="var(--muted)" data-l="en">seed</text>`;
+  s += `<text x="220" y="212" font-size="11.5" text-anchor="middle" ${sans} fill="var(--muted)" data-l="th">ช่วงคงที่: 108 ห่างจาก 100 เกิน 5 หยุด · ช่วงลอยตัว: ก้าวละ 4 ผ่าน</text><text x="220" y="212" font-size="11.5" text-anchor="middle" ${sans} fill="var(--muted)" data-l="en">fixed: 108 is more than 5 from 100, stop · floating: steps of 4 pass</text>`;
+  s += `<text x="220" y="232" font-size="11.5" text-anchor="middle" ${sans} fill="var(--muted)" data-l="th">ไต่ทางลาดจนถึง 120 แล้วหยุดที่ +40 ไป 160</text><text x="220" y="232" font-size="11.5" text-anchor="middle" ${sans} fill="var(--muted)" data-l="en">it climbs the ramp to 120 and stops at the +40 jump to 160</text>`;
+  el('fig112').innerHTML = s; })();
+
+/* ================= 1: a region by hand on the grid ================= */
+const GW = G.GW, GH = G.GH, cv1 = el('cv1g'), GRID = G.grid();
+const S1 = { seed: G.START1.seed.slice(), T: G.START1.T, fixed: G.START1.fixed, conn: G.START1.conn, L: 1e9, step: 0 }; let LAY = null, R1 = null, GB1 = null, play1 = 0;
+const maxL = () => LAY ? Math.max(...LAY) : 0;
+const calc1 = () => { LAY = G.layers1(S1.seed, S1.T, S1.fixed, S1.conn); R1 = G.region1(S1.seed, S1.T, S1.fixed, S1.conn); S1.L = Math.min(S1.L, maxL()); g1.redraw(); read1(); code1(); };
+const g1 = IPW.stage(cv1, { aspect: w => w >= 520 ? 0.62 : 0.8, maxH: 430, minH: 240, draw: (c, W, H) => { if (!LAY) return; const CC = C(), q = Math.floor(Math.min((W - 24) / GW, (H - 50) / GH)), x0 = Math.round((W - q * GW) / 2) + 4, y0 = 30; GB1 = { x0, y0, q };
+  const v0 = GRID.d[S1.seed[0] * GW + S1.seed[1]], n = LAY.reduce((a, l) => a + (l >= 0 && l <= S1.L ? 1 : 0), 0);
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(S1.fixed ? `${t('ช่วงคงที่', 'fixed')} ${v0 - S1.T} ≤ f ≤ ${v0 + S1.T}` : `${t('ช่วงลอยตัว', 'floating')} |f(p) − f(q)| ≤ ${S1.T}`, x0, 14);
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'right'; c.fillText(`${S1.conn}-connected · ${n} px`, x0 + q * GW, 14);
+  for (let r = 0; r < GH; r++) for (let cc = 0; cc < GW; cc++) { const i = r * GW + cc, v = GRID.d[i], l = LAY[i], on = l >= 0 && l <= S1.L, x = x0 + cc * q, y = y0 + r * q;
+    c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(x, y, q - 1, q - 1);
+    if (on) { c.fillStyle = ORANGE; c.globalAlpha = l === S1.L && S1.L < maxL() ? 0.85 : 0.6; c.fillRect(x, y, q - 1, q - 1); c.globalAlpha = 1; }
+    c.fillStyle = on || v > 128 ? '#111' : '#fff'; c.font = IPW.mono(Math.max(9, Math.min(14, q * 0.34)), 600); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(v), x + (q - 1) / 2, y + (q - 1) / 2 + 2);
+    if (on && q >= 30) { c.font = IPW.mono(9); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillStyle = '#111'; c.globalAlpha = 0.75; c.fillText(String(l), x + 3, y + 2); c.globalAlpha = 1; } }
+  c.strokeStyle = CC.ink; c.lineWidth = 2; for (let r = 0; r < GH; r++) for (let cc = 0; cc < GW; cc++) { const i = r * GW + cc, on = LAY[i] >= 0 && LAY[i] <= S1.L; if (!on) continue; const x = x0 + cc * q, y = y0 + r * q;
+    const out = (rr, c2) => rr < 0 || c2 < 0 || rr >= GH || c2 >= GW || !(LAY[rr * GW + c2] >= 0 && LAY[rr * GW + c2] <= S1.L);
+    c.beginPath(); if (out(r - 1, cc)) { c.moveTo(x - 0.5, y - 0.5); c.lineTo(x + q - 0.5, y - 0.5); } if (out(r + 1, cc)) { c.moveTo(x - 0.5, y + q - 0.5); c.lineTo(x + q - 0.5, y + q - 0.5); }
+    if (out(r, cc - 1)) { c.moveTo(x - 0.5, y - 0.5); c.lineTo(x - 0.5, y + q - 0.5); } if (out(r, cc + 1)) { c.moveTo(x + q - 0.5, y - 0.5); c.lineTo(x + q - 0.5, y + q - 0.5); } c.stroke(); }
+  const [sr, sc] = S1.seed; c.strokeStyle = '#fff'; c.lineWidth = 4; c.strokeRect(x0 + sc * q + 3, y0 + sr * q + 3, q - 7, q - 7); c.strokeStyle = CC.accent; c.lineWidth = 2.2; c.strokeRect(x0 + sc * q + 3, y0 + sr * q + 3, q - 7, q - 7);
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; for (let cc = 0; cc < GW; cc++) c.fillText(String(cc), x0 + cc * q + (q - 1) / 2, y0 + GH * q + 3);
+  c.textAlign = 'right'; c.textBaseline = 'middle'; if (x0 > 14) for (let r = 0; r < GH; r++) c.fillText(String(r), x0 - 4, y0 + r * q + (q - 1) / 2); } });
+const cell1 = e => { if (!GB1) return null; const r0 = cv1.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, cc = Math.floor((p.clientX - r0.left - GB1.x0) / GB1.q), r = Math.floor((p.clientY - r0.top - GB1.y0) / GB1.q); return r >= 0 && cc >= 0 && r < GH && cc < GW ? [r, cc] : null; };
+const stopPlay1 = () => { if (play1) { clearInterval(play1); play1 = 0; } };
+const pick1 = q => { if (!q) return; stopPlay1(); S1.seed = q; S1.L = 1e9; later('c1', calc1); };
+cv1.addEventListener('mousedown', e => { const q = cell1(e); if (!q) return; e.preventDefault(); pick1(q); });
+cv1.addEventListener('touchstart', e => { const q = cell1(e); if (!q) return; e.preventDefault(); pick1(q); }, { passive: false });
+const read1 = () => { const [r, cc] = S1.seed, v0 = GRID.d[r * GW + cc], ml = maxL(), all = S1.L >= ml;
+  el('ro1').innerHTML = `seed (${t('แถว', 'row')} ${r}, ${t('คอลัมน์', 'column')} ${cc}) f = <b>${v0}</b> · ${S1.fixed ? `${t('ช่วงคงที่', 'fixed range')} [${v0 - S1.T}, ${v0 + S1.T}]` : `${t('ช่วงลอยตัว', 'floating range')} ±${S1.T} ${t('จากเพื่อนบ้าน', 'from the neighbour')}`} · ${S1.conn}-connected · `
+    + (all ? `${t('บริเวณ', 'region')} <b>${R1.area}</b> ${t('พิกเซล', 'pixels')} · ${t(`หยุดหลังวงที่ ${ml}: ไม่มีเพื่อนบ้านผ่านเงื่อนไขแล้ว`, `stopped after ring ${ml}: no neighbour passes any more`)}` : `${t('วงที่', 'ring')} ${S1.L} ${t('จาก', 'of')} ${ml} · ${LAY.reduce((a, l) => a + (l >= 0 && l <= S1.L ? 1 : 0), 0)} ${t('พิกเซลแล้ว', 'pixels so far')}`); };
+const code1 = IPW.code(el('code1'), () => ['img = np.array(GRID, np.uint8)                     # ' + t('7 แถว × 10 คอลัมน์', '7 rows × 10 columns'), 'mask = np.zeros((7 + 2, 10 + 2), np.uint8)',
+  S1.fixed ? `flags = ⟦${S1.conn}⟧ | ⟦cv.FLOODFILL_FIXED_RANGE⟧ | cv.FLOODFILL_MASK_ONLY | (255 << 8)` : `flags = ⟦${S1.conn}⟧ | cv.FLOODFILL_MASK_ONLY | (255 << 8)   # ` + t('ช่วงลอยตัว (ค่าเริ่มต้น)', 'floating range (the default)'),
+  `area = cv.floodFill(img, mask, (⟦${S1.seed[1]}⟧, ⟦${S1.seed[0]}⟧), 0, ⟦${S1.T}⟧, ⟦${S1.T}⟧, flags)[0]   # seed (x, y) = (${t('คอลัมน์, แถว', 'column, row')})`, `print(area)                                        # ${R1 ? R1.area : ''}`]);
+const ctl1 = el('ctl1');
+const rr1 = ui.radio(ctl1, [{ id: 'p1-fixed', label: t('ช่วงคงที่ (เทียบกับ seed)', 'fixed range (vs the seed)') }, { id: 'p1-float', label: t('ช่วงลอยตัว (เทียบกับเพื่อนบ้าน)', 'floating range (vs the neighbour)'), on: true }], id => { stopPlay1(); S1.fixed = id === 'p1-fixed'; S1.L = 1e9; calc1(); });
+const rc1 = ui.radio(ctl1, [{ id: 'p1-c4', label: '4-connected', on: true }, { id: 'p1-c8', label: '8-connected' }], id => { stopPlay1(); S1.conn = id === 'p1-c8' ? 8 : 4; S1.L = 1e9; calc1(); });
+const sT1 = ui.slider(ctl1, { id: 's1T', label: t('ค่าที่ยอมให้ต่าง T', 'tolerance T'), min: 0, max: 20, step: 1, value: S1.T, fmt: v => String(v), oninput: v => { stopPlay1(); S1.T = v; S1.L = 1e9; later('c1', calc1); } });
+ui.buttons(ctl1, [{ id: 'p1-play', label: t('▶ โตทีละวง', '▶ grow ring by ring'), onclick: () => { stopPlay1(); S1.L = 0; g1.redraw(); read1(); play1 = setInterval(() => { if (S1.L >= maxL()) { stopPlay1(); S1.L = 1e9; read1(); return; } S1.L++; g1.redraw(); read1(); }, 550); } }]);
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('(ก) =', '(a) ='), ok: x => x === G.ASK1.fixed4, w: 4 }, { label: t('(ข) =', '(b) ='), ok: x => x === G.ASK1.float4, w: 4 }, { label: t('(ค) =', '(c) ='), ok: x => x === G.ASK1.fixed8, w: 4 }, { label: t('(ง) =', '(d) ='), ok: x => x === G.ASK1.float8, w: 4 }],
+  check: v => v[0] === 9 ? t('(ก) 103 ที่ (2, 4) อยู่ในช่วง 93–103 พอดี จึงเข้าบริเวณด้วย', '(a) The 103 at (2, 4) lies exactly inside 93–103, so it joins too') : v[0] === 13 ? t('(ก) ขาแตะชิ้นงานทางทแยงเท่านั้น แบบ 4-connected จึงไม่เข้าบริเวณ', '(a) The leg touches the part only diagonally, so with 4-connectivity it does not join') : v[1] === 10 ? t('(ข) ช่วงลอยตัวเทียบกับเพื่อนบ้าน ไม่ใช่กับ seed: ทางลาดก้าวละ 4 ผ่านทุกก้าว', '(b) The floating range compares with the neighbour, not the seed: every step of 4 on the ramp passes') : v[1] === 27 ? t('(ข) 27 รวมขาด้วย แต่แบบ 4-connected ขาไม่ติดกับชิ้นงาน', '(b) 27 counts the leg, but with 4-connectivity the leg is not connected') : v[3] === 24 ? t('(ง) แบบ 8-connected ขา (99) แตะ 102 ทางทแยง ต่างกัน 3 จึงเข้ามาด้วย', '(d) With 8-connectivity the leg (99) touches the 102 diagonally, a difference of 3, so it joins') : null });
+const put1 = k => { stopPlay1(); S1.seed = G.SEED1.slice(); S1.T = 5; sT1.set(5); S1.fixed = [true, true, true, true, false, true, false][k]; S1.conn = [4, 4, 4, 4, 4, 8, 4][k]; rr1.set(S1.fixed ? 'p1-fixed' : 'p1-float'); rc1.set(S1.conn === 8 ? 'p1-c8' : 'p1-c4'); S1.L = k === 1 ? 0 : 1e9; calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { stopPlay1(); Object.assign(S1, { seed: G.START1.seed.slice(), T: G.START1.T, fixed: G.START1.fixed, conn: G.START1.conn, L: 1e9 }); sT1.set(S1.T); rr1.set('p1-float'); rc1.set('p1-c4'); calc1(); } }, steps: [
+  { why: t('<b>ช่วงของ seed</b>: seed ค่า 98 กับ T = 5 ช่วงคงที่รับค่า 93 ถึง 103 ทุกพิกเซลในบริเวณต้องอยู่ในช่วงนี้ และต้องต่อกับ seed ผ่านพิกเซลที่อยู่ในช่วงด้วย', '<b>The seed\'s range</b>: the seed is 98 and T = 5, so the fixed range accepts 93 to 103. Every pixel of the region must lie in this range and be connected to the seed through pixels that are also in it'), tex: '98 - 5 \\le f \\le 98 + 5 \\;\\Rightarrow\\; [93,\\ 103]' },
+  { why: t('<b>(ก) ช่วงคงที่ 4-connected</b>: แถว 1 ได้ 101, 99, 102 (104 เกิน) แถว 2 ได้ 100, 98, 100, 103 (107 เกิน) แถว 3 ได้ 102, 100, 101 (105 เกิน) กรอบ 160 ไม่ผ่าน ขาแตะชิ้นงานทางทแยงเท่านั้นจึงไม่นับ', '<b>(a) Fixed range, 4-connected</b>: row 1 gives 101, 99, 102 (104 is out), row 2 gives 100, 98, 100, 103 (107 is out), row 3 gives 102, 100, 101 (105 is out). The 160 frame fails; the leg touches the part only diagonally, so it does not count'), tex: '|R| = 3 + 4 + 3 = 10' },
+  { why: t('<b>ถ้ามีแสงไล่ระดับ</b>: ช่วงคงที่หยุดที่คอลัมน์ 4 แม้ทางลาดจะเป็นวัตถุเดียวกัน เพราะ 107 ห่างจาก 98 เกิน 5 ต้องเพิ่ม T ถึง 23 (121 − 98) จึงได้ทางลาดครบ ซึ่งก็จะรับค่าที่ไม่ต้องการด้วย', '<b>Under a gradient</b>: the fixed range stops at column 4 even though the ramp is the same object, because 107 is more than 5 from 98. T would have to reach 23 (121 − 98) to take the whole ramp, and that would also accept unwanted values'), tex: '121 - 98 = 23 > 5' },
+  { why: t('<b>(ข) ช่วงลอยตัว 4-connected</b>: แต่ละพิกเซลเทียบกับเพื่อนบ้านที่อยู่ในบริเวณแล้ว 103 → 107 → 111 → 115 → 119 ต่างกันก้าวละ 4 ≤ 5 ผ่านทุกก้าว บริเวณไต่ทางลาดไปจนชนกรอบ (ก้าวละ 39 ถึง 57 ไม่ผ่าน) ได้ 3 แถว × 8 คอลัมน์', '<b>(b) Floating range, 4-connected</b>: each pixel is compared with the neighbour already in the region: 103 → 107 → 111 → 115 → 119, steps of 4 ≤ 5, all pass. The region climbs the ramp until the frame (steps of 39 to 57 fail): 3 rows × 8 columns'), tex: '|f(p) - f(q)| = 4 \\le 5:\\; |R| = 3 \\times 8 = 24' },
+  { why: t('<b>(ค) และ (ง) 8-connected</b>: ขา (4, 0) ค่า 99 แตะ (3, 1) ค่า 102 ทางทแยง ช่วงคงที่: 99 อยู่ใน 93–103 ได้ขาครบสามพิกเซล (100, 101 ก็อยู่ในช่วง) ช่วงลอยตัว: |99 − 102| = 3 ผ่าน แล้ว 100, 101 ต่างก้าวละ 1', '<b>(c) and (d) 8-connected</b>: the leg\'s (4, 0) = 99 touches (3, 1) = 102 diagonally. Fixed range: 99 is inside 93–103, and the whole leg joins (100 and 101 are inside too). Floating range: |99 − 102| = 3 passes, then 100 and 101 differ by 1'), tex: '\\begin{aligned} \\text{fixed: } 10 + 3 &= 13 \\\\ \\text{floating: } 24 + 3 &= 27 \\end{aligned}' },
+  { why: t('<b>ใช้แบบไหน</b>: ช่วงคงที่เหมาะกับวัตถุที่รู้ช่วงค่าเทา บริเวณไม่มีทางกว้างเกิน lo + up ช่วงลอยตัวตามแสงที่เปลี่ยนช้า ๆ ได้ แต่ไม่มีอะไรจำกัดค่ารวม ก้าวเล็ก ๆ หลายก้าวพาไปได้ไกล (ที่นี่ 98 ถึง 121) ข้อ 2 แสดงผลนี้บนภาพจริง', '<b>Which to use</b>: the fixed range suits an object whose gray range is known; the region can never span more than lo + up. The floating range follows slowly changing light, but nothing limits the total change: many small steps can go far (here from 98 to 121). Problem 2 shows this on a real picture') }],
+  answer: t('(ก) <b>10</b> · (ข) <b>24</b> · (ค) <b>13</b> · (ง) <b>27</b> พิกเซล', '(a) <b>10</b> · (b) <b>24</b> · (c) <b>13</b> · (d) <b>27</b> pixels') });
+
+/* ================= 2: cv.floodFill on the plate ================= */
+const PL = G.plate();
+const S2 = { seed: G.START2.seed.slice(), lo: G.START2.T, up: G.START2.T, fixed: G.START2.fixed, conn: G.START2.conn, step: 0 }; let V2 = null;
+const calc2 = () => { const rr = IP.floodRange(PL.img, S2.seed, S2.lo, S2.up, S2.fixed, S2.conn); V2 = { r: rr, leak: G.leaks(rr.mask), view: G.tint(PL.img, rr.mask, [255, 140, 40], 0.55) }; w2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.64, maxH: 340, get: () => V2 ? { a: PL.img, b: V2.view, la: t('ภาพจากกล้อง', 'camera'), lb: `${S2.fixed ? t('ช่วงคงที่', 'fixed') : t('ช่วงลอยตัว', 'floating')} −${S2.lo}/+${S2.up}` } : null,
+  pick: q => { S2.seed = [q.c, q.r]; later('c2', calc2); },
+  overlay: (c, B) => { if (!V2) return; const CC = C(), x = B.x + (S2.seed[0] + 0.5) * B.k, y = B.y + (S2.seed[1] + 0.5) * B.k;
+    if (V2.leak) { c.strokeStyle = CC.bad; c.lineWidth = 2.5; c.setLineDash([6, 4]); c.strokeRect(B.x + 1.5, B.y + 1.5, B.w - 3, B.h - 3); c.setLineDash([]); }
+    c.lineWidth = 4; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 8, y); c.moveTo(x, y - 8); c.lineTo(x, y + 8); c.stroke();
+    c.lineWidth = 2; c.strokeStyle = CC.accent; c.beginPath(); c.moveTo(x - 8, y); c.lineTo(x + 8, y); c.moveTo(x, y - 8); c.lineTo(x, y + 8); c.stroke(); } });
+const read2 = () => { if (!V2) return; const v0 = PL.img.d[S2.seed[1] * G.W2 + S2.seed[0]];
+  el('ro2').innerHTML = `seed (x, y) = (${S2.seed[0]}, ${S2.seed[1]}) f = <b>${v0}</b> · ${S2.fixed ? `${t('ช่วงคงที่', 'fixed range')} [${v0 - S2.lo}, ${v0 + S2.up}]` : `${t('ช่วงลอยตัว', 'floating range')} −${S2.lo}/+${S2.up} ${t('จากเพื่อนบ้าน', 'from the neighbour')}`} · ${S2.conn}-connected · ${t('พื้นที่', 'area')} <b>${nf(V2.r.area)}</b> px ${t('จาก', 'of')} ${nf(G.W2 * G.H2)}`
+    + (V2.leak ? ` · <b style="color:var(--bad)">${t('บริเวณแตะขอบภาพ', 'the region touches the border')}</b>` : ` · ${t('ไม่แตะขอบภาพ', 'does not touch the border')}`); };
+const code2 = IPW.code(el('code2'), () => ["img = cv.imread('plate.png', cv.IMREAD_GRAYSCALE)", 'mask = np.zeros((img.shape[0] + 2, img.shape[1] + 2), np.uint8)',
+  S2.fixed ? `flags = ⟦${S2.conn}⟧ | ⟦cv.FLOODFILL_FIXED_RANGE⟧ | cv.FLOODFILL_MASK_ONLY | (255 << 8)` : `flags = ⟦${S2.conn}⟧ | cv.FLOODFILL_MASK_ONLY | (255 << 8)   # ` + t('ช่วงลอยตัว', 'floating range'),
+  `area = cv.floodFill(img, mask, (⟦${S2.seed[0]}⟧, ⟦${S2.seed[1]}⟧), 0, ⟦${S2.lo}⟧, ⟦${S2.up}⟧, flags)[0]`, 'grown = mask[1:-1, 1:-1]                     # ' + t('ตัดขอบ 1 พิกเซลของ mask ออก', 'drop the mask\'s 1-pixel border'), `print(area)                                  # ${V2 ? V2.r.area : ''}`]);
+const ctl2 = el('ctl2');
+const rr2 = ui.radio(ctl2, [{ id: 'p2-fixed', label: t('ช่วงคงที่ (FIXED_RANGE)', 'fixed range (FIXED_RANGE)') }, { id: 'p2-float', label: t('ช่วงลอยตัว', 'floating range'), on: true }], id => { S2.fixed = id === 'p2-fixed'; later('c2', calc2); });
+const rc2 = ui.radio(ctl2, [{ id: 'p2-c4', label: '4-connected', on: true }, { id: 'p2-c8', label: '8-connected' }], id => { S2.conn = id === 'p2-c8' ? 8 : 4; later('c2', calc2); });
+const sl2 = ui.slider(ctl2, { id: 's2lo', label: 'loDiff', min: 0, max: 40, step: 1, value: S2.lo, fmt: v => String(v), oninput: v => { S2.lo = v; later('c2', calc2); } });
+const su2 = ui.slider(ctl2, { id: 's2up', label: 'upDiff', min: 0, max: 40, step: 1, value: S2.up, fmt: v => String(v), oninput: v => { S2.up = v; later('c2', calc2); } });
+ui.buttons(ctl2, [{ id: 'p2-save', label: t('ดาวน์โหลด plate.png', 'Download plate.png'), onclick: () => IPW.save(PL.img, 'plate.png') }]);
+w2.S.x = 0.25; wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('(ก) ค่าต่ำสุด =', '(a) lowest ='), ok: x => x === G.ASK2.seedVal - 20, w: 4 }, { label: t('ค่าสูงสุด =', 'highest ='), ok: x => x === G.ASK2.seedVal + 20, w: 4 }],
+  check: v => v[0] === 164 || v[1] === 174 ? t('164–174 คือ ±5 โจทย์ข้อ (ก) ใช้ ±20', '164–174 is ±5; part (a) uses ±20') : v[0] === 132 || v[1] === 206 ? t('ช่วงคงที่วัดจากค่าของ seed (169) ไม่ใช่จากค่าต่ำสุดหรือสูงสุดของแผ่น', 'The fixed range is measured from the seed\'s value (169), not from the plate\'s lowest or highest value') : null });
+LS.choose(el('ask2b'), { options: [t('ช่วงคงที่ ±20', 'the fixed range ±20'), t('ช่วงลอยตัว ±5', 'the floating range ±5'), t('ทั้งสองแบบ', 'both'), t('ไม่มีแบบใดเลย', 'neither')], answer: 0,
+  onPick: i => { el('ask2b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + [t(`ช่วง [149, 189] ครอบความสว่างของแผ่นทั้งแผ่น (152–186) แต่สายพาน (70–76) อยู่นอกช่วง ได้ ${nf(G.ASK2.fixedArea)} พิกเซล`, `[149, 189] covers the whole plate (152–186) while the belt (70–76) is outside: ${nf(G.ASK2.fixedArea)} pixels`),
+    t('บน bevel ค่าเทาลดก้าวละราว 4 ≤ 5 ช่วงลอยตัวจึงไต่ลงไปถึงสายพาน', 'on the bevel the gray value falls about 4 a step, ≤ 5, so the floating range walks down onto the belt'), t('ช่วงลอยตัว ±5 รั่วลงสายพานตาม bevel', 'the floating range ±5 leaks onto the belt along the bevel'), t('ช่วงคงที่ ±20 ไม่ถึงสายพาน: 169 − 20 = 149 ยังสูงกว่า 76 มาก', 'the fixed range ±20 never reaches the belt: 169 − 20 = 149 is far above 76')][i]); } });
+const put2 = k => { S2.seed = G.SEED2.slice(); const [f, lo] = [[true, 20], [true, 20], [true, 20], [true, 5], [false, 5], [true, 20]][k]; S2.fixed = f; S2.lo = S2.up = lo; S2.conn = 4; sl2.set(lo); su2.set(lo); rr2.set(f ? 'p2-fixed' : 'p2-float'); rc2.set('p2-c4'); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { Object.assign(S2, { seed: G.START2.seed.slice(), lo: G.START2.T, up: G.START2.T, fixed: G.START2.fixed, conn: G.START2.conn }); sl2.set(S2.lo); su2.set(S2.up); rr2.set('p2-float'); rc2.set('p2-c4'); calc2(); } }, steps: [
+  { why: t('<b>(ก) ช่วงคงที่</b>: วัดจากค่าของ seed: 169 − 20 ถึง 169 + 20 ความสว่างของแผ่น 152–186 อยู่ในช่วงทั้งหมด สายพาน (70–76) และรูพรุน (62) อยู่นอกช่วง', '<b>(a) The fixed range</b> is measured from the seed\'s value: 169 − 20 to 169 + 20. The plate\'s 152–186 lies wholly inside; the belt (70–76) and the pore (62) are outside'), tex: '169 - 20 \\le f \\le 169 + 20 \\;\\Rightarrow\\; [149,\\ 189]' },
+  { why: t(`<b>พื้นที่ของช่วงคงที่ ±20</b>: ${nf(G.ASK2.fixedArea)} พิกเซล ไม่แตะขอบภาพ แผ่นจริง (ไม่รวมรูพรุน) มี ${nf(G.trueArea())} พิกเซล ส่วนเกิน 843 พิกเซลคือส่วนบนของ bevel ที่ยังสว่างกว่า 149 (ราว 9 คอลัมน์แรก) รูพรุนเป็นรูในบริเวณ ถ้าจะวัดพื้นที่รวมรูให้เติมรู (หน้า 10.4)`, `<b>The area with the fixed range ±20</b>: ${nf(G.ASK2.fixedArea)} pixels, not touching the border. The real plate (pore excluded) has ${nf(G.trueArea())} pixels; the extra 843 are the top of the bevel, still brighter than 149 (about its first 9 columns). The pore is a hole in the region; to measure the area with it, fill the holes (page 10.4)`), tex: '19\\,018 + 843 = 19\\,861' },
+  { why: t(`<b>ช่วงคงที่ที่แคบเกินไป</b>: ±5 รับเฉพาะ 164–174 แสงที่ไล่ระดับ (0.18 ต่อคอลัมน์ รวม 34 ระดับทั้งแผ่น) ทำให้ได้แค่แถบตั้งกลางแผ่น ${nf(G.region2(G.SEED2, 5, true, 4).area)} พิกเซล ช่วงคงที่ต้องกว้างพอครอบความสว่างที่เปลี่ยนไปทั้งชิ้น`, `<b>A fixed range that is too narrow</b>: ±5 accepts only 164–174. The light gradient (0.18 a column, 34 levels across the plate) leaves only a vertical band in the middle, ${nf(G.region2(G.SEED2, 5, true, 4).area)} pixels. A fixed range must be wide enough to cover the whole object's change in brightness`), tex: '[164,\\ 174]:\\; 5\\,893 \\text{ px}' },
+  { why: t(`<b>(ข) ช่วงลอยตัว ±5</b>: บนแผ่นเพื่อนบ้านต่างกันแค่ 0.18 ผ่านง่าย แต่ที่ bevel ค่าเทาลดก้าวละราว 3.8 ≤ 5 บริเวณจึงไต่ลงไปถึงสายพานแล้วกินทั้งภาพ ${nf(G.ASK2.floatArea)} พิกเซลจาก 64,000 (เหลือแค่รูพรุน) แม้ ±2 ก็ยังรั่ว (${nf(G.region2(G.SEED2, 2, false, 4).area)}) เพราะสัญญาณรบกวนทำให้บางคู่ต่างกันไม่เกิน 2 ±1 ไม่รั่ว (${nf(G.region2(G.SEED2, 1, false, 4).area)}) แต่ได้แผ่นไม่ครบ`, `<b>(b) The floating range ±5</b>: on the plate neighbours differ by only 0.18 and pass easily, but on the bevel the value falls by about 3.8 a step, ≤ 5, so the region walks down to the belt and takes the whole picture: ${nf(G.ASK2.floatArea)} of 64,000 pixels (only the pore is left out). Even ±2 leaks (${nf(G.region2(G.SEED2, 2, false, 4).area)}), since noise makes some pairs differ by 2 or less; ±1 does not leak (${nf(G.region2(G.SEED2, 1, false, 4).area)}) but misses part of the plate`), tex: '\\frac{186 - 73}{30} \\approx 3.8 \\le 5 \\;\\Rightarrow\\; 63\\,851 \\text{ px}' },
+  { why: t('<b>สรุป</b>: ช่วงคงที่ ±20 อยู่ในแผ่น ช่วงลอยตัว ±5 รั่ว ช่วงลอยตัวใช้ได้เมื่อวัตถุมีขอบที่ชันรอบทั้งชิ้น ไม่มีทางลาดออกไปพื้นหลัง เมื่อใช้งานจริงให้ตรวจว่ารั่วหรือไม่ เช่น บริเวณแตะขอบภาพ หรือพื้นที่ใหญ่เกินกว่าชิ้นงานที่เป็นไปได้ <code>FLOODFILL_MASK_ONLY</code> ให้วัดได้โดยไม่เปลี่ยนภาพ', '<b>Summary</b>: the fixed range ±20 stays on the plate, the floating range ±5 leaks. A floating range works when the object has a steep edge all the way round, with no ramp out to the background. In real use check for a leak: the region touching the picture\'s border, or an area bigger than any possible part. <code>FLOODFILL_MASK_ONLY</code> measures without changing the picture') }],
+  answer: t('(ก) <b>[149, 189]</b> · (ข) <b>ช่วงคงที่ ±20</b> อยู่ในแผ่น (19,861 px ไม่แตะขอบภาพ) ช่วงลอยตัว ±5 รั่วลงสายพาน (63,851 px)', '(a) <b>[149, 189]</b> · (b) <b>the fixed range ±20</b> stays on the plate (19,861 px, not touching the border); the floating range ±5 leaks onto the belt (63,851 px)') });
+
+/* ================= 3: automatic seeds on the weld ================= */
+const WD = G.weld(), SD = G.seeds(), P255 = IP.threshold(WD.img, 254);
+const S3 = { T: G.START3.T, view: G.START3.view, step: 0 }; let V3 = null;
+const calc3 = () => { const g = G.grow3(S3.T), th = G.thr3(S3.T), m = S3.view === 'seeds' ? P255 : S3.view === 'grow' ? g.mask : th.mask;
+  V3 = { g, th, view: G.tint(WD.img, m, S3.view === 'seeds' ? [230, 40, 40] : S3.view === 'grow' ? [255, 140, 40] : [60, 140, 255], S3.view === 'seeds' ? 0.8 : 0.6) }; w3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.5, maxH: 300, get: () => V3 ? { a: WD.img, b: V3.view, la: t('เอกซเรย์', 'X-ray'), lb: { seeds: t('ค่า 255', 'pixels at 255'), grow: 'region growing', thr: 'threshold' }[S3.view] } : null,
+  overlay: (c, B) => { if (!V3) return; const CC = C();
+    SD.forEach(([x, y]) => { const px = B.x + (x + 0.5) * B.k, py = B.y + (y + 0.5) * B.k; const rr = Math.max(10, 7 * B.k); c.lineWidth = 3.5; c.strokeStyle = '#fff'; c.beginPath(); c.arc(px, py, rr, 0, 7); c.stroke(); c.lineWidth = 1.8; c.strokeStyle = CC.accent; c.beginPath(); c.arc(px, py, rr, 0, 7); c.stroke(); });
+    const st = S3.view === 'grow' ? V3.g.stats : S3.view === 'thr' ? V3.th.stats : null; if (!st || st.length > 12) return;
+    st.forEach(s => { const x = B.x + (s.cx + 0.5) * B.k, y = B.y + (s.cy + 0.5) * B.k - Math.max(24, 7 * B.k + 14); c.font = IPW.font(11, 700); const tw = c.measureText(String(s.area)).width + 8, xx = Math.max(B.x + tw / 2, Math.min(B.x + B.w - tw / 2, x)), yy = Math.max(B.y + 10, y);
+      c.fillStyle = 'rgba(20,24,32,.8)'; c.fillRect(xx - tw / 2, yy - 9, tw, 18); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(s.area), xx, yy + 0.5); }); } });
+const read3 = () => { if (!V3) return;
+  el('ro3').innerHTML = `seed: <b>${SD.length}</b> ${t('จุด', 'points')} (${nf(IP.nz(P255))} ${t('พิกเซลค่า 255', 'pixels at 255')}) · T = ${S3.T} → f ≥ ${255 - S3.T} · region growing <b>${V3.g.n}</b> ${t('บริเวณ', 'regions')}, ${nf(V3.g.px)} px · threshold <b>${V3.th.n}</b> ${t('ก้อน', 'pieces')}, ${nf(V3.th.px)} px`; };
+const code3 = IPW.code(el('code3'), () => ['mask = np.zeros((h + 2, w + 2), np.uint8)', 'flags = 8 | cv.FLOODFILL_FIXED_RANGE | cv.FLOODFILL_MASK_ONLY | (255 << 8)',
+  `for s in seeds:                              # ${SD.length} seed`, `    cv.floodFill(img, mask, s, 0, ⟦${S3.T}⟧, 0, flags)   # |f − 255| ≤ ${S3.T}`, `print(cv.connectedComponents(mask[1:-1, 1:-1], connectivity=8)[0] - 1)   # ${V3 ? V3.g.n : ''}`,
+  `_, bw = cv.threshold(img, ⟦${254 - S3.T}⟧, 255, cv.THRESH_BINARY)   # f ≥ ${255 - S3.T}`, `print(cv.connectedComponents(bw, connectivity=8)[0] - 1)            # ${V3 ? V3.th.n : ''}`]);
+const ctl3 = el('ctl3');
+const rv3 = ui.radio(ctl3, [{ id: 'p3-seeds', label: t('seed (ค่า 255)', 'seeds (255)') }, { id: 'p3-grow', label: 'region growing', on: true }, { id: 'p3-thr', label: t('threshold ค่าเดียว', 'one threshold') }], id => { S3.view = id.slice(3); calc3(); });
+const sT3 = ui.slider(ctl3, { id: 's3T', label: t('ค่าที่ยอมให้ต่าง T', 'tolerance T'), min: 20, max: 110, step: 1, value: S3.T, fmt: v => String(v), oninput: v => { S3.T = v; later('c3', calc3); } });
+w3.S.x = 0.35; wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('region growing (บริเวณ) =', 'region growing (regions) ='), ok: x => x === G.ASK3.grown, w: 4 }, { label: t('threshold (ก้อน) =', 'threshold (pieces) ='), ok: x => x === G.ASK3.thr, w: 4 }],
+  check: v => v[1] === 4 ? t('สะเก็ดเชื่อม (224 และ 229) สว่างกว่า 195 จึงผ่าน threshold ด้วย', 'The spatter (224 and 229) is brighter than 195, so it passes the threshold too') : v[0] === 6 ? t('สะเก็ดเชื่อมไม่มีพิกเซลค่า 255 จึงไม่มี seed และไม่ต่อกับรอยบกพร่อง region growing ไปไม่ถึง', 'The spatter has no pixel at 255, so it has no seed and is not connected to a defect: region growing never reaches it') : v[0] === 375 ? t('375 คือจำนวนพิกเซลค่า 255 ถามจำนวนบริเวณ', '375 is the number of pixels at 255; the question asks for regions') : null });
+const put3 = k => { S3.view = ['grow', 'seeds', 'grow', 'thr', 'grow', 'grow'][k]; S3.T = [90, 60, 60, 60, 90, 60][k]; rv3.set('p3-' + S3.view); sT3.set(S3.T); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.T = G.START3.T; S3.view = G.START3.view; rv3.set('p3-' + S3.view); sT3.set(S3.T); calc3(); } }, steps: [
+  { why: t(`<b>seed</b>: ภาพมีพิกเซลค่า 255 อยู่ ${IP.nz(P255)} พิกเซล เป็น ${SD.length} ก้อน (8-connected) ก้อนละหนึ่งรอยบกพร่อง ย่อแต่ละก้อนเหลือพิกเซลที่ใกล้จุดศูนย์กลางของก้อนที่สุด: ${SD.map(p => `(${p[0]}, ${p[1]})`).join(', ')} Gonzalez ใช้ erosion ย่อก้อนเหลือจุดเดียว ผลคือหนึ่ง seed ต่อก้อนเช่นกัน`, `<b>Seeds</b>: the picture has ${IP.nz(P255)} pixels at 255 in ${SD.length} pieces (8-connected), one per defect. Each piece shrinks to its pixel nearest its centroid: ${SD.map(p => `(${p[0]}, ${p[1]})`).join(', ')}. Gonzalez shrinks the pieces to points with erosion; either way there is one seed per piece`), tex: 'f(x, y) = 255 \\;\\Rightarrow\\; 375 \\text{ px},\\ 4 \\text{ seeds}' },
+  { why: t(`<b>ขยายบริเวณ</b>: เงื่อนไข |f − 255| ≤ 60 คือ f ≥ 195 ขยายจากทุก seed แบบ 8-connected (cv.floodFill ช่วงคงที่ loDiff 60 upDiff 0 ลง mask เดียวกัน) ได้ ${G.ASK3.grown} บริเวณ พื้นที่ ${G.ASK3.areas.join(', ')} พิกเซล รวม ${G.ASK3.grownPx}: รอยบกพร่องพร้อมขอบที่จางลง`, `<b>Grow</b>: the predicate |f − 255| ≤ 60 means f ≥ 195. Growing from every seed, 8-connected (cv.floodFill with a fixed range, loDiff 60, upDiff 0, into one mask), gives ${G.ASK3.grown} regions of ${G.ASK3.areas.join(', ')} pixels, ${G.ASK3.grownPx} in all: the defects with their fading rims`), tex: '\\begin{aligned} |f - 255| \\le 60 &\\iff f \\ge 195 \\\\ 180 + 392 + 226 + 135 &= 933 \\end{aligned}' },
+  { why: t(`<b>threshold ค่าเดียว</b> f ≥ 195 ได้ ${G.ASK3.thr} ก้อน ${G.ASK3.thrPx} พิกเซล: รอยบกพร่อง 4 ก้อนเดิม (933) และสะเก็ดเชื่อม 2 จุดบนแผ่น (19 และ 7 พิกเซล) ซึ่งไม่มี seed เพราะไม่ถึง 255 และไม่ต่อกับรอยบกพร่อง region growing จึงตัดทิ้งได้เอง: บริเวณต้องมี seed อยู่ข้างใน`, `<b>One threshold</b> f ≥ 195 gives ${G.ASK3.thr} pieces, ${G.ASK3.thrPx} pixels: the same 4 defects (933) and the 2 spatter spots on the plate (19 and 7 pixels), which have no seed (they never reach 255) and are not connected to a defect. Region growing drops them by itself: a region must hold a seed`), tex: '959 = 933 + 19 + 7' },
+  { why: t(`<b>เลือก T</b>: แนวเชื่อมสว่างสุด ${G.BEADMAX} ถ้า 255 − T ต่ำกว่านั้น ยอดคลื่นของแนวเชื่อมจะผ่านด้วย: T = 70 threshold ได้ ${G.thr3(70).n} ก้อน T = 80 ได้ ${G.thr3(80).n} ก้อน region growing ยังได้ 4 แต่ใหญ่ขึ้น (${nf(G.grow3(70).px)} และ ${nf(G.grow3(80).px)} px) T = 90 บริเวณต่อเข้ากับแนวเชื่อมจนเหลือ ${G.grow3(90).n} บริเวณ ${nf(G.grow3(90).px)} px จึงเลือก T < 255 − 188 = 67 Gonzalez เลือก T จากฮิสโทแกรมของภาพผลต่าง |f − 255|`, `<b>Choosing T</b>: the bead is at most ${G.BEADMAX}. If 255 − T drops below that, the bead's ripple tops pass too: at T = 70 the threshold gives ${G.thr3(70).n} pieces, at T = 80 ${G.thr3(80).n}; region growing still gives 4, only bigger (${nf(G.grow3(70).px)} and ${nf(G.grow3(80).px)} px). At T = 90 the regions join the bead into ${G.grow3(90).n} region of ${nf(G.grow3(90).px)} px. So T < 255 − 188 = 67. Gonzalez picks T from the histogram of the difference picture |f − 255|`), tex: 'T < 255 - 188 = 67' },
+  { why: t('<b>split and merge</b>: Gonzalez หัวข้อ 10.4 ยังมีอีกวิธีที่ไม่ต้องมี seed: แบ่งภาพเป็นสี่เหลี่ยมสี่ส่วน (quadtree) ส่วนที่เงื่อนไขไม่เป็นจริง (เช่น ส่วนเบี่ยงเบนมาตรฐานเกินค่าที่กำหนด) แบ่งต่ออีกสี่ส่วน จนทุกส่วนผ่าน แล้วรวมส่วนที่ติดกันซึ่งรวมแล้วยังผ่านเงื่อนไข OpenCV ไม่มีฟังก์ชันนี้ งาน machine vision ส่วนใหญ่ใช้ region growing จาก seed ที่รู้ตำแหน่ง หรือ watershed (หน้า 11.3)', '<b>Split and merge</b>: Gonzalez section 10.4 also has a way without seeds: split the picture into four squares (a quadtree); split again every square where the predicate fails (its standard deviation above a limit, say) until all pass, then merge neighbouring squares that still pass together. OpenCV has no function for it; machine vision mostly grows regions from seeds at known places, or uses the watershed (page 11.3)') }],
+  answer: t('region growing <b>4</b> บริเวณ (933 px) · threshold <b>6</b> ก้อน (959 px: 4 รอยบกพร่อง + สะเก็ดเชื่อม 2 จุดที่ไม่มี seed)', 'region growing: <b>4</b> regions (933 px) · threshold: <b>6</b> pieces (959 px: the 4 defects + 2 spatter spots with no seed)') });
+
+/* ================= the program, block by block ================= */
+const grid4 = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * w + x]; }); return o; };
+const n255 = im => { let n = 0; for (const v of im.d) if (v === 255) n++; return n; };
+IPW.prog(el('prog1'), { file: 'weld.png', input: () => WD.img, start: 1, blocks: [
+  { t: ['อ่านภาพและหาจุดที่สว่างที่สุด', 'Read the picture and find the brightest pixel'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('weld.png', cv.IMREAD_GRAYSCALE)", 'h, w = img.shape', 'y, x = np.unravel_index(np.argmax(img), img.shape)   # ' + t('ตัวแรกตามลำดับแถว', 'the first in row order'), 'seed = (int(x), int(y))                             # (x, y) = (' + t('คอลัมน์, แถว', 'column, row') + ')', 'print(img.shape, img.max(), seed, np.count_nonzero(img == 255))'],
+    run: p => { const im = p.img, gray = im.c === 3 ? IP.grayOf(im) : im, seed = G.firstMax(gray); return { img: gray, gray, seed, mx: gray.d[seed[1] * gray.w + seed[0]], n255: n255(gray) }; },
+    out: s => [`(${s.gray.h}, ${s.gray.w}) ${s.mx} (${s.seed[0]}, ${s.seed[1]}) ${s.n255}`], nums: s => [{ k: ['ค่าสูงสุด', 'brightest value'], a: null, b: s.mx, f: 0 }, { k: ['พิกเซลค่า 255', 'pixels at 255'], a: null, b: s.n255, f: 0 }],
+    does: ['อ่านภาพเทา <code>np.argmax</code> ให้ตำแหน่งของค่าสูงสุดตัวแรกเมื่อไล่ทีละแถว ในรูปดัชนีเดียว <code>np.unravel_index</code> แปลงกลับเป็น (แถว, คอลัมน์) OpenCV ต้องการ seed เป็น (x, y) = (คอลัมน์, แถว) จึงสลับและแปลงเป็น int', 'Reads the picture in gray. <code>np.argmax</code> gives the position of the first maximum in row order as one index; <code>np.unravel_index</code> turns it back into (row, column). OpenCV wants the seed as (x, y) = (column, row), so the two are swapped and made plain ints'],
+    change: s => [`ภาพยังไม่เปลี่ยน ได้ seed ที่ (${s.seed[0]}, ${s.seed[1]}) ค่า ${s.mx} และรู้ว่ามีพิกเซลค่า 255 อยู่ ${s.n255} พิกเซล`, `The picture is unchanged; the seed is (${s.seed[0]}, ${s.seed[1]}), value ${s.mx}, and ${s.n255} pixels are at 255`],
+    use: ['จุดที่สว่างหรือมืดที่สุดเป็น seed ที่ดีเมื่อสิ่งที่หาเด่นกว่าพื้นหลังเสมอ ถ้ามีจุดรบกวนสว่าง ให้กรองด้วย median หรือ Gaussian ก่อน (บทที่ 6 และ 9)', 'The brightest or darkest point makes a good seed when what you look for always stands out from the background; with bright noise spots, filter with a median or Gaussian first (chapters 6 and 9)'] },
+  { t: ['floodFill ช่วงคงที่จาก seed เดียว', 'floodFill with a fixed range from one seed'], params: [{ k: 'T', label: ['loDiff', 'loDiff'], min: 10, max: 120, step: 1, v: G.PROG.Tfix }, { k: 'c', label: ['การเชื่อมต่อ', 'connectivity'], choices: [[8, '8', '8'], [4, '4', '4']], v: 8 }],
+    code: P => ['mask = np.zeros((h + 2, w + 2), np.uint8)             # ' + t('mask ใหญ่กว่าภาพด้านละ 1', 'the mask is 1 bigger on every side'), `flags = ⟦${P.c}⟧ | cv.FLOODFILL_FIXED_RANGE | cv.FLOODFILL_MASK_ONLY | (255 << 8)`, `area = cv.floodFill(img, mask, seed, 0, ⟦${P.T}⟧, 0, flags)[0]   # f ≥ ${t('ค่าของ seed', 'seed value')} − ${P.T}`, 'one = mask[1:-1, 1:-1].copy()', 'print(area)'],
+    run: (p, P) => { const r = IP.floodRange(p.gray, p.seed, P.T, 0, true, P.c); return { ...p, img: r.mask, one: r.mask, areaFix: r.area }; },
+    out: s => [String(s.areaFix)], nums: s => [{ k: ['พื้นที่ (พิกเซล)', 'area (pixels)'], a: null, b: s.areaFix, f: 0 }],
+    does: ['<code>cv.floodFill</code> แบบช่วงคงที่: พิกเซลเข้าบริเวณเมื่อค่าอยู่ระหว่าง (ค่าของ seed − loDiff) กับ (ค่าของ seed + upDiff) และต่อกับ seed <code>FLOODFILL_MASK_ONLY</code> เขียนผลลง mask แทนภาพ <code>(255 &lt;&lt; 8)</code> ให้ค่าใน mask เป็น 255 ค่าแรกที่คืนคือพื้นที่', '<code>cv.floodFill</code> with a fixed range: a pixel joins when its value lies between (seed value − loDiff) and (seed value + upDiff) and it connects to the seed. <code>FLOODFILL_MASK_ONLY</code> writes the result into the mask instead of the picture; <code>(255 &lt;&lt; 8)</code> makes the mask value 255. The first value returned is the area'],
+    change: s => [`ภาพกลายเป็น mask ขาวดำ: รอยบกพร่องที่ seed อยู่ ${s.areaFix} พิกเซล ไม่มีส่วนอื่นของภาพ`, `The picture becomes a black-and-white mask: the defect holding the seed, ${s.areaFix} pixels, and nothing else`],
+    use: ['ใช้เลือกวัตถุหนึ่งชิ้นจากจุดที่รู้ เช่น จุดที่ผู้ใช้คลิกบนหน้าจอ หรือตำแหน่งที่หุ่นยนต์จะหยิบ แล้ววัดพื้นที่ทันทีจากค่าที่คืน', 'Picks one object from a known point, such as where a user clicks on a screen or where a robot will pick, and gives its area at once from the return value'] },
+  { t: ['floodFill ช่วงลอยตัว: ดูการรั่ว', 'floodFill with a floating range: watch it leak'], params: [{ k: 'T', label: ['loDiff = upDiff', 'loDiff = upDiff'], min: 1, max: 20, step: 1, v: G.PROG.Tfl }, { k: 'c', label: ['การเชื่อมต่อ', 'connectivity'], choices: [[8, '8', '8'], [4, '4', '4']], v: 8 }],
+    code: P => ['mask2 = np.zeros((h + 2, w + 2), np.uint8)', `flags2 = ⟦${P.c}⟧ | cv.FLOODFILL_MASK_ONLY | (255 << 8)      # ` + t('ไม่มี FIXED_RANGE: ช่วงลอยตัว', 'no FIXED_RANGE: floating range'), `area2 = cv.floodFill(img, mask2, seed, 0, ⟦${P.T}⟧, ⟦${P.T}⟧, flags2)[0]`, 'g2 = mask2[1:-1, 1:-1]', 'leak = bool(g2[0].any() or g2[-1].any() or g2[:, 0].any() or g2[:, -1].any())', 'print(area2, leak)'],
+    run: (p, P) => { const r = IP.floodRange(p.gray, p.seed, P.T, P.T, false, P.c); return { ...p, img: r.mask, fl: r.mask, areaFl: r.area, leak: G.leaks(r.mask) }; },
+    out: s => [`${s.areaFl} ${s.leak ? 'True' : 'False'}`], nums: (s, p) => [{ k: ['พื้นที่ (พิกเซล)', 'area (pixels)'], a: p.areaFix, b: s.areaFl, f: 0 }],
+    does: ['flags ไม่มี <code>FLOODFILL_FIXED_RANGE</code> จึงเป็นช่วงลอยตัว: พิกเซลเทียบกับเพื่อนบ้านที่อยู่ในบริเวณแล้ว ไม่ใช่กับ seed <code>leak</code> ตรวจว่าบริเวณแตะขอบภาพหรือไม่', 'Without <code>FLOODFILL_FIXED_RANGE</code> in flags the range floats: a pixel is compared with the neighbour already in the region, not with the seed. <code>leak</code> checks whether the region touches the picture\'s border'],
+    change: (s, p, P) => [s.leak ? `บริเวณรั่วออกจากรอยบกพร่องผ่านขอบที่จางลง ลงแนวเชื่อมและแผ่นโลหะ ได้ ${nf(s.areaFl)} พิกเซลและแตะขอบภาพ (True)` : `บริเวณอยู่ในรอยบกพร่อง ${s.areaFl} พิกเซล ไม่แตะขอบภาพ (False): ก้าวจากรอยบกพร่องลงแนวเชื่อมชันเกิน ±${P.T}`, s.leak ? `The region leaks out of the defect through its fading rim, onto the bead and the plate: ${nf(s.areaFl)} pixels, touching the border (True)` : `The region stays in the defect, ${s.areaFl} pixels, not touching the border (False): the steps from the defect down to the bead are steeper than ±${P.T}`],
+    use: ['ช่วงลอยตัวเหมาะกับพื้นที่ที่สว่างเปลี่ยนช้า ๆ แต่มีขอบชันรอบทั้งชิ้น (เช่น เลือกพื้นผิวที่มีเงา) ทุกครั้งที่ใช้ ให้ตรวจการรั่วด้วยขอบภาพหรือพื้นที่สูงสุดที่เป็นไปได้', 'A floating range suits areas whose brightness changes slowly but that have a steep edge all round (a shaded surface, say). Every time you use it, check for a leak with the border or a largest possible area'] },
+  { t: ['seed อัตโนมัติจากพิกเซลค่า 255', 'Automatic seeds from the pixels at 255'],
+    code: () => ['bright = np.uint8(img == 255) * 255', 'n, lab, st, cen = cv.connectedComponentsWithStats(bright, connectivity=8)', 'seeds = []', 'for i in range(1, n):                               # ' + t('ก้อนละหนึ่ง seed', 'one seed per piece'), '    ys, xs = np.nonzero(lab == i)', '    k = np.argmin((xs - cen[i, 0]) ** 2 + (ys - cen[i, 1]) ** 2)   # ' + t('ใกล้จุดศูนย์กลางที่สุด', 'nearest the centroid'), '    seeds.append((int(xs[k]), int(ys[k])))', 'print(len(seeds), seeds)'],
+    run: p => { const seeds = G.seedsOf(p.gray); return { ...p, img: IP.threshold(p.gray, 254), seeds }; },
+    out: s => [`${s.seeds.length} [${s.seeds.map(q => `(${q[0]}, ${q[1]})`).join(', ')}]`], nums: s => [{ k: ['seed', 'seeds'], a: null, b: s.seeds.length, f: 0 }],
+    does: ['ทำภาพสองค่าของพิกเซลค่า 255 แล้วแยกเป็นก้อนด้วย <code>connectedComponentsWithStats</code> (8-connected) แต่ละก้อนเลือกพิกเซลที่ใกล้จุดศูนย์กลาง (<code>cen</code>) ที่สุดเป็น seed หนึ่งจุด แทนการ erode ก้อนจนเหลือจุดเดียวแบบ Gonzalez', 'Makes a binary picture of the pixels at 255 and splits it into pieces with <code>connectedComponentsWithStats</code> (8-connected); from each piece the pixel nearest its centroid (<code>cen</code>) becomes one seed, in place of Gonzalez\'s eroding each piece down to a point'],
+    change: s => [`ภาพเหลือเฉพาะพิกเซลค่า 255 เป็น ${s.seeds.length} ก้อน ได้ ${s.seeds.length} seed`, `Only the pixels at 255 are left, in ${s.seeds.length} pieces: ${s.seeds.length} seeds`],
+    use: ['seed อัตโนมัติใช้เมื่อสิ่งที่หาสว่าง (หรือมืด) ที่สุดในภาพเสมอ เช่น รอยร้าวในเอกซเรย์ จุดสะท้อนของรูเจาะ ถ้าภาพไม่มีค่า 255 ให้ใช้ <code>img &gt;= ค่าสูง</code> แทน', 'Automatic seeds work when what you look for is always the brightest (or darkest) thing in the picture: cracks in an X-ray, the glint of a drilled hole. If the picture has no 255, use <code>img &gt;= a high value</code> instead'] },
+  { t: ['ขยายบริเวณจากทุก seed', 'Grow from every seed'], params: [{ k: 'T', label: ['T (|f − 255| ≤ T)', 'T (|f − 255| ≤ T)'], min: 20, max: 110, step: 1, v: G.T3 }],
+    code: P => [`T = ⟦${P.T}⟧`, 'mask = np.zeros((h + 2, w + 2), np.uint8)', 'flags = 8 | cv.FLOODFILL_FIXED_RANGE | cv.FLOODFILL_MASK_ONLY | (255 << 8)', 'for s in seeds:', '    cv.floodFill(img, mask, s, 0, T, 0, flags)       # ' + t('ทุก seed ลง mask เดียวกัน', 'every seed into one mask'), 'grown = mask[1:-1, 1:-1].copy()', 'print(cv.countNonZero(grown))'],
+    run: (p, P) => { const r = G.growAll(p.gray, p.seeds, P.T); return { ...p, img: r.mask, grown: r.mask, G5: r }; },
+    out: s => [String(s.G5.px)], nums: s => [{ k: ['พิกเซลในบริเวณ', 'pixels in the regions'], a: null, b: s.G5.px, f: 0 }],
+    does: ['วนทุก seed เรียก <code>cv.floodFill</code> ช่วงคงที่ loDiff = T upDiff = 0 (seed ค่า 255 จึงได้ f ≥ 255 − T) ทุกครั้งเขียนลง mask เดียวกัน mask ที่มีค่าแล้วกั้นไม่ให้เติมซ้ำ ผลคือรวมบริเวณของทุก seed', 'Loops over the seeds calling <code>cv.floodFill</code> with a fixed range, loDiff = T and upDiff = 0 (the seed is 255, so f ≥ 255 − T), always into the same mask; pixels already in the mask are not filled again. The result is the union of every seed\'s region'],
+    change: s => [`ได้รอยบกพร่องทุกรอยพร้อมขอบ รวม ${nf(s.G5.px)} พิกเซล`, `Every defect with its rim, ${nf(s.G5.px)} pixels in all`],
+    use: ['รูปแบบนี้ใช้ได้กับ seed จากแหล่งใดก็ได้ เช่น จุดที่ได้จาก template matching หรือตำแหน่งที่รู้จากแบบชิ้นงาน', 'The same loop works with seeds from any source: points from template matching, or positions known from the part\'s drawing'] },
+  { t: ['นับและวัดพื้นที่', 'Count and measure'],
+    code: () => ['n, lab, st, cen = cv.connectedComponentsWithStats(grown, connectivity=8)', 'print(n - 1, st[1:, cv.CC_STAT_AREA])'],
+    run: p => ({ ...p, img: p.grown }),
+    out: s => [`${s.G5.n} [${s.G5.areas.join(' ')}]`], nums: s => [{ k: ['บริเวณ', 'regions'], a: null, b: s.G5.n, f: 0 }], plain: true,
+    does: ['<code>connectedComponentsWithStats</code> แยก mask เป็นก้อน (8-connected) ให้พื้นที่ของแต่ละก้อนในคอลัมน์ <code>CC_STAT_AREA</code> เรียงตามลำดับที่พบเมื่อไล่ทีละแถว (label 0 คือพื้นหลัง จึงเริ่มที่ 1)', '<code>connectedComponentsWithStats</code> splits the mask into pieces (8-connected) and gives each one\'s area in the <code>CC_STAT_AREA</code> column, numbered in the order they are met scanning row by row (label 0 is the background, so start at 1)'],
+    change: s => [`ภาพไม่เปลี่ยน ได้ ${s.G5.n} บริเวณ พื้นที่ ${s.G5.areas.join(', ')} พิกเซล`, `The picture is unchanged: ${s.G5.n} regions of ${s.G5.areas.join(', ')} pixels`],
+    use: ['จำนวนและขนาดของรอยบกพร่องใช้ตัดสินว่ารอยเชื่อมผ่านมาตรฐานหรือไม่ เช่น ไม่มีรูพรุนใหญ่กว่าค่าที่กำหนด แปลงพิกเซลเป็น mm² ด้วยขนาดพิกเซลของเครื่องเอกซเรย์', 'The number and size of the defects decide whether a weld passes a standard (no pore bigger than a limit, say); pixels become mm² with the X-ray detector\'s pixel size'] },
+  { t: ['เทียบกับ threshold ค่าเดียว', 'Compare with one global threshold'],
+    code: (P, PA) => [`_, bw = cv.threshold(img, 254 - T, 255, cv.THRESH_BINARY)   # f ≥ 255 − T = ${255 - PA[4].T}`, 'm = cv.connectedComponents(bw, connectivity=8)[0] - 1', 'print(m, cv.countNonZero(bw), cv.countNonZero(bw) - cv.countNonZero(grown))'],
+    run: (p, P, S, PA) => { const th = G.thrOf(p.gray, PA[4].T); return { ...p, img: th.mask, bw: th.mask, TH: th }; },
+    out: s => [`${s.TH.n} ${s.TH.px} ${s.TH.px - s.G5.px}`], nums: s => [{ k: ['ก้อน', 'pieces'], a: s.G5.n, b: s.TH.n, f: 0 }, { k: ['พิกเซล', 'pixels'], a: s.G5.px, b: s.TH.px, f: 0 }],
+    does: ['threshold ที่ระดับเดียวกับเงื่อนไขของ region growing (f > 254 − T คือ f ≥ 255 − T) แล้วนับก้อน และนับพิกเซลที่ threshold ได้เกินมา', 'Thresholds at the same level as the growing predicate (f > 254 − T, that is f ≥ 255 − T), counts the pieces and the pixels the threshold has in excess'],
+    change: s => [`threshold ได้ ${s.TH.n} ก้อน มากกว่า region growing ${s.TH.n - s.G5.n} ก้อน (${s.TH.px - s.G5.px} พิกเซล): สิ่งที่สว่างพอแต่ไม่มี seed เช่น สะเก็ดเชื่อม`, `The threshold gives ${s.TH.n} pieces, ${s.TH.n - s.G5.n} more than region growing (${s.TH.px - s.G5.px} pixels): things bright enough but without a seed, such as spatter`],
+    use: ['ถ้า threshold ให้ผลเท่ากัน ไม่ต้องใช้ region growing ข้อดีของ region growing คือทิ้งสิ่งที่ไม่ต่อกับ seed ได้เอง จึงตั้ง T ให้กว้างพอเก็บขอบของรอยบกพร่องได้โดยไม่เก็บสิ่งรบกวน', 'If the threshold gives the same, region growing is not needed. Its advantage is that it drops whatever is not connected to a seed, so T can be wide enough to keep the defects\' rims without keeping the clutter'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 5))', "for i, (im, name) in enumerate([(img, 'X-ray'), (one, 'one seed, fixed range'), (grown, 'region growing'), (bw, 'one threshold')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()                                          # ' + t('cv.imshow ใช้ใน Colab ไม่ได้', 'cv.imshow does not work in Colab')],
+    run: (p, P, S) => ({ img: grid4([S[1].gray, S[2].one, S[5].grown, S[7].bw]) }), plain: true,
+    does: ['วางภาพสี่ภาพเป็นตาราง 2 × 2: ภาพเอกซเรย์ ผลของ floodFill จาก seed เดียว region growing จากทุก seed และ threshold ค่าเดียว', 'Lays out four pictures in a 2 × 2 grid: the X-ray, floodFill from one seed, region growing from every seed, and the global threshold'],
+    change: () => ['เทียบล่างซ้ายกับล่างขวา: จุดที่มีเฉพาะทางขวาคือสิ่งที่สว่างแต่ไม่มี seed', 'Compare bottom left with bottom right: spots only on the right are bright things without a seed'],
+    use: ['แสดงทุกขั้นไว้ด้วยกันเมื่อพัฒนาระบบตรวจ ใช้ matplotlib เพราะ <code>cv.imshow</code> ไม่ทำงานใน Colab และ Jupyter', 'Show every stage together while developing an inspection; use matplotlib, since <code>cv.imshow</code> does not work in Colab or Jupyter'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

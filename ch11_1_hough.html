@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="11.1 — The Hough transform: lines and circles">11.1 — Hough transform: เส้นตรงและวงกลม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=19">
+<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
+<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch11_1.js?v=19"></script>
+<style>
+  .alist { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; overflow-wrap: anywhere; line-height: 1.55; }
+  #cv1 { touch-action: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Hough transform: เส้นตรงและวงกลม <span class="en">The Hough transform</span></h1>
+<h1 data-l="en">The Hough transform: lines and circles <span class="en">Every edge pixel votes; a line is where the votes pile up</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 250" role="img" aria-label="left: three points on the line x + y = 4 in a small grid with the normal from the origin at 45 degrees and length 2.83; right: the three curves rho = x cos theta + y sin theta of those points, crossing at theta 45 degrees, rho 2.83">
+      <g id="fig111"></g>
+    </svg>
+    <figcaption data-l="th">ซ้าย: จุดสามจุดบนเส้น x + y = 4 เขียนเส้นในรูปปกติได้ด้วยระยะ ρ จากจุดกำเนิดถึงเส้น และมุม θ ของเส้นตั้งฉาก ขวา: แต่ละจุดให้เส้นโค้ง ρ = x cos θ + y sin θ หนึ่งเส้น เส้นโค้งของสามจุดตัดกันที่จุดเดียว (θ = 45°, ρ = 2.83) ซึ่งคือเส้นที่ผ่านทั้งสามจุด</figcaption>
+    <figcaption data-l="en">Left: three points on the line x + y = 4; in normal form the line is given by ρ, its distance from the origin, and θ, the angle of its normal. Right: each point gives one curve ρ = x cos θ + y sin θ; the three curves cross at one place (θ = 45°, ρ = 2.83), which is the line through all three points.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">Canny ในบทที่ 7 ให้พิกเซลขอบที่กระจัดกระจาย ขอบจริงขาดเป็นช่วง มีสัญญาณรบกวน และยังไม่รู้ว่าพิกเซลไหนเป็นของเส้นเดียวกัน <b>Hough transform</b> ให้พิกเซลขอบทุกตัว<b>โหวต</b>ให้ทุกเส้นที่อาจผ่านตัวมัน เส้นที่มีพิกเซลขอบอยู่จริงจะได้คะแนนสะสมสูงเป็นยอด (peak) ใน accumulator แม้ขอบจะขาดหรือมีจุดรบกวนปน แนวคิดเดียวกันใช้หาวงกลมได้ (หัวข้อ 10.2 ของ Gonzalez)</p>
+    <p class="sub" data-l="th">งาน machine vision ใช้บ่อย: ขอบตรงของกล่องและรางสายพาน มุมเอียงของชิ้นงาน รูกลม เหรียญ แหวนรอง ข้อ 1 คำนวณ ρ และ θ ด้วยมือบนตารางเล็ก ข้อ 2 ใช้ <code>cv.HoughLines</code> และ <code>cv.HoughLinesP</code> หามุมเอียงของกล่องบนสายพาน ข้อ 3 ใช้ <code>cv.HoughCircles</code> นับเหรียญและวัดรัศมี ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Canny (chapter 7) gives scattered edge pixels: real edges have gaps and noise, and nothing yet says which pixels belong to the same line. The <b>Hough transform</b> lets every edge pixel <b>vote</b> for all the lines that could pass through it. A line that really has edge pixels on it collects many votes and shows up as a peak in the accumulator, even with gaps and stray points. The same idea finds circles (Gonzalez section 10.2).</p>
+    <p class="sub" data-l="en">Machine vision uses it a lot: the straight edges of boxes and conveyor rails, the tilt of a part, round holes, coins and washers. Problem 1 works out ρ and θ by hand on a small grid. Problem 2 uses <code>cv.HoughLines</code> and <code>cv.HoughLinesP</code> to find the tilt of a box on a conveyor. Problem 3 uses <code>cv.HoughCircles</code> to count coins and measure their radii. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch11/s04.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 4: Part 1 divider: the Hough transform for lines and circles"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>รูปปกติของเส้นตรง</b> (Gonzalez 4e หัวข้อ 10.2): \(\rho = x\cos\theta + y\sin\theta\) ρ คือระยะจากจุดกำเนิดถึงเส้น θ คือมุมของเส้นตั้งฉาก ใช้ได้กับเส้นทุกแนวรวมเส้นตั้ง (รูป y = ax + b ใช้กับเส้นตั้งไม่ได้) ใน OpenCV x คือคอลัมน์ (ไปขวา) y คือแถว (ลงล่าง) จุดกำเนิดคือพิกเซลมุมซ้ายบน θ อยู่ในช่วง 0° ถึงน้อยกว่า 180° ρ จึงติดลบได้ (Gonzalez วาง x ตามแถว สูตรเหมือนกันแต่รูปของ θ กลับด้าน)</li>
+  <li><b>จุดกับเส้นโค้ง</b>: จุด (x, y) หนึ่งจุดอยู่บนเส้นได้นับไม่ถ้วน ทุกเส้นมี (ρ, θ) ของตัวเอง รวมกันเป็นเส้นโค้งรูปไซน์ในระนาบ (ρ, θ) จุดที่อยู่บนเส้นเดียวกันมีเส้นโค้งตัดกันที่ (ρ, θ) เดียว</li>
+  <li><b>accumulator</b>: แบ่งระนาบ (ρ, θ) เป็นช่อง พิกเซลขอบแต่ละตัวบวกหนึ่งให้ทุกช่องที่เส้นโค้งของมันผ่าน (ช่องละหนึ่งช่องต่อมุม θ) ช่องที่ได้คะแนนมากเป็นยอดคือเส้นในภาพ คะแนนประมาณเท่ากับจำนวนพิกเซลขอบบนเส้นนั้น</li>
+  <li><code>cv.HoughLines(edges, ρ, θ, threshold)</code>: ขนาด accumulator คือ (π/θ) × round((2(w + h) + 1)/ρ) ช่อง คืน (ρ, θ) ของช่องที่ได้มากกว่า threshold และมากกว่าช่องข้างเคียง (เส้นยาวไม่สิ้นสุด) ส่วน <code>cv.HoughLinesP</code> สุ่มพิกเซลขอบมาโหวตทีละจุด แล้วเดินตามเส้นหาจุดปลาย คืนส่วนของเส้น (x1, y1, x2, y2) ที่ยาวอย่างน้อย minLineLength โดยข้ามช่องว่างได้ไม่เกิน maxLineGap</li>
+  <li><b>วงกลม</b> \((x - a)^2 + (y - b)^2 = r^2\) มีสามพารามิเตอร์ <code>cv.HoughCircles</code> แบบ HOUGH_GRADIENT ลดเหลือสองมิติ: พิกเซลขอบโหวตให้จุดศูนย์กลางตามแนว gradient (ทั้งสองทาง) ห่างตั้งแต่ minRadius ถึง maxRadius จุดศูนย์กลางที่ได้มากกว่า param2 ถูกเลือก แล้วหารัศมีจากฮิสโทแกรมของระยะไปยังพิกเซลขอบ param1 คือ threshold สูงของ Canny ข้างใน (ต่ำ = param1/2) วงที่ศูนย์กลางใกล้กันกว่า minDist ถูกทิ้ง เหลือวงที่คะแนนมากกว่า</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>The normal form of a line</b> (Gonzalez 4e section 10.2): \(\rho = x\cos\theta + y\sin\theta\), where ρ is the distance from the origin to the line and θ the angle of its normal. It works for every direction, vertical lines included (y = ax + b cannot describe a vertical line). In OpenCV x is the column (to the right), y the row (downwards), the origin is the top-left pixel, and θ runs from 0° up to (not including) 180°, so ρ can be negative. (Gonzalez puts x along the rows: the same formula, but θ looks mirrored in his figures.)</li>
+  <li><b>A point becomes a curve</b>: infinitely many lines pass through one point (x, y), each with its own (ρ, θ); together they form a sinusoid in the (ρ, θ) plane. Points on one line have curves that cross at a single (ρ, θ).</li>
+  <li><b>The accumulator</b>: the (ρ, θ) plane is cut into cells; each edge pixel adds one to every cell its curve passes through (one cell per angle θ). Cells that pile up many votes are the lines in the picture; the votes are roughly the number of edge pixels on that line.</li>
+  <li><code>cv.HoughLines(edges, ρ, θ, threshold)</code> uses (π/θ) × round((2(w + h) + 1)/ρ) cells and returns (ρ, θ) of every cell with more than threshold votes that beats its neighbours (endless lines). <code>cv.HoughLinesP</code> takes edge pixels in random order, votes with them one at a time, and walks along a line it finds to locate the ends: it returns segments (x1, y1, x2, y2) at least minLineLength long that bridge gaps of up to maxLineGap.</li>
+  <li><b>Circles</b> \((x - a)^2 + (y - b)^2 = r^2\) have three parameters. <code>cv.HoughCircles</code> with HOUGH_GRADIENT brings this down to two: edge pixels vote for centres along their gradient (both ways), from minRadius to maxRadius away; centres with more than param2 votes are kept, and each radius comes from a histogram of distances to edge pixels. param1 is the high threshold of the Canny inside (the low one is param1/2); circles whose centres are closer than minDist are dropped, keeping the one with more votes.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>จุดกับเส้นโค้ง (ρ, θ)</a><a href="#ex2"><b>2</b>HoughLines และ HoughLinesP</a><a href="#ex3"><b>3</b>HoughCircles</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Points and (ρ, θ) curves</a><a href="#ex2"><b>2</b>HoughLines and HoughLinesP</a><a href="#ex3"><b>3</b>HoughCircles</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">จุดหนึ่งจุดคือเส้นโค้งหนึ่งเส้นใน (ρ, θ)</h2><h2 data-l="en">One point is one curve in (ρ, θ)</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.2 · คลิกหรือลากบนตารางเพื่อวางหรือลบจุด เลื่อนแถบ θ เพื่อดู ρ ของแต่ละจุด</div><div class="src" data-l="en">Gonzalez 4e section 10.2 · click or drag on the grid to place or remove points; move the θ slider to read each point's ρ</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s05.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 5: A point becomes a curve: three points on a grid and their curves rho = x cos theta + y sin theta"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ตาราง 8 × 6 (x ไปขวา y ลงล่าง จุดกำเนิดคือช่องซ้ายบน) เส้นประสีของแต่ละจุดคือเส้นที่ผ่านจุดนั้นโดยมีเส้นตั้งฉากทำมุม θ จุดเล็กบนรังสีจากจุดกำเนิดคือระยะ ρ ขวา: เส้นโค้ง ρ(θ) ของแต่ละจุด ช่องสีคือคะแนนใน accumulator (ยิ่งสว่างยิ่งมาก) กรอบส้มคือช่องที่ได้มากที่สุด วงกลมขาวคือจุดที่เส้นโค้งสองเส้นตัดกัน เส้นทึบบนตารางคือเส้นที่ cv.HoughLines คืนเป็นเส้นแรก</div>
+      <div class="simnote" data-l="en">Left: the 8 × 6 grid (x to the right, y down, the origin is the top-left cell). Each point's dashed line is the line through it whose normal makes the angle θ; the small dots on the ray from the origin are the distances ρ. Right: each point's curve ρ(θ); coloured cells are the accumulator's votes (brighter = more), the orange box is the cell with the most votes, white circles are where two curves cross. The solid line on the grid is the first line cv.HoughLines returns.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพสองค่าขนาด 8 × 6 (x = คอลัมน์ 0–7 ไปทางขวา y = แถว 0–5 ลงล่าง แบบ OpenCV) มีพิกเซลขอบสามจุดที่ (4, 0), (2, 2) และ (0, 4) ใช้รูปปกติ \(\rho = x\cos\theta + y\sin\theta\) หา ρ และ θ (องศา) ของเส้นที่ผ่านทั้งสามจุด และบอก ρ ของจุด (4, 0) ที่ θ = 0° และ 90°</div>
+        <div data-l="en">An 8 × 6 binary picture (x = column 0–7 to the right, y = row 0–5 downwards, as in OpenCV) has three edge pixels at (4, 0), (2, 2) and (0, 4). With the normal form \(\rho = x\cos\theta + y\sin\theta\), find ρ and θ (in degrees) of the line through all three, and give ρ of the point (4, 0) at θ = 0° and 90°.</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">cv.HoughLines และ cv.HoughLinesP: กล่องเอียงบนสายพาน</h2><h2 data-l="en">cv.HoughLines and cv.HoughLinesP: a box askew on a conveyor</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.2 · ภาพจากกล้องเหนือสายพาน 320 × 200 ที่หน้านี้สร้างขึ้น</div><div class="src" data-l="en">Gonzalez 4e section 10.2 · a 320 × 200 picture from a camera above a conveyor, drawn by this page</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: cv.HoughLines on a tilted box: the belt, its Canny edges, the accumulator and a table of lines against threshold"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ภาพ (หรือขอบจาก Canny) กับเส้นที่พบ ฟ้า = ขอบของแถบเส้นประ เขียว = ด้านยาวของกล่อง ส้ม = ด้านสั้น แดง = เส้นซ้ำหรือเส้นจากลวดลาย ขวา (HoughLines): accumulator 180 มุม × ช่วง ρ ที่ภาพนี้ไปถึง (ρ ขึ้นบน) วงกลมคือช่องที่ได้มากกว่า threshold ขวา (HoughLinesP): ขอบจาก Canny กับส่วนของเส้น</div>
+      <div class="simnote" data-l="en">Left: the picture (or its Canny edges) with the lines found: blue = edges of the dashed lane marks, green = the box's long sides, orange = its short sides, red = duplicates or lines from texture. Right (HoughLines): the accumulator, 180 angles × the ρ range this picture reaches (ρ upwards); circles mark the cells above the threshold. Right (HoughLinesP): the Canny edges with the segments.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องเหนือสายพานถ่ายกล่องที่วางเอียง (ภาพเทา 320 × 200) ขอบสายพานมีแถบเส้นประ และมีแหวนรองสองชิ้น เบลอด้วย Gaussian 5 × 5 แล้วหาขอบด้วย Canny (50, 150) จากนั้นใช้ <code>cv.HoughLines(edges, 1, np.pi/180, 100)</code> ได้เส้นกี่เส้น และกล่องเอียงจากแนวนอนกี่องศา (ดูจาก θ ของด้านยาว)</div>
+        <div data-l="en">A camera above a conveyor sees a box lying askew (a 320 × 200 gray picture), dashed lane marks along both edges of the belt, and two washers. Blur with a 5 × 5 Gaussian, find edges with Canny (50, 150), then run <code>cv.HoughLines(edges, 1, np.pi/180, 100)</code>. How many lines come back, and by how many degrees is the box turned from the horizontal (read it from θ of its long sides)?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch11/s07.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 7: HoughLinesP: segments found with maxLineGap 5 and 10, and a table of the segments"></figure>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">cv.HoughCircles: นับเหรียญและวัดรัศมี</h2><h2 data-l="en">cv.HoughCircles: count the coins and measure them</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 10.2 · OpenCV HOUGH_GRADIENT · ภาพถาดเหรียญที่หน้านี้สร้างขึ้น</div><div class="src" data-l="en">Gonzalez 4e section 10.2 · OpenCV's HOUGH_GRADIENT · a tray of coins drawn by this page</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch11/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: cv.HoughCircles: coins and a washer, and what each parameter does"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">วงกลมเขียว = ตรงกับเหรียญหรือแหวนรองจริง (ศูนย์กลางห่างไม่เกิน 3 พิกเซล รัศมีต่างไม่เกิน 2.5) วงกลมแดงประ = วงที่ไม่มีของจริง ตัวเลขคือลำดับที่ OpenCV คืน (เรียงตามคะแนน) พื้นหลังเลือกได้: ภาพ ขอบจาก Canny ข้างใน (param1) หรือ accumulator ของจุดศูนย์กลาง</div>
+      <div class="simnote" data-l="en">Green circles match a real coin or the washer (centre within 3 pixels, radius within 2.5); dashed red circles have nothing real behind them. The numbers are the order OpenCV returns them in (by votes). The background can be the picture, the Canny edges inside (param1), or the centre accumulator.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ถาดมีเหรียญห้าเหรียญ (รัศมี 28, 28, 22, 20 และ 16 พิกเซล เหรียญรัศมี 28 สองเหรียญวางชิดกัน) และแหวนรองหนึ่งชิ้น (รัศมีนอก 32 รูใน 13) ภาพ 320 × 200 เบลอด้วย Gaussian 5 × 5 แล้วใช้ <code>cv.HoughCircles(blur, cv.HOUGH_GRADIENT, 1, 20, param1=100, param2=30, minRadius=5, maxRadius=50)</code> ได้วงกลมกี่วง และรัศมีของแหวนรองที่ได้เท่าไร ถ้าเพิ่ม minDist เป็น 60 จะเกิดอะไรกับเหรียญสองเหรียญที่ชิดกัน</div>
+        <div data-l="en">A tray holds five coins (radii 28, 28, 22, 20 and 16 pixels; the two of radius 28 touch) and a washer (outer radius 32, hole 13). The 320 × 200 picture is blurred with a 5 × 5 Gaussian, then <code>cv.HoughCircles(blur, cv.HOUGH_GRADIENT, 1, 20, param1=100, param2=30, minRadius=5, maxRadius=50)</code> runs. How many circles come back, and what radius does the washer get? If minDist is raised to 60, what happens to the two touching coins?</div></div>
+      <div id="ask3"></div><div id="ask3b" style="margin-top:8px"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้รับภาพกล่องบนสายพานของข้อ 2 (<code>conveyor_box.png</code>) เบลอ หาขอบด้วย Canny แล้วใช้ Hough สามแบบ: <code>cv.HoughLines</code> ได้เส้นยาวไม่สิ้นสุด (ρ, θ) <code>cv.HoughLinesP</code> ได้ส่วนของเส้นพร้อมความยาวและมุมเอียง และ <code>cv.HoughCircles</code> หาแหวนรองสองชิ้น วาดผลบนภาพสีด้วย <code>cv.line</code> และ <code>cv.circle</code> (สีเรียงแบบ BGR) แล้วแสดงด้วย matplotlib</p>
+  <p class="sub" data-l="en">The program takes problem 2's picture of the box on the conveyor (<code>conveyor_box.png</code>), blurs it, finds edges with Canny, and runs three kinds of Hough: <code>cv.HoughLines</code> for endless lines (ρ, θ), <code>cv.HoughLinesP</code> for segments with their lengths and tilt, and <code>cv.HoughCircles</code> for the two washers. Results are drawn on a colour copy with <code>cv.line</code> and <code>cv.circle</code> (colours in BGR order) and shown with matplotlib.</p>
+  <figure class="slide q wide"><img src="slides/ch11/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: The OpenCV program for Hough lines and circles"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>Hough หาสิ่งที่มีรูปร่างรู้ล่วงหน้า (เส้นตรง วงกลม) จากพิกเซลขอบ แต่ชิ้นงานส่วนใหญ่ไม่ได้มีรูปร่างเรียบง่ายแบบนั้น <a href="ch11_2_region_growing.html">หน้า 11.2</a> แบ่งภาพตามบริเวณแทน: region growing และ <code>cv.floodFill</code> เริ่มจากจุด seed แล้วรวมพิกเซลข้างเคียงที่มีค่าใกล้กันจนได้ทั้งบริเวณ</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Hough finds shapes known in advance (lines, circles) from edge pixels, but most parts do not have such simple shapes. <a href="ch11_2_region_growing.html">Page 11.2</a> segments by regions instead: region growing and <code>cv.floodFill</code> start from a seed and take in the neighbouring pixels whose values are close, until the whole region is found.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), H = CH11.hough, DEG = H.DEG;
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const mn = v => String(v).replace(/^-/, '−');
+const f2 = v => mn((Math.round(v * 100) / 100 + 0).toFixed(2));
+const py = v => { let r = Math.round(v * 100) / 100; if (Object.is(r, -0)) r = 0; return Number.isInteger(r) ? r.toFixed(1) : String(r); };   /* Python's repr of round(v, 2) */
+const p1 = v => { let r = Math.round(v * 10) / 10; if (Object.is(r, -0)) r = 0; return r.toFixed(1); };
+const PC = ['#e4572e', '#2e86de', '#17a589', '#d4a017', '#8e44ad', '#e67e22', '#c2185b', '#00897b'];
+const KCOL = { rail: '#4aa3ff', long: '#2ecc71', short: '#f39c12', other: '#e74c3c' };
+const KIND = { rail: ['ขอบแถบเส้นประ', 'lane-mark edge'], long: ['ด้านยาวของกล่อง', 'box, long side'], short: ['ด้านสั้นของกล่อง', 'box, short side'], other: ['เส้นซ้ำ/ลวดลาย', 'duplicate / texture'] };
+const kindOfSeg = s => { const a = H.segAng(s); return Math.abs(a) < 5 ? 'rail' : Math.abs(a - H.BOX.tilt) < 5 ? 'long' : Math.abs(a + 90 - H.BOX.tilt) < 5 ? 'short' : 'other'; };
+
+/* ---------- the intro figure: three points on x + y = 4 and their three curves ---------- */
+(() => { const sans = 'font-family="IBM Plex Sans Thai, sans-serif"', mono = 'font-family="IBM Plex Mono, monospace"', q = 28, gx = 38, gy = 50; let s = '';
+  const T2 = (x, y, th, en, o) => `<text x="${x}" y="${y}" ${o} data-l="th">${th}</text><text x="${x}" y="${y}" ${o} data-l="en">${en}</text>`;
+  const X = x => gx + x * q, Y = y => gy + y * q, cols = ['#e4572e', '#2e86de', '#17a589'];
+  s += T2(14, 20, 'ภาพ: จุดบนเส้นเดียวกัน', 'picture: points on one line', `font-size="12" font-weight="700" ${sans} fill="var(--ink)"`);
+  for (let i = 0; i <= 4; i++) { s += `<line x1="${X(0)}" y1="${Y(i)}" x2="${X(4)}" y2="${Y(i)}" stroke="var(--line)" stroke-width="1"/><line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(4)}" stroke="var(--line)" stroke-width="1"/>`;
+    s += `<text x="${X(i)}" y="${Y(0) - 7}" font-size="10" text-anchor="middle" ${mono} fill="var(--muted)">${i}</text>`; if (i) s += `<text x="${X(0) - 8}" y="${Y(i) + 3.5}" font-size="10" text-anchor="end" ${mono} fill="var(--muted)">${i}</text>`; }
+  s += `<text x="${X(4) + 12}" y="${Y(0) + 4}" font-size="12" font-weight="700" ${sans} fill="var(--muted)">x →</text><text x="${X(0) - 4}" y="${Y(4) + 18}" font-size="12" font-weight="700" ${sans} fill="var(--muted)">y ↓</text>`;
+  s += `<line x1="${X(4.5)}" y1="${Y(-0.5)}" x2="${X(-0.5)}" y2="${Y(4.5)}" stroke="var(--accent2)" stroke-width="2"/>`;
+  s += `<line x1="${X(0)}" y1="${Y(0)}" x2="${X(2)}" y2="${Y(2)}" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+  s += `<path d="M ${X(0) + 20} ${Y(0)} A 20 20 0 0 1 ${X(0) + 20 * Math.SQRT1_2} ${Y(0) + 20 * Math.SQRT1_2}" fill="none" stroke="var(--accent)" stroke-width="1.4"/>`;
+  s += `<text x="${X(0) + 26}" y="${Y(0) + 15}" font-size="11" ${mono} fill="var(--accent)">θ</text><text x="${X(1.3) - 5}" y="${Y(1.3) + 9}" font-size="11" ${mono} fill="var(--accent)" text-anchor="end">ρ</text>`;
+  H.PTS1.forEach(([x, y], i) => { s += `<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="${cols[i]}" stroke="#fff" stroke-width="1.2"/>`; });
+  s += `<text x="${X(4) + 4}" y="${Y(4) + 18}" font-size="11" text-anchor="end" ${mono} fill="var(--accent2)">x + y = 4</text>`;
+  s += `<text x="196" y="122" font-size="18" font-weight="700" text-anchor="middle" fill="var(--accent2)">→</text>`;
+  const px0 = 250, px1 = 424, pc = 112, k = 14, P = (th, r) => [px0 + th / 180 * (px1 - px0), pc - r * k];
+  s += T2(222, 20, 'ระนาบ (ρ, θ): จุดละหนึ่งเส้นโค้ง', '(ρ, θ) plane: one curve per point', `font-size="12" font-weight="700" ${sans} fill="var(--ink)"`);
+  [45, 90, 135, 180].forEach(th => { const [x] = P(th, 0); s += `<line x1="${x}" y1="${pc - 4.6 * k}" x2="${x}" y2="${pc + 4.6 * k}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 3"/><text x="${x}" y="${pc + 4.6 * k + 13}" font-size="10" text-anchor="middle" ${mono} fill="var(--muted)">${th}°</text>`; });
+  s += `<line x1="${px0}" y1="${pc}" x2="${px1 + 6}" y2="${pc}" stroke="var(--muted)" stroke-width="1.2"/><line x1="${px0}" y1="${pc + 4.6 * k}" x2="${px0}" y2="${pc - 4.6 * k - 6}" stroke="var(--muted)" stroke-width="1.2"/>`;
+  s += `<text x="${px0 - 6}" y="${pc - 4.6 * k - 4}" font-size="12" font-weight="700" text-anchor="end" ${mono} fill="var(--muted)">ρ</text><text x="${px0}" y="${pc + 4.6 * k + 13}" font-size="10" text-anchor="middle" ${mono} fill="var(--muted)">0</text>`;
+  s += `<text x="${px1 + 8}" y="${pc - 6}" font-size="12" font-weight="700" text-anchor="end" ${mono} fill="var(--muted)">θ</text>`;
+  H.PTS1.forEach(([x, y], i) => { let d = ''; for (let th = 0; th <= 180; th += 3) { const [a, b] = P(th, H.rho(x, y, th)); d += (th ? ' L ' : 'M ') + a.toFixed(1) + ' ' + b.toFixed(1); }
+    s += `<path d="${d}" fill="none" stroke="${cols[i]}" stroke-width="2"/>`; const [lx, ly] = P(0, H.rho(x, y, 0)); s += `<text x="${lx - 5}" y="${ly + (i === 2 ? -6 : 4)}" font-size="10" text-anchor="end" ${mono} fill="${cols[i]}">(${x}, ${y})</text>`; });
+  const [cx, cy] = P(45, H.ASK1.rho); s += `<circle cx="${cx}" cy="${cy}" r="5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><line x1="${cx + 5}" y1="${cy - 3}" x2="${P(118, 0)[0]}" y2="${pc - 4.15 * k}" stroke="var(--ink)" stroke-width="1"/>`;
+  s += `<text x="${P(119, 0)[0]}" y="${pc - 4.15 * k + 4}" font-size="11" font-weight="600" ${mono} fill="var(--ink)">45°, ${H.ASK1.rho.toFixed(2)}</text>`;
+  const y1 = 196; s += `<rect x="14" y="${y1}" width="412" height="46" rx="8" fill="var(--panel2)" stroke="var(--line)"/>`;
+  s += `<text x="26" y="${y1 + 19}" font-size="12.5" font-weight="600" ${mono} fill="var(--accent)">ρ = x cos θ + y sin θ</text>`;
+  s += T2(26, y1 + 37, 'แต่ละจุดโหวตให้ทุก (ρ, θ) บนเส้นโค้งของมัน จุดตัดคือเส้นในภาพ', 'each point votes for every (ρ, θ) on its curve; the crossing is the line', `font-size="11.5" ${sans} fill="var(--muted)"`);
+  el('fig111').innerHTML = s; })();
+
+/* ================= 1: points and curves on a grid ================= */
+const GW = H.GW, GH = H.GH, cv1 = el('cv1'), RV = [-8, 9];
+const S1 = { pts: H.START1.map(p => p.slice()), th: 0, res: 'fine', step: 0 }; let L1 = null, TOP1 = { m: 0, cells: [] }, GB1 = null;
+const calc1 = () => { L1 = S1.pts.length ? H.acc1(S1.pts, H.RES[S1.res]) : null; TOP1 = L1 ? H.topCells(L1) : { m: 0, cells: [] }; g1.redraw(); read1(); code1(); };
+const lay1 = (W, Hc) => { if (W >= 600) { const gw = Math.floor(W * 0.46); return { g: [26, 30, gw - 30, Hc - 50], p: [gw + 40, 30, W - gw - 50, Hc - 62] }; }
+  const gh = Math.round(Hc * 0.44); return { g: [26, 30, W - 36, gh - 42], p: [42, gh + 36, W - 54, Hc - gh - 70] }; };
+const g1 = IPW.stage(cv1, { aspect: w => w >= 600 ? 0.46 : 1.3, maxH: 560, minH: 300, draw: (c, W, Hc) => { const CC = C(), Lt = lay1(W, Hc), [gx, gy, gw, gh] = Lt.g, [px, py, pw, ph] = Lt.p;
+  /* the grid */
+  const q = Math.floor(Math.min(gw / GW, gh / GH)), x0 = Math.round(gx + (gw - q * GW) / 2), y0 = gy + 4; GB1 = { x0, y0, q };
+  const GX = x => x0 + (x + 0.5) * q, GY = y => y0 + (y + 0.5) * q;
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t('ภาพ (x, y)', 'picture (x, y)'), x0, 13);
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { c.fillStyle = CC.panel2; c.fillRect(x0 + x * q, y0 + y * q, q - 1, q - 1); }
+  S1.pts.forEach(([x, y], i) => { c.fillStyle = PC[i % PC.length]; c.fillRect(x0 + x * q, y0 + y * q, q - 1, q - 1); });
+  c.strokeStyle = CC.line; c.lineWidth = 1; for (let y = 0; y <= GH; y++) { c.beginPath(); c.moveTo(x0, y0 + y * q - 0.5); c.lineTo(x0 + GW * q, y0 + y * q - 0.5); c.stroke(); }
+  for (let x = 0; x <= GW; x++) { c.beginPath(); c.moveTo(x0 + x * q - 0.5, y0); c.lineTo(x0 + x * q - 0.5, y0 + GH * q); c.stroke(); }
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; for (let x = 0; x < GW; x++) c.fillText(String(x), GX(x), y0 + GH * q + 3);
+  c.textAlign = 'right'; c.textBaseline = 'middle'; for (let y = 0; y < GH; y++) c.fillText(String(y), x0 - 4, GY(y));
+  c.save(); c.beginPath(); c.rect(x0, y0, GW * q, GH * q); c.clip();
+  /* the normal ray at θ, each point's line at θ (dashed) and the foot at ρ */
+  const ct = Math.cos(S1.th * DEG), st = Math.sin(S1.th * DEG);
+  c.strokeStyle = CC.muted; c.lineWidth = 1.2; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(GX(0), GY(0)); c.lineTo(GX(0) + ct * 12 * q, GY(0) + st * 12 * q); c.stroke(); c.setLineDash([]);
+  S1.pts.forEach(([x, y], i) => { const r = H.rho(x, y, S1.th), e = H.clip(r, S1.th, -0.5, -0.5, GW - 0.5, GH - 0.5); if (!e) return;
+    c.strokeStyle = PC[i % PC.length]; c.lineWidth = 1.6; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(GX(e[0][0]), GY(e[0][1])); c.lineTo(GX(e[1][0]), GY(e[1][1])); c.stroke(); c.setLineDash([]);
+    c.fillStyle = PC[i % PC.length]; c.beginPath(); c.arc(GX(r * ct), GY(r * st), 4, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke(); });
+  /* the first line cv.HoughLines returns */
+  if (L1 && L1.lines.length) { const l = L1.lines[0], e = H.clip(l.rho, l.theta / DEG, -0.5, -0.5, GW - 0.5, GH - 0.5);
+    if (e) { c.strokeStyle = CC.accent2; c.lineWidth = 3; c.globalAlpha = 0.85; c.beginPath(); c.moveTo(GX(e[0][0]), GY(e[0][1])); c.lineTo(GX(e[1][0]), GY(e[1][1])); c.stroke(); c.globalAlpha = 1; } }
+  c.restore();
+  c.fillStyle = CC.ink; c.beginPath(); c.arc(GX(0), GY(0), 3, 0, 7); c.fill();
+  /* the (ρ, θ) plane */
+  const PX = th => px + th / 180 * pw, PY = r => py + (RV[1] - r) / (RV[1] - RV[0]) * ph;
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t('ระนาบ (ρ, θ) และ accumulator', '(ρ, θ) plane and accumulator'), px, Lt.p[1] - 12 > 8 ? Lt.p[1] - 14 : 13);
+  c.fillStyle = CC.panel2; c.fillRect(px, py, pw, ph);
+  if (L1) { const R = L1.res, mx = Math.max(1, TOP1.m);
+    for (let n = 0; n < L1.numangle; n++) for (let r = 0; r < L1.numrho; r++) { const v = H.cell(L1, n, r); if (!v) continue; const rc = H.cellRho(L1, r); if (rc < RV[0] || rc > RV[1]) continue;
+      const a = Math.max(0, n * R.theta - R.theta / 2), b = Math.min(180, n * R.theta + R.theta / 2), k = v / mx;
+      c.fillStyle = k >= 1 ? '#fce878' : k >= 0.67 ? '#f4823a' : k >= 0.5 ? '#b4325a' : '#6a3a9a'; c.globalAlpha = 0.35 + 0.6 * k; c.fillRect(PX(a), PY(rc + R.rho / 2), Math.max(1, PX(b) - PX(a)), Math.max(1, PY(rc - R.rho / 2) - PY(rc + R.rho / 2))); c.globalAlpha = 1; } }
+  c.strokeStyle = CC.line; c.lineWidth = 1; c.font = IPW.mono(10); c.fillStyle = CC.muted;
+  [0, 45, 90, 135, 180].forEach(th => { c.beginPath(); c.moveTo(PX(th) + 0.5, py); c.lineTo(PX(th) + 0.5, py + ph); c.stroke(); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(th + '°', PX(th), py + ph + 3); });
+  [-4, 0, 4, 8].forEach(r => { c.beginPath(); c.moveTo(px, PY(r) + 0.5); c.lineTo(px + pw, PY(r) + 0.5); c.stroke(); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(mn(r), px - 4, PY(r)); });
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 700); c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText('θ', px + pw, py + ph + 16); c.textAlign = 'left'; c.fillText('ρ', px - 30, py - 2);
+  c.save(); c.beginPath(); c.rect(px, py, pw, ph); c.clip();
+  S1.pts.forEach(([x, y], i) => { c.strokeStyle = PC[i % PC.length]; c.lineWidth = 1.8; c.beginPath(); for (let th = 0; th <= 180; th += 1) { const X = PX(th), Y = PY(H.rho(x, y, th)); th ? c.lineTo(X, Y) : c.moveTo(X, Y); } c.stroke(); });
+  if (L1 && TOP1.m >= 2) { const R = L1.res; c.strokeStyle = CC.accent2; c.lineWidth = 2; TOP1.cells.forEach(cl => { const a = Math.max(0, cl.theta - R.theta / 2), b = Math.min(180, cl.theta + R.theta / 2); c.strokeRect(PX(a) - 1, PY(cl.rho + R.rho / 2) - 1, PX(b) - PX(a) + 2, PY(cl.rho - R.rho / 2) - PY(cl.rho + R.rho / 2) + 2); }); }
+  for (let i = 0; i < S1.pts.length; i++) for (let j = i + 1; j < S1.pts.length; j++) { const x = H.cross(S1.pts[i], S1.pts[j]); if (!x) continue; c.fillStyle = '#fff'; c.strokeStyle = CC.ink; c.lineWidth = 1.2; c.beginPath(); c.arc(PX(x.theta), PY(x.rho), 3.6, 0, 7); c.fill(); c.stroke(); }
+  c.strokeStyle = CC.ink; c.lineWidth = 1.2; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(PX(S1.th) + 0.5, py); c.lineTo(PX(S1.th) + 0.5, py + ph); c.stroke(); c.setLineDash([]);
+  S1.pts.forEach(([x, y], i) => { c.fillStyle = PC[i % PC.length]; c.beginPath(); c.arc(PX(S1.th), PY(H.rho(x, y, S1.th)), 4, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke(); });
+  c.restore(); } });
+const cell1 = e => { if (!GB1) return null; const r0 = cv1.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, x = Math.floor((p.clientX - r0.left - GB1.x0) / GB1.q), y = Math.floor((p.clientY - r0.top - GB1.y0) / GB1.q); return x >= 0 && y >= 0 && x < GW && y < GH ? [x, y] : null; };
+let paint1 = null, last1 = null;
+/* paint (or erase) every cell on the way from the last cell to this one: a fast drag skips cells between mouse events */
+const act1 = (q, first) => { if (!q) return; const idx = c => S1.pts.findIndex(p => p[0] === c[0] && p[1] === c[1]);
+  if (first) { paint1 = idx(q) < 0; last1 = null; } else if (paint1 === null || (last1 && last1[0] === q[0] && last1[1] === q[1])) return;
+  const a = last1 || q, n = Math.max(Math.abs(q[0] - a[0]), Math.abs(q[1] - a[1]), 1); let changed = false;
+  for (let k = 0; k <= n; k++) { const c = [Math.round(a[0] + (q[0] - a[0]) * k / n), Math.round(a[1] + (q[1] - a[1]) * k / n)], i = idx(c);
+    if (paint1 && i < 0) { S1.pts.push(c); changed = true; } else if (!paint1 && i >= 0) { S1.pts.splice(i, 1); changed = true; } }
+  last1 = q; if (changed) later('c1', calc1); };
+cv1.addEventListener('mousedown', e => { const q = cell1(e); if (!q) return; e.preventDefault(); act1(q, true); });
+window.addEventListener('mousemove', e => { if (paint1 !== null) act1(cell1(e), false); });
+window.addEventListener('mouseup', () => { paint1 = null; last1 = null; });
+cv1.addEventListener('touchstart', e => { const q = cell1(e); if (!q) return; e.preventDefault(); act1(q, true); }, { passive: false });
+cv1.addEventListener('touchmove', e => { if (paint1 !== null) { e.preventDefault(); act1(cell1(e), false); } }, { passive: false });
+cv1.addEventListener('touchend', () => { paint1 = null; last1 = null; }, { passive: true });
+const resTxt = () => S1.res === 'fine' ? t('θ 5° × ρ 0.2', 'θ 5° × ρ 0.2') : t('θ 1° × ρ 1', 'θ 1° × ρ 1');
+const read1 = () => { if (!S1.pts.length) { el('ro1').innerHTML = t('ยังไม่มีจุด: คลิกบนตารางเพื่อวางจุด', 'No points yet: click on the grid to place some'); return; }
+  const vals = S1.pts.map(([x, y]) => `(${x}, ${y}) → <b>${f2(H.rho(x, y, S1.th))}</b>`).join(' · ');
+  let acc = `accumulator (${resTxt()}): ${t('คะแนนสูงสุด', 'most votes')} <b>${TOP1.m}</b>`;
+  if (TOP1.m >= 2) { const cs = TOP1.cells, th = [...new Set(cs.map(c => c.theta))];
+    acc += cs.length === 1 ? ` ${t('ที่ช่องเดียว', 'in one cell')}: θ ${cs[0].theta}°, ρ ${f2(cs[0].rho)}` : ` ${t('ใน', 'in')} ${cs.length} ${t('ช่อง', 'cells')} (θ ${Math.min(...th)}°…${Math.max(...th)}°)`;
+    const l = L1.lines[0]; acc += ` · cv.HoughLines ${t('คืนเส้นแรก', 'returns first')}: ρ ${f2(l.rho)}, θ ${Math.round(l.theta / DEG)}°`; }
+  else acc += ` · ${t('ไม่มีช่องที่ได้ 2 คะแนนขึ้นไป: cv.HoughLines คืน None', 'no cell has 2 votes or more: cv.HoughLines returns None')}`;
+  el('ro1').innerHTML = `θ = <b>${S1.th}°</b> · ρ = x cos θ + y sin θ: ${vals}<br>${acc}`; };
+const code1 = IPW.code(el('code1'), () => { const R = H.RES[S1.res], l = L1 && L1.lines.length ? L1.lines[0] : null;
+  return [`pts = [${S1.pts.map(p => `(${p[0]}, ${p[1]})`).join(', ')}]   # (x, y) = (${t('คอลัมน์, แถว', 'column, row')})`, 'grid = np.zeros((6, 8), np.uint8)', 'for x, y in pts: grid[y, x] = 255', `t = np.deg2rad(⟦${S1.th}⟧)`,
+    `print([round(float(x * np.cos(t) + y * np.sin(t)), 2) for x, y in pts])   # [${S1.pts.map(([x, y]) => py(H.rho(x, y, S1.th))).join(', ')}]`,
+    `lines = cv.HoughLines(grid, ⟦${R.rho}⟧, np.deg2rad(⟦${R.theta}⟧), 1)   # ${t('ช่องที่ได้มากกว่า 1 คะแนน', 'cells with more than 1 vote')}`,
+    l ? `rho, th = lines[0, 0]; print(round(float(rho), 2), round(float(np.degrees(th))))   # ${py(Math.fround(l.rho))} ${Math.round(l.theta / DEG)}` : `print(lines)   # None`]; });
+const ctl1 = el('ctl1');
+const rr1 = ui.radio(ctl1, [{ id: 'p1-fine', label: t('ช่อง θ 5° × ρ 0.2', 'cells θ 5° × ρ 0.2'), on: true }, { id: 'p1-cv', label: t('ช่อง θ 1° × ρ 1 (ค่าที่ใช้บ่อย)', 'cells θ 1° × ρ 1 (the usual)') }], id => { S1.res = id === 'p1-fine' ? 'fine' : 'cv'; calc1(); });
+const sk1 = ui.slider(ctl1, { id: 's1th', label: 'θ', min: 0, max: 179, step: 1, value: 0, fmt: v => v + '°', oninput: v => { S1.th = v; g1.redraw(); read1(); code1(); } });
+ui.buttons(ctl1, [{ id: 'p1-start', label: t('จุดเริ่มต้น', 'the start points'), onclick: () => { S1.pts = H.START1.map(p => p.slice()); calc1(); } },
+  { id: 'p1-clear', label: t('ล้างตาราง', 'clear the grid'), onclick: () => { S1.pts = []; calc1(); } }]);
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: 'ρ =', ok: x => x >= 2.8 && x <= 2.9, w: 5 }, { label: t('θ (องศา) =', 'θ (degrees) ='), ok: x => Math.abs(x - 45) < 0.01, w: 5 }],
+  check: v => v[0] === 4 ? t('4 คือจุดที่เส้นตัดแกน (x + y = 4) ไม่ใช่ระยะจากจุดกำเนิดถึงเส้น', '4 is where the line cuts the axes (x + y = 4), not its distance from the origin') : Math.abs(v[1] - 135) < 0.01 ? t('135° คือทิศของเส้นเอง θ คือทิศของเส้นตั้งฉาก', '135° is the direction of the line itself; θ is the direction of its normal') : Math.abs(v[0] - 5.66) < 0.02 ? t('5.66 = 4√2 ระยะต้องหารด้วย √2 ไม่ใช่คูณ', '5.66 = 4√2: the distance divides by √2, it does not multiply') : null });
+const put1 = k => { S1.res = k === 6 ? 'cv' : 'fine'; rr1.set('p1-' + S1.res); S1.pts = (k === 1 ? [[4, 0]] : H.PTS1).map(p => p.slice()); S1.th = [0, 0, 90, 45, 45, 45, 45][k]; sk1.set(S1.th); calc1(); };
+const Pc = H.P1.cv;
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.pts = H.START1.map(p => p.slice()); S1.th = 0; S1.res = 'fine'; rr1.set('p1-fine'); sk1.set(0); calc1(); } }, steps: [
+  { why: t('<b>จุดเดียว</b>: (4, 0) อยู่บนเส้นได้นับไม่ถ้วน ทุกเส้นเขียนได้เป็น ρ = x cos θ + y sin θ แทนค่า x = 4, y = 0 ได้ ρ = 4 cos θ เป็นเส้นโค้งโคไซน์หนึ่งเส้นในระนาบ (ρ, θ) ที่ θ = 0° (เส้นตั้งฉากชี้ไปทาง x) ได้ ρ = 4 คือเส้นตั้ง x = 4 ที่ θ = 90° (เส้นตั้งฉากชี้ลง) ได้ ρ = 0 คือเส้นนอน y = 0 แถวบนสุด', '<b>One point</b>: infinitely many lines pass through (4, 0), each of the form ρ = x cos θ + y sin θ. With x = 4, y = 0 this is ρ = 4 cos θ, one cosine curve in the (ρ, θ) plane. At θ = 0° (the normal points along x) ρ = 4: the vertical line x = 4. At θ = 90° (the normal points down) ρ = 0: the horizontal line y = 0, the top row'), tex: '\\rho(0^\\circ) = 4\\cos 0^\\circ = 4, \\qquad \\rho(90^\\circ) = 4\\cos 90^\\circ = 0' },
+  { why: t('<b>สามจุด สามเส้นโค้ง</b>: (2, 2) ให้ ρ = 2 cos θ + 2 sin θ และ (0, 4) ให้ ρ = 4 sin θ ที่ θ = 0° ค่า ρ ของสามจุดเป็น 4, 2, 0 ที่ θ = 90° เป็น 0, 2, 4 ลำดับสลับกัน เส้นโค้งจึงต้องตัดกันระหว่างสองมุมนี้', '<b>Three points, three curves</b>: (2, 2) gives ρ = 2 cos θ + 2 sin θ and (0, 4) gives ρ = 4 sin θ. At θ = 0° the three ρ are 4, 2, 0; at θ = 90° they are 0, 2, 4. The order flips, so the curves must cross between these angles'), tex: '\\begin{aligned} (4, 0)&: \\rho = 4\\cos\\theta \\\\ (2, 2)&: \\rho = 2\\cos\\theta + 2\\sin\\theta \\\\ (0, 4)&: \\rho = 4\\sin\\theta \\end{aligned}' },
+  { why: t('<b>หาจุดตัด</b>: ให้ ρ ของ (4, 0) เท่ากับของ (0, 4): 4 cos θ = 4 sin θ ได้ tan θ = 1 คือ θ = 45° แทนกลับ ρ = 4 cos 45° = 4/√2 = 2.83 ตรวจกับจุดที่สาม (2, 2): 2(0.707) + 2(0.707) = 2.83 ตรงกัน เส้นโค้งทั้งสามผ่านจุดเดียวกัน', '<b>Find the crossing</b>: set ρ of (4, 0) equal to that of (0, 4): 4 cos θ = 4 sin θ, so tan θ = 1 and θ = 45°. Back in: ρ = 4 cos 45° = 4/√2 = 2.83. Check the third point (2, 2): 2(0.707) + 2(0.707) = 2.83. All three curves pass through the same place'), tex: '\\begin{aligned} 4\\cos\\theta &= 4\\sin\\theta \\;\\Rightarrow\\; \\theta = 45^\\circ \\\\ \\rho &= 4\\cos 45^\\circ = \\tfrac{4}{\\sqrt 2} = 2.83 \\end{aligned}' },
+  { why: t('<b>ความหมายของ ρ และ θ</b>: เส้น x + y = 4 หารทั้งสองข้างด้วย √2 ได้ x cos 45° + y sin 45° = 2.83 ρ คือระยะสั้นที่สุดจากจุดกำเนิด (พิกเซลซ้ายบน) ถึงเส้น θ คือมุมของเส้นตั้งฉาก วัดจากแกน x ไปทางแกน y (ลงล่าง) ตัวเส้นเองวิ่งที่ 45° + 90° = 135° OpenCV ใช้ θ ตั้งแต่ 0° ถึงน้อยกว่า 180° เส้นที่ผ่านด้านซ้ายบนของจุดกำเนิดจึงได้ ρ ติดลบ', '<b>What ρ and θ mean</b>: divide x + y = 4 by √2 and get x cos 45° + y sin 45° = 2.83. ρ is the shortest distance from the origin (the top-left pixel) to the line; θ is the angle of the normal, measured from the x axis towards the y axis (downwards). The line itself runs at 45° + 90° = 135°. OpenCV keeps θ from 0° up to 180°, so a line that passes on the far side of the origin gets a negative ρ'), tex: '\\frac{x + y}{\\sqrt 2} = \\frac{4}{\\sqrt 2} \\;\\Leftrightarrow\\; x\\cos 45^\\circ + y\\sin 45^\\circ = 2.83' },
+  { why: t(`<b>accumulator</b>: แบ่ง θ ทีละ 5° และ ρ ทีละ 0.2 (ตาราง 8 × 6 จึงมี ${H.P1.fine.numangle} × ${H.P1.fine.numrho} ช่อง จาก round((2(8 + 6) + 1)/0.2)) แต่ละจุดบวกหนึ่งให้หนึ่งช่องต่อมุม ช่อง (45°, 2.8) ได้ 3 คะแนน (ρ = 2.83 อยู่ในช่วง 2.7 ถึง 2.9) เป็นช่องเดียวที่ได้ 3 <code>cv.HoughLines(grid, 0.2, np.deg2rad(5), 2)</code> คืน ρ 2.8, θ 45°`, `<b>The accumulator</b>: cut θ every 5° and ρ every 0.2 (the 8 × 6 grid then has ${H.P1.fine.numangle} × ${H.P1.fine.numrho} cells, from round((2(8 + 6) + 1)/0.2)). Each point adds one to one cell per angle. Cell (45°, 2.8) gets 3 votes (ρ = 2.83 falls between 2.7 and 2.9), the only cell with 3: <code>cv.HoughLines(grid, 0.2, np.deg2rad(5), 2)</code> returns ρ 2.8, θ 45°`), tex: '\\text{votes}(45^\\circ, 2.8) = 3' },
+  { why: t(`<b>ขนาดช่อง</b>: ถ้าใช้ค่าที่ใช้บ่อยกับภาพจริง θ ทีละ 1° และ ρ ทีละ 1 ช่อง ρ = 3 (ช่วง 2.5 ถึง 3.5) ได้ 3 คะแนนตั้งแต่ θ = ${Pc.from}° ถึง ${Pc.to}° รวม ${Pc.cells.length} ช่อง OpenCV คืนช่องแรก (ρ ${Pc.line.rho}, θ ${Math.round(Pc.line.theta / DEG)}°) จุดน้อยและช่อง ρ หยาบจึงบอกมุมไม่ได้ละเอียด ในภาพจริงเส้นหนึ่งมีพิกเซลขอบหลายร้อยตัว ยอดจึงแหลมและชัด (ข้อ 2)`, `<b>Cell size</b>: with the values usually used on real pictures, θ every 1° and ρ every 1, the cell ρ = 3 (from 2.5 to 3.5) gets 3 votes for every θ from ${Pc.from}° to ${Pc.to}°, ${Pc.cells.length} cells. OpenCV returns the first (ρ ${Pc.line.rho}, θ ${Math.round(Pc.line.theta / DEG)}°). Few points and coarse ρ cells cannot pin down the angle; on a real picture a line has hundreds of edge pixels and the peak is sharp (problem 2)`) }],
+  answer: t('ρ = 4/√2 ≈ <b>2.83</b>, θ = <b>45°</b> · จุด (4, 0): ρ = 4 ที่ θ = 0° และ ρ = 0 ที่ θ = 90°', 'ρ = 4/√2 ≈ <b>2.83</b>, θ = <b>45°</b> · the point (4, 0): ρ = 4 at θ = 0° and ρ = 0 at θ = 90°') });
+
+/* ================= 2: HoughLines and HoughLinesP on the conveyor ================= */
+const CV2 = H.conv(), AV = H.accView(), cv2 = el('cv2');
+const S2 = { mode: 'std', back: 'img', T: H.START2.T, pT: 50, len: H.START2.len, gap: H.START2.gap, step: 0 };
+const lay2 = (W, Hc) => { if (W >= 640) { const lw = Math.floor((W - 24) * 0.58), lh = Math.round(lw / 1.6); return { a: [8, 24, lw, lh], b: [lw + 52, 24, W - lw - 62, lh] }; }
+  const lw = W - 16, lh = Math.round(lw / 1.6); return { a: [8, 24, lw, lh], b: [48, lh + 54, W - 58, Hc - lh - 84] }; };
+const pic2 = (c, B, im, lines, segs) => { const CC = C(), [x, y, w, h] = B, k = w / 320; c.imageSmoothingEnabled = false; c.drawImage(IPW.canvasOf(im), x, y, w, h);
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  (lines || []).forEach(l => { const e = H.clip(l.rho, l.theta / DEG, -0.5, -0.5, 319.5, 199.5); if (!e) return; c.strokeStyle = KCOL[H.kind(l)]; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + (e[0][0] + 0.5) * k, y + (e[0][1] + 0.5) * k); c.lineTo(x + (e[1][0] + 0.5) * k, y + (e[1][1] + 0.5) * k); c.stroke(); });
+  (segs || []).forEach(s => { c.strokeStyle = KCOL[kindOfSeg(s)]; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x + (s[0] + 0.5) * k, y + (s[1] + 0.5) * k); c.lineTo(x + (s[2] + 0.5) * k, y + (s[3] + 0.5) * k); c.stroke();
+    c.fillStyle = CC.ink; [[s[0], s[1]], [s[2], s[3]]].forEach(([a, b]) => { c.beginPath(); c.arc(x + (a + 0.5) * k, y + (b + 0.5) * k, 2.6, 0, 7); c.fill(); }); });
+  c.restore(); };
+const g2 = IPW.stage(cv2, { aspect: w => w >= 640 ? (Math.round(Math.floor((w - 24) * 0.58) / 1.6) + 62) / w : (Math.round((w - 16) / 1.6) + 300) / w, maxH: 900, minH: 220, draw: (c, W, Hc) => { const CC = C(), Lt = lay2(W, Hc);
+  const std = S2.mode === 'std', L = std ? H.lines(S2.T).lines : null, P = std ? null : H.segs(S2.pT, S2.len, S2.gap);
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(std ? t(`ภาพ + เส้นที่พบ (${L.length})`, `picture + lines found (${L.length})`) : t(`ภาพ + ส่วนของเส้น (${P.length})`, `picture + segments (${P.length})`), Lt.a[0], 12);
+  pic2(c, Lt.a, S2.back === 'img' ? CV2.img : CV2.E, L, P);
+  const [bx, by, bw, bh] = Lt.b; c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle';
+  if (!std) { const x = W >= 640 ? bx : 8, w = Math.min(W >= 640 ? bw : W - 16, bh * 1.6), h = w / 1.6; c.fillText(t('ขอบจาก Canny + ส่วนของเส้น', 'Canny edges + segments'), x, by - 12); pic2(c, [x, by, w, h], CV2.E, null, P); return; }
+  c.fillText(t('accumulator (θ, ρ)', 'accumulator (θ, ρ)'), bx, by - 12);
+  c.imageSmoothingEnabled = true; c.drawImage(IPW.canvasOf(AV.img), bx, by, bw, bh);
+  const AX = th => bx + (th + 0.5) / 180 * bw, AY = r => by + (AV.rhoTop - r + 0.5) / AV.img.h * bh;
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.strokeStyle = CC.line; c.lineWidth = 1;
+  [0, 45, 90, 135, 180].forEach(th => { c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(th + '°', Math.min(bx + bw - 10, bx + th / 180 * bw), by + bh + 3); });
+  [-300, -200, -100, 0, 100, 200, 300].forEach(r => { c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(mn(r), bx - 4, AY(r)); c.beginPath(); c.moveTo(bx - 2, AY(r)); c.lineTo(bx, AY(r)); c.stroke(); });
+  c.font = IPW.font(11.5, 700); c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText('θ', bx + bw, by + bh + 16); c.textAlign = 'left'; c.fillText('ρ', bx - 40, by - 4);
+  L.slice(0, 120).forEach(l => { c.strokeStyle = KCOL[H.kind(l)]; c.lineWidth = 1.8; c.beginPath(); c.arc(AX(l.theta / DEG), AY(l.rho), 4.5, 0, 7); c.stroke(); }); } });
+const listL = L => L.slice(0, 8).map(l => `ρ ${mn(l.rho)}, θ ${Math.round(l.theta / DEG)}°, ${l.votes} ${t('คะแนน', 'votes')} <span style="color:${KCOL[H.kind(l)]}">● ${t(...KIND[H.kind(l)])}</span>`).join('<br>') + (L.length > 8 ? `<br>… ${t('และอีก', 'and')} ${L.length - 8} ${t('เส้น', 'more')}` : '');
+const listP = P => P.slice(0, 10).map(s => `(${s[0]}, ${s[1]})–(${s[2]}, ${s[3]}): ${H.segLen(s).toFixed(1)} px, ${mn(H.segAng(s).toFixed(1))}° <span style="color:${KCOL[kindOfSeg(s)]}">●</span>`).join('<br>') + (P.length > 10 ? `<br>… ${t('และอีก', 'and')} ${P.length - 10} ${t('ส่วน', 'more')}` : '');
+const read2 = () => { const head = `Canny: <b>${CV2.nEdge}</b> ${t('พิกเซลขอบ', 'edge pixels')} · accumulator ${AV.numangle} θ × ${AV.numrho} ρ (numrho = 2(320 + 200) + 1)`;
+  if (S2.mode === 'std') { const L = H.lines(S2.T).lines; el('ro2').innerHTML = `${head}<br>HoughLines, threshold ${S2.T}: <b>${L.length}</b> ${t('เส้น', 'lines')}${L.length ? `<div class="alist">${listL(L)}</div>` : ''}`; }
+  else { const P = H.segs(S2.pT, S2.len, S2.gap); el('ro2').innerHTML = `${head}<br>HoughLinesP, threshold ${S2.pT}, minLineLength ${S2.len}, maxLineGap ${S2.gap}: <b>${P.length}</b> ${t('ส่วน', 'segments')}${P.length ? `<div class="alist">${listP(P)}</div>` : ''}`; } };
+const code2 = IPW.code(el('code2'), () => { const base = ['blur = cv.GaussianBlur(img, (5, 5), 0)', `edges = cv.Canny(blur, 50, 150)                  # ${CV2.nEdge} ${t('พิกเซลขอบ', 'edge pixels')}`];
+  if (S2.mode === 'std') { const n = H.lines(S2.T).lines.length; return [...base, `lines = cv.HoughLines(edges, 1, np.pi / 180, ⟦${S2.T}⟧)`, n ? `print(len(lines))                                # ${n}` : `print(lines)                                     # None`]; }
+  const n = H.segs(S2.pT, S2.len, S2.gap).length; return [...base, `segs = cv.HoughLinesP(edges, 1, np.pi / 180, ⟦${S2.pT}⟧, minLineLength=⟦${S2.len}⟧, maxLineGap=⟦${S2.gap}⟧)`, n ? `print(len(segs))                                 # ${n}` : `print(segs)                                      # None`]; });
+const ctl2 = el('ctl2');
+const rm2 = ui.radio(ctl2, [{ id: 'p2-std', label: 'cv.HoughLines', on: true }, { id: 'p2-prob', label: 'cv.HoughLinesP' }], id => { S2.mode = id === 'p2-std' ? 'std' : 'prob'; sync2(); calc2(); });
+const rb2 = ui.radio(ctl2, [{ id: 'p2-img', label: t('ภาพเดิม', 'the picture'), on: true }, { id: 'p2-edge', label: t('ขอบจาก Canny', 'Canny edges') }], id => { S2.back = id === 'p2-img' ? 'img' : 'edge'; g2.redraw(); });
+const sT2 = ui.slider(ctl2, { id: 's2T', label: 'threshold', min: 10, max: 220, step: 1, value: S2.T, fmt: v => String(v), oninput: v => { if (S2.mode === 'std') S2.T = v; else S2.pT = v; later('c2', calc2); } });
+const sL2 = ui.slider(ctl2, { id: 's2len', label: 'minLineLength', min: 0, max: 150, step: 1, value: S2.len, fmt: v => String(v), oninput: v => { S2.len = v; later('c2', calc2); } });
+const sG2 = ui.slider(ctl2, { id: 's2gap', label: 'maxLineGap', min: 0, max: 20, step: 1, value: S2.gap, fmt: v => String(v), oninput: v => { S2.gap = v; later('c2', calc2); } });
+const sync2 = () => { rm2.set(S2.mode === 'std' ? 'p2-std' : 'p2-prob'); rb2.set(S2.back === 'img' ? 'p2-img' : 'p2-edge'); sT2.set(S2.mode === 'std' ? S2.T : S2.pT); sL2.set(S2.len); sG2.set(S2.gap);
+  const hide = S2.mode === 'std'; sL2.block.style.display = sG2.block.style.display = hide ? 'none' : ''; };
+const calc2 = () => { g2.redraw(); read2(); code2(); };
+wrapCols(ctl2); sync2(); calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('จำนวนเส้น =', 'lines ='), ok: x => x === H.ASK2.n, w: 4 }, { label: t('กล่องเอียง (องศา) =', 'box tilt (degrees) ='), ok: x => Math.abs(Math.abs(x) - H.ASK2.tilt) <= 0.5, w: 5 }],
+  check: v => v[0] === 4 ? t('4 เส้นคือขอบของแถบเส้นประอย่างเดียว ด้านยาวของกล่องได้ 115 คะแนน ก็เกิน 100 ด้วย', '4 lines are the lane-mark edges alone; the box\'s long sides get 115 votes, also above 100') : v[0] === 8 ? t('ด้านสั้นของกล่องยาวราว 66 พิกเซล ได้ราว 60 คะแนน ไม่ถึง 100', 'The box\'s short sides are about 66 pixels long and get about 60 votes, short of 100') : Math.abs(v[1] - 70) < 0.6 ? t('70° คือ θ มุมของเส้นตั้งฉาก ตัวขอบวิ่งที่ θ − 90°', '70° is θ, the angle of the normal; the edge itself runs at θ − 90°') : null });
+const put2 = k => { Object.assign(S2, [null, { mode: 'std', back: 'edge', T: H.START2.T }, { mode: 'std', back: 'img', T: 100 }, { mode: 'std', back: 'img', T: 100 }, { mode: 'std', back: 'img', T: 40 }, { mode: 'prob', back: 'img', pT: 50, len: 40, gap: 5 }, { mode: 'prob', back: 'img', pT: 50, len: 40, gap: 10 }][k]); sync2(); calc2(); };
+const L100 = H.lines(100).lines, P5 = H.segs(50, 40, 5), P10 = H.segs(50, 40, 10), SH = H.lines(40).lines.filter(l => H.kind(l) === 'short');
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { Object.assign(S2, { mode: 'std', back: 'img', T: H.START2.T, pT: 50, len: H.START2.len, gap: H.START2.gap }); sync2(); calc2(); } }, steps: [
+  { why: t(`<b>ขอบก่อน</b>: Gaussian 5 × 5 ลดสัญญาณรบกวน แล้ว Canny (50, 150) ได้พิกเซลขอบ ${CV2.nEdge} ตัว ทุกตัวโหวตหนึ่งช่องต่อมุม θ ทุก 1° รวม ${CV2.nEdge} × 180 = ${(CV2.nEdge * 180).toLocaleString('en-US')} คะแนน ลงใน accumulator 180 × ${H.NUMRHO} ช่อง (ρ ทีละ 1 พิกเซล จาก −(w + h) ถึง w + h)`, `<b>Edges first</b>: a 5 × 5 Gaussian cuts the noise, then Canny (50, 150) gives ${CV2.nEdge} edge pixels. Each votes once per angle, θ every 1°: ${CV2.nEdge} × 180 = ${(CV2.nEdge * 180).toLocaleString('en-US')} votes into an accumulator of 180 × ${H.NUMRHO} cells (ρ every pixel, from −(w + h) to w + h)`), tex: '\\text{numrho} = 2(320 + 200) + 1 = 1041' },
+  { why: t(`<b>ยอดที่เกิน threshold</b>: ที่ threshold 100 มี ${L100.length} ช่องที่ได้มากกว่า 100 และมากกว่าช่องข้างเคียง: θ = 90° สี่เส้น (ρ ${L100.filter(l => H.kind(l) === 'rail').map(l => l.rho).join(', ')}) คือเส้นนอน y = ρ ขอบบนและล่างของแถบเส้นประทั้งสองแถบ และ θ = 70° สองเส้น (ρ 123 และ 189) คือด้านยาวของกล่อง คะแนนของแต่ละเส้นใกล้กับจำนวนพิกเซลขอบบนเส้นนั้น: ด้านยาวของกล่อง 124 พิกเซลได้ 115`, `<b>Peaks above the threshold</b>: at threshold 100, ${L100.length} cells have more than 100 votes and beat their neighbours. Four at θ = 90° (ρ ${L100.filter(l => H.kind(l) === 'rail').map(l => l.rho).join(', ')}) are the horizontal lines y = ρ, the top and bottom edges of both dashed lane marks; two at θ = 70° (ρ 123 and 189) are the box's long sides. The votes are close to the number of edge pixels on each line: the box's 124-pixel side gets 115`), tex: '\\text{threshold } 100 \\Rightarrow 4 + 2 = 6 \\text{ lines}' },
+  { why: t('<b>มุมเอียง</b>: θ เป็นมุมของเส้นตั้งฉาก ตัวขอบจึงวิ่งที่ θ − 90° = 70° − 90° = −20° ในภาพที่ y ชี้ลง หมายถึงขอบยกขึ้น 20° ไปทางขวา กล่องเอียง 20° ระยะระหว่างด้านยาวสองด้านที่ขนานกันคือผลต่างของ ρ: 189 − 123 = 66 พิกเซล เท่ากับความกว้างของกล่อง', '<b>The tilt</b>: θ is the angle of the normal, so the edge runs at θ − 90° = 70° − 90° = −20°; with y pointing down that is an edge rising 20° to the right. The box is turned 20°. The distance between its two parallel long sides is the difference of their ρ: 189 − 123 = 66 pixels, the box\'s width'), tex: '\\begin{aligned} \\text{tilt} &= 90^\\circ - \\theta = 90^\\circ - 70^\\circ = 20^\\circ \\\\ \\text{width} &= 189 - 123 = 66 \\text{ px} \\end{aligned}' },
+  { why: t(`<b>threshold ต่ำไปหรือสูงไป</b>: threshold 40 ได้ ${H.lines(40).lines.length} เส้น: ช่องข้าง ๆ ยอดใหญ่ (θ 89° และ 91°, 69° และ 71°) ก็เกินด้วย ด้านสั้นของกล่องเริ่มโผล่ (θ 160°, ρ ${SH.slice(0, 2).map(l => mn(l.rho)).join(' และ ')}) threshold 120 เหลือ ${H.lines(120).lines.length} เส้น ด้านยาวของกล่องหายไปแล้ว threshold 150 เหลือ ${H.lines(150).lines.length} ตั้ง threshold ให้ต่ำกว่าจำนวนพิกเซลของขอบที่สั้นที่สุดที่ต้องการ และสูงกว่าเส้นที่ไม่ต้องการ`, `<b>Threshold too low or too high</b>: threshold 40 gives ${H.lines(40).lines.length} lines: cells next to the big peaks (θ 89° and 91°, 69° and 71°) pass too, and the box's short sides appear (θ 160°, ρ ${SH.slice(0, 2).map(l => mn(l.rho)).join(' and ')}). Threshold 120 leaves ${H.lines(120).lines.length}: the box's long sides are gone. Threshold 150 leaves ${H.lines(150).lines.length}. Set it below the pixel count of the shortest edge you need and above the lines you do not want`) },
+  { why: t(`<b>cv.HoughLinesP</b>: HoughLines ให้เส้นยาวไม่สิ้นสุด ไม่บอกว่าขอบเริ่มและจบตรงไหน HoughLinesP สุ่มพิกเซลขอบมาโหวตทีละตัว เมื่อช่องใดเกิน threshold ก็เดินตามเส้นนั้นไปทั้งสองทางจนเจอช่องว่างยาวกว่า maxLineGap ได้ส่วนของเส้นที่มีจุดปลาย ที่ threshold 50, minLineLength 40, maxLineGap 5 ได้ ${P5.length} ส่วน คือด้านทั้งสี่ของกล่อง ยาว ${P5.map(s => H.segLen(s).toFixed(1)).join(', ')} พิกเซล มุม ${P5.map(s => mn(H.segAng(s).toFixed(1))).join(', ')}° แถบเส้นประหายเพราะแต่ละขีดยาวแค่ 34 พิกเซล`, `<b>cv.HoughLinesP</b>: HoughLines gives endless lines and does not say where an edge starts or ends. HoughLinesP takes edge pixels in random order and votes with one at a time; when a cell passes the threshold it walks along that line both ways until a gap longer than maxLineGap, giving a segment with end points. At threshold 50, minLineLength 40, maxLineGap 5 it finds ${P5.length} segments, the box's four sides: ${P5.map(s => H.segLen(s).toFixed(1)).join(', ')} pixels long at ${P5.map(s => mn(H.segAng(s).toFixed(1))).join(', ')}°. The lane marks are missing because each dash is only 34 pixels`), tex: '\\text{angle} = \\operatorname{atan2}(y_1 - y_2,\\; x_2 - x_1)' },
+  { why: t(`<b>maxLineGap</b>: ช่องว่างระหว่างขีดของแถบเส้นประกว้าง 10 พิกเซล maxLineGap 10 ข้ามได้ จึงได้ ${P10.length} ส่วน แถบเส้นประกลายเป็นเส้นยาว (ยาวสุด ${Math.max(...P10.map(H.segLen))} พิกเซล) maxLineGap 0 ไม่ได้เลยสักส่วน เพราะขอบเอียงในภาพเป็นขั้นบันได ขาดพิกเซลเดียวก็หยุดเดิน ใช้ maxLineGap เชื่อมขอบที่ขาดเป็นช่วง และ minLineLength ทิ้งเศษสั้น ๆ`, `<b>maxLineGap</b>: the gaps between the dashes are 10 pixels wide; maxLineGap 10 bridges them, giving ${P10.length} segments, and the lane marks become long lines (the longest ${Math.max(...P10.map(H.segLen))} pixels). maxLineGap 0 gives no segment at all: a slanted edge is a staircase of pixels and one missing pixel stops the walk. Use maxLineGap to join broken edges and minLineLength to drop short scraps`) }],
+  answer: t(`<b>${H.ASK2.n}</b> เส้น (ขอบของแถบเส้นประ 4 + ด้านยาวของกล่อง 2) · กล่องเอียง <b>${H.ASK2.tilt}°</b> (θ = 70°, ขอบวิ่งที่ θ − 90°)`, `<b>${H.ASK2.n}</b> lines (4 lane-mark edges + the box's 2 long sides) · the box is turned <b>${H.ASK2.tilt}°</b> (θ = 70°; the edge runs at θ − 90°)`) });
+
+/* ================= 3: HoughCircles on the coin tray ================= */
+const CO = H.coins(), cv3 = el('cv3');
+const S3 = { ...H.START3, back: 'img', step: 0 }; let R3 = null; const HEAT3 = new Map();
+const accPic3 = R => { const k = [S3.dp, S3.p1, S3.minR, S3.maxR].join('/'); if (HEAT3.has(k)) return HEAT3.get(k); let m = 1; const st = R.aw + 2; for (let y = 0; y < R.ah; y++) for (let x = 0; x < R.aw; x++) m = Math.max(m, R.acc[(y + 1) * st + x + 1]);
+  const im = H.heat(R.aw, R.ah, (x, y) => R.acc[(y + 1) * st + x + 1], m); if (HEAT3.size > 20) HEAT3.clear(); HEAT3.set(k, im); return im; };
+const calc3 = () => { R3 = H.circles(S3); g3.redraw(); read3(); code3(); };
+const g3 = IPW.stage(cv3, { aspect: 0.66, maxH: 460, minH: 200, draw: (c, W, Hc) => { if (!R3) return; const CC = C(), B = IPW.fit(320, 200, 6, 6, W - 12, Hc - 12), k = B.k;
+  const bg = S3.back === 'img' ? CO.img : S3.back === 'edge' ? R3.edges : accPic3(R3); c.imageSmoothingEnabled = k < 1.5 && S3.back !== 'edge'; c.drawImage(IPW.canvasOf(bg), B.x, B.y, B.w, B.h);
+  R3.circles.forEach((cc, i) => { const m = H.match(cc), x = B.x + (cc[0] + 0.5) * k, y = B.y + (cc[1] + 0.5) * k, r = cc[2] * k;
+    c.strokeStyle = m ? CC.good : CC.bad; c.lineWidth = 2.2; c.setLineDash(m ? [] : [6, 4]); c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.setLineDash([]);
+    c.fillStyle = m ? CC.good : CC.bad; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill();
+    c.font = IPW.font(11, 700); const s = String(i + 1), tw = c.measureText(s).width + 8, lx = Math.max(B.x + tw / 2, Math.min(B.x + B.w - tw / 2, x)), ly = Math.max(B.y + 9, y - r - 9);
+    c.fillStyle = 'rgba(20,24,32,.8)'; c.fillRect(lx - tw / 2, ly - 8, tw, 16); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, lx, ly + 0.5); });
+  IPW.chip(c, B.x + 4, B.y + 4, `${R3.circles.length} ${t('วง', 'circles')}`); } });
+const read3 = () => { if (!R3) return; const R = R3.circles, nf = R.filter(c => !H.match(c)).length;
+  const list = R.slice(0, 12).map((c, i) => { const m = H.match(c), nm = m ? (m.i === 3 ? t(m.edge === 'outer' ? 'แหวนรอง (ขอบนอก)' : 'แหวนรอง (รู)', m.edge === 'outer' ? 'washer (outer edge)' : 'washer (hole)') : t(`เหรียญ R ${H.COINS[m.i].R}`, `coin R ${H.COINS[m.i].R}`)) : t('ไม่มีของจริง', 'nothing real');
+    return `${i + 1}. (${c[0]}, ${c[1]}) r ${H.f1(c[2])} · ${c[3]} ${t('คะแนน', 'votes')} <span style="color:${m ? 'var(--good)' : 'var(--bad)'}">${m ? '✓' : '✗'} ${nm}</span>`; }).join('<br>') + (R.length > 12 ? `<br>… ${t('และอีก', 'and')} ${R.length - 12}` : '');
+  el('ro3').innerHTML = `HoughCircles: dp ${S3.dp}, minDist ${S3.minDist}, param1 ${S3.p1}, param2 ${S3.p2}, r ${S3.minR}…${S3.maxR} → <b>${R.length}</b> ${t('วง', 'circles')}${nf ? ` (${t('ไม่มีของจริง', 'false')} ${nf})` : ''}<div class="alist">${list}</div>`; };
+const code3 = IPW.code(el('code3'), () => ['blur = cv.GaussianBlur(img, (5, 5), 0)', `circles = cv.HoughCircles(blur, cv.HOUGH_GRADIENT, ⟦${S3.dp}⟧, ⟦${S3.minDist}⟧, param1=⟦${S3.p1}⟧, param2=⟦${S3.p2}⟧, minRadius=⟦${S3.minR}⟧, maxRadius=⟦${S3.maxR}⟧)`,
+  R3 && R3.circles.length ? `print(circles.shape[1])     # ${R3.circles.length}` : 'print(circles)              # None']);
+const ctl3 = el('ctl3');
+const rb3 = ui.radio(ctl3, [{ id: 'p3-img', label: t('ภาพ', 'picture'), on: true }, { id: 'p3-edge', label: t('ขอบ (param1)', 'edges (param1)') }, { id: 'p3-acc', label: t('accumulator ศูนย์กลาง', 'centre accumulator') }], id => { S3.back = id.slice(3); g3.redraw(); });
+const SL3 = {}; [['dp', 'dp', 1, 2, 0.5], ['minDist', 'minDist', 5, 100, 1], ['p1', 'param1', 30, 250, 10], ['p2', 'param2', 5, 60, 1], ['minR', 'minRadius', 0, 30, 1], ['maxR', 'maxRadius', 10, 60, 1]].forEach(([k, lab, a, b, s]) => {
+  SL3[k] = ui.slider(ctl3, { id: 's3' + k, label: lab, min: a, max: b, step: s, value: S3[k], fmt: v => String(v), oninput: v => { S3[k] = v; later('c3', calc3); } }); });
+const sync3 = () => { Object.keys(SL3).forEach(k => SL3[k].set(S3[k])); rb3.set('p3-' + S3.back); };
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('จำนวนวงกลม =', 'circles ='), ok: x => x === H.ASK3.n, w: 4 }, { label: t('รัศมีของแหวนรอง =', 'washer radius ='), ok: x => x >= 31 && x <= 33, w: 5 }],
+  check: v => v[0] === 7 ? t('แหวนรองมีขอบสองวง (นอกและรู) แต่ศูนย์กลางเดียวได้วงกลมเดียว', 'The washer has two edges (outside and hole), but one centre gives one circle') : v[0] === 8 ? t('8 คือผลที่ param2 8 และ maxRadius 25 (ค่าเริ่มของภาพจำลอง) ใช้ค่าของโจทย์', '8 is the result with param2 8 and maxRadius 25 (the simulation\'s start); use the problem\'s settings') : Math.abs(v[1] - 13) < 1 || Math.abs(v[1] - 12.5) < 0.6 ? t('13 คือรู จะได้รัศมีของรูเมื่อ maxRadius น้อยกว่า 32 ที่ maxRadius 50 ขอบนอกได้คะแนนมากกว่า', '13 is the hole; you get it only when maxRadius is below 32. With maxRadius 50 the outer edge has more support') : null });
+LS.choose(el('ask3b'), { options: [t('ยังพบทั้งสองเหรียญ', 'Both coins are still found'), t('เหลือเหรียญเดียว: วงที่คะแนนมากกว่าอยู่ วงที่ศูนย์กลางห่างไม่ถึง minDist ถูกทิ้ง', 'Only one is kept: the circle with more votes stays, and a centre closer than minDist is dropped'), t('รวมเป็นวงกลมใหญ่วงเดียวครอบทั้งสองเหรียญ', 'They merge into one big circle around both')], answer: 1,
+  onPick: i => { el('ask3b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + [t('ศูนย์กลางห่างกัน 56 พิกเซล น้อยกว่า 60 จึงอยู่ด้วยกันไม่ได้', 'the centres are 56 pixels apart, less than 60, so both cannot stay'), t('เหรียญที่ (120.5, 64.5) ได้ 59 คะแนน น้อยกว่าเหรียญซ้าย 117 จึงถูกทิ้ง', 'the coin at (120.5, 64.5) has 59 votes against 117 for the left one, so it is dropped'), t('HoughCircles ไม่รวมวง มีแต่ทิ้งวงที่ใกล้กันเกินไป', 'HoughCircles never merges circles; it only drops those that are too close')][i]); } });
+const put3 = k => { Object.assign(S3, H.DEF3, [null, { back: 'edge' }, { back: 'acc' }, { back: 'img' }, { back: 'img', p2: 10 }, { back: 'img', minDist: 60 }, { back: 'img', maxR: 30 }][k]); sync3(); calc3(); };
+const D3 = H.circles(H.DEF3).circles, C10 = H.circles({ ...H.DEF3, p2: 10 }).circles, M5 = H.circles({ ...H.DEF3, minDist: 5 }).circles, X30 = H.circles({ ...H.DEF3, maxR: 30 }).circles, DP2 = H.circles({ ...H.DEF3, dp: 2 }).circles;
+const nEdge3 = IP.nz(H.circles(H.DEF3).edges), wIn = X30.find(c => { const m = H.match(c); return m && m.i === 3; });
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { Object.assign(S3, H.START3, { back: 'img' }); sync3(); calc3(); } }, steps: [
+  { why: t(`<b>param1 คือ Canny ข้างใน</b>: HoughCircles หาขอบเองด้วย Canny ที่ threshold สูง param1 = 100 และต่ำ param1/2 = 50 จากภาพที่เบลอแล้ว ได้พิกเซลขอบ ${nEdge3} ตัว ขอบรอบเหรียญทุกเหรียญ และสองวงของแหวนรอง (นอกและรู) ส่งภาพเทาเข้าไป ไม่ใช่ภาพขอบ`, `<b>param1 is the Canny inside</b>: HoughCircles finds its own edges with Canny, high threshold param1 = 100 and low param1/2 = 50, on the blurred picture: ${nEdge3} edge pixels, around every coin and both circles of the washer (outside and hole). Pass it the gray picture, not an edge picture`), tex: '\\text{Canny}(\\text{blur},\\; 50,\\; 100)' },
+  { why: t('<b>โหวตหาศูนย์กลาง</b>: วงกลมมีสามพารามิเตอร์ (a, b, r) HOUGH_GRADIENT ลดเหลือสองมิติ: พิกเซลขอบแต่ละตัวรู้ทิศ gradient ซึ่งชี้เข้าหรือออกจากศูนย์กลาง จึงโหวตให้ทุกจุดตามแนวนั้นทั้งสองทาง ห่างตั้งแต่ minRadius 5 ถึง maxRadius 50 ศูนย์กลางจริงได้คะแนนจากขอบทั้งวง เป็นจุดสว่างใน accumulator จุดที่เป็นยอดเฉพาะที่และได้มากกว่า param2 = 30 ถูกเลือก', '<b>Voting for centres</b>: a circle has three parameters (a, b, r). HOUGH_GRADIENT brings it down to two: each edge pixel knows its gradient direction, which points towards or away from the centre, so it votes for every point along that direction, both ways, from minRadius 5 to maxRadius 50 away. A real centre collects votes from the whole rim and shows as a bright spot in the accumulator; local peaks with more than param2 = 30 votes are kept'), tex: '(x - a)^2 + (y - b)^2 = r^2' },
+  { why: t(`<b>รัศมี</b>: สำหรับแต่ละศูนย์กลาง นับระยะไปยังพิกเซลขอบเป็นฮิสโทแกรม เลือกรัศมีที่มีพิกเซลรองรับมากที่สุด ได้ ${D3.length} วง: ${D3.map(c => H.f1(c[2])).join(', ')} (ของจริง 32, 28, 20, 16, 28, 22) ทุกวงตรงกับของจริง แหวนรองได้ ${H.f1(H.ASK3.rWasher)} คือขอบนอก ศูนย์กลางเดียวได้วงเดียว รูของแหวนรองจึงไม่ถูกรายงาน`, `<b>The radius</b>: for each centre, the distances to edge pixels go into a histogram and the best-supported radius wins: ${D3.length} circles, ${D3.map(c => H.f1(c[2])).join(', ')} (truly 32, 28, 20, 16, 28, 22), every one a real object. The washer gets ${H.f1(H.ASK3.rWasher)}, its outer edge: one centre gives one circle, so its hole is not reported`), tex: '6 \\text{ circles},\\quad r_{\\text{washer}} = 31.8 \\approx 32' },
+  { why: t(`<b>param2</b>: ต่ำไปได้วงปลอม param2 10 ได้ ${C10.length} วง ปลอม ${C10.filter(c => !H.match(c)).length} วง (วงใหญ่คร่อมสองเหรียญที่ชิดกัน วงเล็กในแหวนรอง) สูงไปพลาดของจริง param2 40 เหลือ ${H.circles({ ...H.DEF3, p2: 40 }).circles.length} วง 50 เหลือ ${H.circles({ ...H.DEF3, p2: 50 }).circles.length} เริ่มจากค่าสูงแล้วลดลงจนพบครบ แล้วดูว่ามีวงปลอมหรือไม่`, `<b>param2</b>: too low gives false circles: param2 10 gives ${C10.length}, ${C10.filter(c => !H.match(c)).length} of them false (big ones straddling the two touching coins, small ones inside the washer). Too high misses real ones: param2 40 leaves ${H.circles({ ...H.DEF3, p2: 40 }).circles.length}, 50 leaves ${H.circles({ ...H.DEF3, p2: 50 }).circles.length}. Start high and lower it until everything is found, then look for false circles`) },
+  { why: t(`<b>minDist</b>: สองเหรียญที่ชิดกันมีศูนย์กลางห่าง 56 พิกเซล minDist 60 ทิ้งวงที่คะแนนน้อยกว่า (เหรียญขวา 59 คะแนน) เหลือ 5 วง ส่วน minDist 5 ได้ ${M5.length} วง มีวงซ้ำรอบแหวนรอง ${M5.filter(c => !H.match(c)).length} วง ตั้ง minDist ให้น้อยกว่าระยะระหว่างศูนย์กลางที่ใกล้ที่สุดของของจริง (ชิ้นที่ชิดกันคือ 2r) แต่มากพอกันวงซ้ำ`, `<b>minDist</b>: the two touching coins have centres 56 pixels apart. minDist 60 drops the one with fewer votes (the right coin, 59 votes), leaving 5 circles. minDist 5 gives ${M5.length}, with ${M5.filter(c => !H.match(c)).length} duplicates around the washer. Set minDist below the smallest distance between real centres (2r for touching parts) but large enough to stop duplicates`) },
+  { why: t(`<b>ช่วงรัศมีและ dp</b>: maxRadius 30 ตัดขอบนอกของแหวนรอง (32) ออก ศูนย์กลางเดียวกันจึงได้รัศมี ${H.f1(wIn[2])} ของรูแทน กำหนด minRadius และ maxRadius ให้ครอบขนาดที่คาดไว้พอดี dp 2 ใช้ accumulator หยาบลงครึ่งหนึ่ง เร็วขึ้นแต่ได้ ${DP2.length} วง ปลอม ${DP2.filter(c => !H.match(c)).length} วง`, `<b>The radius range and dp</b>: maxRadius 30 leaves out the washer's outer edge (32), so the same centre gets the hole's radius, ${H.f1(wIn[2])}, instead. Give minRadius and maxRadius just around the sizes you expect. dp 2 makes the accumulator half as fine: faster, but ${DP2.length} circles, ${DP2.filter(c => !H.match(c)).length} of them false`) }],
+  answer: t(`<b>${H.ASK3.n}</b> วง (เหรียญ 5 + แหวนรอง 1) · แหวนรองได้ r = <b>${H.f1(H.ASK3.rWasher)}</b> (ขอบนอก 32) · minDist 60: <b>เหลือเหรียญเดียว</b> วงที่คะแนนน้อยกว่าถูกทิ้ง`, `<b>${H.ASK3.n}</b> circles (5 coins + the washer) · the washer gets r = <b>${H.f1(H.ASK3.rWasher)}</b> (outer edge 32) · minDist 60: <b>only one coin is kept</b>, the one with fewer votes is dropped`) });
+
+/* ================= the program, block by block ================= */
+const PR = H.prog;
+const rgbOf = im => im.c === 3 ? im : H.bgr(im);
+const grid4 = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.rgb(2 * w + g, 2 * h + g); o.d.fill(255); ims.map(rgbOf).forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let ch = 0; ch < 3; ch++) o.d[3 * ((oy + y) * o.w + ox + x) + ch] = m.d[3 * (y * w + x) + ch]; }); return o; };
+const MAXOUT = 10, cut = (head, rows) => [head, ...rows.slice(0, MAXOUT), ...(rows.length > MAXOUT ? [`# … ${rows.length - MAXOUT} ${t('บรรทัดที่เหลือไม่แสดง', 'more lines not shown')}`] : [])];
+const pyF = v => { const f = Math.fround(v); return Number.isInteger(f) ? f.toFixed(1) : String(f); };
+IPW.prog(el('prog1'), { file: 'conveyor_box.png', input: () => CV2.img, start: 3, blocks: [
+  { t: ['อ่านภาพ', 'Read the picture'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('conveyor_box.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape)'],
+    run: p => ({ img: p.img, gray: p.img }), out: s => [`(${s.gray.h}, ${s.gray.w})`],
+    does: ['อ่านภาพเป็นภาพเทา 8 บิต (แถว × คอลัมน์) Hough ทำงานกับขอบ จึงไม่ต้องใช้สี', 'Reads the picture as an 8-bit gray image (rows × columns); Hough works on edges, so colour is not needed'],
+    change: s => [`ภาพเทา ${s.gray.w} × ${s.gray.h}: กล่องเอียง แถบเส้นประสองแถบ และแหวนรองสองชิ้นบนสายพาน`, `A ${s.gray.w} × ${s.gray.h} gray picture: the askew box, two dashed lane marks and two washers on the belt`],
+    use: ['ภาพจากกล้องจริงควรถ่ายตั้งฉากกับสายพาน ถ้ากล้องเอียง เส้นขนานในโลกจริงจะไม่ขนานในภาพ ต้องแก้มุมมองก่อน (หน้า 3.4)', 'A real camera should look straight down at the belt; if it is tilted, lines parallel in the world are not parallel in the picture, so correct the perspective first (page 3.4)'] },
+  { t: ['เบลอลดสัญญาณรบกวน', 'Blur away the noise'], params: [{ k: 'k', label: ['ขนาด kernel', 'kernel size'], choices: [[3, '3 × 3'], [5, '5 × 5'], [7, '7 × 7']], v: 5 }],
+    code: P => [`blur = cv.GaussianBlur(img, (⟦${P.k}⟧, ⟦${P.k}⟧), 0)`],
+    run: (p, P) => { const b = PR.blur(p.gray, P.k); return { ...p, img: b, blur: b }; },
+    does: ['Gaussian blur ขนาด k × k (σ คำนวณจาก k เมื่อใส่ 0) ลดจุดรบกวนและลวดลายของสายพาน ไม่ให้ Canny ได้ขอบเล็ก ๆ ที่จะไปโหวตมั่ว', 'A k × k Gaussian blur (σ follows from k when 0 is given) smooths the noise and the belt\'s texture, so Canny does not produce tiny edges that would vote at random'],
+    change: () => ['ภาพนุ่มขึ้นเล็กน้อย ส่วนเบี่ยงเบนมาตรฐานลดลงเพราะจุดรบกวนถูกเฉลี่ย', 'The picture is a little softer; the standard deviation drops as the noise is averaged out'],
+    use: ['ใช้ก่อน Canny เสมอ HoughCircles ไวต่อสัญญาณรบกวนมาก เอกสารของ OpenCV ใช้ medianBlur 5 ก็ได้ผลดี', 'Always blur before Canny. HoughCircles is very sensitive to noise; OpenCV\'s documentation uses medianBlur with 5, which works well too'] },
+  { t: ['หาขอบด้วย Canny', 'Find the edges with Canny'], params: [{ k: 'lo', label: ['threshold ต่ำ', 'low threshold'], min: 10, max: 200, step: 5, v: 50 }, { k: 'hi', label: ['threshold สูง', 'high threshold'], min: 50, max: 300, step: 5, v: 150 }],
+    code: P => [`edges = cv.Canny(blur, ⟦${P.lo}⟧, ⟦${P.hi}⟧)`, 'print(cv.countNonZero(edges))'],
+    run: (p, P) => { const E = PR.canny(p.blur, P.lo, P.hi); return { ...p, img: E, E, nE: IP.nz(E) }; },
+    out: s => [String(s.nE)], nums: s => [{ k: ['พิกเซลขอบ', 'edge pixels'], a: null, b: s.nE, f: 0 }],
+    does: ['Canny (บทที่ 7) ให้ภาพสองค่าของขอบบาง หนึ่งพิกเซล: ขอบที่ gradient เกิน threshold สูง และขอบที่ต่อจากมันซึ่งเกิน threshold ต่ำ', 'Canny (chapter 7) gives a binary picture of thin, one-pixel edges: those whose gradient passes the high threshold, plus the ones connected to them that pass the low threshold'],
+    change: s => [`เหลือพิกเซลขอบ ${s.nE} ตัว ขอบของกล่อง ขอบบนและล่างของแต่ละขีดในแถบเส้นประ และวงของแหวนรอง`, `${s.nE} edge pixels are left: the box's outline, the top and bottom of every dash in the lane marks, and the washers' rings`],
+    use: ['ทุกพิกเซลขอบจะโหวต ขอบน้อยเกินไปทำให้เส้นได้คะแนนไม่พอ ขอบมากเกิน (threshold ต่ำไป) ทำให้ลวดลายโหวตเป็นเส้นปลอม และช้าลง', 'Every edge pixel will vote: too few edges and the lines get too few votes, too many (thresholds too low) and texture votes for false lines, more slowly too'] },
+  { t: ['cv.HoughLines: เส้น (ρ, θ)', 'cv.HoughLines: lines (ρ, θ)'], params: [{ k: 'T', label: ['threshold (คะแนน)', 'threshold (votes)'], min: 20, max: 250, step: 5, v: 100 }],
+    code: P => [`lines = cv.HoughLines(edges, 1, np.pi / 180, ⟦${P.T}⟧)`, 'lines = lines if lines is not None else np.empty((0, 1, 2))', 'out = cv.cvtColor(img, cv.COLOR_GRAY2BGR)', 'print(len(lines))', 'for rho, theta in lines[:, 0]:',
+      '    a, b = np.cos(theta), np.sin(theta)', '    x0, y0 = a * rho, b * rho                       # ' + t('จุดบนเส้นที่ใกล้จุดกำเนิดที่สุด', 'the point of the line nearest the origin'),
+      '    p1 = (int(x0 - 1000 * b), int(y0 + 1000 * a))', '    p2 = (int(x0 + 1000 * b), int(y0 - 1000 * a))', '    cv.line(out, p1, p2, (0, 0, 255), 1)              # ' + t('แดงในลำดับ BGR', 'red in BGR order'),
+      '    print(round(float(rho)), round(float(np.degrees(theta))))'],
+    run: (p, P) => { const L = PR.lines(p.E, P.T); return { ...p, img: p.E, drawn: PR.drawLines(p.gray, L), lines: L }; }, show: s => s.drawn,
+    out: s => cut(String(s.lines.length), s.lines.map(l => `${Math.round(l.rho)} ${Math.round(l.theta / DEG)}`)), plain: true,
+    nums: s => [{ k: ['เส้น', 'lines'], a: null, b: s.lines.length, f: 0 }],
+    does: ['<code>cv.HoughLines</code> ใช้ ρ ทีละ 1 พิกเซล θ ทีละ 1° คืนอาร์เรย์ N × 1 × 2 ของ (ρ, θ) เรียงตามคะแนน คืน None เมื่อไม่มีเส้นเลย (บรรทัดที่สองกันไว้) แต่ละเส้นวาดจากจุดที่ใกล้จุดกำเนิดที่สุดออกไป ±1000 พิกเซลตามแนวเส้น', '<code>cv.HoughLines</code> with ρ every pixel and θ every 1° returns an N × 1 × 2 array of (ρ, θ), sorted by votes, or None when there is no line (the second line guards against that). Each line is drawn from its point nearest the origin, ±1000 pixels along its direction'],
+    change: s => [`มี ${s.lines.length} เส้นสีแดงพาดเต็มภาพ: เส้น θ = 90° คือขอบของแถบเส้นประ เส้น θ = 70° คือด้านยาวของกล่อง (เอียง 90° − 70° = 20°)`, `${s.lines.length} red lines run across the whole picture: those at θ = 90° are the lane marks' edges, those at θ = 70° the box's long sides (tilted 90° − 70° = 20°)`],
+    use: ['ใช้เมื่อต้องการทิศหรือตำแหน่งของขอบตรงยาว ๆ เช่น มุมเอียงของชิ้นงาน แนวราง ขอบโต๊ะ เส้นที่ได้ยาวไม่สิ้นสุด ถ้าต้องการจุดปลายใช้ HoughLinesP', 'Use it when you need the direction or position of long straight edges: a part\'s tilt, a rail, a table edge. The lines are endless; for end points use HoughLinesP'] },
+  { t: ['cv.HoughLinesP: ส่วนของเส้นและมุม', 'cv.HoughLinesP: segments and angles'], params: [{ k: 'T', label: ['threshold (คะแนน)', 'threshold (votes)'], min: 10, max: 150, step: 5, v: 50 }, { k: 'len', label: 'minLineLength', min: 0, max: 150, step: 5, v: 40 }, { k: 'gap', label: 'maxLineGap', min: 0, max: 20, step: 1, v: 5 }],
+    code: P => [`segs = cv.HoughLinesP(edges, 1, np.pi / 180, ⟦${P.T}⟧, minLineLength=⟦${P.len}⟧, maxLineGap=⟦${P.gap}⟧)`, 'segs = segs if segs is not None else np.empty((0, 1, 4), np.int32)', 'out2 = cv.cvtColor(img, cv.COLOR_GRAY2BGR)', 'for x1, y1, x2, y2 in segs[:, 0]:',
+      '    cv.line(out2, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 0), 2)', '    L = np.hypot(x2 - x1, y2 - y1)', '    ang = np.degrees(np.arctan2(y1 - y2, x2 - x1))   # ' + t('+ = ยกขึ้นไปทางขวา (y ชี้ลง)', '+ = rising to the right (y points down)'),
+      '    ang = (ang + 90) % 180 - 90                      # ' + t('พับให้อยู่ใน [−90, 90)', 'fold into [-90, 90)'), '    print(x1, y1, x2, y2, round(float(L), 1), round(float(ang), 1))'],
+    run: (p, P, S) => { const sg = PR.segs(S[3].E, P.T, P.len, P.gap); return { ...p, img: S[2].blur, drawn: PR.drawSegs(S[1].gray, sg), segs: sg }; }, show: s => s.drawn,
+    out: s => cut(`# ${s.segs.length} ${t('ส่วน', 'segments')}`, s.segs.map(q => `${q.join(' ')} ${p1(H.segLen(q))} ${p1(H.segAng(q))}`)), plain: true,
+    nums: s => [{ k: ['ส่วนของเส้น', 'segments'], a: null, b: s.segs.length, f: 0 }],
+    does: ['<code>cv.HoughLinesP</code> สุ่มพิกเซลขอบมาโหวตทีละตัว เมื่อช่องใดเกิน threshold ก็เดินตามเส้นนั้นหาจุดปลาย ข้ามช่องว่างได้ไม่เกิน maxLineGap เก็บเฉพาะส่วนที่ยาวอย่างน้อย minLineLength แล้วลบพิกเซลของส่วนนั้นออกจากการโหวต ผลเป็นจุดปลาย (x1, y1, x2, y2) ชนิดจำนวนเต็ม', '<code>cv.HoughLinesP</code> takes edge pixels in random order and votes with one at a time; when a cell passes the threshold it walks along that line to find the ends, bridging gaps up to maxLineGap, keeps segments at least minLineLength long, and removes their pixels from the vote. The result is integer end points (x1, y1, x2, y2)'],
+    change: s => [`ได้ ${s.segs.length} ส่วนสีเขียว ด้านยาวของกล่องเอียงราว 20° ด้านสั้นราว −70° ถ้าเพิ่ม maxLineGap เป็น 10 แถบเส้นประจะต่อเป็นเส้นยาว`, `${s.segs.length} green segments: the box's long sides at about 20°, its short sides at about −70°. Raise maxLineGap to 10 and the dashed lane marks join into long lines`],
+    use: ['ใช้เมื่อต้องการความยาวหรือจุดปลาย เช่น วัดความยาวขอบ หาตำแหน่งมุมของกล่องให้หุ่นยนต์หยิบ ตรวจรอยร้าวตรง ลำดับการสุ่มของ OpenCV ตายตัว ผลจึงเหมือนกันทุกครั้งกับภาพขอบเดียวกัน', 'Use it when you need lengths or end points: measuring an edge, locating a box\'s corners for a robot to pick, finding straight cracks. OpenCV\'s random order is seeded the same way every time, so the same edge picture gives the same segments'] },
+  { t: ['cv.HoughCircles: แหวนรอง', 'cv.HoughCircles: the washers'], params: [{ k: 'p2', label: 'param2', min: 5, max: 60, step: 1, v: 20 }, { k: 'md', label: 'minDist', min: 5, max: 100, step: 5, v: 20 }, { k: 'mx', label: 'maxRadius', min: 20, max: 60, step: 1, v: 40 }],
+    code: P => [`circles = cv.HoughCircles(blur, cv.HOUGH_GRADIENT, 1, ⟦${P.md}⟧, param1=100, param2=⟦${P.p2}⟧, minRadius=5, maxRadius=⟦${P.mx}⟧)`, 'out3 = cv.cvtColor(img, cv.COLOR_GRAY2BGR)', 'if circles is not None:', '    for x, y, r in circles[0]:',
+      '        c = (round(float(x)), round(float(y)))', '        cv.circle(out3, c, round(float(r)), (0, 255, 0), 2)', '        cv.circle(out3, c, 2, (0, 0, 255), 2)', '        print(x, y, round(float(r), 1))'],
+    run: (p, P, S) => { const cs = PR.circles(S[2].blur, P.p2, P.md, P.mx); return { ...p, img: PR.drawCircles(S[1].gray, cs), circles: cs }; },
+    out: s => s.circles.length ? cut(`# ${s.circles.length} ${t('วง', 'circles')}`, s.circles.map(c => `${pyF(c[0])} ${pyF(c[1])} ${H.f1(c[2])}`)) : ['# None'], plain: true,
+    nums: s => [{ k: ['วงกลม', 'circles'], a: null, b: s.circles.length, f: 0 }],
+    does: ['<code>cv.HoughCircles</code> รับภาพเทาที่เบลอแล้ว (ไม่ใช่ภาพขอบ) หาขอบเองด้วย Canny (param1 = 100 และ 50) โหวตหาศูนย์กลางตามแนว gradient เลือกศูนย์กลางที่ได้มากกว่า param2 แล้วหารัศมี คืนอาร์เรย์ 1 × N × 3 ของ (x, y, r) เป็น float', '<code>cv.HoughCircles</code> takes the blurred gray picture (not the edges), finds its own edges with Canny (param1 = 100 and 50), votes for centres along the gradient, keeps centres with more than param2 votes, then finds each radius. It returns a 1 × N × 3 float array of (x, y, r)'],
+    change: s => [`ได้ ${s.circles.length} วง: ${s.circles.map(c => `(${pyF(c[0])}, ${pyF(c[1])}) r ${H.f1(c[2])}`).join(', ') || '—'} แหวนรองจริงมีรัศมีนอก 24 และ 20 ศูนย์กลาง (52, 98) และ (282, 104)`, `${s.circles.length} circles: ${s.circles.map(c => `(${pyF(c[0])}, ${pyF(c[1])}) r ${H.f1(c[2])}`).join(', ') || '—'}. The real washers have outer radii 24 and 20, centres (52, 98) and (282, 104)`],
+    use: ['ใช้หารูเจาะ เหรียญ แหวนรอง ฝาขวด ตำแหน่งที่ได้ละเอียดระดับพิกเซล ถ้าต้องการวัดเส้นผ่านศูนย์กลางให้แม่นกว่านั้น ใช้ผลเป็นจุดเริ่มแล้ว fit วงกลมกับขอบ (บทที่ 12) ตัวเลขของ OpenCV จริงอาจต่างจากหน้านี้เล็กน้อย', 'Use it for drilled holes, coins, washers, bottle caps. The positions are good to about a pixel; to measure a diameter more precisely, start from them and fit a circle to the edge (chapter 12). Real OpenCV may give slightly different numbers from this page'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(edges, 'Canny'), (out, 'HoughLines'), (out2, 'HoughLinesP'), (out3, 'HoughCircles')]):",
+      '    plt.subplot(2, 2, i + 1)', "    plt.imshow(im if im.ndim == 2 else cv.cvtColor(im, cv.COLOR_BGR2RGB), cmap='gray')   # " + t('BGR → RGB ก่อนแสดง', 'BGR → RGB before showing'), "    plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid4([S[3].E, S[4].drawn, S[5].drawn, S[6].img]) }), plain: true,
+    does: ['วางสี่ภาพเป็นตาราง 2 × 2: ขอบจาก Canny เส้นจาก HoughLines ส่วนของเส้นจาก HoughLinesP และวงกลมจาก HoughCircles ภาพสีของ OpenCV เรียง BGR ต้องแปลงเป็น RGB ก่อนให้ matplotlib แสดง', 'Lays out four pictures as a 2 × 2 grid: the Canny edges, the HoughLines lines, the HoughLinesP segments and the HoughCircles circles. OpenCV\'s colour pictures are BGR and must become RGB before matplotlib shows them'],
+    change: () => ['เทียบสามวิธีได้ในภาพเดียว: เส้นยาวไม่สิ้นสุด ส่วนของเส้นที่มีจุดปลาย และวงกลม', 'The three methods side by side: endless lines, segments with end points, and circles'],
+    use: ['<code>cv.imshow</code> ใช้ใน Colab ไม่ได้ ใช้ matplotlib แทน ถ้าลืมแปลง BGR เป็น RGB เส้นสีแดงจะกลายเป็นสีน้ำเงิน', '<code>cv.imshow</code> does not work in Colab, so use matplotlib; forget the BGR to RGB conversion and the red lines show up blue'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>
