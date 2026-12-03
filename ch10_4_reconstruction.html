@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="10.4 — Morphological reconstruction">10.4 — Morphological reconstruction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=16">
+<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
+<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch10_4.js?v=16"></script>
+<style>
+  .alist { font-family: 'IBM Plex Mono', monospace; font-size: 13px; overflow-wrap: anywhere; }
+  #cv1g { touch-action: none; cursor: crosshair; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Morphological reconstruction <span class="en">Morphological reconstruction</span></h1>
+<h1 data-l="en">Morphological reconstruction <span class="en">Grow inside a mask: keep or drop whole objects</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 250" role="img" aria-label="three small grids: a mask with an L-shaped object and a separate block, and a marker pixel in the corner of the L; after 2 geodesic dilations the growth covers part of the L; when it stops, after 6 steps, the whole L and nothing else is filled">
+      <g id="fig104"></g>
+    </svg>
+    <figcaption data-l="th">ใส่จุดเริ่มต้น (marker) ไว้ในวัตถุหนึ่ง แล้ว dilate ทีละขั้นโดยไม่ให้ออกนอก mask (ภาพเดิม) เมื่อขั้นถัดไปไม่เปลี่ยนแล้ว ได้วัตถุที่ marker แตะทั้งชิ้น รูปร่างเดิมทุกพิกเซล ส่วนวัตถุที่ไม่มี marker ไม่ถูกแตะเลย</figcaption>
+    <figcaption data-l="en">Put a starting point (the marker) in one object, then dilate step by step without leaving the mask (the original picture). When the next step changes nothing, the object the marker touched is back whole, every pixel of its shape, while an object without a marker is never touched.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">opening และ closing ใน<a href="ch10_2_open_close.html">หน้า 10.2</a> ลบสิ่งเล็ก ๆ ได้ แต่ก็เปลี่ยนรูปร่างของวัตถุที่เหลือด้วย มุมมน ส่วนยื่นบางหาย <b>reconstruction</b> ใช้สองภาพ: <b>marker</b> บอกว่าเริ่มที่ไหน และ <b>mask</b> บอกว่าโตได้ถึงไหน แล้ว dilate ซ้ำภายใน mask จนนิ่ง ผลคือวัตถุของ mask ที่ marker แตะ ครบทั้งชิ้นทุกพิกเซล หน้านี้เพิ่มจาก Gonzalez หัวข้อ 9.6 ซึ่งไม่อยู่ใน outline เดิม เพราะงาน machine vision ใช้บ่อย</p>
+    <p class="sub" data-l="th">ข้อ 1 ทำ geodesic dilation ด้วยมือบนตาราง และดูว่า 8-connected กับ 4-connected ต่างกันอย่างไร ข้อ 2 opening by reconstruction เลือกชิปบนแผงวงจรโดยเก็บขาไว้ครบ ข้อ 3 ลบชิ้นงานที่ติดขอบภาพและเติมรูก่อนวัดขนาด ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">The opening and closing of <a href="ch10_2_open_close.html">page 10.2</a> remove small things, but they also change the shape of what is left: corners round off, thin parts disappear. <b>Reconstruction</b> uses two pictures: a <b>marker</b> says where to start and a <b>mask</b> says how far growth may go; it dilates again and again inside the mask until nothing changes. The result is the mask's objects that the marker touches, whole, every pixel. This page comes from Gonzalez section 9.6, added to the outline because machine vision uses it a lot.</p>
+    <p class="sub" data-l="en">Problem 1 runs geodesic dilation by hand on a grid and shows how 8- and 4-connectivity differ. Problem 2 uses opening by reconstruction to pick the chips on a board and keep their pins. Problem 3 removes the parts that touch the picture's border and fills holes before measuring. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>geodesic dilation</b> ของ marker F ภายใน mask G (Gonzalez 4e หัวข้อ 9.6): \(D^{(1)}_G(F) = (F \oplus B) \cap G\) คือ dilate หนึ่งขั้นแล้วตัดส่วนที่ออกนอก G ทิ้ง ทำซ้ำ \(D^{(k+1)}_G = \big(D^{(k)}_G \oplus B\big) \cap G\)</li>
+  <li><b>reconstruction by dilation</b> \(R^D_G(F) = D^{(k)}_G(F)\) เมื่อ \(D^{(k+1)}_G = D^{(k)}_G\) (หยุดเมื่อนิ่ง) ได้วัตถุของ G ที่ marker แตะครบทั้งชิ้น B เป็น 3 × 3 สี่เหลี่ยม = 8-connected กากบาท = 4-connected</li>
+  <li><b>opening by reconstruction</b> \(O^{(n)}_R(F) = R^D_F\big(F \ominus nB\big)\): erosion หาวัตถุที่มีลักษณะที่ต้องการ (เช่น ใหญ่พอให้ B วางได้) แล้ว reconstruction คืนวัตถุนั้นเต็มรูป ต่างจาก opening ธรรมดาที่คืนได้แค่ส่วนที่ B วางได้</li>
+  <li><b>เติมรูอัตโนมัติ</b>: marker = ส่วนเติมเต็มของภาพ \(f^c\) เฉพาะที่ขอบภาพ reconstruct ภายใน \(f^c\) ได้พื้นหลังด้านนอก ส่วนเติมเต็มของผลคือภาพที่เติมรูแล้ว (ผลเท่ากับ <code>cv.floodFill</code> จากมุมภาพ)</li>
+  <li><b>ลบวัตถุที่ติดขอบภาพ</b>: marker = f เฉพาะที่ขอบภาพ \(X = f - R^D_f(F)\) ใช้ก่อนวัดขนาดชิ้นงาน เพราะชิ้นที่ถูกขอบภาพตัดวัดได้เล็กกว่าจริง</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Geodesic dilation</b> of a marker F inside a mask G (Gonzalez 4e section 9.6): \(D^{(1)}_G(F) = (F \oplus B) \cap G\), one dilation with what leaves G cut off; repeated, \(D^{(k+1)}_G = \big(D^{(k)}_G \oplus B\big) \cap G\).</li>
+  <li><b>Reconstruction by dilation</b> \(R^D_G(F) = D^{(k)}_G(F)\) once \(D^{(k+1)}_G = D^{(k)}_G\) (stop when stable): the objects of G that the marker touches, whole. A 3 × 3 square B means 8-connected, a cross 4-connected.</li>
+  <li><b>Opening by reconstruction</b> \(O^{(n)}_R(F) = R^D_F\big(F \ominus nB\big)\): the erosion finds the objects with the wanted feature (big enough to hold B, say) and the reconstruction brings them back in full, unlike a plain opening, which gives back only the parts where B fits.</li>
+  <li><b>Automatic hole filling</b>: the marker is the complement \(f^c\) on the picture's border only; reconstructing inside \(f^c\) gives the outside background, and its complement is the picture with its holes filled (the same as <code>cv.floodFill</code> from a corner).</li>
+  <li><b>Removing objects that touch the border</b>: the marker is f on the picture's border; \(X = f - R^D_f(F)\). Use it before measuring parts: a part cut by the frame measures smaller than it is.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>geodesic dilation ด้วยมือ</a><a href="#ex2"><b>2</b>opening by reconstruction</a><a href="#ex3"><b>3</b>ลบชิ้นที่ติดขอบและเติมรู</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Geodesic dilation by hand</a><a href="#ex2"><b>2</b>Opening by reconstruction</a><a href="#ex3"><b>3</b>Clear the border, fill the holes</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">geodesic dilation ทีละขั้นบนตาราง</h2><h2 data-l="en">Geodesic dilation step by step on a grid</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.6 · คลิกหรือลากบนตารางเพื่อระบาย mask หรือเลือก "วาง marker" แล้วคลิกช่องที่ต้องการ</div><div class="src" data-l="en">Gonzalez 4e section 9.6 · click or drag on the grid to paint the mask, or pick "place the marker" and click a cell</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: geodesic dilation from one marker pixel at steps 0, 3 and 6 and a chart of pixels per step"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1g"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">เทาอ่อน = mask (ภาพเดิม) · ฟ้า = D<sub>k</sub> หลังขั้นที่ k · ส้ม = พิกเซลที่เพิ่งได้มาในขั้นนี้ · วงกลม = marker เลื่อนแถบ k หรือกด ▶ เพื่อดูการโตทีละขั้น</div>
+      <div class="simnote" data-l="en">Light gray = the mask (the original picture) · blue = D<sub>k</sub> after step k · orange = pixels gained in this step · circle = the marker. Move the k slider or press ▶ to watch it grow step by step.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">mask ขนาด 13 × 8 มีวัตถุสามชิ้น: A แท่ง 7 × 3 (แถว 2–4 คอลัมน์ 1–7) B สี่เหลี่ยม 3 × 3 (แถว 5–7 คอลัมน์ 8–10) ซึ่งแตะมุมของ A ที่ทแยงเท่านั้น และ C 3 × 2 (แถว 0–1 คอลัมน์ 10–12) วาง marker หนึ่งพิกเซลที่ (แถว 3, คอลัมน์ 1) แล้ว reconstruct ด้วย B 3 × 3 สี่เหลี่ยม (8-connected) ได้กี่พิกเซล ใช้ geodesic dilation ที่เปลี่ยนภาพกี่ขั้น และถ้าใช้กากบาท 3 × 3 (4-connected) ได้กี่พิกเซล</div>
+        <div data-l="en">A 13 × 8 mask holds three objects: A, a 7 × 3 bar (rows 2–4, columns 1–7); B, a 3 × 3 square (rows 5–7, columns 8–10) that touches A only diagonally, at a corner; and C, a 3 × 2 block (rows 0–1, columns 10–12). A one-pixel marker sits at (row 3, column 1). Reconstruct with a 3 × 3 square B (8-connected): how many pixels come back, and how many geodesic dilations change the picture? With a 3 × 3 cross (4-connected), how many pixels?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">opening by reconstruction: เลือกชิปโดยเก็บขาไว้ครบ</h2><h2 data-l="en">Opening by reconstruction: pick the chips and keep their pins</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.6 · ลากเส้นแบ่งเพื่อเทียบ ขาว = ส่วนที่เก็บ แดง = ส่วนที่หายไป</div><div class="src" data-l="en">Gonzalez 4e section 9.6 · drag the divider to compare; white = kept, red = lost</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: a board of components, its erosion by a 15 by 15 square, a plain opening and an opening by reconstruction"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ภาพสองค่าของแผงวงจรหลัง threshold | ผลของวิธีที่เลือก ล่าง: จำนวนพิกเซลที่เหลือเทียบกับขนาดของสี่เหลี่ยม B (k × k) ของ opening ธรรมดาและ opening by reconstruction ช่องว่างระหว่างสองเส้นคือส่วนที่ opening ธรรมดาทำหาย</div>
+      <div class="simnote" data-l="en">Top: the board's binary picture after thresholding | the chosen method's result. Bottom: the pixels left against the size of the square B (k × k), for the plain opening and the opening by reconstruction; the gap between the two lines is what the plain opening loses.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพสองค่า 320 × 200 ของแผงวงจรมีชิปสามตัว (ตัวถัง 60 × 24, 44 × 22 และ 22 × 52 พิกเซล มีขาข้างละ 7, 5 และ 6 ขา ทั้งสองข้าง ขาแต่ละขากว้าง 2 ยาว 6 พิกเซล) ตัวต้านทานห้าตัว (หนา 6 พิกเซล มีขาลวดหนา 2) และตัวเก็บประจุกลมสี่ตัว (รัศมี 5–6) erode ด้วยสี่เหลี่ยม 15 × 15 แล้ว reconstruct ภายในภาพเดิม (8-connected) เหลือวัตถุกี่ชิ้น และ opening ธรรมดาด้วยสี่เหลี่ยมเดียวกันได้พิกเซลน้อยกว่า reconstruction กี่พิกเซล</div>
+        <div data-l="en">A 320 × 200 binary picture of a board holds three chips (bodies 60 × 24, 44 × 22 and 22 × 52 pixels, with 7, 5 and 6 pins on each of two sides; every pin 2 pixels wide and 6 long), five resistors (6 pixels thick, with 2-pixel wire leads) and four round capacitors (radius 5–6). Erode with a 15 × 15 square, then reconstruct inside the original (8-connected): how many objects are left? And how many pixels fewer does a plain opening with the same square give than the reconstruction?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ลบชิ้นงานที่ติดขอบภาพ แล้วเติมรูก่อนวัด</h2><h2 data-l="en">Remove the parts that touch the border, fill the holes, then measure</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.6 · ภาพจากกล้องเหนือสายพาน · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 9.6 · a camera above a conveyor · drag the divider to compare, point at the picture to read values</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: a conveyor picture and its threshold, with the question about parts that touch the border"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ภาพเทาจากกล้อง ขวา: ผลของขั้นที่เลือก ขาว = ชิ้นงานที่เก็บไว้วัด แดง = ชิ้นที่ติดขอบภาพ (reconstruct จาก marker ที่ขอบภาพ) ฟ้า = รูที่ถูกเติม ตัวเลขบนชิ้นงานคือพื้นที่ (พิกเซล) หลังเติมรู</div>
+      <div class="simnote" data-l="en">Left of the divider: the camera's gray picture. Right: the chosen stage. White = parts kept for measuring, red = parts touching the border (reconstructed from a marker on the border), blue = filled holes. The numbers on the parts are their areas (pixels) after filling.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">กล้องเหนือสายพานถ่ายแหวนรองและแผ่นเจาะรู threshold ที่ 120 ได้วัตถุ 9 ชิ้น บางชิ้นถูกขอบภาพตัด ใช้ marker เป็นพิกเซลของภาพสองค่าที่ขอบภาพ reconstruct แล้วลบออก เหลือชิ้นงานให้วัดกี่ชิ้น และทำไมจึงต้องทิ้งชิ้นที่ติดขอบภาพก่อนวัด</div>
+        <div data-l="en">A camera above a conveyor sees washers and a plate with holes; thresholding at 120 gives 9 objects, some cut by the picture's border. Take the binary picture's pixels on the border as the marker, reconstruct and subtract. How many parts are left to measure, and why must the parts touching the border be dropped before measuring?</div></div>
+      <div id="ask3"></div><div id="ask3b" style="margin-top:8px"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้รับภาพจากกล้องเหนือสายพาน (<code>conveyor.png</code>) ทำ threshold แล้วใช้ reconstruction สองครั้ง: ครั้งแรกหาชิ้นงานที่ติดขอบภาพแล้วลบออก ครั้งที่สองเติมรูแบบอัตโนมัติของ Gonzalez เทียบกับ <code>cv.floodFill</code> ก่อนวัดพื้นที่ด้วย <code>cv.connectedComponentsWithStats</code> OpenCV ไม่มีฟังก์ชัน reconstruction ใน module หลัก จึงเขียน <code>reconstruct</code> เองจาก <code>cv.dilate</code> และ <code>cv.min</code></p>
+  <p class="sub" data-l="en">The program takes the picture from a camera above a conveyor (<code>conveyor.png</code>), thresholds it, and uses reconstruction twice: first to find the parts that touch the border and remove them, then Gonzalez's automatic hole filling, checked against <code>cv.floodFill</code>, before measuring areas with <code>cv.connectedComponentsWithStats</code>. OpenCV's main module has no reconstruction function, so <code>reconstruct</code> is written from <code>cv.dilate</code> and <code>cv.min</code>.</p>
+  <figure class="slide q wide"><img src="slides/ch10/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: the Python reconstruct loop and its use to clear the border and count the parts"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>หน้านี้และหน้าก่อนทำงานกับภาพสองค่า <a href="ch10_5_grayscale.html">หน้า 10.5</a> ใช้ erosion และ dilation กับภาพเทาโดยตรง: min และ max ในหน้าต่าง top-hat ที่แก้แสงไม่สม่ำเสมอ gradient ที่หาขอบ และ granulometry ที่วัดขนาดเม็ดวัตถุ reconstruction ก็ใช้กับภาพเทาได้ด้วยสูตรเดียวกัน (dilate แล้ว min กับ mask)</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>This page and the ones before work on binary pictures. <a href="ch10_5_grayscale.html">Page 10.5</a> applies erosion and dilation to gray pictures directly: min and max over a window, the top-hat against uneven light, the gradient for edges, and granulometry for measuring particle sizes. Reconstruction works on gray pictures too, with the same formula (dilate, then the min with the mask).</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), R = CH10.rec;
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const nf = v => Number(v).toLocaleString('en-US');
+
+/* ---------- the intro figure: marker, 2 steps, stable ---------- */
+(() => { const D = R.demo(), w = R.DEMO.w, h = R.DEMO.h, q = 12, last = D.steps.length - 1, panels = [[0, 'marker F และ mask G', 'marker F and mask G'], [2, 'หลัง 2 ขั้น', 'after 2 steps'], [last, `นิ่งหลัง ${last} ขั้น`, `stable after ${last} steps`]];
+  const sans = 'font-family="IBM Plex Sans Thai, sans-serif"'; let s = '';
+  panels.forEach(([k, th, en], p) => { const x0 = 14 + p * 142, y0 = 40, Dk = D.steps[k], prev = k ? D.steps[k - 1] : null;
+    s += `<text x="${x0 + w * q / 2}" y="${y0 - 12}" font-size="12" font-weight="700" text-anchor="middle" ${sans} fill="var(--ink)" data-l="th">${th}</text><text x="${x0 + w * q / 2}" y="${y0 - 12}" font-size="12" font-weight="700" text-anchor="middle" ${sans} fill="var(--ink)" data-l="en">${en}</text>`;
+    for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { const i = r * w + c, m = D.mask.d[i], d = Dk.d[i], nw = d && prev && !prev.d[i];
+      s += `<rect x="${x0 + c * q}" y="${y0 + r * q}" width="${q - 1}" height="${q - 1}" fill="${d ? (nw ? 'var(--warn)' : 'var(--accent)') : m ? 'var(--muted)' : 'var(--panel2)'}" opacity="${d ? 1 : m ? 0.35 : 1}" stroke="var(--line)" stroke-width="0.6"/>`; }
+    const [mr, mc] = R.DEMO.mk; s += `<circle cx="${x0 + mc * q + (q - 1) / 2}" cy="${y0 + mr * q + (q - 1) / 2}" r="3.2" fill="#fff" stroke="var(--ink)" stroke-width="1.2"/>`;
+    s += `<text x="${x0 + w * q / 2}" y="${y0 + h * q + 16}" font-size="11" text-anchor="middle" font-family="IBM Plex Mono, monospace" fill="var(--muted)">${D.steps[k].d.reduce((a, v) => a + (v ? 1 : 0), 0)} px</text>`;
+    if (p < 2) s += `<text x="${x0 + w * q + 9}" y="${y0 + h * q / 2 + 5}" font-size="15" font-weight="700" text-anchor="middle" fill="var(--accent2)">→</text>`; });
+  const y1 = 168;
+  s += `<rect x="14" y="${y1}" width="412" height="74" rx="8" fill="var(--panel2)" stroke="var(--line)"/>`;
+  s += `<text x="26" y="${y1 + 21}" font-size="13" font-weight="700" ${sans} fill="var(--accent)" data-l="th">ทำซ้ำ: dilate ด้วย 3 × 3 แล้ว AND กับ mask</text><text x="26" y="${y1 + 21}" font-size="13" font-weight="700" ${sans} fill="var(--accent)" data-l="en">repeat: dilate with 3 × 3, then AND with the mask</text>`;
+  s += `<text x="26" y="${y1 + 42}" font-size="12" font-family="IBM Plex Mono, monospace" fill="var(--ink)">D(k+1) = (D(k) ⊕ B) ∩ G</text>`;
+  s += `<text x="26" y="${y1 + 62}" font-size="11.5" ${sans} fill="var(--muted)" data-l="th">ก้อนขวาบนไม่มี marker: ไม่ถูกแตะเลย</text><text x="26" y="${y1 + 62}" font-size="11.5" ${sans} fill="var(--muted)" data-l="en">the top-right block has no marker: it is never touched</text>`;
+  el('fig104').innerHTML = s; })();
+
+/* ================= 1: geodesic dilation on a grid ================= */
+const GW = R.GW, GH = R.GH, cv1 = el('cv1g');
+const S1 = { mask: R.mask1(), mk: R.START1.slice(), conn: 8, k: 0, mode: 'mask', custom: false, step: 0 }; let G1 = [], GB1 = null, play1 = 0;
+const nzOf = im => im.d.reduce((a, v) => a + (v ? 1 : 0), 0);
+const calc1 = () => { G1 = R.grow(R.one(GW, GH, S1.mk[0], S1.mk[1]), S1.mask, S1.conn); S1.k = Math.max(0, Math.min(S1.k, G1.length - 1)); sk1.el.max = G1.length - 1; sk1.set(S1.k); g1.redraw(); read1(); code1(); };
+const g1 = IPW.stage(cv1, { aspect: w => w >= 520 ? 0.66 : 0.8, maxH: 440, minH: 240, draw: (c, W, H) => { if (!G1.length) return; const CC = C(), q = Math.floor(Math.min((W - 16) / GW, (H - 44) / GH)), x0 = Math.round((W - q * GW) / 2), y0 = 30; GB1 = { x0, y0, q };
+  const D = G1[S1.k], prev = S1.k ? G1[S1.k - 1] : null, last = G1.length - 1;
+  c.fillStyle = CC.ink; c.font = IPW.font(12.5, 700); c.textAlign = 'left'; c.textBaseline = 'middle';
+  c.fillText(`k = ${S1.k}${S1.k === last ? ' · ' + t('นิ่งแล้ว', 'stable') : ''}`, x0, 14);
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'right'; c.fillText(`${S1.conn}-connected · D_k = ${nzOf(D)} px`, x0 + q * GW, 14);
+  for (let r = 0; r < GH; r++) for (let cc = 0; cc < GW; cc++) { const i = r * GW + cc, m = S1.mask.d[i], d = D.d[i], nw = d && prev && !prev.d[i], x = x0 + cc * q, y = y0 + r * q;
+    c.fillStyle = CC.panel2; c.fillRect(x, y, q - 1, q - 1);
+    if (m && !d) { c.fillStyle = CC.muted; c.globalAlpha = 0.32; c.fillRect(x, y, q - 1, q - 1); c.globalAlpha = 1; }
+    if (d) { c.fillStyle = nw || (!prev && S1.k === 0) ? CC.warn : CC.accent; c.fillRect(x, y, q - 1, q - 1); } }
+  c.strokeStyle = CC.line; c.lineWidth = 1; for (let r = 0; r <= GH; r++) { c.beginPath(); c.moveTo(x0, y0 + r * q - 0.5); c.lineTo(x0 + GW * q, y0 + r * q - 0.5); c.stroke(); }
+  for (let cc = 0; cc <= GW; cc++) { c.beginPath(); c.moveTo(x0 + cc * q - 0.5, y0); c.lineTo(x0 + cc * q - 0.5, y0 + GH * q); c.stroke(); }
+  if (!S1.custom) { c.font = IPW.font(Math.min(15, q * 0.55), 700); c.textAlign = 'center'; c.textBaseline = 'middle';
+    Object.entries(R.OBJ1).forEach(([nm, [r0, r1, c0, c1]]) => { const cx = x0 + (c0 + c1 + 1) / 2 * q, cy = y0 + (r0 + r1 + 1) / 2 * q, on = D.d[Math.round((r0 + r1) / 2) * GW + Math.round((c0 + c1) / 2)];
+      c.fillStyle = on ? '#fff' : CC.ink; c.globalAlpha = 0.85; c.fillText(nm, cx, cy); c.globalAlpha = 1; }); }
+  const [mr, mc] = S1.mk; c.beginPath(); c.arc(x0 + mc * q + (q - 1) / 2, y0 + mr * q + (q - 1) / 2, Math.max(4, q * 0.26), 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2; c.strokeStyle = CC.ink; c.stroke();
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; for (let cc = 0; cc < GW; cc++) c.fillText(String(cc), x0 + cc * q + (q - 1) / 2, y0 + GH * q + 3);
+  c.textAlign = 'right'; c.textBaseline = 'middle'; if (x0 > 14) for (let r = 0; r < GH; r++) c.fillText(String(r), x0 - 4, y0 + r * q + (q - 1) / 2); } });
+const cell1 = e => { if (!GB1) return null; const r0 = cv1.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, cc = Math.floor((p.clientX - r0.left - GB1.x0) / GB1.q), r = Math.floor((p.clientY - r0.top - GB1.y0) / GB1.q); return r >= 0 && cc >= 0 && r < GH && cc < GW ? [r, cc] : null; };
+let paint1 = null, last1 = null;
+/* paint every cell on the way from the last cell to this one (a fast drag skips cells between mouse events) */
+const act1 = (q, first) => { if (!q) return; const [r, cc] = q;
+  if (S1.mode === 'marker') { if (!first) return; S1.mk = [r, cc]; }
+  else { const i0 = r * GW + cc; if (first) { paint1 = S1.mask.d[i0] ? 0 : 255; last1 = q; } if (paint1 === null) return;
+    const [r0, c0] = last1 || q, n = Math.max(Math.abs(r - r0), Math.abs(cc - c0), 1); let changed = false; const m = IP.img(GW, GH, Uint8ClampedArray.from(S1.mask.d));
+    for (let s = 0; s <= n; s++) { const i = Math.round(r0 + (r - r0) * s / n) * GW + Math.round(c0 + (cc - c0) * s / n); if (m.d[i] !== paint1) { m.d[i] = paint1; changed = true; } }
+    last1 = q; if (!changed) return; S1.mask = m; S1.custom = true; }
+  S1.k = 1e9; later('c1', calc1); };
+cv1.addEventListener('mousedown', e => { const q = cell1(e); if (!q) return; e.preventDefault(); act1(q, true); });
+window.addEventListener('mousemove', e => { if (paint1 !== null && S1.mode === 'mask') act1(cell1(e), false); });
+window.addEventListener('mouseup', () => { paint1 = null; last1 = null; });
+cv1.addEventListener('touchstart', e => { const q = cell1(e); if (!q) return; e.preventDefault(); act1(q, true); }, { passive: false });
+cv1.addEventListener('touchmove', e => { if (paint1 !== null && S1.mode === 'mask') { e.preventDefault(); act1(cell1(e), false); } }, { passive: false });
+cv1.addEventListener('touchend', () => { paint1 = null; last1 = null; }, { passive: true });
+const read1 = () => { const last = G1.length - 1, D = G1[S1.k], inMask = S1.mask.d[S1.mk[0] * GW + S1.mk[1]];
+  el('ro1').innerHTML = !inMask ? t('marker อยู่นอก mask: D<sub>0</sub> = F ∩ G ว่างเปล่า จึงไม่มีอะไรโต วาง marker บนวัตถุ', 'The marker is outside the mask: D<sub>0</sub> = F ∩ G is empty, so nothing grows. Put the marker on an object')
+    : `${t('ขั้นที่', 'step')} k = <b>${S1.k}</b> ${t('จาก', 'of')} ${last} · D<sub>k</sub> <b>${nzOf(D)}</b> ${t('พิกเซล', 'pixels')} ${t('จาก mask', 'of the mask\'s')} ${nzOf(S1.mask)} · ${S1.k === last ? t(`นิ่งแล้ว: geodesic dilation ที่เปลี่ยนภาพ ${last} ขั้น ขั้นที่ ${last + 1} ไม่เปลี่ยน`, `stable: ${last} geodesic dilations changed the picture, step ${last + 1} changes nothing`) : t('ยังโตต่อได้', 'still growing')}`; };
+const code1 = IPW.code(el('code1'), () => { const last = G1.length - 1; return [`marker = np.zeros_like(mask); marker[⟦${S1.mk[0]}⟧, ⟦${S1.mk[1]}⟧] = 255`, `se = cv.getStructuringElement(cv.⟦${S1.conn === 8 ? 'MORPH_RECT' : 'MORPH_CROSS'}⟧, (3, 3))   # ${S1.conn}-connected`,
+  'D, n = reconstruct(marker, mask, se)', `print(n, cv.countNonZero(D))          # ${G1.length ? `${last} ${nzOf(G1[last])}` : ''}`]; });
+const ctl1 = el('ctl1');
+const rc1 = ui.radio(ctl1, [{ id: 'p1-c8', label: t('3 × 3 สี่เหลี่ยม (8-connected)', '3 × 3 square (8-connected)'), on: true }, { id: 'p1-c4', label: t('3 × 3 กากบาท (4-connected)', '3 × 3 cross (4-connected)') }], id => { S1.conn = id === 'p1-c8' ? 8 : 4; S1.k = 1e9; calc1(); });
+const rm1 = ui.radio(ctl1, [{ id: 'p1-mask', label: t('ระบาย mask', 'paint the mask'), on: true }, { id: 'p1-mark', label: t('วาง marker', 'place the marker') }], id => { S1.mode = id === 'p1-mask' ? 'mask' : 'marker'; });
+const sk1 = ui.slider(ctl1, { id: 's1k', label: t('ขั้นที่ k', 'step k'), min: 0, max: 10, step: 1, value: 0, fmt: v => String(v), oninput: v => { S1.k = v; g1.redraw(); read1(); } });
+const stopPlay1 = () => { if (play1) { clearInterval(play1); play1 = 0; } };
+ui.buttons(ctl1, [{ id: 'p1-play', label: t('▶ เล่นทีละขั้น', '▶ play the steps'), onclick: () => { stopPlay1(); S1.k = 0; sk1.set(0); g1.redraw(); read1(); play1 = setInterval(() => { if (S1.k >= G1.length - 1) { stopPlay1(); return; } S1.k++; sk1.set(S1.k); g1.redraw(); read1(); }, 650); } },
+  { id: 'p1-reset', label: t('ตารางของโจทย์', 'the problem\'s grid'), onclick: () => { stopPlay1(); S1.mask = R.mask1(); S1.custom = false; calc1(); } },
+  { id: 'p1-clear', label: t('ล้าง mask', 'clear the mask'), onclick: () => { stopPlay1(); S1.mask = IP.img(GW, GH); S1.custom = true; S1.k = 0; calc1(); } }]);
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('8-connected: พิกเซล =', '8-connected: pixels ='), ok: x => x === R.ASK1.n8, w: 4 }, { label: t('จำนวนขั้น =', 'steps ='), ok: x => x === R.ASK1.s8, w: 4 }, { label: t('4-connected: พิกเซล =', '4-connected: pixels ='), ok: x => x === R.ASK1.n4, w: 4 }],
+  check: v => v[0] === 21 ? t('21 คือแท่ง A อย่างเดียว: ด้วย 8-connectivity มุมของ B ที่แตะ A ทางทแยงก็นับว่าติดกัน', '21 is bar A alone: with 8-connectivity the corner of B that touches A diagonally counts as connected') : v[0] === 36 ? t('36 คือ mask ทั้งหมด: C ไม่แตะ A หรือ B เลย จึงไม่ถูกเติม', '36 is the whole mask: C touches neither A nor B, so it never fills') : v[2] === 30 ? t('ด้วยกากบาท ทแยงไม่นับว่าติดกัน B จึงไม่ได้มา', 'With the cross, diagonal neighbours do not count, so B does not come back') : v[1] === 10 ? t('ขั้นที่ 10 ไม่เปลี่ยนอะไร นับเฉพาะขั้นที่เปลี่ยนภาพ', 'Step 10 changes nothing: count only the steps that change the picture') : null });
+const put1 = k => { stopPlay1(); S1.mask = R.mask1(); S1.custom = false; S1.mk = R.MARK1.slice(); S1.conn = k === 4 ? 4 : 8; rc1.set(S1.conn === 8 ? 'p1-c8' : 'p1-c4');
+  S1.k = [0, 0, 6, 1e9, 1e9, 1e9][k]; calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { stopPlay1(); Object.assign(S1, { mask: R.mask1(), mk: R.START1.slice(), conn: 8, k: 0, custom: false }); rc1.set('p1-c8'); calc1(); } }, steps: [
+  { why: t('<b>เริ่ม</b>: D<sub>0</sub> คือ marker AND mask เหลือหนึ่งพิกเซลที่ (3, 1) ขอบซ้ายของแท่ง A ภาพเดิม (mask) บอกว่าพิกเซลไหนโตไปได้ marker บอกว่าเริ่มจากวัตถุไหน', '<b>Start</b>: D<sub>0</sub> is the marker AND the mask: one pixel at (3, 1), the left end of bar A. The original picture (the mask) says where growth may go; the marker says which object it starts from'), tex: 'D_0 = F \\cap G, \\qquad |D_0| = 1' },
+  { why: t(`<b>ทีละขั้น</b>: dilate ด้วย 3 × 3 สี่เหลี่ยม (โตหนึ่งพิกเซลทุกทิศรวมทแยง) แล้ว AND กับ mask จำนวนพิกเซลเป็น ${R.grow(R.one(GW, GH, ...R.MARK1), R.mask1(), 8).map(nzOf).slice(0, 7).join(', ')}: แท่งโตทีละคอลัมน์ ถึงคอลัมน์ 7 ที่ขั้นที่ 6 ได้แท่งครบ 21 พิกเซล`, `<b>Step by step</b>: dilate with the 3 × 3 square (one pixel further in every direction, diagonals included), then AND with the mask. The counts go ${R.grow(R.one(GW, GH, ...R.MARK1), R.mask1(), 8).map(nzOf).slice(0, 7).join(', ')}: the bar grows a column per step and reaches column 7 at step 6, all 21 pixels`), tex: 'D_{k+1} = (D_k \\oplus B) \\cap G' },
+  { why: t('<b>ข้ามมุมทแยง</b>: พิกเซล (4, 7) มุมล่างขวาของแท่ง แตะ (5, 8) มุมของ B ทางทแยง 3 × 3 สี่เหลี่ยมนับว่าติดกัน (8-connected) ขั้นที่ 7 จึงได้ (5, 8) ขั้นที่ 8 และ 9 เติม B ครบ ขั้นที่ 10 ไม่เปลี่ยน หยุด: ได้ 21 + 9 = 30 พิกเซลใน 9 ขั้น C ไม่ถูกแตะเพราะห่างจาก A สามช่อง', '<b>Across the diagonal</b>: pixel (4, 7), the bar\'s bottom-right corner, touches (5, 8), the corner of B, diagonally. The 3 × 3 square counts that as connected (8-connected), so step 7 gains (5, 8), steps 8 and 9 fill B, and step 10 changes nothing: stop. 21 + 9 = 30 pixels in 9 steps. C is never reached: it is three cells away from A'), tex: '\\begin{aligned} |R^D_G(F)| &= 21 + 9 = 30 \\\\ k &= 9 \\end{aligned}' },
+  { why: t('<b>4-connected</b>: กากบาท 3 × 3 โตแค่บน ล่าง ซ้าย ขวา ทแยงไม่นับว่าติดกัน B จึงไม่ได้มา ได้แท่ง A อย่างเดียว 21 พิกเซล ใช้ 7 ขั้น (ระยะ 1 + 6 ช่องไปถึงมุมไกลสุด) เช่นเดียวกับ connected components แบบ 4 และ 8 ในหน้า 2.4', '<b>4-connected</b>: the 3 × 3 cross grows only up, down, left and right; a diagonal touch does not connect, so B does not come back: bar A alone, 21 pixels, in 7 steps (1 + 6 cells to the farthest corner). The same choice as 4- and 8-connected components on page 2.4'), tex: '|R^D_G(F)|_{4} = 21, \\qquad k = 7' },
+  { why: t('<b>ความหมาย</b>: ผลของ reconstruction คือ "วัตถุของ mask ที่มี marker อยู่ข้างใน" ครบทั้งชิ้น จะใช้ <code>cv.connectedComponents</code> แล้วเก็บ label ที่อยู่ใต้ marker ก็ได้ผลเดียวกันและเร็วกว่า แต่ reconstruction ใช้กับภาพเทาได้ด้วย และเขียนเป็นสูตรเดียวกับ dilation ที่ใช้ต่อได้ในข้อ 2 และ 3', '<b>What it means</b>: reconstruction gives "the objects of the mask that contain a marker pixel", whole. <code>cv.connectedComponents</code> and keeping the labels under the marker gives the same, faster; but reconstruction also works on gray pictures and is written with dilation, which problems 2 and 3 build on') }],
+  answer: t('8-connected: <b>30</b> พิกเซล ใน <b>9</b> ขั้น (A 21 + B 9) · 4-connected: <b>21</b> พิกเซล (A อย่างเดียว ใน 7 ขั้น)', '8-connected: <b>30</b> pixels in <b>9</b> steps (A 21 + B 9) · 4-connected: <b>21</b> pixels (A alone, in 7 steps)') });
+
+/* ================= 2: opening by reconstruction ================= */
+const CP = R.comp(), KS = []; for (let k = 3; k <= 27; k += 2) KS.push(k);
+const S2 = { k: 9, how: 'rec', step: 0 }; let V2 = null; const SW = {};
+const calc2 = () => { V2 = R.sel(S2.k); w2.redraw(); p2.redraw(); read2(); code2(); };
+const keep2 = () => S2.how === 'erode' ? V2.er : S2.how === 'open' ? V2.op : V2.rec;
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.66, maxH: 320, get: () => V2 ? { a: CP.bw, b: R.view(CP.bw, keep2()), la: t('ภาพสองค่า', 'binary'), lb: `${S2.how === 'erode' ? 'erode' : S2.how === 'open' ? 'opening' : t('reconstruction', 'reconstruction')} ${S2.k} × ${S2.k}` } : null });
+/* the sweep over k for the chart: computed a few sizes at a time */
+const sweep = { todo: KS.slice(), t: 0 };
+const tick2 = () => { if (!sweep.todo.length) return; const k = sweep.todo.shift(); SW[k] = R.sel(k); p2.redraw(); if (sweep.todo.length) sweep.t = setTimeout(tick2, 0); };
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.34 : 0.62, maxH: 260, minH: 190, draw: (c, W, H) => { const CC = C(), x0 = 44, x1 = W - 12, y0 = 26, y1 = H - 30, mx = 5200, X = k => x0 + (k - 3) / 24 * (x1 - x0), Y = v => y1 - v / mx * (y1 - y0);
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(t('พิกเซลที่เหลือ เทียบกับขนาด B = k × k', 'pixels left against the size of B = k × k'), x0, 4);
+  c.strokeStyle = CC.line; c.lineWidth = 1; [0, 1000, 2000, 3000, 4000, 5000].forEach(v => { c.beginPath(); c.moveTo(x0, Y(v) + 0.5); c.lineTo(x1, Y(v) + 0.5); c.stroke(); c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(v), x0 - 4, Y(v)); });
+  KS.forEach(k => { if (k % 4 === 3 || k === 27) { c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(k), X(k), y1 + 4); } });
+  c.strokeStyle = CC.accent2; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(X(S2.k), y0); c.lineTo(X(S2.k), y1); c.stroke(); c.setLineDash([]);
+  [['pxRec', CC.good, t('reconstruction', 'reconstruction')], ['pxOp', CC.accent, t('opening ธรรมดา', 'plain opening')]].forEach(([key, col, lab], j) => { c.strokeStyle = col; c.lineWidth = 2.2; c.beginPath(); let first = true;
+    KS.forEach(k => { const s = SW[k]; if (!s) return; const x = X(k), y = Y(s[key]); if (first) { c.moveTo(x, y); first = false; } else c.lineTo(x, y); }); c.stroke();
+    KS.forEach(k => { const s = SW[k]; if (!s) return; c.fillStyle = col; c.beginPath(); c.arc(X(k), Y(s[key]), 2.6, 0, 7); c.fill(); });
+    c.fillStyle = col; c.font = IPW.font(11.5, 700); c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(lab, x1, 4 + j * 15 + (W < 520 ? 14 : 0)); });
+  c.fillStyle = CC.muted; c.font = IPW.font(11, 500); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText('k', (x0 + x1) / 2, H - 1); } });
+const read2 = () => { if (!V2) return; const n = S2.how === 'erode' ? V2.nEr : S2.how === 'open' ? V2.nOp : V2.nRec, px = S2.how === 'erode' ? V2.pxEr : S2.how === 'open' ? V2.pxOp : V2.pxRec;
+  el('ro2').innerHTML = `${t('ภาพเดิม', 'original')} <b>${V2.n}</b> ${t('วัตถุ', 'objects')}, ${nf(V2.px)} px → ${S2.how === 'erode' ? 'erode' : S2.how === 'open' ? 'opening' : 'opening by reconstruction'} ${S2.k} × ${S2.k}: <b>${n}</b> ${t('วัตถุ', 'objects')}, <b>${nf(px)}</b> px${S2.how === 'rec' ? ` · ${t('geodesic dilation', 'geodesic dilations')} ${V2.steps} ${t('ขั้น', 'steps')}` : ''}`; };
+const code2 = IPW.code(el('code2'), () => [`k = cv.getStructuringElement(cv.MORPH_RECT, (⟦${S2.k}⟧, ⟦${S2.k}⟧))`, 'seed = cv.erode(bw, k)                       # ' + t('ที่ที่ B วางได้ทั้งตัว', 'where B fits whole'),
+  ...(S2.how === 'open' ? ['out = cv.dilate(seed, k)                     # = cv.morphologyEx(bw, cv.MORPH_OPEN, k)'] : S2.how === 'rec' ? ['out, n = reconstruct(seed, bw)               # ' + t('คืนวัตถุทั้งชิ้น', 'whole objects back')] : ['out = seed']),
+  `print(cv.connectedComponents(out)[0] - 1, cv.countNonZero(out))   # ${V2 ? (S2.how === 'erode' ? `${V2.nEr} ${V2.pxEr}` : S2.how === 'open' ? `${V2.nOp} ${V2.pxOp}` : `${V2.nRec} ${V2.pxRec}`) : ''}`]);
+const ctl2 = el('ctl2');
+const rh2 = ui.radio(ctl2, [{ id: 'p2-erode', label: t('erode อย่างเดียว', 'erode only') }, { id: 'p2-open', label: t('opening ธรรมดา', 'plain opening') }, { id: 'p2-rec', label: 'opening by reconstruction', on: true }], id => { S2.how = id.slice(3); calc2(); });
+const sk2 = ui.slider(ctl2, { id: 's2k', label: t('ขนาด B (k × k)', 'size of B (k × k)'), min: 3, max: 27, step: 2, value: S2.k, fmt: v => `${v} × ${v}`, oninput: v => { S2.k = v; later('c2', calc2); } });
+wrapCols(ctl2); calc2(); sweep.t = setTimeout(tick2, 60);
+LS.ask(el('ask2'), { fields: [{ label: t('วัตถุที่เหลือ =', 'objects left ='), ok: x => x === R.sel(R.SQ).nRec, w: 4 }, { label: t('opening ธรรมดาน้อยกว่า (พิกเซล) =', 'pixels fewer with the plain opening ='), ok: x => x === R.sel(R.SQ).pxRec - R.sel(R.SQ).pxOp, w: 5 }],
+  check: v => v[0] === 12 ? t('12 คือวัตถุทั้งหมดก่อนกรอง: B 15 × 15 วางในตัวต้านทาน (หนา 6) หรือตัวเก็บประจุ (กว้างไม่เกิน 13) ไม่ได้', '12 is every object before filtering: a 15 × 15 B does not fit in a resistor (6 thick) or a capacitor (at most 13 across)') : v[1] === 216 ? t('216 คือขาข้างเดียว: ชิปทุกตัวมีขาสองข้าง', '216 is one side of the pins: every chip has pins on two sides') : v[1] === 36 ? t('36 คือจำนวนขา ขาแต่ละขามี 2 × 6 = 12 พิกเซล', '36 is the number of pins; each pin has 2 × 6 = 12 pixels') : null });
+const put2 = k => { S2.how = ['rec', 'erode', 'open', 'rec', 'rec', 'rec'][k]; rh2.set('p2-' + S2.how); S2.k = k === 5 ? 9 : R.SQ; sk2.set(S2.k); calc2(); };
+const N15 = (() => { const s = R.sel(R.SQ); return s; })();
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.how = 'rec'; S2.k = 9; rh2.set('p2-rec'); sk2.set(9); calc2(); } }, steps: [
+  { why: t(`<b>erode ด้วย 15 × 15</b>: พิกเซลเหลือเฉพาะที่ B วางได้ทั้งตัว ตัวต้านทาน (หนา 6) และตัวเก็บประจุ (กว้างไม่เกิน 13) หายหมด เหลือแกนกลางของตัวถังชิป (กว้าง − 14) × (สูง − 14): 46 × 10 + 30 × 8 + 8 × 38 = ${nf(N15.pxEr)} พิกเซล ใน ${N15.nEr} ชิ้น`, `<b>Erode with 15 × 15</b>: only places where B fits whole are left. The resistors (6 thick) and capacitors (at most 13 across) vanish; what remains is the core of each chip body, (width − 14) × (height − 14): 46 × 10 + 30 × 8 + 8 × 38 = ${nf(N15.pxEr)} pixels in ${N15.nEr} pieces`), tex: 'F \\ominus B:\\; 460 + 240 + 304 = 1004' },
+  { why: t(`<b>opening ธรรมดา</b> = dilate แกนกลับด้วย B เดิม: ได้ตัวถังชิปครบ ${nf(N15.pxOp)} พิกเซล แต่ขาหายหมด เพราะสี่เหลี่ยม 15 × 15 วางในขากว้าง 2 พิกเซลไม่ได้ opening ให้คืนได้แค่ส่วนที่ B วางได้`, `<b>The plain opening</b> dilates the cores back with the same B: the chip bodies come back whole, ${nf(N15.pxOp)} pixels, but every pin is gone, since a 15 × 15 square cannot fit in a 2-pixel pin. An opening only gives back the places where B fits`), tex: 'F \\circ B = (F \\ominus B) \\oplus B:\\; 3552' },
+  { why: t(`<b>reconstruction</b>: ใช้แกนกลางเป็น marker และภาพเดิมเป็น mask geodesic dilation ${N15.steps} ขั้น ได้ชิปทั้งตัวพร้อมขา ${nf(N15.pxRec)} พิกเซล ${N15.nRec} ชิ้น เพราะขาติดกับตัวถัง`, `<b>Reconstruction</b>: the cores are the marker and the original is the mask; ${N15.steps} geodesic dilations give the whole chips with their pins, ${nf(N15.pxRec)} pixels in ${N15.nRec} objects, because the pins are connected to the bodies`), tex: 'O_R(F) = R^D_F(F \\ominus B):\\; 3984' },
+  { why: t(`<b>ส่วนต่าง</b>: ${nf(N15.pxRec)} − ${nf(N15.pxOp)} = ${N15.pxRec - N15.pxOp} พิกเซล คือขาทุกขา: ชิปมีขาข้างละ 7 + 5 + 6 = 18 ขา สองข้าง 36 ขา ขาละ 2 × 6 = 12 พิกเซล ถ้างานคือตรวจขาชิป (งอ หัก ขาด) opening ธรรมดาลบสิ่งที่จะตรวจทิ้งไปก่อน`, `<b>The difference</b>: ${nf(N15.pxRec)} − ${nf(N15.pxOp)} = ${N15.pxRec - N15.pxOp} pixels, every pin: 7 + 5 + 6 = 18 pins a side, 36 in all, each 2 × 6 = 12 pixels. If the job is to inspect the pins (bent, broken, missing), a plain opening throws away the very thing to inspect`), tex: '36 \\times (2 \\times 6) = 432' },
+  { why: t(`<b>เลือกขนาด B</b>: ดูกราฟ ที่ 9 × 9 ตัวเก็บประจุรัศมี 6 ยังรอด (${R.sel(9).nRec} ชิ้น) ช่วง 13–21 เหลือชิปสามตัวพอดี 23 เหลือตัวเดียว (ตัวถังสูง 24) 25 ไม่เหลือเลย เลือก B ให้ใหญ่กว่าสิ่งที่ไม่ต้องการที่ใหญ่ที่สุด (13) และเล็กกว่าสิ่งที่ต้องการที่เล็กที่สุด (22) Gonzalez ใช้ความคิดเดียวกันกับตัวหนังสือ: erode ด้วยเส้นตั้งยาว เหลือเฉพาะตัวอักษรที่มีขีดตั้งยาว แล้ว reconstruct ได้ตัวอักษรนั้นครบทั้งตัว`, `<b>Choosing B</b>: look at the chart. At 9 × 9 the radius-6 capacitors still survive (${R.sel(9).nRec} objects); from 13 to 21 exactly the three chips are left; 23 leaves one (the body 24 tall); 25 leaves nothing. Pick B bigger than the biggest unwanted thing (13) and smaller than the smallest wanted one (22). Gonzalez uses the same idea on text: erode with a long vertical line, only letters with a long vertical stroke survive, and reconstruction brings those letters back whole`) }],
+  answer: t(`เหลือ <b>3</b> ชิ้น (ชิปทั้งสามพร้อมขา) · opening ธรรมดาได้น้อยกว่า <b>432</b> พิกเซล (36 ขา × 12)`, `<b>3</b> objects left (the three chips with their pins) · the plain opening gives <b>432</b> pixels fewer (36 pins × 12)`) });
+
+/* ================= 3: clear the border, fill the holes ================= */
+const CV = R.conv(); let CH = null;
+const S3 = { view: 'bw', step: 0 };
+const calc3 = () => { CH = CH || R.chain(); w3.redraw(); read3(); code3(); };
+const view3 = () => { if (!CH) return null; if (S3.view === 'bw') return CV.bw; if (S3.view === 'clear') return R.view(CH.bw, CH.inner); return R.view(CH.bw, CH.inner, CH.filled); };
+let LB3c = null; const LB3 = () => { if (!CH || S3.view !== 'fill') return []; return LB3c || (LB3c = IP.label(CH.filled).stats.slice(1)); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.66, maxH: 320, get: () => CH ? { a: CV.img, b: view3(), la: t('ภาพจากกล้อง', 'camera'), lb: { bw: t('threshold 120', 'threshold 120'), clear: t('ลบชิ้นที่ติดขอบ', 'border cleared'), fill: t('เติมรูแล้ว', 'holes filled') }[S3.view] } : null,
+  overlay: (c, B) => { const CC = C(); if (S3.view !== 'bw') { c.strokeStyle = CC.warn; c.lineWidth = 2; c.setLineDash([5, 3]); c.strokeRect(B.x + 1, B.y + 1, B.w - 2, B.h - 2); c.setLineDash([]); }
+    LB3().forEach(s => { const x = B.x + (s.cx + 0.5) * B.k, y = B.y + (s.cy + 0.5) * B.k; c.font = IPW.font(11, 700); const tw = c.measureText(String(s.area)).width + 8; c.fillStyle = 'rgba(20,24,32,.78)'; c.fillRect(x - tw / 2, y - 9, tw, 18); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(s.area), x, y + 0.5); }); } });
+const read3 = () => { if (!CH) return; const base = `threshold 120: <b>${CH.n0}</b> ${t('วัตถุ', 'objects')}`;
+  el('ro3').innerHTML = S3.view === 'bw' ? base + ` · ${t('ยังไม่ได้ลบชิ้นที่ติดขอบ', 'the border is not cleared yet')}`
+    : S3.view === 'clear' ? base + ` · marker = ${t('พิกเซลของภาพที่ขอบภาพ', 'the picture\'s pixels on its border')} · reconstruction ${CH.steps} ${t('ขั้น', 'steps')}, ${nf(CH.pxTouch)} px ${t('ติดขอบ', 'touching')} → ${t('เหลือ', 'left')} <b>${CH.n1}</b> ${t('ชิ้น', 'parts')}`
+    : base + ` → <b>${CH.n1}</b> ${t('ชิ้น', 'parts')} · ${t('เติมรู', 'holes filled')} ${nf(CH.holes)} px · fillHoles = ${t('reconstruction ของ Gonzalez', 'Gonzalez\'s reconstruction')}: <b>${CH.same ? t('เหมือนกันทุกพิกเซล', 'identical') : t('ต่างกัน', 'different')}</b><div class="alist">${t('พื้นที่หลังเติมรู', 'areas after filling')}: ${CH.areasF.join(', ')}</div>`; };
+const code3 = IPW.code(el('code3'), () => S3.view === 'bw' ? ["_, bw = cv.threshold(img, 120, 255, cv.THRESH_BINARY)", `print(cv.connectedComponents(bw)[0] - 1)   # ${CH ? CH.n0 : ''}`]
+  : ['marker = np.zeros_like(bw)', 'marker[0, :], marker[-1, :] = bw[0, :], bw[-1, :]          # ' + t('แถวบนและล่าง', 'top and bottom rows'), 'marker[:, 0], marker[:, -1] = bw[:, 0], bw[:, -1]          # ' + t('คอลัมน์ซ้ายและขวา', 'left and right columns'),
+    'touching, n = reconstruct(marker, bw)', 'inner = cv.subtract(bw, touching)', ...(S3.view === 'fill' ? ['filled = fill_holes(inner)'] : []), `print(n, cv.connectedComponents(${S3.view === 'fill' ? 'filled' : 'inner'})[0] - 1)   # ${CH ? `${CH.steps} ${CH.n1}` : ''}`]);
+const ctl3 = el('ctl3');
+const rv3 = ui.radio(ctl3, [{ id: 'p3-bw', label: t('ภาพสองค่า', 'binary'), on: true }, { id: 'p3-clear', label: t('ลบชิ้นที่ติดขอบ', 'clear the border') }, { id: 'p3-fill', label: t('+ เติมรู', '+ fill the holes') }], id => { S3.view = id.slice(3); calc3(); });
+wrapCols(ctl3); setTimeout(calc3, 120);
+LS.ask(el('ask3'), { fields: [{ label: t('ชิ้นงานที่เหลือให้วัด =', 'parts left to measure ='), ok: x => x === R.ask3().n1, w: 4 }],
+  check: v => v[0] === 9 ? t('9 คือวัตถุทั้งหมดหลัง threshold ยังไม่ได้ลบชิ้นที่ถูกขอบภาพตัด', '9 is every object after the threshold, before removing the ones the border cuts') : v[0] === 3 ? t('3 คือจำนวนชิ้นที่ติดขอบ ถามจำนวนที่เหลือ', '3 is how many touch the border; the question asks how many are left') : null });
+LS.choose(el('ask3b'), { options: [t('ชิ้นที่ถูกตัดวัดพื้นที่และขนาดได้เล็กกว่าจริง ชิ้นดีจะถูกตัดสินว่าเสีย', 'A cut part measures smaller than it is, so a good part would be judged bad'), t('ชิ้นที่ติดขอบทำให้ threshold ผิด', 'Parts at the border make the threshold wrong'), t('OpenCV หา connected components ที่ขอบภาพไม่ได้', 'OpenCV cannot find connected components at the border')], answer: 0,
+  onPick: i => { el('ask3b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + [t('ชิ้นที่ขอบภาพตัดจะถูกวัดในภาพถัดไปเมื่อมันเลื่อนเข้ามาทั้งชิ้น', 'the part cut by the border is measured in a later frame, once it has moved fully into view'), t('threshold ทำทีละพิกเซล ไม่รู้ว่าวัตถุถูกตัดหรือไม่', 'a threshold works pixel by pixel and does not know whether an object is cut'), t('connectedComponents นับวัตถุที่ขอบได้ปกติ แต่ได้พื้นที่ของส่วนที่เห็นเท่านั้น', 'connectedComponents counts objects at the border normally, but only the visible part\'s area')][i]); } });
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) { S3.view = ['bw', 'bw', 'clear', 'clear', 'fill', 'fill'][k]; rv3.set('p3-' + S3.view); calc3(); } else if (was) { S3.view = 'bw'; rv3.set('p3-bw'); calc3(); } }, steps: [
+  { why: t('<b>threshold ที่ 120</b>: พื้นสายพานราว 60 ชิ้นงานราว 185 แยกกันขาด ได้วัตถุ 9 ชิ้น สามชิ้นถูกขอบภาพตัด (ซ้าย ขวา และล่าง) ถ้าวัดตอนนี้ ชิ้นที่ถูกตัดจะได้พื้นที่เล็กกว่าจริง', '<b>Threshold at 120</b>: the belt is about 60, the parts about 185, cleanly apart: 9 objects. Three are cut by the picture\'s border (left, right and bottom); measured now, those would get areas smaller than they are'), tex: 'f = [\\,g > 120\\,] \\;\\Rightarrow\\; 9 \\text{ objects}' },
+  { why: t('<b>marker = ขอบภาพ</b>: เอาเฉพาะพิกเซลของภาพสองค่าที่อยู่บนแถวแรก แถวสุดท้าย คอลัมน์แรกและคอลัมน์สุดท้าย ชิ้นงานที่ติดขอบภาพจะมี marker อยู่ในตัว ชิ้นที่อยู่ข้างในทั้งชิ้นไม่มี', '<b>The marker is the border</b>: only the binary picture\'s pixels on the first and last rows and columns. A part that touches the border holds marker pixels; a part fully inside holds none'), tex: 'F(x, y) = \\begin{cases} f(x, y) & \\text{on the border} \\\\ 0 & \\text{inside} \\end{cases}' },
+  { why: t(`<b>reconstruct แล้วลบ</b>: geodesic dilation ${R.chain().steps} ขั้นได้ชิ้นที่ติดขอบทั้งชิ้น (สีแดง ${nf(R.chain().pxTouch)} พิกเซล) ลบออกจากภาพเดิม เหลือ ${R.chain().n1} ชิ้นที่อยู่ในภาพทั้งชิ้น`, `<b>Reconstruct, then subtract</b>: ${R.chain().steps} geodesic dilations give the touching parts whole (red, ${nf(R.chain().pxTouch)} pixels); subtracted from the original, ${R.chain().n1} parts remain, each fully inside the picture`), tex: 'X = f - R^D_f(F):\\; 9 - 3 = 6' },
+  { why: t(`<b>เติมรู</b>: แหวนรองและแผ่นมีรู ถ้าจะวัดขนาดภายนอก (เช่น เส้นผ่านศูนย์กลาง) ต้องเติมรูก่อน <code>fill_holes</code> (floodFill จากมุมภาพ) กับวิธีของ Gonzalez (reconstruct ส่วนเติมเต็มจากขอบภาพแบบ 4-connected) ให้ผล${R.chain().same ? 'เหมือนกันทุกพิกเซล' : 'ต่างกัน'} รูรวม ${nf(R.chain().holes)} พิกเซล`, `<b>Fill the holes</b>: the washers and the plate have holes; to measure the outside size (the diameter, say) fill them first. <code>fill_holes</code> (floodFill from a corner) and Gonzalez's way (reconstructing the complement from the border, 4-connected) give ${R.chain().same ? 'identical pictures' : 'different pictures'}; the holes hold ${nf(R.chain().holes)} pixels`), tex: 'H = \\big[R^D_{f^c}(F)\\big]^c' },
+  { why: t(`<b>วัด</b>: พื้นที่หลังเติมรู ${R.chain().areasF.join(', ')} พิกเซล ชิ้นที่ถูกขอบตัดไม่อยู่ในรายการ ในสายการผลิตจริง ชิ้นนั้นจะถูกวัดในภาพถัดไปเมื่อเลื่อนเข้ามาทั้งชิ้น (หรือใช้เซนเซอร์สั่งถ่ายเมื่อชิ้นงานอยู่กลางภาพ) ถ้าวัดชิ้นที่ถูกตัด แหวนรองดีจะถูกตัดสินว่าเล็กเกินและถูกคัดทิ้ง`, `<b>Measure</b>: the areas after filling are ${R.chain().areasF.join(', ')} pixels; the parts cut by the border are not in the list. On a real line such a part is measured in a later frame, once it has moved fully into view (or a sensor triggers the camera when a part is centred). Measured while cut, a good washer would be judged too small and thrown out`) }],
+  answer: t(`เหลือ <b>6</b> ชิ้นให้วัด (9 − 3) · ต้องทิ้งชิ้นที่ติดขอบเพราะ<b>วัดได้เล็กกว่าจริง</b> ชิ้นดีจะถูกตัดสินว่าเสีย`, `<b>6</b> parts left to measure (9 − 3) · the parts touching the border must go because <b>they measure smaller than they are</b>, so good parts would be judged bad`) });
+
+/* ================= the program, block by block ================= */
+const isConv = im => im === CV.img;
+const grid4 = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * w + x]; }); return o; };
+const frameOf = bw => { const W = bw.w, H = bw.h, m = IP.img(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x === 0 || y === 0 || x === W - 1 || y === H - 1) m.d[y * W + x] = bw.d[y * W + x]; return m; };
+IPW.prog(el('prog1'), { file: 'conveyor.png', input: () => CV.img, start: 2, blocks: [
+  { t: ['อ่านภาพและ threshold', 'Read the picture and threshold it'], params: [{ k: 'T', label: ['threshold T', 'threshold T'], min: 60, max: 200, step: 1, v: 120 }],
+    code: P => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('conveyor.png', cv.IMREAD_GRAYSCALE)", `_, bw = cv.threshold(img, ⟦${P.T}⟧, 255, cv.THRESH_BINARY)`, 'n0 = cv.connectedComponents(bw)[0] - 1        # ' + t('label 0 คือพื้นหลัง', 'label 0 is the background'), 'print(img.shape, n0)'],
+    run: (p, P) => { const bw = IP.threshold(p.img, P.T); return { img: bw, gray: p.img, bw, n0: IP.label(bw).n - 1 }; },
+    out: s => [`(${s.gray.h}, ${s.gray.w}) ${s.n0}`], nums: s => [{ k: ['วัตถุ', 'objects'], a: null, b: s.n0, f: 0 }],
+    does: ['อ่านภาพเทา แล้วแยกชิ้นงานจากสายพานด้วย threshold (f > T เป็น 255) <code>connectedComponents</code> นับวัตถุ (ลบ 1 เพราะ label 0 คือพื้นหลัง)', 'Reads the picture in gray and separates the parts from the belt with a threshold (f > T becomes 255); <code>connectedComponents</code> counts the objects (minus 1, since label 0 is the background)'],
+    change: s => [`ภาพกลายเป็นขาวดำ ชิ้นงานเป็นขาว ${s.n0} วัตถุ รวมชิ้นที่ถูกขอบภาพตัด`, `The picture is now black and white, the parts white: ${s.n0} objects, the ones cut by the border included`],
+    use: ['ขั้นแรกของงานวัดทุกงาน: ภาพสองค่าที่สะอาด ถ้าแสงไม่สม่ำเสมอใช้ Otsu หรือ adaptive threshold (บทที่ 5) หรือ top-hat (หน้า 10.5) ก่อน', 'The first step of every measuring job: a clean binary picture. With uneven light use Otsu or an adaptive threshold (chapter 5), or a top-hat (page 10.5), first'] },
+  { t: ['reconstruct จาก marker ที่ขอบภาพ', 'Reconstruct from a marker on the border'],
+    code: () => ['def reconstruct(marker, mask, se=cv.getStructuringElement(cv.MORPH_RECT, (3, 3))):', '    prev, n = cv.min(marker, mask), 0', '    while True:', '        nxt = cv.min(cv.dilate(prev, se), mask)        # ' + t('dilate แล้วไม่ให้ออกนอก mask', 'dilate, never leave the mask'),
+      '        if np.array_equal(nxt, prev): return nxt, n', '        prev, n = nxt, n + 1', '', 'marker = np.zeros_like(bw)', 'marker[0, :], marker[-1, :] = bw[0, :], bw[-1, :]', 'marker[:, 0], marker[:, -1] = bw[:, 0], bw[:, -1]', 'touching, n = reconstruct(marker, bw)', 'print(n, cv.countNonZero(touching))'],
+    run: p => { const r = IP.reconstruct(frameOf(p.bw), p.bw, 8); return { ...p, img: r.out, touching: r.out, steps: r.steps }; },
+    out: s => [`${s.steps} ${IP.nz(s.touching)}`], nums: s => [{ k: ['พิกเซลของชิ้นที่ติดขอบ', 'pixels of the touching parts'], a: null, b: IP.nz(s.touching), f: 0 }, { k: ['geodesic dilation (ขั้น)', 'geodesic dilations'], a: null, b: s.steps, f: 0 }],
+    does: ['<code>reconstruct</code> dilate ด้วย 3 × 3 แล้วเอา min กับ mask (สำหรับภาพสองค่าคือ AND) ซ้ำจนภาพไม่เปลี่ยน marker คือพิกเซลขาวที่อยู่บนขอบภาพทั้งสี่ด้าน', '<code>reconstruct</code> dilates with 3 × 3 and takes the min with the mask (an AND for binary pictures), again and again until the picture stops changing. The marker is the white pixels on the four edges of the picture'],
+    change: s => [`เหลือเฉพาะชิ้นงานที่ติดขอบภาพ ครบทั้งชิ้น (${IP.nz(s.touching)} พิกเซล) ใช้ ${s.steps} ขั้น: ขั้นมากเท่าระยะที่ไกลที่สุดจากขอบภาพเข้าไปในชิ้นงาน`, `Only the parts that touch the border are left, whole (${IP.nz(s.touching)} pixels), after ${s.steps} steps: as many as the longest way from the border into a part`],
+    use: ['OpenCV ไม่มี reconstruction ใน module หลัก (scikit-image มี <code>skimage.morphology.reconstruction</code>) ฟังก์ชันสั้น ๆ นี้ใช้ได้ทั้งภาพสองค่าและภาพเทา ภาพใหญ่อาจใช้หลายร้อยขั้น ถ้าช้าให้ใช้ connectedComponents แทนสำหรับภาพสองค่า', 'OpenCV\'s main module has no reconstruction (scikit-image has <code>skimage.morphology.reconstruction</code>). This short function works on binary and gray pictures alike; a big picture may take hundreds of steps, and for binary pictures connectedComponents is the faster way'] },
+  { t: ['ลบชิ้นที่ติดขอบภาพ', 'Remove the parts touching the border'],
+    code: () => ['inner = cv.subtract(bw, touching)', 'n1 = cv.connectedComponents(inner)[0] - 1', 'print(n1)'],
+    run: p => { const inner = IP.sub(p.bw, p.touching); return { ...p, img: inner, inner, n1: IP.label(inner).n - 1 }; },
+    out: s => [String(s.n1)], nums: s => [{ k: ['ชิ้นงาน', 'parts'], a: s.n0, b: s.n1, f: 0 }],
+    does: ['<code>cv.subtract</code> ลบภาพของชิ้นที่ติดขอบออกจากภาพสองค่า (ลบแบบอิ่มตัว ไม่ติดลบ) แล้วนับวัตถุที่เหลือ', '<code>cv.subtract</code> takes the touching parts away from the binary picture (a saturating subtraction, never negative), then the objects left are counted'],
+    change: s => [`ชิ้นที่ถูกขอบตัดหายไป เหลือ ${s.n1} ชิ้นที่อยู่ในภาพทั้งชิ้น`, `The parts cut by the border are gone; ${s.n1} parts remain, each fully in view`],
+    use: ['ใช้ทุกครั้งก่อนวัดขนาด นับ หรือตรวจรูปร่างของชิ้นงาน เพราะชิ้นที่ถูกตัดวัดได้เล็กกว่าจริง ตัวเลือกอื่น: ทิ้ง label ที่ bounding box แตะขอบภาพ (ข้อมูลจาก connectedComponentsWithStats)', 'Use it before sizing, counting or checking the shape of parts, since a cut part measures smaller than it is. Another way: drop the labels whose bounding box touches the picture\'s edge (from connectedComponentsWithStats)'] },
+  { t: ['เติมรูด้วย floodFill', 'Fill the holes with floodFill'],
+    code: () => ['def fill_holes(bw):                                      # ' + t('flood พื้นหลังจาก (0, 0)', 'flood the background from (0, 0)'), '    ff = bw.copy(); h, w = bw.shape', '    cv.floodFill(ff, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 255)', '    return cv.bitwise_or(bw, cv.bitwise_not(ff))', '', 'filled = fill_holes(inner)', 'print(cv.countNonZero(filled) - cv.countNonZero(inner))'],
+    run: p => { const bg = p.inner.d[0] === 0, filled = bg ? IP.fillHoles(p.inner) : p.inner; return { ...p, img: filled, filled, bg }; },
+    out: s => [String(IP.nz(s.filled) - IP.nz(s.inner))], nums: s => [{ k: ['พิกเซลในรู', 'pixels in holes'], a: null, b: IP.nz(s.filled) - IP.nz(s.inner), f: 0 }],
+    does: ['<code>cv.floodFill</code> เทสีขาวจากมุม (0, 0) ไปทั่วพื้นหลังที่ต่อกัน (4-connected) ส่วนที่สีไปไม่ถึงคือรู กลับขาวดำแล้ว OR กับภาพเดิม มุม (0, 0) ต้องเป็นพื้นหลัง', '<code>cv.floodFill</code> pours white from the corner (0, 0) over all the connected background (4-connected); what it cannot reach is a hole. Inverted and ORed with the picture, the holes are filled. The corner (0, 0) must be background'],
+    change: s => [s.bg ? `รูของแหวนรองและแผ่นถูกเติม (${IP.nz(s.filled) - IP.nz(s.inner)} พิกเซล) ชิ้นงานเป็นแผ่นทึบ` : 'มุม (0, 0) ไม่ใช่พื้นหลัง: เติมรูไม่ได้ ภาพไม่เปลี่ยน', s.bg ? `The holes of the washers and the plate are filled (${IP.nz(s.filled) - IP.nz(s.inner)} pixels): the parts are solid` : 'The corner (0, 0) is not background: no holes can be filled, the picture does not change'],
+    use: ['วัดขนาดภายนอก (เส้นผ่านศูนย์กลาง พื้นที่รวม) ต้องเติมรูก่อน ถ้าจะตรวจรูเอง ใช้ filled − inner ได้ภาพของรูอย่างเดียว', 'Measuring the outside size (diameter, total area) needs the holes filled first; to inspect the holes themselves, filled − inner gives a picture of the holes alone'] },
+  { t: ['เติมรูแบบ Gonzalez (reconstruction)', 'Gonzalez\'s hole filling (reconstruction)'],
+    code: () => ['comp = cv.bitwise_not(inner)', 'mk = np.zeros_like(comp)', 'mk[0, :], mk[-1, :], mk[:, 0], mk[:, -1] = comp[0, :], comp[-1, :], comp[:, 0], comp[:, -1]', 'cross = cv.getStructuringElement(cv.MORPH_CROSS, (3, 3))   # ' + t('4-connected เหมือน floodFill', '4-connected, as floodFill'), 'outside, _ = reconstruct(mk, comp, cross)', 'filled2 = cv.bitwise_not(outside)', 'print(np.array_equal(filled, filled2))'],
+    run: p => { const f2 = IP.fillHolesRec(p.inner, 4); return { ...p, img: f2, filled2: f2, same: IP.same(f2, p.filled) }; },
+    out: s => [s.same ? 'True' : 'False'],
+    does: ['ทำตามสูตรของ Gonzalez: marker คือพื้นหลัง (ส่วนเติมเต็มของภาพ) เฉพาะที่ขอบภาพ reconstruct ภายในส่วนเติมเต็มได้พื้นหลังด้านนอกทั้งหมด กลับขาวดำได้ภาพที่เติมรูแล้ว', 'Follows Gonzalez\'s formula: the marker is the background (the picture\'s complement) on the border only; reconstructing inside the complement gives all the outside background, and its complement is the picture with the holes filled'],
+    change: s => [s.same ? 'ภาพเหมือนบล็อกก่อนทุกพิกเซล (True): สองวิธีให้ผลเดียวกัน' : 'ภาพต่างจากบล็อกก่อน (False): พื้นหลังที่มุม (0, 0) ไม่ต่อกับขอบภาพทั้งหมด', s.same ? 'The picture equals the previous block\'s pixel for pixel (True): the two ways agree' : 'The picture differs from the previous block (False): the background at (0, 0) does not reach the whole border'],
+    use: ['วิธีนี้ไม่ต้องหาจุดเริ่ม (floodFill ต้องรู้ว่ามุมไหนเป็นพื้นหลัง) และใช้กับภาพที่พื้นหลังแยกเป็นหลายส่วนได้ ส่วน floodFill เร็วกว่ามาก', 'This way needs no seed (floodFill must know which corner is background) and copes with a background split into several pieces along the border; floodFill is much faster'] },
+  { t: ['วัดพื้นที่และจุดศูนย์กลาง', 'Measure areas and centroids'],
+    code: () => ['n, lab, stats, cent = cv.connectedComponentsWithStats(filled)', 'for i in range(1, n):', '    print(i, stats[i, cv.CC_STAT_AREA], np.round(cent[i], 1))'],
+    run: p => { const L = IP.label(p.filled); return { ...p, img: p.filled, stats: L.stats.slice(1) }; },
+    out: s => s.stats.map((q, i) => `${i + 1} ${q.area} [${q.cx.toFixed(1)} ${q.cy.toFixed(1)}]`),
+    does: ['<code>connectedComponentsWithStats</code> ให้พื้นที่ (จำนวนพิกเซล) กล่องล้อม และจุดศูนย์กลาง (คอลัมน์, แถว) ของแต่ละชิ้น เรียงตามลำดับที่พบเมื่อไล่ทีละแถว', '<code>connectedComponentsWithStats</code> gives each part\'s area (pixel count), bounding box and centroid (column, row), numbered in the order they are met scanning row by row'],
+    change: s => [`ได้ตาราง ${s.stats.length} ชิ้น ไม่มีชิ้นที่ถูกขอบภาพตัดปนอยู่`, `A table of ${s.stats.length} parts, with no part cut by the border among them`],
+    use: ['พื้นที่และจุดศูนย์กลางใช้ตัดสินว่าชิ้นงานผ่านหรือไม่ และบอกหุ่นยนต์ว่าจะหยิบที่ไหน แปลงพิกเซลเป็น mm ด้วยการสอบเทียบกล้อง (บทที่ 12)', 'Areas and centroids decide whether a part passes and tell a robot where to pick it; pixels become mm through camera calibration (chapter 12)'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(bw, 'threshold'), (touching, 'touching the border'), (inner, 'border cleared'), (filled, 'holes filled')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid4([S[1].bw, S[2].touching, S[3].inner, S[4].filled]) }), plain: true,
+    does: ['วางภาพสี่ขั้นเป็นตาราง 2 × 2: ภาพสองค่า ชิ้นที่ติดขอบ ภาพที่ลบชิ้นที่ติดขอบแล้ว และภาพที่เติมรูแล้ว', 'Lays out four stages as a 2 × 2 grid: the binary picture, the touching parts, the picture with them removed, and the one with the holes filled'],
+    change: () => ['ซ้ายบนคือทุกวัตถุ ขวาบนคือส่วนที่ทิ้ง ล่างคือสิ่งที่วัดจริง', 'Top left every object, top right what is thrown away, bottom what is really measured'],
+    use: ['แสดงทุกขั้นของ pipeline ไว้ด้วยกันเสมอเมื่อพัฒนาระบบ ปัญหามักเห็นได้ทันทีในขั้นใดขั้นหนึ่ง', 'Always show every stage of a pipeline together while developing it: a problem usually shows at once in one of them'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

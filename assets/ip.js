@@ -664,6 +664,89 @@ IP.dilate = (im, k = 3) => { const r = (k - 1) / 2, o = IP.img(im.w, im.h); for 
     o.d[y * im.w + x] = m; } return o; };
 IP.open = (im, k = 3) => IP.dilate(IP.erode(im, k), k);
 IP.close = (im, k = 3) => IP.erode(IP.dilate(im, k), k);
+/* ---------- chapter 10: morphology with any structuring element, as OpenCV does it ----------
+   A kernel K is an array of rows of 0/1 (hit-or-miss: 1 foreground, −1 background, 0 don't care). The anchor defaults to the centre
+   (⌊w/2⌋, ⌊h/2⌋) like Point(−1, −1). cv.erode: dst(y, x) = min of src(y + j − ay, x + i − ax) over the kernel's nonzero (j, i); cv.dilate: the max
+   over the same places. OpenCV does NOT reflect the kernel for dilation (Gonzalez's A ⊕ B uses the reflected B̂): the same for symmetric kernels.
+   Default border (morphologyDefaultBorderValue): pixels outside the picture have no effect; border 'constant' with a value uses that value. */
+IP.getSE = (shape = 'rect', w = 3, h = w, anchor) => { const ax = anchor ? anchor[0] : w >> 1, ay = anchor ? anchor[1] : h >> 1, r = h >> 1, c = w >> 1, inv = r ? 1 / (r * r) : 0;
+  return Array.from({ length: h }, (_, i) => { let j1 = 0, j2 = 0;
+    if (shape === 'rect' || (shape === 'cross' && i === ay)) j2 = w;
+    else if (shape === 'cross') { j1 = ax; j2 = j1 + 1; }
+    else { const dy = i - r; if (Math.abs(dy) <= r) { const dx = IP.rint(c * Math.sqrt((r * r - dy * dy) * inv)); j1 = Math.max(c - dx, 0); j2 = Math.min(c + dx + 1, w); } }
+    return Array.from({ length: w }, (_, j) => j >= j1 && j < j2 ? 1 : 0); }); };
+/* the kernel as horizontal runs (dy, x0, length): an erosion is the min, over the runs, of a sliding min of that length along the rows */
+const runsOf = (K, val = v => v !== 0) => { const R = []; K.forEach((row, j) => { let i = 0; while (i < row.length) { if (!val(row[i])) { i++; continue; } const s = i; while (i < row.length && val(row[i])) i++; R.push([j, s, i - s]); } }); return R; };
+/* one erosion (mn = true) or dilation with outside = no effect: H[len] holds, for every start column s = −len+1 … W−1, the min/max of the valid
+   pixels of src(y, s … s+len−1) */
+const morph1 = (im, K, mn, ax, ay) => { const W = im.w, Hh = im.h, src = im.d, R = runsOf(K), lens = [...new Set(R.map(r => r[2]))], H = {}, nil = mn ? 255 : 0, o = IP.img(W, Hh);
+  for (const L of lens) { const stride = W + L - 1, A = new Uint8Array(stride * Hh);
+    for (let y = 0; y < Hh; y++) for (let s = -L + 1; s < W; s++) { let m = mn ? 255 : 0; const a = Math.max(0, s), b = Math.min(W - 1, s + L - 1);
+      for (let x = a; x <= b; x++) { const v = src[y * W + x]; if (mn ? v < m : v > m) m = v; } A[y * stride + s + L - 1] = m; }
+    H[L] = { A, stride }; }
+  const d = o.d; d.fill(nil);
+  for (const [j, x0, L] of R) { const { A, stride } = H[L], dy = j - ay, dx = x0 - ax;
+    for (let y = 0; y < Hh; y++) { const yy = y + dy; if (yy < 0 || yy >= Hh) continue; const base = yy * stride + L - 1;
+      for (let x = 0; x < W; x++) { const s = x + dx; if (s <= -L || s >= W) continue; const v = A[base + s], i = y * W + x; if (mn ? v < d[i] : v > d[i]) d[i] = v; } } }
+  return o; };
+/* cv.erode / cv.dilate (op 'erode' | 'dilate') with a kernel, anchor, iterations, border ('default' or 'constant' with o.value) */
+IP.morph = (im, op, K, o = {}) => { const kh = K.length, kw = K[0].length, ax = o.anchor ? o.anchor[0] : kw >> 1, ay = o.anchor ? o.anchor[1] : kh >> 1, n = o.iterations === undefined ? 1 : o.iterations, mn = op === 'erode';
+  let cur = im;
+  for (let k = 0; k < n; k++) {
+    if (o.border === 'constant') { const p = Math.max(kw, kh), P = IP.copyMakeBorder(cur, p, p, p, p, 'constant', o.value || 0), M = morph1(P, K, mn, ax, ay), c = IP.img(cur.w, cur.h);
+      for (let y = 0; y < cur.h; y++) for (let x = 0; x < cur.w; x++) c.d[y * cur.w + x] = M.d[(y + p) * P.w + x + p]; cur = c; }
+    else cur = morph1(cur, K, mn, ax, ay); }
+  return n ? cur : IP.img(im.w, im.h, Uint8ClampedArray.from(im.d)); };
+IP.erodeK = (im, K, o) => IP.morph(im, 'erode', K, o);
+IP.dilateK = (im, K, o) => IP.morph(im, 'dilate', K, o);
+/* saturating picture arithmetic and logic: cv.subtract, cv.bitwise_not / xor, and an equality test */
+IP.sub = (a, b) => { const o = IP.img(a.w, a.h); for (let i = 0; i < a.d.length; i++) o.d[i] = Math.max(0, a.d[i] - b.d[i]); return o; };
+IP.not = a => { const o = IP.img(a.w, a.h); for (let i = 0; i < a.d.length; i++) o.d[i] = 255 - a.d[i]; return o; };
+IP.xor = (a, b) => { const o = IP.img(a.w, a.h); for (let i = 0; i < a.d.length; i++) o.d[i] = a.d[i] ^ b.d[i]; return o; };
+IP.minI = (a, b) => { const o = IP.img(a.w, a.h); for (let i = 0; i < a.d.length; i++) o.d[i] = Math.min(a.d[i], b.d[i]); return o; };
+IP.same = (a, b) => { for (let i = 0; i < a.d.length; i++) if (a.d[i] !== b.d[i]) return false; return true; };
+IP.nz = a => { let n = 0; for (const v of a.d) if (v) n++; return n; };   /* cv.countNonZero */
+/* cv.morphologyEx: open = dilate(erode), close = erode(dilate), gradient = dilate − erode, tophat = src − open, blackhat = close − src;
+   hitmiss (binary 0/255): erode(src, K == 1) AND erode(not src, K == −1) (a part with no points gives 255 everywhere) */
+IP.morphEx = (im, op, K, o = {}) => { const e = x => IP.morph(x, 'erode', K, o), d = x => IP.morph(x, 'dilate', K, o);
+  if (op === 'open') return d(e(im)); if (op === 'close') return e(d(im)); if (op === 'gradient') return IP.sub(d(im), e(im));
+  if (op === 'tophat') return IP.sub(im, d(e(im))); if (op === 'blackhat') return IP.sub(e(d(im)), im);
+  if (op === 'hitmiss') { const K1 = K.map(r => r.map(v => v === 1 ? 1 : 0)), K2 = K.map(r => r.map(v => v === -1 ? 1 : 0)), full = () => { const x = IP.img(im.w, im.h); x.d.fill(255); return x; };
+    const e1 = K1.flat().some(v => v) ? IP.morph(im, 'erode', K1, o) : full(), e2 = K2.flat().some(v => v) ? IP.morph(IP.not(im), 'erode', K2, o) : full(); return IP.and(e1, e2); }
+  if (op === 'erode') return e(im); if (op === 'dilate') return d(im); throw new Error('morphologyEx: ' + op); };
+/* the boundary β(A) = A − (A ⊖ B) (Gonzalez eq. 9-18) */
+IP.boundary = (bw, K = IP.getSE('rect', 3)) => IP.sub(bw, IP.morph(bw, 'erode', K));
+/* morphological reconstruction by dilation (Gonzalez 9.6): repeat D = min(dilate(D, B), mask) until nothing changes (B: 3 × 3 rect = 8-connected,
+   cross = 4-connected). Returns { out, steps } — steps = geodesic dilations that changed something (the Python loop runs one more to see no change) */
+IP.reconstruct = (marker, mask, conn = 8, maxSteps = 100000) => { const B = IP.getSE(conn === 4 ? 'cross' : 'rect', 3); let cur = IP.minI(marker, mask), steps = 0;
+  for (; steps < maxSteps; steps++) { const nx = IP.minI(IP.morph(cur, 'dilate', B), mask); if (IP.same(nx, cur)) break; cur = nx; } return { out: cur, steps }; };
+/* the first n geodesic dilations (for showing the growth step by step) */
+IP.geodesic = (marker, mask, n, conn = 8) => { const B = IP.getSE(conn === 4 ? 'cross' : 'rect', 3); let cur = IP.minI(marker, mask); for (let k = 0; k < n; k++) cur = IP.minI(IP.morph(cur, 'dilate', B), mask); return cur; };
+/* opening by reconstruction (Gonzalez eq. 9-30): erode n times (or with a kernel), then reconstruct inside the original: whole objects that survived come back */
+IP.openRec = (im, K, o = {}, conn = 8) => IP.reconstruct(IP.morph(im, 'erode', K, o), im, conn);
+/* cv.floodFill(img, mask, seed, newVal) on a picture with loDiff = upDiff = 0: the 4- (or 8-) connected region of pixels equal to the seed's value
+   becomes newVal. Returns { out, area } */
+IP.floodFill = (im, seed, nv = 255, conn = 4) => { const W = im.w, H = im.h, o = IP.img(W, H, Uint8ClampedArray.from(im.d)), s0 = seed[1] * W + seed[0], v0 = im.d[s0], seen = new Uint8Array(W * H), st = [s0]; seen[s0] = 1; let area = 0;
+  const nb = conn === 8 ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  while (st.length) { const p = st.pop(), x = p % W, y = (p - x) / W; o.d[p] = nv; area++;
+    for (const [dx, dy] of nb) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const q = yy * W + xx; if (!seen[q] && im.d[q] === v0) { seen[q] = 1; st.push(q); } } }
+  return { out: o, area }; };
+/* hole filling the usual OpenCV way: flood the background from a corner (seed, default (0, 0), must be background), invert: what the flood did not reach
+   is a hole; OR it into the picture. The same as reconstruction of the complement from the border with 4-connectivity when the corner's background
+   reaches the whole border */
+IP.fillHoles = (bw, seed = [0, 0]) => { const ff = IP.floodFill(bw, seed, 255, 4).out; return IP.or(bw, IP.not(ff)); };
+/* Gonzalez's automatic hole filling (eq. 9-32): marker = 1 − f on the border, 0 inside; H = complement of the reconstruction of the complement */
+IP.fillHolesRec = (bw, conn = 4) => { const W = bw.w, H = bw.h, c = IP.not(bw), m = IP.img(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x === 0 || y === 0 || x === W - 1 || y === H - 1) m.d[y * W + x] = c.d[y * W + x];
+  return IP.not(IP.reconstruct(m, c, conn).out); };
+/* clearing objects that touch the border (Gonzalez eq. 9-34): marker = f on the border; X = f − reconstruction(marker, f) */
+IP.clearBorder = (bw, conn = 8) => { const W = bw.w, H = bw.h, m = IP.img(W, H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x === 0 || y === 0 || x === W - 1 || y === H - 1) m.d[y * W + x] = bw.d[y * W + x];
+  return IP.sub(bw, IP.reconstruct(m, bw, conn).out); };
+/* the morphological skeleton (Gonzalez eqs. 9-26 to 9-28): S_k = (A ⊖ kB) − (A ⊖ kB) ∘ B, S = ∪ S_k, k = 0 … K (K: the last k before A ⊖ kB is empty).
+   Returns { skel, K, parts } (parts[k] = S_k) */
+IP.skeleton = (bw, B = IP.getSE('cross', 3)) => { let er = bw, skel = IP.img(bw.w, bw.h); const parts = [];
+  for (let k = 0; k < 10000; k++) { if (!IP.nz(er)) break; const op = IP.morphEx(er, 'open', B), S = IP.sub(er, op); parts.push(S); skel = IP.or(skel, S); er = IP.morph(er, 'erode', B); }
+  return { skel, K: parts.length - 1, parts }; };
+
 /* ---------- cv.connectedComponentsWithStats(bw, connectivity 8): label 0 = background (pixels equal to 0); objects numbered 1…n−1 in the order
    their first pixel is met scanning row by row. stats[k] = { area, x, y, w, h, cx, cy } (cx, cy: centroid, column and row) ---------- */
 IP.label = (bw, conn = 8) => { const { w, h } = bw, L = new Int32Array(w * h), stats = [null], stack = new Int32Array(w * h);

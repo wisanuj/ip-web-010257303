@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="10.1 — Erosion and dilation">10.1 — Erosion และ dilation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=16">
+<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
+<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch10_1.js?v=16"></script>
+<style>
+  canvas.paint { touch-action: none; cursor: crosshair; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Erosion และ dilation <span class="en">Erosion and dilation</span></h1>
+<h1 data-l="en">Erosion and dilation <span class="en">Where the probe fits, where it touches</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 236" role="img" aria-label="a small shape A of 18 pixels, the 3 by 3 cross B, A eroded by B (5 pixels left, the pixels removed shown in pale red) and A dilated by B (36 pixels, the pixels added shown in pale green)">
+      <g id="fig101"></g>
+    </svg>
+    <figcaption data-l="th">รูป A (ช่องทึบ) กับ structuring element B รูปกากบาท 3 × 3 erosion เก็บเฉพาะพิกเซลที่วาง B แล้ว B อยู่ใน A ทั้งตัว (ช่องแดงจางคือที่หายไป) dilation เติมทุกพิกเซลที่ B แตะ A (ช่องเขียวจางคือที่เพิ่มขึ้น) ตัวเลขคือจำนวนพิกเซลที่คำนวณด้วยโค้ดของหน้านี้</figcaption>
+    <figcaption data-l="en">A shape A (filled cells) and a 3 × 3 cross as the structuring element B. Erosion keeps only the pixels where B, placed there, lies wholly inside A (pale red: removed); dilation adds every pixel where B touches A (pale green: added). The pixel counts come from this page's code.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">morphology (สัณฐานวิทยา) ทำงานกับ<b>รูปร่าง</b>ของวัตถุในภาพสองค่า (binary) โดยเลื่อนแม่แบบเล็ก ๆ ที่เรียกว่า structuring element (SE) ไปทั่วภาพ <b>erosion</b> (การกร่อน) เก็บตำแหน่งที่ SE วางแล้วอยู่ในวัตถุทั้งตัว วัตถุจึงหดลง <b>dilation</b> (การพอง) เก็บตำแหน่งที่ SE แตะวัตถุ วัตถุจึงขยายออก ทั้งสองคือพื้นฐานของทุกเรื่องในบทที่ 10</p>
+    <p class="sub" data-l="th">ในงาน machine vision ใช้หลังการแบ่งภาพด้วย threshold (บทที่ 5): ลบฝุ่น ตัดเส้นบาง ๆ ที่เชื่อมชิ้นงาน แยกชิ้นที่แตะกัน หรือปิดรอยแตกก่อนนับชิ้น ข้อ 1 คำนวณด้วยมือบนตารางที่ระบายเองได้ ข้อ 2 ใช้กับภาพชิ้นงานจริง ข้อ 3 ดูว่า OpenCV นิยามต่างจากตำราตรงไหน ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Morphology works on the <b>shapes</b> of objects in a binary picture: a small template, the structuring element (SE), is moved over the picture. <b>Erosion</b> keeps the places where the SE, put there, lies wholly inside the object, so objects shrink. <b>Dilation</b> keeps the places where the SE touches the object, so objects grow. Everything else in chapter 10 is built from these two.</p>
+    <p class="sub" data-l="en">In machine vision they come after thresholding (chapter 5): remove dust, cut thin strands that join parts, separate parts that touch, or close cracks before counting. Problem 1 works by hand on a grid you can paint. Problem 2 uses a real picture of parts. Problem 3 shows where OpenCV's definition differs from the textbook's. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<figure class="slide q wide"><img src="slides/ch10/s05.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 5: the structuring elements MORPH_RECT, MORPH_CROSS and MORPH_ELLIPSE as small grids, and erosion and dilation as the min and the max"></figure>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>erosion</b> \(A \ominus B = \{\, z \mid (B)_z \subseteq A \,\}\) (Gonzalez 4e หัวข้อ 9.2): พิกเซล z อยู่ในผลเมื่อวาง B ที่ z แล้ว B อยู่ใน A ทั้งตัว ภาพเทาคือค่าต่ำสุดใต้ SE: <code>cv.erode</code></li>
+  <li><b>dilation</b> \(A \oplus B = \{\, z \mid (\hat B)_z \cap A \neq \varnothing \,\}\): z อยู่ในผลเมื่อ B (กลับด้าน) วางที่ z แล้วแตะ A ภาพเทาคือค่าสูงสุดใต้ SE: <code>cv.dilate</code> ทั้งสองเป็น dual กัน \((A \ominus B)^c = A^c \oplus \hat B\)</li>
+  <li><b>structuring element</b> <code>cv.getStructuringElement(shape, (w, h))</code>: <code>MORPH_RECT</code>, <code>MORPH_CROSS</code>, <code>MORPH_ELLIPSE</code> จุดยึด (anchor) อยู่กลาง SE ขนาดใหญ่ขึ้นหรือ <code>iterations</code> มากขึ้นกร่อนหรือพองมากขึ้น (3 × 3 สองรอบเท่ากับ 5 × 5 หนึ่งรอบ)</li>
+  <li><b>ขอบภาพ</b>: ค่าเริ่มต้นของ OpenCV ถือว่านอกภาพ "ไม่มีผล" ถ้าตั้ง <code>borderType=cv.BORDER_CONSTANT, borderValue=0</code> erosion จะกินวัตถุที่แตะขอบภาพเข้ามาด้วย</li>
+  <li><b>OpenCV ไม่กลับด้าน SE ตอน dilation</b>: <code>cv.dilate(A, K)</code> คือ \(A \oplus \hat K\) ของตำรา จะได้ \(A \oplus K\) ต้องส่ง <code>cv.flip(K, -1)</code> ผลต่างกันเฉพาะ SE ที่ไม่สมมาตร</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Erosion</b> \(A \ominus B = \{\, z \mid (B)_z \subseteq A \,\}\) (Gonzalez 4e section 9.2): z is in the result when B, placed at z, lies wholly inside A. On gray pictures it is the minimum under the SE: <code>cv.erode</code>.</li>
+  <li><b>Dilation</b> \(A \oplus B = \{\, z \mid (\hat B)_z \cap A \neq \varnothing \,\}\): z is in the result when the reflected B placed at z touches A. On gray pictures it is the maximum under the SE: <code>cv.dilate</code>. The two are duals: \((A \ominus B)^c = A^c \oplus \hat B\).</li>
+  <li><b>Structuring element</b> <code>cv.getStructuringElement(shape, (w, h))</code>: <code>MORPH_RECT</code>, <code>MORPH_CROSS</code>, <code>MORPH_ELLIPSE</code>, anchored at its centre. A bigger SE or more <code>iterations</code> erode or dilate further (a 3 × 3 twice is a 5 × 5 once).</li>
+  <li><b>The picture's border</b>: by default OpenCV lets pixels outside the picture have no effect. With <code>borderType=cv.BORDER_CONSTANT, borderValue=0</code>, erosion also eats into every object that touches the border.</li>
+  <li><b>OpenCV does not reflect the SE when dilating</b>: <code>cv.dilate(A, K)</code> is the textbook's \(A \oplus \hat K\); for \(A \oplus K\) pass <code>cv.flip(K, -1)</code>. It matters only for SEs that are not symmetric.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ทีละพิกเซลบนตาราง</a><a href="#ex2"><b>2</b>ภาพชิ้นงานจริง</a><a href="#ex3"><b>3</b>duality และการกลับด้าน</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Pixel by pixel on a grid</a><a href="#ex2"><b>2</b>A real picture of parts</a><a href="#ex3"><b>3</b>Duality and reflection</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">erosion และ dilation ทีละพิกเซล</h2><h2 data-l="en">Erosion and dilation pixel by pixel</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.2 · คลิกหรือลากบนตารางซ้ายเพื่อระบาย ชี้หรือแตะตารางขวาเพื่อดูว่าพิกเซลนั้นได้ 0 หรือ 1 เพราะอะไร</div><div class="src" data-l="en">Gonzalez 4e section 9.2 · click or drag on the left grid to paint; point at or tap the right grid to see why that pixel becomes 0 or 1</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s06.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 6: a 5 by 5 square in a 9 by 9 grid and the 3 by 3 rect and cross, with the question about erosion and dilation counts"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1" class="paint"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: รูป A (ช่องน้ำเงิน = 1) และ SE ที่วางอยู่ที่พิกเซลที่เลือก (กรอบชมพู จุดกลางคือจุดยึด กรอบประนอกตารางคือส่วนที่อยู่นอกภาพ ไม่มีผล) ขวา: ผลลัพธ์ ช่องแดงจางคือพิกเซลที่ erosion ลบ ช่องเขียวจางคือที่ dilation เติม</div>
+      <div class="simnote" data-l="en">Left: the picture A (blue cells = 1) and the SE placed at the chosen pixel (pink frames, the dot is the anchor; dashed frames outside the grid are outside the picture and have no effect). Right: the result; pale red cells are what erosion removed, pale green cells what dilation added.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">รูป A เป็นสี่เหลี่ยมจัตุรัสทึบ 5 × 5 พิกเซล (25 พิกเซล) อยู่กลางตาราง ไม่แตะขอบ หาจำนวนพิกเซลของ (ก) A ⊖ B เมื่อ B เป็นสี่เหลี่ยม 3 × 3 (ข) A ⊕ B เมื่อ B เป็นสี่เหลี่ยม 3 × 3 (ค) A ⊕ B เมื่อ B เป็นกากบาท 3 × 3</div>
+        <div data-l="en">A is a solid 5 × 5 square (25 pixels) in the middle of the grid, not touching its edges. How many pixels are in (a) A ⊖ B with B a 3 × 3 rectangle, (b) A ⊕ B with B a 3 × 3 rectangle, (c) A ⊕ B with B a 3 × 3 cross?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">บนภาพชิ้นงานจริง</h2><h2 data-l="en">On a real picture of parts</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.2 · ภาพชิ้นงานหลัง threshold ที่ 120 · ลากเส้นแบ่งเพื่อเทียบ จุดสีคือวัตถุแต่ละชิ้นที่นับได้ (8 ทิศ)</div><div class="src" data-l="en">Gonzalez 4e section 9.2 · the parts picture after a threshold at 120 · drag the divider to compare; the coloured dots are the objects counted (8-connected)</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s07.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 7: the parts picture after a threshold, eroded and dilated, an 11 by 11 ellipse erosion, and the rail at the border with two border types"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ภาพสองค่าก่อน morphology ขวา: หลัง erosion หรือ dilation ที่เลือก ในภาพมีแหวนรอง 3 ชิ้น (ชิ้นหนึ่งมีลวดบาง 2 พิกเซลต่อไปยังหมุด) แผ่นเจาะรูที่มีรอยแตก หมุดสามตัว (สองตัวแตะกัน) ฝุ่น 6 จุด และรางที่ขอบล่างของภาพ</div>
+      <div class="simnote" data-l="en">Left of the divider: the binary picture before morphology; right: after the chosen erosion or dilation. The picture has three washers (one joined to a pin by a wire 2 pixels thick), a plate with two holes and a crack, three pins (two of them touching), six specks of dust and a rail along the picture's bottom edge.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพสองค่านี้นับวัตถุได้ 14 ชิ้น (connectedComponentsWithStats, 8 ทิศ) ถ้า erode ด้วย SE สี่เหลี่ยม 3 × 3 หนึ่งรอบ จะนับได้กี่ชิ้น และถ้า dilate ด้วย SE เดียวกันหนึ่งรอบ จะนับได้กี่ชิ้น (ดูว่าฝุ่น ลวด และรอยแตกกว้างกี่พิกเซล)</div>
+        <div data-l="en">This binary picture has 14 objects (connectedComponentsWithStats, 8-connected). How many objects are counted after one erosion with a 3 × 3 rectangle, and how many after one dilation with the same SE? (Look at how many pixels wide the dust, the wire and the crack are.)</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">min, max, duality และการกลับด้านของ SE</h2><h2 data-l="en">Min, max, duality and the reflected SE</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.2 · คลิกตาราง A เพื่อระบาย คลิกช่องของ K เพื่อเปิดปิด</div><div class="src" data-l="en">Gonzalez 4e section 9.2 · click the A grid to paint, click the cells of K to switch them</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: an L-shaped kernel and one pixel, duality, and the question about the shape cv.dilate draws"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3" class="paint"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">A คือรูปตั้งต้น K คือ kernel 3 × 3 (จุดคือจุดยึด) ผลที่ได้จาก <code>cv.dilate(A, K)</code> เทียบกับ A ⊕ K ตามนิยามของตำรา ช่องสีส้มคือพิกเซลที่สองแบบให้ผลต่างกัน</div>
+      <div class="simnote" data-l="en">A is the picture, K the 3 × 3 kernel (the dot is its anchor). The result of <code>cv.dilate(A, K)</code> next to the textbook's A ⊕ K; orange cells are where the two differ.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพมีพิกเซลขาวพิกเซลเดียว kernel K เป็นรูปตัว L ขนาด 3 × 3 (คอลัมน์ซ้ายและแถวล่างเป็น 1 แบบ └) จุดยึดอยู่ตรงกลาง สั่ง <code>cv.dilate(A, K)</code> ผลที่ได้หน้าตาอย่างไร</div>
+        <div data-l="en">The picture has a single white pixel. The kernel K is a 3 × 3 L (its left column and bottom row are 1, like └), anchored in the middle. What does <code>cv.dilate(A, K)</code> look like?</div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพชิ้นงานของข้อ 2 (<code>parts.png</code>) ทำเป็นภาพสองค่าด้วย threshold แล้วลอง erosion และ dilation ด้วย SE ที่เลือก นับวัตถุด้วย <code>cv.connectedComponentsWithStats</code> ก่อนและหลัง ดูกับดักของขอบภาพ และตรวจ duality ด้วย <code>np.array_equal</code></p>
+  <p class="sub" data-l="en">The program reads the parts picture of problem 2 (<code>parts.png</code>), makes it binary with a threshold, tries erosion and dilation with the chosen SE, counts the objects with <code>cv.connectedComponentsWithStats</code> before and after, shows the border trap, and checks duality with <code>np.array_equal</code>.</p>
+  <figure class="slide q wide"><img src="slides/ch10/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: the OpenCV code for threshold, getStructuringElement, erode, dilate, object counts and the border trap"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>erosion ลบฝุ่นได้แต่ทำให้ทุกชิ้นหดลง dilation ปิดรอยแตกได้แต่ทำให้ทุกชิ้นบวมขึ้น <a href="ch10_2_open_close.html">หน้า 10.2</a> ต่อสองขั้นนี้เข้าด้วยกัน: opening (erosion แล้ว dilation) ลบสิ่งเล็กกว่า SE โดยชิ้นที่เหลือกลับมาขนาดเดิม และ closing (dilation แล้ว erosion) ปิดรูและรอยแยกโดยไม่ทำให้ชิ้นบวม</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Erosion removes dust but shrinks every part; dilation closes cracks but swells every part. <a href="ch10_2_open_close.html">Page 10.2</a> chains the two: opening (erosion, then dilation) removes whatever is smaller than the SE while the parts that stay get their size back, and closing (dilation, then erosion) fills holes and gaps without swelling the parts.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), E = CH10.ed;
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const nz = IP.nz, big = v => v.toLocaleString('en-US');
+const seName = key => { const [sh, k] = E.SES[key]; return `${t(E.SENAME[sh][0], E.SENAME[sh][1])} ${k} × ${k}`; };
+const opName = op => op === 'erode' ? 'erosion' : 'dilation';
+
+/* a binary grid on a canvas: im (0/255), cell q at (x0, y0); o.cls(r, c) → 'on' | 'gone' | 'new' | '' */
+const drawGrid = (c, im, x0, y0, q, o = {}) => { const CC = C();
+  for (let r = 0; r < im.h; r++) for (let cc = 0; cc < im.w; cc++) { const v = im.d[r * im.w + cc], k = o.cls ? o.cls(r, cc, v) : (v ? 'on' : ''), x = x0 + cc * q, y = y0 + r * q;
+    c.fillStyle = k === 'on' ? CC.accent : k === 'gone' ? 'rgba(214,69,65,.28)' : k === 'new' ? 'rgba(31,157,85,.30)' : k === 'diff' ? CC.warn : CC.panel2; c.fillRect(x, y, q - 1, q - 1); }
+  c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(x0 - 0.5, y0 - 0.5, im.w * q, im.h * q); };
+/* every cell on the straight line from a to b (a fast drag skips cells between two mouse events) */
+const cellsBetween = (a, b) => { const n = Math.max(Math.abs(b.r - a.r), Math.abs(b.c - a.c)), o = []; for (let i = 0; i <= n; i++) o.push({ r: Math.round(a.r + (b.r - a.r) * i / (n || 1)), c: Math.round(a.c + (b.c - a.c) * i / (n || 1)) }); return o; };
+const cellAt = (L, x, y) => { if (!L) return null; const c = Math.floor((x - L.x) / L.q), r = Math.floor((y - L.y) / L.q); return r >= 0 && c >= 0 && r < L.h && c < L.w ? { r, c } : null; };
+
+/* ---------- the intro figure ---------- */
+(() => { const I = E.intro(), q = 12, h = I.A.h, w = I.A.w, mono = 'font-family="IBM Plex Mono, monospace"', sans = 'font-family="IBM Plex Sans Thai, sans-serif"';
+  const grid = (x0, y0, im, cls) => { let s = ''; for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) { const k = cls(r, c);
+      s += `<rect x="${x0 + c * q}" y="${y0 + r * q}" width="${q - 1}" height="${q - 1}" fill="${k === 'on' ? 'var(--accent)' : k === 'gone' ? 'rgba(214,69,65,.30)' : k === 'new' ? 'rgba(31,157,85,.34)' : 'var(--panel2)'}"/>`; }
+    return s + `<rect x="${x0 - 0.5}" y="${y0 - 0.5}" width="${w * q}" height="${h * q}" fill="none" stroke="var(--line)"/>`; };
+  const A = (r, c) => I.A.d[r * w + c], X0 = [16, 160, 304], Y0 = 54; let s = '';
+  s += grid(X0[0], Y0, I.A, (r, c) => A(r, c) ? 'on' : '');
+  s += grid(X0[1], Y0, I.er, (r, c) => I.er.d[r * w + c] ? 'on' : A(r, c) ? 'gone' : '');
+  s += grid(X0[2], Y0, I.di, (r, c) => A(r, c) ? 'on' : I.di.d[r * w + c] ? 'new' : '');
+  const lab = (x, y, th, en, o = '') => `<text x="${x}" y="${y}" ${o} ${sans} data-l="th">${th}</text><text x="${x}" y="${y}" ${o} ${sans} data-l="en">${en}</text>`;
+  const cx = i => X0[i] + w * q / 2;
+  s += lab(cx(0), 26, 'รูป A', 'the shape A', 'font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink)"');
+  s += `<text x="${cx(1)}" y="26" font-size="13" font-weight="700" text-anchor="middle" ${mono} fill="var(--ink)">A ⊖ B</text><text x="${cx(2)}" y="26" font-size="13" font-weight="700" text-anchor="middle" ${mono} fill="var(--ink)">A ⊕ B</text>`;
+  s += lab(cx(1), 43, 'erosion: หดลง', 'erosion: shrinks', 'font-size="11.5" text-anchor="middle" fill="var(--muted)"') + lab(cx(2), 43, 'dilation: ขยาย', 'dilation: grows', 'font-size="11.5" text-anchor="middle" fill="var(--muted)"');
+  const yb = Y0 + h * q + 18;
+  [[0, nz(I.A)], [1, nz(I.er)], [2, nz(I.di)]].forEach(([i, n]) => { s += lab(cx(i), yb, `${n} พิกเซล`, `${n} pixels`, `font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)" ${mono}`); });
+  const bx = 16, by = yb + 22, bq = 14; I.B.forEach((row, r) => row.forEach((v, c) => { s += `<rect x="${bx + c * bq}" y="${by + r * bq}" width="${bq - 1}" height="${bq - 1}" fill="${v ? 'var(--accent2)' : 'var(--panel2)'}" stroke="var(--line)"/>`; }));
+  s += `<circle cx="${bx + 1.5 * bq - 0.5}" cy="${by + 1.5 * bq - 0.5}" r="2.6" fill="#fff"/>`;
+  s += lab(bx + 3 * bq + 12, by + 14, 'B: กากบาท 3 × 3 (structuring element)', 'B: the 3 × 3 cross (structuring element)', 'font-size="12" font-weight="600" fill="var(--ink)"');
+  s += lab(bx + 3 * bq + 12, by + 33, 'จุดขาวคือจุดยึด (anchor) ที่วางลงบนพิกเซล z', 'the white dot is the anchor, placed on pixel z', 'font-size="11.5" fill="var(--muted)"');
+  el('fig101').innerHTML = s; })();
+
+/* ================= 1: by hand on a grid ================= */
+const S1 = { preset: 'bridge', op: 'erode', se: 'cross3', pr: 3, pc: 6, step: 0 }; let A1 = E.grid('bridge'), V1 = null, L1 = null;
+const calc1 = () => { V1 = E.op(A1, S1.op, E.SE(S1.se)); g1.redraw(); read1(); code1(); };
+/* the two grids side by side (cells up to 28 px) or stacked on a phone, with one free cell round A for the parts of the SE that fall outside it */
+const lay1 = W => { const side = W >= 460, q = side ? Math.min(28, Math.floor((W - 28) / 26)) : Math.min(22, Math.floor((W - 12) / 14));
+  const ax = side ? Math.max(q + 4, (W - 26 * q - 20) / 2 + q) : Math.max(q + 4, (W - 12 * q) / 2), ay = q + 4, rx = side ? ax + 13 * q + 20 : ax, ry = side ? ay : ay + 10 * q + 26;
+  return { side, q, ax, ay, rx, ry, H: side ? ay + 10 * q + 22 : ry + 9 * q + 24 }; };
+const g1 = IPW.stage(el('cv1'), { aspect: w => lay1(w).H / w, maxH: 600, minH: 160,
+  draw: (c, W, H) => { if (!V1) return; const CC = C(), { side, q, ax, ay, rx, ry } = lay1(W);
+    L1 = { A: { x: ax, y: ay, q, w: 12, h: 9 }, R: { x: rx, y: ry, q, w: 12, h: 9 } };
+    drawGrid(c, A1, ax, ay, q);
+    drawGrid(c, V1, rx, ry, q, { cls: (r, cc, v) => { const a = A1.d[r * 12 + cc]; return v ? (S1.op === 'dilate' && !a ? 'new' : 'on') : (a ? 'gone' : ''); } });
+    const P = E.probe(A1, S1.op, E.SE(S1.se), S1.pr, S1.pc);
+    P.cells.forEach(x => { const px = ax + x.c * q, py = ay + x.r * q; c.strokeStyle = CC.accent2; c.lineWidth = 2.2; c.setLineDash(x.inside ? [] : [4, 3]); c.strokeRect(px + 1.5, py + 1.5, q - 4, q - 4); c.setLineDash([]); });
+    c.fillStyle = CC.accent2; c.beginPath(); c.arc(ax + (S1.pc + 0.5) * q - 0.5, ay + (S1.pr + 0.5) * q - 0.5, Math.max(2.5, q * 0.13), 0, 7); c.fill();
+    c.strokeStyle = CC.ink; c.lineWidth = 2.5; c.strokeRect(rx + S1.pc * q - 1, ry + S1.pr * q - 1, q + 1, q + 1);
+    c.fillStyle = CC.ink; c.font = IPW.font(12, 700); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillText(`A · ${nz(A1)} ${t('พิกเซล', 'pixels')}`, ax, ay + 10 * q + 14);
+    c.fillText(`${S1.op === 'erode' ? 'A ⊖ B' : 'A ⊕ B'} · ${nz(V1)} ${t('พิกเซล', 'pixels')} · (${S1.pr}, ${S1.pc}) → ${P.out ? 1 : 0}`, rx, ry + (side ? 10 : 9) * q + 14); } });
+/* painting on A, choosing the probed pixel on the result */
+(() => { const cv = el('cv1'); let paint = -1, last = null;
+  const pos = e => { const r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
+  const at = e => { const p = pos(e); return { a: cellAt(L1 && L1.A, p.x, p.y), b: cellAt(L1 && L1.R, p.x, p.y) }; };
+  const setCell = (q, v) => { const i = q.r * 12 + q.c; if (A1.d[i] === v) return; A1.d[i] = v; S1.preset = ''; later('c1', calc1); };
+  const probe = q => { if (q.r === S1.pr && q.c === S1.pc) return; S1.pr = q.r; S1.pc = q.c; g1.redraw(); read1(); };
+  const down = e => { const h = at(e); if (h.a) { paint = A1.d[h.a.r * 12 + h.a.c] ? 0 : 255; last = h.a; setCell(h.a, paint); probe(h.a); if (e.cancelable) e.preventDefault(); } else if (h.b) probe(h.b); };
+  const move = e => { const h = at(e); if (paint >= 0 && h.a) { cellsBetween(last || h.a, h.a).forEach(q => setCell(q, paint)); last = h.a; if (e.cancelable) e.preventDefault(); } else if (paint < 0 && h.b && !e.touches) probe(h.b); else if (e.touches && h.b) probe(h.b); };
+  cv.addEventListener('mousedown', down); cv.addEventListener('mousemove', move); window.addEventListener('mouseup', () => { paint = -1; });
+  cv.addEventListener('touchstart', down, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', () => { paint = -1; }, { passive: true }); })();
+const read1 = () => { if (!V1) return; const P = E.probe(A1, S1.op, E.SE(S1.se), S1.pr, S1.pc), ins = P.cells.filter(x => x.inside), outN = P.cells.length - ins.length;
+  const vals = ins.map(x => x.v ? 1 : 0).join(', ');
+  el('ro1').innerHTML = `${opName(S1.op)} · B = ${seName(S1.se)} · A <b>${nz(A1)}</b> → <b>${nz(V1)}</b> ${t('พิกเซล', 'pixels')}<br>` +
+    `${t('พิกเซล', 'pixel')} (${S1.pr}, ${S1.pc}): ${t('SE คลุม', 'the SE covers')} ${ins.length} ${t('ช่องในภาพ', 'cells in the picture')}${outN ? ` (${t('อีก', 'and')} ${outN} ${t('ช่องนอกภาพ ไม่มีผล', 'outside, no effect')})` : ''}: [${vals}] → ` +
+    (S1.op === 'erode' ? `min = <b>${P.out ? 1 : 0}</b> ${P.out ? t('(B อยู่ใน A ทั้งตัว)', '(B fits inside A)') : t('(B ไม่อยู่ใน A ทั้งตัว)', '(B does not fit inside A)')}` : `max = <b>${P.out ? 1 : 0}</b> ${P.out ? t('(B แตะ A)', '(B touches A)') : t('(B ไม่แตะ A)', '(B does not touch A)')}`); };
+const code1 = IPW.code(el('code1'), () => { const [sh, k] = E.SES[S1.se]; return [`k = cv.getStructuringElement(cv.⟦${E.CV[sh]}⟧, (⟦${k}⟧, ⟦${k}⟧))`, `out = cv.⟦${S1.op}⟧(A, k)          # A: uint8, 0 / 255`, `print(cv.countNonZero(A), cv.countNonZero(out))   # ${V1 ? `${nz(A1)} ${nz(V1)}` : ''}`]; });
+const ctl1 = el('ctl1');
+const ro1op = ui.radio(ctl1, [{ id: 'p1-erode', label: 'erosion ⊖', on: true }, { id: 'p1-dilate', label: 'dilation ⊕' }], id => { S1.op = id.slice(3); calc1(); });
+const ro1se = ui.radio(ctl1, Object.keys(E.SES).map(k => ({ id: 'p1-' + k, label: seName(k), on: k === S1.se })), id => { S1.se = id.slice(3); calc1(); });
+const PRE1 = [['square', 'สี่เหลี่ยม 5 × 5', '5 × 5 square'], ['bridge', 'สองก้อนกับสะพาน', 'two blobs and a bridge'], ['ell', 'ตัว L', 'an L'], ['ring', 'กรอบ', 'a frame'], ['tee', 'ตัว T', 'a T']];
+const setPre1 = name => { S1.preset = name; A1 = E.grid(name); calc1(); };
+ui.buttons(ctl1, [...PRE1.map(([k, th, en]) => ({ id: 'p1-pre-' + k, label: 'A: ' + t(th, en), onclick: () => setPre1(k) })), { id: 'p1-clear', label: t('ล้างตาราง', 'clear the grid'), onclick: () => { A1 = IP.img(12, 9); S1.preset = ''; calc1(); } }]);
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('(ก) A ⊖ B สี่เหลี่ยม =', '(a) A ⊖ B rectangle ='), ok: x => x === 9, w: 3.4 }, { label: t('(ข) A ⊕ B สี่เหลี่ยม =', '(b) A ⊕ B rectangle ='), ok: x => x === 49, w: 3.4 }, { label: t('(ค) A ⊕ B กากบาท =', '(c) A ⊕ B cross ='), ok: x => x === 45, w: 3.4 }],
+  check: v => v[0] === 25 || v[1] === 25 ? t('erosion และ dilation เปลี่ยนจำนวนพิกเซลเสมอ (ยกเว้น SE จุดเดียว)', 'Erosion and dilation always change the count (unless the SE is a single pixel)') : v[0] === 16 ? t('16 คือ 4 × 4 แต่ SE 3 × 3 ต้องเว้นขอบข้างละ 1 พิกเซล: เหลือ 3 × 3', '16 is 4 × 4, but a 3 × 3 SE needs one pixel of room on every side: 3 × 3 are left') : v[2] === 49 ? t('กากบาทไม่มีมุม: มุมทั้งสี่ของ 7 × 7 ไม่มีกากบาทแตะ A', 'The cross has no corners: the four corners of the 7 × 7 are not touched') : v[1] === 36 ? t('dilation ขยายออกข้างละ 1: 5 + 2 = 7 ต่อด้าน', 'Dilation grows by 1 on each side: 5 + 2 = 7 per side') : null });
+const put1 = k => { const P = [null, ['square', 'erode', 'rect3', 2, 5], ['square', 'erode', 'cross3', 3, 3], ['square', 'dilate', 'rect3', 1, 2], ['square', 'dilate', 'cross3', 1, 2], ['square', 'erode', 'ell5', 4, 5], ['bridge', 'erode', 'rect3', 3, 6]][k];
+  setPre1(P[0]); S1.op = P[1]; ro1op.set('p1-' + S1.op); S1.se = P[2]; ro1se.set('p1-' + S1.se); S1.pr = P[3]; S1.pc = P[4]; calc1(); };
+const SQ = (() => { const A = E.grid('square'), n = (op, k) => nz(E.op(A, op, E.SE(k))); return { er5: n('erode', 'ell5'), di5: n('dilate', 'ell5') }; })();
+const BR = (() => { const A = E.grid('bridge'); return { n: nz(A), er: nz(E.op(A, 'erode', E.SE('rect3'))), di: nz(E.op(A, 'dilate', E.SE('rect3'))), cnt0: E.count(A), cnt1: E.count(E.op(A, 'erode', E.SE('rect3'))) }; })();
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { Object.assign(S1, { op: 'erode', se: 'cross3', pr: 3, pc: 6 }); ro1op.set('p1-erode'); ro1se.set('p1-cross3'); setPre1('bridge'); } }, steps: [
+  { why: t('<b>erosion</b>: วางจุดยึดของ B ที่พิกเซล z แล้วถามว่า B อยู่ใน A ทั้งตัวหรือไม่ ถ้าใช่ z เป็น 1 ถ้ามีช่องใดของ B ตกนอก A z เป็น 0 ที่พิกเซล (2, 5) บนขอบบนของสี่เหลี่ยม แถวบนของ B ตกนอก A จึงได้ 0', '<b>Erosion</b>: put B\'s anchor on pixel z and ask whether B lies wholly inside A. If it does, z is 1; if any cell of B falls outside A, z is 0. At pixel (2, 5), on the square\'s top edge, B\'s top row falls outside A, so it is 0'), tex: 'A \\ominus B = \\{\\, z \\mid (B)_z \\subseteq A \\,\\}' },
+  { why: t('<b>สี่เหลี่ยม 3 × 3</b> ต้องมีที่ว่างรอบตัวข้างละ 1 พิกเซล ในสี่เหลี่ยม 5 × 5 จึงเหลือได้ 3 × 3 = 9 ตำแหน่ง (แถว 3–5 คอลัมน์ 4–6) <b>กากบาท</b> ก็เหลือ 9 เหมือนกัน: พิกเซลขอบสี่เหลี่ยมขาดเพื่อนบ้านด้านใดด้านหนึ่งเสมอ', 'A <b>3 × 3 rectangle</b> needs one pixel of room on every side, so in a 5 × 5 square it fits at 3 × 3 = 9 places (rows 3–5, columns 4–6). The <b>cross</b> also leaves 9: every pixel on the square\'s edge lacks a neighbour on one side'), tex: '|A \\ominus B| = (5 - 2)^2 = 9' },
+  { why: t('<b>dilation</b>: z เป็น 1 เมื่อ B ที่วางที่ z แตะ A อย่างน้อยหนึ่งช่อง สี่เหลี่ยม 3 × 3 ทำให้ทุกด้านยื่นออก 1 พิกเซล 5 × 5 กลายเป็น 7 × 7', '<b>Dilation</b>: z is 1 when B placed at z touches A in at least one cell. A 3 × 3 rectangle pushes every side out by one pixel: the 5 × 5 becomes 7 × 7'), tex: '\\begin{aligned} A \\oplus B &= \\{\\, z \\mid (\\hat B)_z \\cap A \\neq \\varnothing \\,\\} \\\\ |A \\oplus B| &= (5 + 2)^2 = 49 \\end{aligned}' },
+  { why: t('<b>กากบาท</b> ไม่มีแขนเฉียง ที่มุมทั้งสี่ของ 7 × 7 เช่น (1, 2) กากบาทแตะได้แค่ช่อง (1, 3) และ (2, 2) ซึ่งไม่ใช่ A มุมจึงว่าง: 49 − 4 = 45 รูปที่ได้มีมุมตัด (กากบาทให้ผลแบบระยะ city-block ส่วนสี่เหลี่ยมแบบ chessboard)', 'The <b>cross</b> has no diagonal arms. At the four corners of the 7 × 7, e.g. (1, 2), the cross only reaches (1, 3) and (2, 2), which are not in A, so the corners stay empty: 49 − 4 = 45. The shape has cut corners (the cross grows by city-block distance, the rectangle by chessboard distance)'), tex: '|A \\oplus B_{\\text{cross}}| = 49 - 4 = 45' },
+  { why: t(`<b>SE ใหญ่ขึ้น</b>: วงรี 5 × 5 ของ OpenCV (00100 / 11111 / 11111 / 11111 / 00100) erosion เหลือเพียงจุดกลาง ${SQ.er5} พิกเซล dilation ได้ ${SQ.di5} พิกเซล ขอบโค้งมนขึ้น ยิ่ง SE ใหญ่ ยิ่งกร่อนหรือพองมาก`, `<b>A bigger SE</b>: OpenCV's 5 × 5 ellipse (00100 / 11111 / 11111 / 11111 / 00100) erodes the square to its centre alone, ${SQ.er5} pixel, and dilates it to ${SQ.di5} pixels with rounder corners. The bigger the SE, the more it erodes or dilates`) },
+  { why: t(`<b>ใช้ทำอะไร</b>: รูป "สองก้อนกับสะพาน" มี ${BR.n} พิกเซล ${BR.cnt0} วัตถุ (สองก้อนที่ต่อกันด้วยสะพานหนา 1 พิกเซล กับจุดเล็กสองจุด) erosion 3 × 3 ลบสะพานและจุดเล็ก เหลือ ${BR.er} พิกเซล ${BR.cnt1} วัตถุ: สองก้อนแยกจากกัน แต่ทุกก้อนก็หดลงด้วย`, `<b>What it is for</b>: "two blobs and a bridge" has ${BR.n} pixels in ${BR.cnt0} objects (two blobs joined by a bridge 1 pixel thick, and two specks). A 3 × 3 erosion removes the bridge and the specks: ${BR.er} pixels in ${BR.cnt1} objects. The blobs are apart, but each of them has shrunk too`) }],
+  answer: t('(ก) <b>9</b> · (ข) <b>49</b> · (ค) <b>45</b>', '(a) <b>9</b> · (b) <b>49</b> · (c) <b>45</b>') });
+
+/* ================= 2: the parts picture ================= */
+const SCN = E.scene(), BW = SCN.bw, N0 = E.count(BW), P0 = nz(BW);
+const S2 = { op: 'dilate', shape: 'ellipse', k: 7, it: 1, border: 'def', step: 0 }; let V2 = null;
+const calc2 = () => { V2 = E.apply({ op: S2.op, shape: S2.shape, k: S2.k, it: S2.it, border: S2.border === 'zero' ? 'zero' : 'def' }); V2.L = V2.L || IP.label(V2.out, 8); w2.redraw(); read2(); code2(); };
+const DOTC = ['#e8590c', '#1c7ed6', '#2f9e44', '#ae3ec9', '#f08c00', '#0b7285', '#c2255c', '#5c940d'];
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.64, maxH: 340, get: () => V2 ? { a: BW, b: V2.out, la: t('ภาพสองค่า', 'binary'), lb: `${opName(S2.op)} ${S2.k} × ${S2.k}${S2.it > 1 ? ` ×${S2.it}` : ''}` } : null,
+  overlay: (c, B) => { if (!V2) return; const sx = B.x + B.w * w2.S.x; V2.L.stats.slice(1).forEach((s, i) => { const x = B.x + (s.cx + 0.5) * B.k, y = B.y + (s.cy + 0.5) * B.k; if (x < sx) return;
+    c.fillStyle = DOTC[i % DOTC.length]; c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); c.stroke(); }); } });
+const read2 = () => { if (!V2) return; el('ro2').innerHTML = `${opName(S2.op)} · ${t(E.SENAME[S2.shape][0], E.SENAME[S2.shape][1])} ${S2.k} × ${S2.k} · iterations ${S2.it}${S2.border === 'zero' ? ' · BORDER_CONSTANT 0' : ''}<br>` +
+  `${t('วัตถุ', 'objects')} <b>${N0}</b> → <b>${V2.n}</b> · ${t('พิกเซลวัตถุ', 'object pixels')} ${big(P0)} → <b>${big(V2.px)}</b>`; };
+const code2 = IPW.code(el('code2'), () => [`k = cv.getStructuringElement(cv.⟦${E.CV[S2.shape]}⟧, (⟦${S2.k}⟧, ⟦${S2.k}⟧))`,
+  `out = cv.⟦${S2.op}⟧(bw, k, iterations=⟦${S2.it}⟧${S2.border === 'zero' ? ', borderType=cv.BORDER_CONSTANT, borderValue=0' : ''})`,
+  `n = cv.connectedComponentsWithStats(out)[0]   # ${t('ป้าย 0 คือพื้นหลัง', 'label 0 is the background')}`, `print(n - 1, cv.countNonZero(out))   # ${V2 ? `${V2.n} ${V2.px}` : ''}`]);
+const ctl2 = el('ctl2');
+const ro2op = ui.radio(ctl2, [{ id: 'p2-erode', label: 'erosion ⊖' }, { id: 'p2-dilate', label: 'dilation ⊕', on: true }], id => { S2.op = id.slice(3); calc2(); });
+const ro2sh = ui.radio(ctl2, ['rect', 'cross', 'ellipse'].map(s => ({ id: 'p2-' + s, label: t(E.SENAME[s][0], E.SENAME[s][1]), on: s === S2.shape })), id => { S2.shape = id.slice(3); calc2(); });
+const sl2k = ui.slider(ctl2, { id: 's2k', label: t('ขนาด SE', 'SE size'), min: 3, max: 21, step: 2, value: S2.k, fmt: v => `${v} × ${v}`, oninput: v => { S2.k = v; later('c2', calc2); } });
+const sl2i = ui.slider(ctl2, { id: 's2i', label: 'iterations', min: 1, max: 5, step: 1, value: S2.it, fmt: v => String(v), oninput: v => { S2.it = v; later('c2', calc2); } });
+const ro2b = ui.radio(ctl2, [{ id: 'p2-bdef', label: t('ขอบ: ค่าเริ่มต้น', 'border: default'), on: true }, { id: 'p2-bzero', label: 'BORDER_CONSTANT 0' }], id => { S2.border = id === 'p2-bzero' ? 'zero' : 'def'; calc2(); });
+wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('หลัง erosion =', 'after erosion ='), ok: x => x === E.ASK.p2.er3, w: 3.4 }, { label: t('หลัง dilation =', 'after dilation ='), ok: x => x === E.ASK.p2.di3, w: 3.4 }],
+  check: v => v[0] === 8 ? t('ฝุ่น 6 จุดหายจริง แต่ลวดหนา 2 พิกเซลก็ขาดด้วย แหวนรองกับหมุดที่ลวดต่อไว้จึงแยกเป็นสองชิ้น', 'The six specks do go, but the wire 2 pixels thick breaks too: the washer and the pin it joined become two objects') : v[0] === 14 ? t('erosion 3 × 3 ลบทุกอย่างที่หนาไม่ถึง 3 พิกเซล', 'A 3 × 3 erosion removes everything less than 3 pixels thick') : v[1] === 14 ? t('รอยแตกของแผ่นเจาะรูกว้าง 2 พิกเซล dilation 3 × 3 ขยายแต่ละข้าง 1 พิกเซล', 'The crack in the plate is 2 pixels wide, and a 3 × 3 dilation grows each side by 1 pixel') : v[1] === 8 ? t('dilation ไม่ลบฝุ่น ฝุ่นใหญ่ขึ้นแต่ยังนับเป็นชิ้น', 'Dilation does not remove dust: the specks grow but still count') : null });
+const NUM2 = (() => { const a = o => E.apply({ it: 1, border: 'def', ...o }); return { e3: a({ op: 'erode', shape: 'rect', k: 3 }), d3: a({ op: 'dilate', shape: 'rect', k: 3 }), e7: a({ op: 'erode', shape: 'rect', k: 7 }), e11: a({ op: 'erode', shape: 'ellipse', k: 11 }), e9: a({ op: 'erode', shape: 'ellipse', k: 9 }),
+  e5: a({ op: 'erode', shape: 'rect', k: 5 }), e3x2: E.apply({ op: 'erode', shape: 'rect', k: 3, it: 2, border: 'def' }), z3: E.apply({ op: 'erode', shape: 'rect', k: 3, it: 1, border: 'zero' }) }; })();
+const put2 = k => { const P = [null, ['erode', 'rect', 3, 1, 'def'], ['erode', 'rect', 3, 1, 'def'], ['dilate', 'rect', 3, 1, 'def'], ['erode', 'ellipse', 11, 1, 'def'], ['erode', 'rect', 3, 2, 'def'], ['erode', 'rect', 3, 1, 'zero']][k];
+  [S2.op, S2.shape, S2.k, S2.it, S2.border] = P; ro2op.set('p2-' + S2.op); ro2sh.set('p2-' + S2.shape); sl2k.set(S2.k); sl2i.set(S2.it); ro2b.set(S2.border === 'zero' ? 'p2-bzero' : 'p2-bdef'); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { Object.assign(S2, { op: 'dilate', shape: 'ellipse', k: 7, it: 1, border: 'def' }); ro2op.set('p2-dilate'); ro2sh.set('p2-ellipse'); sl2k.set(7); sl2i.set(1); ro2b.set('p2-bdef'); calc2(); } }, steps: [
+  { why: t(`<b>นับก่อน</b>: 14 วัตถุ = แหวนรองซ้ายกับหมุดที่ลวดต่อไว้ (1) + แหวนรองอีกสองชิ้น (2) + แผ่นเจาะรูที่แตกเป็นสองท่อน (2) + หมุดเดี่ยว (1) + หมุดสองตัวที่แตะกัน (1) + ราง (1) + ฝุ่น (6) พิกเซลวัตถุทั้งหมด ${big(P0)}`, `<b>Count first</b>: 14 objects = the left washer and the pin its wire joins (1) + the two other washers (2) + the plate, cracked in two (2) + the single pin (1) + the two touching pins (1) + the rail (1) + the dust (6). ${big(P0)} object pixels in all`) },
+  { why: t(`<b>erosion 3 × 3</b> ลบทุกส่วนที่บางกว่า 3 พิกเซล: ฝุ่น 1–2 พิกเซลหายหมด (−6) ลวดหนา 2 พิกเซลขาด แหวนรองกับหมุดแยกกัน (+1) ได้ 14 − 6 + 1 = <b>${NUM2.e3.n}</b> วัตถุ ขอบของทุกชิ้นถอยเข้า 1 พิกเซล พิกเซลเหลือ ${big(NUM2.e3.px)}`, `A <b>3 × 3 erosion</b> removes everything thinner than 3 pixels: the 1–2 pixel specks all go (−6), the wire 2 pixels thick breaks and the washer and pin come apart (+1): 14 − 6 + 1 = <b>${NUM2.e3.n}</b> objects. Every part's rim moves in by 1 pixel: ${big(NUM2.e3.px)} pixels are left`), tex: '14 - 6 + 1 = 9' },
+  { why: t(`<b>dilation 3 × 3</b> ขยายทุกชิ้นออก 1 พิกเซล: รอยแตกกว้าง 2 พิกเซลของแผ่นเจาะรูปิดสนิท สองท่อนกลับเป็นชิ้นเดียว (−1) ฝุ่นใหญ่ขึ้นแต่ยังอยู่ ได้ <b>${NUM2.d3.n}</b> วัตถุ พิกเซล ${big(NUM2.d3.px)}`, `A <b>3 × 3 dilation</b> grows every part by 1 pixel: the plate's 2-pixel crack closes and its two halves become one (−1); the dust grows but stays. <b>${NUM2.d3.n}</b> objects, ${big(NUM2.d3.px)} pixels`), tex: '14 - 1 = 13' },
+  { why: t(`<b>SE ใหญ่แยกชิ้นที่แตะกันได้ แต่ทำลายส่วนอื่น</b>: หมุดสองตัวที่แตะกันมีคอกว้างราว 8 พิกเซล ต้อง erode ด้วยวงรี 11 × 11 จึงแยก (${NUM2.e11.n} วัตถุ) ถึงตอนนั้นแผ่นเจาะรูแตกเป็นหลายเสี่ยงไปแล้ว (วงรี 9 × 9 ได้ ${NUM2.e9.n} วัตถุ สี่เหลี่ยม 7 × 7 ได้ ${NUM2.e7.n}) และหมุดก็เล็กลงมาก erosion อย่างเดียวจึงแยกชิ้นงานไม่ได้ทุกกรณี: บทที่ 11 ใช้ watershed`, `<b>A big SE separates touching parts but damages others</b>: the two touching pins share a neck about 8 pixels wide; only an 11 × 11 ellipse erosion separates them (${NUM2.e11.n} objects). By then the plate has broken into pieces (a 9 × 9 ellipse gives ${NUM2.e9.n} objects, a 7 × 7 rectangle ${NUM2.e7.n}) and the pins are much smaller. Erosion alone cannot separate every part: chapter 11 uses the watershed`) },
+  { why: t(`<b>iterations</b>: erosion 3 × 3 สองรอบเท่ากับสี่เหลี่ยม 5 × 5 หนึ่งรอบพอดี (${big(NUM2.e3x2.px)} กับ ${big(NUM2.e5.px)} พิกเซล) แต่ละรอบขอบถอยเข้า 1 พิกเซล สำหรับวงรีหรือกากบาท หลายรอบไม่เท่ากับ SE ใหญ่ที่มีรูปร่างเดียวกัน`, `<b>Iterations</b>: a 3 × 3 erosion twice is exactly a 5 × 5 rectangle once (${big(NUM2.e3x2.px)} and ${big(NUM2.e5.px)} pixels); each round moves the rims in by 1 pixel. For an ellipse or a cross, several rounds are not the same as one bigger SE of the same shape`), tex: '(A \\ominus B) \\ominus B = A \\ominus (B \\oplus B)' },
+  { why: t(`<b>กับดักของขอบภาพ</b>: รางที่ขอบล่างแตะขอบภาพ ค่าเริ่มต้นของ OpenCV ถือว่านอกภาพไม่มีผล รางจึงหดเฉพาะด้านบน (เหลือ 3 แถว × 320) ถ้าตั้ง <code>borderType=cv.BORDER_CONSTANT, borderValue=0</code> นอกภาพกลายเป็นพื้นหลัง รางถูกกินจากด้านล่างและปลายทั้งสองด้วย พิกเซล ${big(NUM2.e3.px)} → ${big(NUM2.z3.px)} ชิ้นงานที่ถูกขอบภาพตัดจะหดผิดจากความจริง`, `<b>The border trap</b>: the rail touches the picture's bottom edge. OpenCV's default lets the outside have no effect, so the rail shrinks only from the top (3 rows × 320 are left). With <code>borderType=cv.BORDER_CONSTANT, borderValue=0</code> the outside becomes background and the rail is eaten from below and at both ends too: ${big(NUM2.e3.px)} → ${big(NUM2.z3.px)} pixels. Parts cut by the picture's edge would shrink in a way that is not real`) }],
+  answer: t(`หลัง erosion 3 × 3: <b>${E.ASK.p2.er3}</b> วัตถุ · หลัง dilation 3 × 3: <b>${E.ASK.p2.di3}</b> วัตถุ`, `after a 3 × 3 erosion: <b>${E.ASK.p2.er3}</b> objects · after a 3 × 3 dilation: <b>${E.ASK.p2.di3}</b> objects`) });
+
+/* ================= 3: min, max, duality and reflection ================= */
+const S3 = { A: 'tee', K: [[0, 1, 0], [1, 1, 1], [0, 1, 0]], anchor: 'c', step: 0 }; let A3 = E.grid('tee'), V3 = null, L3 = null;
+const anc3 = () => S3.anchor === 'c' ? [1, 1] : [0, 0];
+const calc3 = () => { const cvD = E.cvDilate(A3, S3.K, anc3()), gz = E.gzDilate(A3, S3.K, anc3()); let diff = 0; for (let i = 0; i < cvD.d.length; i++) if (cvD.d[i] !== gz.d[i]) diff++;
+  V3 = { cvD, gz, diff, dual: E.dual(A3, S3.K, anc3()), er: IP.morph(A3, 'erode', S3.K, { anchor: anc3() }) }; g3.redraw(); read3(); code3(); };
+const g3 = IPW.stage(el('cv3'), { aspect: w => { const side = w >= 560, q = side ? Math.min(20, Math.floor((w - 70) / 39)) : Math.min(20, Math.floor((w - 24) / 24)); return (side ? 9 * q + 40 : 2 * 9 * q + 76) / w; }, maxH: 460, minH: 160,
+  draw: (c, W, H) => { if (!V3) return; const CC = C(), side = W >= 560, q = side ? Math.min(20, Math.floor((W - 70) / 39)) : Math.min(20, Math.floor((W - 24) / 24)), kq = Math.max(q + 6, 22);
+    const top = 24, pos = side ? { A: [6, top], K: [6 + 12 * q + 18, top], D: [6 + 12 * q + 18 + 3 * kq + 18, top], G: [6 + 24 * q + 18 + 3 * kq + 36, top] } : { A: [6, top], K: [6 + 12 * q + 22, top], D: [6, top + 9 * q + 30], G: [6 + 12 * q + 12, top + 9 * q + 30] };
+    L3 = { A: { x: pos.A[0], y: pos.A[1], q, w: 12, h: 9 }, K: { x: pos.K[0], y: pos.K[1], q: kq, w: 3, h: 3 } };
+    const lab = (s, x, y) => { c.fillStyle = CC.ink; c.font = IPW.font(11.5, 700); c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(s, x, y); };
+    lab('A', pos.A[0], pos.A[1] - 7); lab('K', pos.K[0], pos.K[1] - 7); lab('cv.dilate(A, K)', pos.D[0], pos.D[1] - 7); lab(t('ตำรา: A ⊕ K', 'textbook: A ⊕ K'), pos.G[0], pos.G[1] - 7);
+    drawGrid(c, A3, pos.A[0], pos.A[1], q);
+    for (let r = 0; r < 3; r++) for (let cc = 0; cc < 3; cc++) { const x = pos.K[0] + cc * kq, y = pos.K[1] + r * kq; c.fillStyle = S3.K[r][cc] ? CC.accent2 : CC.panel2; c.fillRect(x, y, kq - 2, kq - 2); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(x - 0.5, y - 0.5, kq - 1, kq - 1); }
+    const [ax, ay] = anc3(); c.fillStyle = S3.K[ay][ax] ? '#fff' : CC.accent2; c.beginPath(); c.arc(pos.K[0] + (ax + 0.5) * kq - 1, pos.K[1] + (ay + 0.5) * kq - 1, 3.5, 0, 7); c.fill();
+    const cls = (other) => (r, cc, v) => v !== other.d[r * 12 + cc] ? 'diff' : v ? (A3.d[r * 12 + cc] ? 'on' : 'new') : '';
+    drawGrid(c, V3.cvD, pos.D[0], pos.D[1], q, { cls: cls(V3.gz) }); drawGrid(c, V3.gz, pos.G[0], pos.G[1], q, { cls: cls(V3.cvD) }); } });
+(() => { const cv = el('cv3'); let paint = -1, last = null;
+  const pos = e => { const r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
+  const down = e => { const p = pos(e), a = cellAt(L3 && L3.A, p.x, p.y), k = cellAt(L3 && L3.K, p.x, p.y);
+    if (a) { paint = A3.d[a.r * 12 + a.c] ? 0 : 255; last = a; A3.d[a.r * 12 + a.c] = paint; S3.A = ''; later('c3', calc3); if (e.cancelable) e.preventDefault(); }
+    else if (k) { S3.K = S3.K.map(r => r.slice()); S3.K[k.r][k.c] = S3.K[k.r][k.c] ? 0 : 1; if (!S3.K.flat().some(Boolean)) S3.K[1][1] = 1; calc3(); if (e.cancelable) e.preventDefault(); } };
+  const move = e => { if (paint < 0) return; const p = pos(e), a = cellAt(L3 && L3.A, p.x, p.y); if (a) { cellsBetween(last || a, a).forEach(q => { if (A3.d[q.r * 12 + q.c] !== paint) { A3.d[q.r * 12 + q.c] = paint; S3.A = ''; later('c3', calc3); } }); last = a; } if (e.cancelable) e.preventDefault(); };
+  cv.addEventListener('mousedown', down); cv.addEventListener('mousemove', move); window.addEventListener('mouseup', () => { paint = -1; });
+  cv.addEventListener('touchstart', down, { passive: false }); cv.addEventListener('touchmove', move, { passive: false }); cv.addEventListener('touchend', () => { paint = -1; }, { passive: true }); })();
+const kStr = K => K.map(r => r.join('')).join(' / ');
+const read3 = () => { if (!V3) return; el('ro3').innerHTML = `K = ${kStr(S3.K)} · ${t('จุดยึด', 'anchor')} (${anc3().join(', ')})<br>` +
+  `cv.dilate ${t('กับ', 'and')} A ⊕ K ${t('ต่างกัน', 'differ in')} <b>${V3.diff}</b> ${t('พิกเซล', 'pixels')}${V3.diff ? '' : t(' (K สมมาตร: เท่ากัน)', ' (K is symmetric: the same)')} · ` +
+  `not(erode(A, K)) == dilate(not A, K): <b>${V3.dual ? 'True' : 'False'}</b>`; };
+const code3 = IPW.code(el('code3'), () => [`K = np.array([${S3.K.map(r => '[' + r.join(', ') + ']').join(', ')}], np.uint8)`, `cv_d = cv.dilate(A, K, anchor=(⟦${anc3()[0]}⟧, ⟦${anc3()[1]}⟧))`,
+  `gz_d = cv.dilate(A, cv.flip(K, -1), anchor=(${2 - anc3()[0]}, ${2 - anc3()[1]}))   # ${t('ตำรา', 'textbook')} A ⊕ K`,
+  'lhs = cv.bitwise_not(cv.erode(A, K))', 'rhs = cv.dilate(cv.bitwise_not(A), K)', `print(np.array_equal(lhs, rhs))   # ${V3 ? (V3.dual ? 'True' : 'False') : ''}`]);
+const ctl3 = el('ctl3');
+const KPRE = { L: E.LK, cross: [[0, 1, 0], [1, 1, 1], [0, 1, 0]], rect: [[1, 1, 1], [1, 1, 1], [1, 1, 1]], diag: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] };
+ui.buttons(ctl3, [['dot', 'จุดเดียว', 'one pixel'], ['tee', 'ตัว T', 'a T'], ['bridge', 'สองก้อน', 'two blobs']].map(([k, th, en]) => ({ id: 'p3-A-' + k, label: 'A: ' + t(th, en), onclick: () => { S3.A = k; A3 = E.grid(k); calc3(); } })));
+ui.buttons(ctl3, [['L', 'ตัว L', 'L'], ['cross', 'กากบาท', 'cross'], ['rect', 'สี่เหลี่ยม', 'rectangle'], ['diag', 'เส้นทแยง', 'diagonal']].map(([k, th, en]) => ({ id: 'p3-K-' + k, label: 'K: ' + t(th, en), onclick: () => { S3.K = KPRE[k].map(r => r.slice()); calc3(); } })));
+const ro3a = ui.radio(ctl3, [{ id: 'p3-ac', label: t('จุดยึด: กลาง', 'anchor: centre'), on: true }, { id: 'p3-a0', label: t('จุดยึด: มุมซ้ายบน (0, 0)', 'anchor: top-left (0, 0)') }], id => { S3.anchor = id === 'p3-ac' ? 'c' : '0'; calc3(); });
+wrapCols(ctl3); calc3();
+LS.choose(el('ask3'), { options: [t('ตัว L แบบเดิม └ รอบพิกเซลนั้น', 'the same L └ around the pixel'), t('ตัว L หมุนครึ่งรอบ ┐', 'the L turned half a turn ┐'), t('สี่เหลี่ยมเต็ม 3 × 3', 'a full 3 × 3 square'), t('พิกเซลเดียวเหมือนเดิม', 'the single pixel, unchanged')], answer: 1 });
+const put3 = k => { const P = [null, ['tee', 'cross', 'c'], ['dot', 'L', 'c'], ['dot', 'L', 'c'], ['tee', 'L', 'c'], ['dot', 'L', '0']][k];
+  S3.A = P[0]; A3 = E.grid(P[0]); S3.K = KPRE[P[1]].map(r => r.slice()); S3.anchor = P[2]; ro3a.set(P[2] === 'c' ? 'p3-ac' : 'p3-a0'); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.A = 'tee'; A3 = E.grid('tee'); S3.K = KPRE.cross.map(r => r.slice()); S3.anchor = 'c'; ro3a.set('p3-ac'); calc3(); } }, steps: [
+  { why: t('<b>บนภาพเทา erosion คือค่าต่ำสุด dilation คือค่าสูงสุด</b> ของพิกเซลใต้ช่อง 1 ของ kernel (ตัวกรอง min และ max ของหน้า 9.2) บนภาพสองค่า min เป็น 255 เมื่อทุกช่องเป็น 255 (B อยู่ใน A) max เป็น 255 เมื่อมีสักช่องเป็น 255 (B แตะ A) กับ kernel สมมาตรอย่างกากบาท cv.dilate กับนิยามของตำราได้ผลเหมือนกัน', '<b>On gray pictures erosion is the minimum and dilation the maximum</b> of the pixels under the kernel\'s 1-cells (the min and max filters of page 9.2). On a binary picture the min is 255 when every cell is 255 (B fits in A) and the max is 255 when any cell is (B touches A). With a symmetric kernel such as the cross, cv.dilate and the textbook give the same result'), tex: '\\begin{aligned} \\texttt{erode}(z) &= \\min_{k \\in K} f(z + k - a) \\\\ \\texttt{dilate}(z) &= \\max_{k \\in K} f(z + k - a) \\end{aligned}' },
+  { why: t('<b>พิกเซลเดียวกับตัว L</b>: OpenCV อ่าน f(z + k − a) ทั้งสองคำสั่ง ผลที่ z เป็น 1 เมื่อ z + k − a ตกที่พิกเซลขาว p สำหรับ k ใดก็ได้ นั่นคือ z = p − (k − a): ตำแหน่งของทุกช่องถูกกลับด้าน ได้ตัว L หมุนครึ่งรอบ ┐ (แถวบนกับคอลัมน์ขวา)', '<b>One pixel and the L</b>: OpenCV reads f(z + k − a) in both functions. The result at z is 1 when z + k − a lands on the white pixel p for some k, that is z = p − (k − a): every cell\'s offset is reversed, so the L comes out turned half a turn ┐ (the top row and the right column)'), tex: 'z = p - (k - a)' },
+  { why: t('<b>นิยามของตำรา</b> A ⊕ B = {z | (B̂)z ∩ A ≠ ∅} กลับด้าน B ก่อนวาง ผลของพิกเซลเดียวจึงเป็น B เอง └ (ตาราง "ตำรา: A ⊕ K") ถ้าต้องการผลแบบตำราด้วย OpenCV ให้ส่ง <code>cv.flip(K, -1)</code> และย้ายจุดยึดตามด้วย ช่องสีส้มคือพิกเซลที่สองแบบต่างกัน', '<b>The textbook\'s definition</b> A ⊕ B = {z | (B̂)z ∩ A ≠ ∅} reflects B before placing it, so a single pixel gives B itself, └ (the grid labelled "textbook: A ⊕ K"). To get the textbook\'s result with OpenCV, pass <code>cv.flip(K, -1)</code> and move the anchor with it. Orange cells are where the two differ'), tex: '\\texttt{cv.dilate}(A, K) = A \\oplus \\hat K' },
+  { why: t('<b>erosion ไม่มีปัญหานี้</b>: นิยาม A ⊖ B = {z | (B)z ⊆ A} ไม่กลับด้าน B ตรงกับ cv.erode พอดี และ <b>duality</b> ของตำรา (A ⊖ B)ᶜ = Aᶜ ⊕ B̂ ในภาษา OpenCV จึงใช้ kernel เดียวกันทั้งสองข้าง: not(erode(A, K)) == dilate(not A, K) เป็น True เสมอ ลองเปลี่ยน A หรือ K ดู', '<b>Erosion has no such issue</b>: A ⊖ B = {z | (B)z ⊆ A} does not reflect B and matches cv.erode exactly. So the textbook\'s <b>duality</b> (A ⊖ B)ᶜ = Aᶜ ⊕ B̂ uses the same kernel on both sides in OpenCV\'s terms: not(erode(A, K)) == dilate(not A, K) is always True. Try changing A or K'), tex: '(A \\ominus B)^c = A^c \\oplus \\hat B' },
+  { why: t('<b>จุดยึด</b> คือช่องของ kernel ที่วางลงบนพิกเซล z ย้ายจุดยึดจากกลางไปมุมซ้ายบน (0, 0) ผลทั้งภาพเลื่อนไปหนึ่งแถวหนึ่งคอลัมน์ ค่าเริ่มต้น <code>anchor=(-1, -1)</code> คือกลาง kernel ซึ่งไม่ทำให้วัตถุเลื่อน', 'The <b>anchor</b> is the kernel cell put on pixel z. Moving it from the centre to the top-left (0, 0) shifts the whole result by one row and one column. The default <code>anchor=(-1, -1)</code> is the kernel\'s centre, which does not move objects') }],
+  answer: t('(b) <b>ตัว L หมุนครึ่งรอบ ┐</b>: cv.dilate ไม่กลับด้าน kernel จึงได้ A ⊕ K̂ ของตำรา', '(b) <b>the L turned half a turn ┐</b>: cv.dilate does not reflect the kernel, so it gives the textbook\'s A ⊕ K̂') });
+
+/* ================= the program ================= */
+const GRAY = SCN.gray, ps = n => String(n), cnt = im => E.count(im);
+const npK = K => '[' + K.map(r => '[' + r.join(' ') + ']').join('\n ') + ']';
+const grid4 = (ims) => { const w = ims[0].w, h = ims[0].h, gap = 6, o = IP.img(2 * w + gap, 2 * h + gap); o.d.fill(255); ims.forEach((im, i) => { const x0 = (i % 2) * (w + gap), y0 = Math.floor(i / 2) * (h + gap); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(y0 + y) * o.w + x0 + x] = im.d[y * w + x]; }); return o; };
+const SHP = [['rect', 'สี่เหลี่ยม', 'rectangle'], ['cross', 'กากบาท', 'cross'], ['ellipse', 'วงรี', 'ellipse']];
+IPW.prog(el('prog1'), { file: 'parts.png', input: () => GRAY, start: 2, blocks: [
+  { t: ['อ่านภาพและทำเป็นภาพสองค่า', 'Read the picture and make it binary'], params: [{ k: 'T', label: ['threshold T', 'threshold T'], min: 60, max: 200, step: 5, v: 120 }],
+    code: P => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('parts.png', cv.IMREAD_GRAYSCALE)", `_, bw = cv.threshold(img, ⟦${P.T}⟧, 255, cv.THRESH_BINARY)`, 'n, labels, stats, cent = cv.connectedComponentsWithStats(bw)', 'print(cv.countNonZero(bw), n - 1)'],
+    run: (p, P) => { const bw = IP.threshold(p.img, P.T); return { img: bw, gray: p.img, bw }; }, out: s => [`${s.bw ? IP.nz(s.bw) : ''} ${s.bw ? cnt(s.bw) : ''}`],
+    nums: s => [{ k: ['วัตถุ (8 ทิศ)', 'objects (8-connected)'], a: null, b: cnt(s.bw), f: 0 }],
+    does: ['อ่านภาพเทาของชิ้นงาน แล้ว <code>cv.threshold</code> ทำพิกเซลที่สว่างกว่า T เป็น 255 ที่เหลือเป็น 0 จากนั้น <code>connectedComponentsWithStats</code> นับวัตถุ (ป้าย 0 คือพื้นหลัง จึงลบ 1)', 'Reads the gray picture of the parts; <code>cv.threshold</code> makes every pixel brighter than T 255 and the rest 0; <code>connectedComponentsWithStats</code> counts the objects (label 0 is the background, hence the − 1)'],
+    change: s => [`ภาพกลายเป็นขาวดำ วัตถุ ${cnt(s.bw)} ชิ้น พิกเซลวัตถุ ${big(IP.nz(s.bw))} ที่ T = 120 ฝุ่น 6 จุดก็นับเป็นวัตถุด้วย`, `The picture becomes black and white: ${cnt(s.bw)} objects, ${big(IP.nz(s.bw))} object pixels. At T = 120 the six specks of dust count as objects too`],
+    use: ['morphology บนภาพสองค่าต้องการภาพที่วัตถุเป็น 255 พื้นหลังเป็น 0 ถ้าวัตถุมืดบนพื้นสว่าง ใช้ <code>THRESH_BINARY_INV</code> ก่อน', 'Morphology on binary pictures wants the objects at 255 and the background at 0; for dark objects on a bright background use <code>THRESH_BINARY_INV</code> first'] },
+  { t: ['สร้าง structuring element', 'Make the structuring element'], params: [{ k: 'shape', label: ['รูปร่าง', 'shape'], choices: SHP.map(([v, th, en]) => [v, th, en]), v: 'rect' }, { k: 'k', label: ['ขนาด', 'size'], choices: [[3, '3 × 3', '3 × 3'], [5, '5 × 5', '5 × 5'], [7, '7 × 7', '7 × 7'], [11, '11 × 11', '11 × 11']], v: 3 }],
+    code: P => [`k = cv.getStructuringElement(cv.⟦${E.CV[P.shape]}⟧, (⟦${P.k}⟧, ⟦${P.k}⟧))`, 'print(k)'],
+    run: (p, P) => ({ ...p, K: IP.getSE(P.shape, P.k), shape: P.shape, k: P.k }), plain: true, out: s => npK(s.K).split('\n'),
+    does: ['<code>cv.getStructuringElement</code> สร้าง kernel ชนิด uint8 ที่มี 1 ตรงส่วนของรูปร่าง จุดยึดอยู่กลาง (วงรีของ OpenCV คำนวณจากครึ่งความกว้างและความสูง เช่น 5 × 5 ได้ 00100 / 11111 / 11111 / 11111 / 00100)', '<code>cv.getStructuringElement</code> makes a uint8 kernel with 1 on the shape, anchored at the centre (OpenCV\'s ellipse is computed from the half width and height: a 5 × 5 gives 00100 / 11111 / 11111 / 11111 / 00100)'],
+    change: () => ['ภาพยังไม่เปลี่ยน บล็อกนี้แค่เตรียม SE', 'The picture does not change: this block only prepares the SE'],
+    use: ['เลือกรูปร่างตามรูปทรงของสิ่งที่จะกร่อนหรือเติม: วงรีกับชิ้นงานกลม สี่เหลี่ยมกับชิ้นเหลี่ยมและเร็วที่สุด (แยกแถวคอลัมน์ได้) เส้นตรง (เช่น 1 × 15) กับลายเส้นตามแนวเดียว', 'Pick the shape after what you want to wear away or fill: an ellipse for round parts, a rectangle for square ones (the fastest, it separates into rows and columns), a line (say 1 × 15) for strokes in one direction'] },
+  { t: ['erosion', 'Erosion'], params: [{ k: 'it', label: ['iterations', 'iterations'], min: 1, max: 5, step: 1, v: 1 }],
+    code: P => [`er = cv.erode(bw, k, iterations=⟦${P.it}⟧)`, 'print(cv.countNonZero(er), cv.connectedComponentsWithStats(er)[0] - 1)'],
+    run: (p, P) => { const er = IP.morph(p.bw, 'erode', p.K, { iterations: P.it }); return { ...p, img: p.bw, er, it: P.it }; }, show: s => s.er, out: s => [`${IP.nz(s.er)} ${cnt(s.er)}`],
+    nums: (s, p) => [{ k: ['วัตถุ', 'objects'], a: cnt(p.bw), b: cnt(s.er), f: 0 }],
+    does: ['<code>cv.erode</code> ให้แต่ละพิกเซลเป็นค่าต่ำสุดใต้ SE: วัตถุยังเป็น 255 เฉพาะที่ SE วางแล้วอยู่ในวัตถุทั้งตัว <code>iterations</code> ทำซ้ำหลายรอบ', '<code>cv.erode</code> makes each pixel the minimum under the SE: a pixel stays 255 only where the SE, put there, fits wholly inside the object. <code>iterations</code> repeats it'],
+    change: (s, p) => [`ทุกชิ้นหดลง ฝุ่นและลวดบางหายไป วัตถุ ${cnt(p.bw)} → ${cnt(s.er)} ชิ้น (3 × 3 หนึ่งรอบ: ลวดขาด แหวนรองกับหมุดแยกกัน)`, `Every part shrinks; the dust and the thin wire disappear: ${cnt(p.bw)} → ${cnt(s.er)} objects (a 3 × 3 once: the wire breaks and the washer and pin come apart)`],
+    use: ['ลบฝุ่นและเสี้ยน ตัดส่วนที่เชื่อมกันบาง ๆ แยกชิ้นที่แตะกันเล็กน้อย แต่ชิ้นงานหดลงด้วย ถ้าจะวัดขนาดต่อ ให้ dilate กลับ (opening, หน้า 10.2)', 'Removes dust and burrs, cuts thin joins, separates parts that barely touch; but the parts shrink too, so dilate back before measuring (opening, page 10.2)'] },
+  { t: ['dilation', 'Dilation'], params: [{ k: 'it', label: ['iterations', 'iterations'], min: 1, max: 5, step: 1, v: 1 }],
+    code: P => [`di = cv.dilate(bw, k, iterations=⟦${P.it}⟧)`, 'print(cv.countNonZero(di), cv.connectedComponentsWithStats(di)[0] - 1)'],
+    run: (p, P) => { const di = IP.morph(p.bw, 'dilate', p.K, { iterations: P.it }); return { ...p, img: IP.morph(p.bw, 'erode', p.K), di }; }, out: s => [`${IP.nz(s.di)} ${cnt(s.di)}`],
+    nums: (s, p, P, S) => [{ k: ['วัตถุ', 'objects'], a: cnt(S[1].bw), b: cnt(s.di), f: 0 }],
+    show: s => s.di, does: ['<code>cv.dilate</code> ให้แต่ละพิกเซลเป็นค่าสูงสุดใต้ SE: เป็น 255 ทุกที่ที่ SE แตะวัตถุ', '<code>cv.dilate</code> makes each pixel the maximum under the SE: 255 wherever the SE touches an object'],
+    change: (s, p, P, S) => [`ทุกชิ้นบวมขึ้น รอยแตกกว้าง 2 พิกเซลของแผ่นเจาะรูปิด วัตถุ ${cnt(S[1].bw)} → ${cnt(s.di)} ชิ้น ชิ้นที่อยู่ใกล้กันอาจเชื่อมกันถ้า SE ใหญ่`, `Every part swells; the plate's 2-pixel crack closes: ${cnt(S[1].bw)} → ${cnt(s.di)} objects. Parts close together may join if the SE is big`],
+    use: ['ปิดรอยแตกและช่องว่างเล็ก ๆ เชื่อมเส้นที่ขาด ขยาย mask ให้คลุมขอบ (หน้า 9.5) แต่ชิ้นงานบวมขึ้นด้วย ถ้าจะวัดให้ erode กลับ (closing, หน้า 10.2)', 'Closes cracks and small gaps, joins broken lines, grows a mask to cover edges (page 9.5); but parts swell too, so erode back before measuring (closing, page 10.2)'] },
+  { t: ['กับดักของขอบภาพ', 'The border trap'],
+    code: () => ['er0 = cv.erode(bw, k, borderType=cv.BORDER_CONSTANT, borderValue=0)', 'er1 = cv.erode(bw, k)                      # ' + t('ค่าเริ่มต้น: นอกภาพไม่มีผล', 'default: the outside has no effect'), 'print(cv.countNonZero(er1), cv.countNonZero(er0))'],
+    run: (p, P, S) => { const er1 = IP.morph(S[1].bw, 'erode', p.K), er0 = IP.morph(S[1].bw, 'erode', p.K, { border: 'constant', value: 0 }); return { ...p, img: IP.not(S[1].bw), er0, er1 }; }, show: s => s.er0,
+    out: s => [`${IP.nz(s.er1)} ${IP.nz(s.er0)}`], nums: s => [{ k: ['พิกเซลหลัง erosion', 'pixels after erosion'], a: IP.nz(s.er1), b: IP.nz(s.er0), f: 0 }],
+    does: ['erode ภาพเดิมสองแบบ: แบบค่าเริ่มต้นของ OpenCV (นอกภาพไม่มีผลต่อค่าต่ำสุด) กับแบบเติมขอบด้วย 0 (นอกภาพเป็นพื้นหลัง)', 'Erodes the binary picture two ways: OpenCV\'s default (the outside has no effect on the minimum) and with the border filled with 0 (the outside is background)'],
+    change: s => [`รางที่แตะขอบล่างถูกกินจากด้านล่างและปลายสองข้าง พิกเซล ${big(IP.nz(s.er1))} → ${big(IP.nz(s.er0))} ส่วนชิ้นที่ไม่แตะขอบเหมือนกันทุกพิกเซล`, `The rail touching the bottom edge is eaten from below and at both ends: ${big(IP.nz(s.er1))} → ${big(IP.nz(s.er0))} pixels. Parts that do not touch the border come out identical`],
+    use: ['ปกติให้ใช้ค่าเริ่มต้น ใช้ BORDER_CONSTANT 0 เฉพาะเมื่อต้องการให้ขอบภาพเป็นพื้นหลังจริง ๆ ส่วนชิ้นงานที่ถูกขอบภาพตัดควรตัดออกก่อนวัด (หน้า 10.4)', 'Keep the default; use BORDER_CONSTANT 0 only when the frame really is background. Parts cut by the picture\'s edge should be removed before measuring (page 10.4)'] },
+  { t: ['ตรวจ duality', 'Check duality'],
+    code: () => ['lhs = cv.bitwise_not(cv.erode(bw, k))', 'rhs = cv.dilate(cv.bitwise_not(bw), k)', 'print(np.array_equal(lhs, rhs))'],
+    run: (p, P, S) => { const lhs = IP.not(IP.morph(S[1].bw, 'erode', p.K)), rhs = IP.morph(IP.not(S[1].bw), 'dilate', p.K); return { ...p, img: rhs, eq: IP.same(lhs, rhs) }; }, plain: true,
+    out: s => [s.eq ? 'True' : 'False'],
+    does: ['erosion ของวัตถุคือ dilation ของพื้นหลัง: กลับขาวดำ dilate แล้วกลับคืน ได้ผลเดียวกับ erode ทุกพิกเซล', 'Eroding the objects is dilating the background: invert, dilate, invert back, and every pixel equals the erosion'],
+    change: () => ['ภาพที่แสดงคือพื้นหลังที่ถูก dilate (ภาพกลับขาวดำ) ซึ่งเท่ากับภาพหลัง erosion ที่กลับขาวดำพอดี', 'Shown: the dilated background (an inverted picture), exactly the inverse of the eroded one'],
+    use: ['ใช้เปลี่ยนโจทย์ "กร่อนวัตถุ" เป็น "พองพื้นหลัง" (เช่น เมื่อวัตถุมืด) และเป็นที่มาของคู่ opening/closing ในหน้า 10.2', 'Turns "erode the objects" into "dilate the background" (handy for dark objects), and is behind the opening/closing pair of page 10.2'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(bw, 'binary'), (er, 'eroded'), (di, 'dilated'), (er0, 'BORDER_CONSTANT 0')]):",
+      "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255)", "    plt.title(f'{name}: {cv.connectedComponentsWithStats(im)[0] - 1} objects'); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid4([S[1].bw, S[3].er, S[4].di, S[5].er0]) }), plain: true,
+    does: ['วางภาพสองค่า ภาพหลัง erosion, dilation และ erosion ที่ขอบเป็น 0 เป็นตาราง 2 × 2 พร้อมจำนวนวัตถุในหัวภาพ', 'Lays out the binary picture, the eroded, the dilated, and the eroded-with-zero-border pictures as a 2 × 2 grid with the object count in each title'],
+    change: () => ['เทียบสี่ภาพจะเห็นว่าวัตถุหดหรือบวมเท่ากันทุกทิศ และจำนวนวัตถุเปลี่ยนเพราะชิ้นบาง ๆ หายหรือรอยแยกปิด', 'Side by side, every part shrinks or swells by the same amount in every direction, and the object count changes because thin pieces go or gaps close'],
+    use: ['พิมพ์จำนวนวัตถุกำกับทุกภาพเสมอ: ภาพสองค่าที่ดูคล้ายกันอาจนับได้ต่างกันมาก', 'Always print the object count with each picture: binary pictures that look alike can count very differently'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

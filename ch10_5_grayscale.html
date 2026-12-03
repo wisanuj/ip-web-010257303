@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="10.5 — Grayscale morphology">10.5 — Morphology บนภาพเทา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=16">
+<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
+<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch10_5.js?v=16"></script>
+<style>
+  .gtab { border-collapse: collapse; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; margin: 6px 0; }
+  .gtab td, .gtab th { border: 1px solid var(--line); padding: 2px 6px; text-align: right; }
+  .gtab th { background: var(--panel2); font-weight: 600; }
+  .gtab tr > th:first-child { font-family: 'IBM Plex Sans Thai', sans-serif; text-align: left; }
+  .tblwrap { overflow-x: auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Morphology บนภาพเทา <span class="en">Grayscale morphology</span></h1>
+<h1 data-l="en">Grayscale morphology <span class="en">Min, max, and what they measure</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 262" role="img" aria-label="a row of twelve gray values with a one-pixel bright peak of 200 and a one-pixel dark dip of 30; opening with a flat 1 by 3 element rolls under the profile and removes the peak, which becomes 50; closing rolls over it and fills the dip, which becomes 160">
+      <g id="fig105"></g>
+    </svg>
+    <figcaption data-l="th">แถวของค่าเทา 12 ค่า (แท่งเทา) ที่มียอดสว่างกว้าง 1 พิกเซล (200) และหลุมมืดกว้าง 1 พิกเซล (30) opening ด้วย structuring element แบนยาว 3 พิกเซลคือการกลิ้ง SE ใต้กราฟ ยอดที่แคบกว่า SE หายไป (เส้นฟ้า) closing คือการกลิ้งเหนือกราฟ หลุมที่แคบกว่า SE ถูกถมเต็ม (เส้นชมพู) ส่วนที่กว้างกว่า SE ไม่เปลี่ยน</figcaption>
+    <figcaption data-l="en">A row of 12 gray values (gray bars) with a bright peak 1 pixel wide (200) and a dark dip 1 pixel wide (30). Opening with a flat structuring element 3 pixels long rolls the SE under the profile: the peak, narrower than the SE, goes (blue line). Closing rolls it over the profile: the dip, narrower than the SE, is filled (pink line). Everything wider than the SE stays.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th">หน้า <a href="ch10_1_erode_dilate.html">10.1</a>–<a href="ch10_4_reconstruction.html">10.4</a> ใช้ morphology กับภาพสองค่า หน้านี้ใช้กับภาพเทา: เมื่อ structuring element (SE) แบน erosion คือ<b>ค่าน้อยที่สุด</b>ในหน้าต่าง และ dilation คือ<b>ค่ามากที่สุด</b> (ตัวกรอง min และ max ของ<a href="ch9_2_noise_filters.html">หน้า 9.2</a>) คำสั่ง OpenCV เป็นคำสั่งเดียวกับภาพสองค่าทุกตัว มองภาพเป็นภูมิประเทศ ค่าเทาคือความสูง: opening คือ SE ที่กลิ้งอยู่ใต้ผิว ส่วนที่สว่างและแคบกว่า SE ถูกตัดยอด closing คือ SE ที่กลิ้งอยู่เหนือผิว หลุมที่มืดและแคบกว่า SE ถูกถม</p>
+    <p class="sub" data-l="th">ข้อ 1 คำนวณ min และ max บนแถวด้วยมือ ข้อ 2 ใช้ <b>black-hat</b> (closing − f) แยกหมึกออกจากกระดาษที่แสงไม่สม่ำเสมอของ<a href="ch5_3_adaptive.html">หน้า 5.3</a> ก่อน Otsu และ top-hat สำหรับวัตถุสว่าง ข้อ 3 ใช้ <b>gradient</b> หาขอบ และ <b>granulometry</b> วัดขนาดเม็ดวัตถุ (เช่น เม็ดพลาสติก เม็ดยา) จากภาพโดยไม่ต้องแยกเม็ดทีละเม็ด ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">Pages <a href="ch10_1_erode_dilate.html">10.1</a>–<a href="ch10_4_reconstruction.html">10.4</a> used morphology on binary pictures; this page uses it on gray ones. With a flat structuring element (SE), erosion is the <b>smallest value</b> in the window and dilation the <b>largest</b> (the min and max filters of <a href="ch9_2_noise_filters.html">page 9.2</a>), with exactly the same OpenCV calls as for binary pictures. Think of the picture as a landscape whose height is the gray value: opening is the SE rolling under the surface, so bright parts narrower than the SE lose their tops; closing is the SE rolling over it, so dark pits narrower than the SE are filled.</p>
+    <p class="sub" data-l="en">Problem 1 works out min and max on a row by hand. Problem 2 uses the <b>black-hat</b> (closing − f) to lift the ink off the unevenly lit paper of <a href="ch5_3_adaptive.html">page 5.3</a> before Otsu, and the top-hat for bright objects. Problem 3 uses the <b>gradient</b> to find edges and <b>granulometry</b> to measure the size of pellets (plastic granules, tablets) straight from the picture, without separating them one by one. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>erosion และ dilation บนภาพเทา</b> (Gonzalez 4e หัวข้อ 9.8) ด้วย SE แบน \(b\): \([f \ominus b](x, y) = \min_{(s, t) \in b} f(x + s, y + t)\) และ \([f \oplus b](x, y) = \max_{(s, t) \in b} f(x + s, y + t)\) (OpenCV ไม่สะท้อน SE ใน dilation เหมือนหน้า 10.1) ภาพหลัง erosion มืดลง ส่วนสว่างเล็ก ๆ หาย หลัง dilation สว่างขึ้น ส่วนมืดเล็ก ๆ หาย</li>
+  <li><b>opening</b> \(f \circ b = (f \ominus b) \oplus b\) ตัดยอดสว่างที่แคบกว่า SE, <b>closing</b> \(f \bullet b = (f \oplus b) \ominus b\) ถมหลุมมืดที่แคบกว่า SE และ \(f \circ b \le f \le f \bullet b\) ทุกพิกเซล บริเวณที่กว้างกว่า SE ไม่เปลี่ยน</li>
+  <li><b>top-hat</b> \(f - (f \circ b)\) เหลือแต่สิ่งสว่างที่เล็กกว่า SE บนพื้นที่แสงไม่สม่ำเสมอ <b>black-hat</b> \((f \bullet b) - f\) เหลือแต่สิ่งมืดที่เล็กกว่า SE เช่น หมึกบนกระดาษ SE ต้องกว้างกว่าสิ่งที่ต้องการแยก (<code>cv.MORPH_TOPHAT</code>, <code>cv.MORPH_BLACKHAT</code>)</li>
+  <li><b>morphological gradient</b> \((f \oplus b) - (f \ominus b)\) สูงที่ขอบ เป็นศูนย์ในที่เรียบ ไม่ติดลบ (<code>cv.MORPH_GRADIENT</code>)</li>
+  <li><b>granulometry</b>: opening ด้วยจานที่ใหญ่ขึ้นทีละขั้น ผลรวมค่าเทาของภาพ (surface area) ลดลงมากที่ขนาดที่จานใหญ่กว่าวัตถุกลุ่มหนึ่ง จุดยอดของกราฟการลดลงบอกขนาดของวัตถุ ควรทำให้ภาพเรียบก่อน (opening แล้ว closing ด้วย SE เล็ก) ไม่เช่นนั้น noise จะสร้างยอดปลอมที่ขนาดเล็ก</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Gray erosion and dilation</b> (Gonzalez 4e section 9.8) with a flat SE \(b\): \([f \ominus b](x, y) = \min_{(s, t) \in b} f(x + s, y + t)\) and \([f \oplus b](x, y) = \max_{(s, t) \in b} f(x + s, y + t)\) (OpenCV does not reflect the SE for dilation, as on page 10.1). After erosion the picture is darker and small bright parts are gone; after dilation it is brighter and small dark parts are gone.</li>
+  <li><b>Opening</b> \(f \circ b = (f \ominus b) \oplus b\) cuts off bright peaks narrower than the SE, <b>closing</b> \(f \bullet b = (f \oplus b) \ominus b\) fills dark pits narrower than the SE, and \(f \circ b \le f \le f \bullet b\) at every pixel. Areas wider than the SE do not change.</li>
+  <li>The <b>top-hat</b> \(f - (f \circ b)\) keeps only the bright things smaller than the SE, on any uneven background; the <b>black-hat</b> \((f \bullet b) - f\) keeps only the dark things smaller than the SE, such as ink on paper. The SE must be wider than what you want to lift out (<code>cv.MORPH_TOPHAT</code>, <code>cv.MORPH_BLACKHAT</code>).</li>
+  <li>The <b>morphological gradient</b> \((f \oplus b) - (f \ominus b)\) is high at edges, zero in flat areas, and never negative (<code>cv.MORPH_GRADIENT</code>).</li>
+  <li><b>Granulometry</b>: open with disks of growing size; the sum of the picture's gray values (its surface area) drops sharply at the size where the disk becomes bigger than a group of objects, so the peaks of the drop curve give the objects' sizes. Smooth the picture first (an opening then a closing with a small SE), or the noise makes false peaks at small sizes.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>min และ max บนภาพเทา</a><a href="#ex2"><b>2</b>black-hat กับแสงไม่สม่ำเสมอ</a><a href="#ex3"><b>3</b>gradient และ granulometry</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Min and max on gray values</a><a href="#ex2"><b>2</b>Black-hat against uneven light</a><a href="#ex3"><b>3</b>Gradient and granulometry</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">min และ max บนภาพเทา</h2><h2 data-l="en">Min and max on gray values</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.8 · ลากเส้นแบ่งเพื่อเทียบ คลิกที่ภาพเพื่อเลือกแถวที่ดูกราฟ</div><div class="src" data-l="en">Gonzalez 4e section 9.8 · drag the divider to compare, click the picture to pick the row shown in the graph</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s26.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 26: a gray row with a bright peak and a dark dip, and a table of its erosion and dilation with a 1 by 3 structuring element"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1w"></canvas>
+      <canvas id="cv1p"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ซ้ายของเส้นแบ่งคือแผงวงจร ขวาคือผลของคำสั่งที่เลือก (SE วงรี k × k) เส้นชมพูคือแถวที่ดูกราฟ ล่าง: ค่าเทาตามแถวนั้น (เทา = ภาพเดิม ฟ้า = ผลลัพธ์) หรือแถว 12 ค่าของโจทย์ (แท่ง) กับ SE แบน 1 × k (แถบเหลือง)</div>
+      <div class="simnote" data-l="en">Top: left of the divider the circuit board, right the result of the chosen operation (an elliptic SE k × k); the pink line is the row shown in the graph. Bottom: the gray values along that row (gray = original, blue = result), or the problem's row of 12 values (bars) with a flat 1 × k SE (the yellow bar).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">แถวของภาพเทามีค่า 50, 50, 200, 50, 50, 160, 160, 160, 30, 160, 160, 160 (x = 0 ถึง 11) ใช้ SE แบนขนาด 1 × 3 นอกขอบภาพไม่มีผล (ค่าเริ่มต้นของ OpenCV) หาค่าหลัง <b>opening</b> ที่ x = 2 (ยอดสว่าง) และค่าหลัง <b>closing</b> ที่ x = 8 (หลุมมืด)</div>
+        <div data-l="en">A row of a gray picture holds 50, 50, 200, 50, 50, 160, 160, 160, 30, 160, 160, 160 (x = 0 to 11). Use a flat 1 × 3 SE; outside the picture has no effect (OpenCV's default). Find the value after <b>opening</b> at x = 2 (the bright peak) and after <b>closing</b> at x = 8 (the dark dip).</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">black-hat และ top-hat กับแสงไม่สม่ำเสมอ</h2><h2 data-l="en">Black-hat and top-hat against uneven light</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.8 (top-hat) · กระดาษของหน้า 5.3 · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 9.8 (top-hat) · the paper of page 5.3 · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s27.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 27: the unevenly lit page, Otsu alone, the black-hat and Otsu after it, and a table of ellipse sizes"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <canvas id="cv2p"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">บน: ซ้ายของเส้นแบ่งคือกระดาษที่แสงไม่สม่ำเสมอ (หรือแผงวงจรในเงา) ขวาคือภาพที่เลือก ล่าง: ค่าเทาตามแถว 70 (เส้นชมพู): ภาพเดิม (เทา) closing คือกระดาษที่ประมาณได้เมื่อถมหมึกออก (ส้ม) และ black-hat (ฟ้า) หรือแถว 9 ค่าของโจทย์</div>
+      <div class="simnote" data-l="en">Top: left of the divider the unevenly lit paper (or the board in a shadow), right the picture chosen. Bottom: the gray values along row 70 (the pink line): the original (gray), the closing, which is the paper estimated with the ink filled in (orange), and the black-hat (blue); or the problem's row of 9 values.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">แถวของกระดาษที่แสงลดลงไปทางขวามีค่า 200, 190, 180, 70, 65, 60, 150, 140, 130 (x = 0 ถึง 8) หมึกคือ x = 3, 4, 5 (กว้าง 3 พิกเซล) หาค่า <b>black-hat</b> = closing − f ที่ x = 4 เมื่อใช้ SE แบน 1 × 5 และเมื่อใช้ 1 × 3 แล้วเลือกว่าบนกระดาษทั้งแผ่น SE วงรีขนาดเล็กที่สุดที่หาหมึกได้อย่างน้อย 90 % โดยไม่มีกระดาษกลายเป็นดำคือขนาดใด</div>
+        <div data-l="en">A row of paper whose light falls to the right holds 200, 190, 180, 70, 65, 60, 150, 140, 130 (x = 0 to 8); the ink is x = 3, 4, 5 (3 pixels wide). Find the <b>black-hat</b> = closing − f at x = 4 with a flat 1 × 5 SE, and with a 1 × 3 one. Then choose: on the whole page, which is the smallest elliptic SE that finds at least 90 % of the ink with no paper turned black?</div></div>
+      <div id="ask2"></div><div id="ask2b" style="margin-top:8px"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">gradient และ granulometry</h2><h2 data-l="en">The gradient and granulometry</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.8 (morphological gradient, granulometry) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 9.8 (morphological gradient, granulometry) · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s28.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 28: pellets of three sizes, the drop of the summed gray value against disk size, and the gradient next to Sobel"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <canvas id="cv3p"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">gradient: บนคือแผงวงจร | gradient ล่างคือแถว 58 ของภาพเดิม gradient และ Sobel ของบทที่ 7 (หาร 4) · granulometry: บนคือเม็ดวัตถุที่ทำให้เรียบแล้ว | หลัง opening ด้วยจานขนาด d ล่างคือผลรวมที่ลดลงในแต่ละขั้น (แท่ง) แท่งชมพูคือขนาดที่เลือก</div>
+      <div class="simnote" data-l="en">Gradient: top, the board | its gradient; bottom, row 58 of the original, the gradient and chapter 7's Sobel (divided by 4). Granulometry: top, the smoothed pellets | after opening with a disk of size d; bottom, how much the sum drops at each step (bars), the pink bar being the size chosen.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ภาพเม็ดพลาสติกสว่างบนพื้นมืดมีเม็ดสามขนาด ทำให้เรียบแล้วทำ opening ด้วยจาน (SE วงรี d × d) ทีละขนาด ผลรวมค่าเทาของภาพลดลงในแต่ละขั้นตามตาราง จากตาราง เม็ดแต่ละขนาดหายไปที่ d เท่าใด (ซึ่งคือความกว้างของเม็ดเป็นพิกเซล)</div>
+        <div data-l="en">A picture of bright plastic pellets on a dark background holds pellets of three sizes. After smoothing it, it is opened with a disk (an elliptic SE d × d) of one size after another; the table gives how much the sum of its gray values drops at each step. From the table, at which d does each size of pellet vanish (which is how many pixels wide the pellets are)?</div>
+        <div class="tblwrap" id="gtab"></div></div>
+      <div id="ask3"></div><div id="st3"></div>
+    </div>
+  </div>
+  <figure class="slide q wide"><img src="slides/ch10/s30.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 30: the chapter summary: which morphological operation for which job"></figure>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านกระดาษที่แสงไม่สม่ำเสมอ (<code>paper.png</code> ภาพเดียวกับหน้า 5.3 และ 8.4) ลอง Otsu ตรง ๆ ก่อน แล้วสร้าง SE วงรี หา closing (กระดาษที่ไม่มีหมึก) และ black-hat แล้วจึงใช้ Otsu กับ black-hat ต่อด้วย gradient ของกระดาษ และปิดท้ายด้วย granulometry ของภาพเม็ดวัตถุ (<code>pellets.png</code> บันทึกได้จากปุ่มในข้อ 3) คำสั่ง morphology ทุกตัวเป็นของ OpenCV ไม่ต้องเขียนเอง</p>
+  <p class="sub" data-l="en">The program reads the unevenly lit paper (<code>paper.png</code>, the picture of pages 5.3 and 8.4), tries Otsu on it first, then builds an elliptic SE, finds the closing (the paper without ink) and the black-hat, and runs Otsu on the black-hat. It then takes the paper's gradient and ends with the granulometry of the pellets picture (<code>pellets.png</code>, saved with the button in problem 3). Every morphology call is OpenCV's own; nothing has to be written by hand.</p>
+  <figure class="slide q wide"><img src="slides/ch10/s29.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 29: the OpenCV code for black-hat, gradient and a granulometry loop"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>บทที่ 10 จบแล้ว: erosion และ dilation (<a href="ch10_1_erode_dilate.html">หน้า 10.1</a>) opening และ closing (10.2) อัลกอริทึมบนภาพสองค่า (10.3) reconstruction (10.4) และ morphology บนภาพเทา (หน้านี้) บทที่ 11 (การแบ่งส่วนภาพ อยู่ในแผน ยังไม่ได้เขียน) จะใช้สิ่งเหล่านี้ต่อ: watershed เริ่มจาก gradient และ marker ที่ได้จาก morphology ส่วน Hough และ region growing แบ่งภาพด้วยวิธีอื่น ดูแผนทั้งวิชาที่ <a href="index.html">หน้าแรก</a></p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Chapter 10 is complete: erosion and dilation (<a href="ch10_1_erode_dilate.html">page 10.1</a>), opening and closing (10.2), binary algorithms (10.3), reconstruction (10.4) and grayscale morphology (this page). Chapter 11 (segmentation, planned, not written yet) builds on them: the watershed starts from a gradient and from markers made by morphology, while Hough and region growing split pictures in other ways. The whole course plan is on the <a href="index.html">home page</a>.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), G = CH10.gray;
+const f1 = v => LS.u(v, 1), f2 = v => LS.u(v, 2), pc = v => (100 * v).toFixed(2), big = v => Math.round(v).toLocaleString('en-US');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const SE = k => IP.getSE('ellipse', k);
+const OPN = { erode: ['erosion (min)', 'erosion (min)'], dilate: ['dilation (max)', 'dilation (max)'], open: ['opening', 'opening'], close: ['closing', 'closing'] };
+const nm = k => t(OPN[k][0], OPN[k][1]);
+const CVOP = { erode: 'MORPH_ERODE', dilate: 'MORPH_DILATE', open: 'MORPH_OPEN', close: 'MORPH_CLOSE', blackhat: 'MORPH_BLACKHAT', tophat: 'MORPH_TOPHAT', gradient: 'MORPH_GRADIENT' };
+
+/* a row of values as bars with an optional result line and an SE bar: o = { row, res, k, at, lab, resLab, yTop } */
+const barRow = (c, W, H, o) => { const CC = C(), n = o.row.length, x0 = 30, x1 = W - 8, y0 = 34, y1 = H - 22, bw = (x1 - x0) / n, Y = v => y1 - v / 255 * (y1 - y0);
+  c.strokeStyle = CC.line; c.beginPath(); c.moveTo(x0, y1 + 0.5); c.lineTo(x1, y1 + 0.5); c.stroke();
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 128, 255].forEach(v => c.fillText(String(v), x0 - 4, Y(v)));
+  o.row.forEach((v, i) => { const x = x0 + i * bw; c.fillStyle = `rgb(${v},${v},${v})`; c.fillRect(x + bw * 0.12, Y(v), bw * 0.76, y1 - Y(v)); c.strokeStyle = CC.line; c.lineWidth = 1; c.strokeRect(x + bw * 0.12 + 0.5, Y(v) + 0.5, bw * 0.76 - 1, y1 - Y(v) - 1);
+    c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(i), x + bw / 2, y1 + 4); });
+  if (o.res) { c.strokeStyle = CC.accent; c.lineWidth = 2.4; c.beginPath(); o.res.forEach((v, i) => { const xa = x0 + i * bw, xb = xa + bw; if (i) c.lineTo(xa, Y(v)); else c.moveTo(xa, Y(v)); c.lineTo(xb, Y(v)); }); c.stroke();
+    o.res.forEach((v, i) => { if (o.mark && !o.mark.includes(i)) return; c.fillStyle = CC.accent; c.font = IPW.mono(10.5); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(String(v), x0 + (i + 0.5) * bw, Y(v) - 2); }); }
+  if (o.vals !== false) o.row.forEach((v, i) => { if (o.res && (!o.mark || o.mark.includes(i))) return; c.fillStyle = CC.ink; c.font = IPW.mono(10); c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(String(v), x0 + (i + 0.5) * bw, Y(v) - 2); });
+  if (o.k && o.at != null) { const h = o.k >> 1, xa = x0 + (o.at - h) * bw, yb = o.seY != null ? Y(o.seY) : y0 - 10; c.fillStyle = '#f5b700'; c.globalAlpha = 0.85; c.fillRect(xa + 2, yb - 4, o.k * bw - 4, 8); c.globalAlpha = 1; }
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(o.lab || '', x0, 3);
+  if (o.resLab) { c.fillStyle = CC.accent; c.font = IPW.font(11.5, 700); c.textAlign = 'right'; c.fillText(o.resLab, x1, 3); } };
+
+/* ---------- the intro figure: opening rolls under, closing rolls over ---------- */
+(() => { const R = G.ROW1, OPd = G.row1d(R, 3, 'open'), CLd = G.row1d(R, 3, 'close'), x0 = 40, x1 = 428, n = R.length, bw = (x1 - x0) / n, y0 = 56, y1 = 214, Y = v => y1 - v / 255 * (y1 - y0);
+  const mono = 'font-family="IBM Plex Mono, monospace"', sans = 'font-family="IBM Plex Sans Thai, sans-serif"';
+  let s = `<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="var(--line)"/>`;
+  [0, 128, 255].forEach(v => { s += `<text x="${x0 - 5}" y="${Y(v) + 3.5}" font-size="10" text-anchor="end" ${mono} fill="var(--muted)">${v}</text>`; });
+  R.forEach((v, i) => { const x = x0 + i * bw; s += `<rect x="${x + bw * 0.14}" y="${Y(v)}" width="${bw * 0.72}" height="${y1 - Y(v)}" fill="rgb(${Math.max(v, 90)},${Math.max(v, 90)},${Math.max(v, 90)})" stroke="var(--line)"/>`;
+    s += `<text x="${x + bw / 2}" y="${y1 + 13}" font-size="10" text-anchor="middle" ${mono} fill="var(--muted)">${i}</text>`; });
+  const step = (vals, col, dash, dy) => { let d = ''; vals.forEach((v, i) => { const xa = x0 + i * bw, xb = xa + bw, y = Y(v) + dy; d += (i ? 'L' : 'M') + xa.toFixed(1) + ' ' + y.toFixed(1) + ' L' + xb.toFixed(1) + ' ' + y.toFixed(1) + ' '; });
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.6" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`; };
+  s += step(OPd, 'var(--accent)', '', 2) + step(CLd, 'var(--accent2)', '6 4', -2);
+  const px = x0 + (G.PEAK + 0.5) * bw, dx = x0 + (G.DIP + 0.5) * bw;
+  s += `<text x="${px}" y="${Y(200) - 6}" font-size="11" text-anchor="middle" ${mono} font-weight="700" fill="var(--ink)">200</text>`;
+  s += `<text x="${dx}" y="${Y(30) - 6}" font-size="11" text-anchor="middle" ${mono} font-weight="700" fill="var(--ink)">30</text>`;
+  s += `<rect x="${x0 + (G.PEAK - 1) * bw + 3}" y="${Y(50) + 6}" width="${3 * bw - 6}" height="7" fill="#f5b700" opacity=".9"/>`;
+  s += `<rect x="${x0 + (G.DIP - 1) * bw + 3}" y="${Y(160) - 13}" width="${3 * bw - 6}" height="7" fill="#f5b700" opacity=".9"/>`;
+  /* legend, two lines per language, above the plot */
+  const lg = (y, col, dash, th, en) => `<line x1="14" y1="${y}" x2="40" y2="${y}" stroke="${col}" stroke-width="2.6" ${dash ? `stroke-dasharray="${dash}"` : ''}/>` +
+    `<text x="46" y="${y + 4}" font-size="11.5" ${sans} font-weight="600" fill="var(--ink)" data-l="th">${th}</text><text x="46" y="${y + 4}" font-size="11.5" ${sans} font-weight="600" fill="var(--ink)" data-l="en">${en}</text>`;
+  s += lg(14, 'var(--accent)', '', `opening: SE กลิ้งใต้กราฟ ยอด 200 → ${OPd[G.PEAK]}`, `opening: the SE rolls under, the peak 200 → ${OPd[G.PEAK]}`);
+  s += lg(35, 'var(--accent2)', '6 4', `closing: SE กลิ้งเหนือกราฟ หลุม 30 → ${CLd[G.DIP]}`, `closing: the SE rolls over, the dip 30 → ${CLd[G.DIP]}`);
+  s += `<rect x="14" y="${244}" width="26" height="7" fill="#f5b700" opacity=".9"/><text x="46" y="${251}" font-size="11" ${sans} fill="var(--muted)" data-l="th">SE แบน 1 × 3</text><text x="46" y="${251}" font-size="11" ${sans} fill="var(--muted)" data-l="en">a flat 1 × 3 SE</text>`;
+  el('fig105').innerHTML = s; })();
+
+/* ================= 1: min and max on gray values ================= */
+const BD = G.board(), W0 = BD.w;
+const S1 = { src: 'board', op: 'erode', k: 5, row: 60, step: 0 }; let V1 = {};
+const OC1 = new Map();
+const op1 = (op, k) => { const key = op + k; if (!OC1.has(key)) { if (OC1.size > 24) OC1.clear(); OC1.set(key, IP.morphEx(BD, op, SE(k))); } return OC1.get(key); };
+const calc1 = () => { V1 = { out: op1(S1.op, S1.k) }; w1.redraw(); p1.redraw(); read1(); code1(); };
+const w1 = IPW.wipe(el('cv1w'), { aspect: 0.62, maxH: 300, sideLoupe: true, get: () => V1.out ? { a: BD, b: V1.out, la: t('แผงวงจร', 'board'), lb: `${nm(S1.op)} ${S1.k} × ${S1.k}` } : null,
+  pick: q => { S1.row = q.r; if (S1.src !== 'board') { S1.src = 'board'; rs1.set('p1-board'); } p1.redraw(); read1(); w1.redraw(); },
+  overlay: (c, B) => { if (S1.src !== 'board') return; const y = B.y + (S1.row + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 1.5; c.globalAlpha = 0.8; c.beginPath(); c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); c.stroke(); c.globalAlpha = 1; } });
+const hk1 = () => Math.min(7, S1.k);   /* the hand row uses a 1 × k SE, k at most 7 */
+const p1 = IPW.stage(el('cv1p'), { aspect: w => w >= 520 ? 0.36 : 0.62, maxH: 260, minH: 180, draw: (c, W, H) => { if (!V1.out) return; const CC = C();
+  if (S1.src === 'hand') { const k = hk1(), res = G.row1d(G.ROW1, k, S1.op), at = S1.op === 'close' || S1.op === 'dilate' ? G.DIP : G.PEAK;
+    barRow(c, W, H, { row: G.ROW1, res, k, at, seY: S1.op === 'close' || S1.op === 'dilate' ? Math.min(255, res[at] + 16) : Math.max(0, res[at] - 16), lab: t('แถวของโจทย์ (แท่ง) และผล (เส้นฟ้า)', 'the problem\'s row (bars) and the result (blue line)'), resLab: `${nm(S1.op)} 1 × ${k}`, mark: S1.step ? null : [] });
+    return; }
+  const f = G.row(BD, S1.row), g = G.row(V1.out, S1.row), n = f.length, x0 = 34, x1 = W - 8, y0 = 24, y1 = H - 22, X = i => x0 + i / (n - 1) * (x1 - x0), Y = v => y1 - v / 255 * (y1 - y0);
+  c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.strokeStyle = CC.line; c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 128, 255].forEach(v => c.fillText(String(v), x0 - 4, Y(v)));
+  c.textAlign = 'center'; c.textBaseline = 'top'; [0, n - 1].forEach(i => c.fillText(String(i), X(i), y1 + 4));
+  const line = (v, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); v.forEach((y, i) => { if (i) c.lineTo(X(i), Y(y)); else c.moveTo(X(i), Y(y)); }); c.stroke(); };
+  line(f, CC.muted, 1.3); line(g, CC.accent, 2);
+  c.font = IPW.font(11.5, 700); c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = CC.muted; c.fillText(`${t('แถว', 'row')} ${S1.row}: f`, x0, y0 - 4);
+  const w0 = c.measureText(`${t('แถว', 'row')} ${S1.row}: f`).width; c.fillStyle = CC.accent; c.fillText(`${nm(S1.op)} ${S1.k} × ${S1.k}`, x0 + w0 + 14, y0 - 4); } });
+const read1 = () => { if (!V1.out) return; const D0 = IP.describe(BD), D1 = IP.describe(V1.out);
+  el('ro1').innerHTML = S1.src === 'hand' ? `${t('แถวของโจทย์', 'the problem\'s row')} · ${nm(S1.op)} 1 × ${hk1()}` + (S1.step ? ` → <b>${G.row1d(G.ROW1, hk1(), S1.op).join(', ')}</b>` : '')
+    : `${nm(S1.op)} ${t('ด้วยวงรี', 'with an ellipse')} ${S1.k} × ${S1.k} · ${t('ค่าเฉลี่ย', 'mean')} ${f1(D0.mean)} → <b>${f1(D1.mean)}</b> · ${t('ค่าสูงสุด', 'max')} ${D0.max} → ${D1.max} · ${t('ค่าต่ำสุด', 'min')} ${D0.min} → ${D1.min}`; };
+const code1 = IPW.code(el('code1'), () => S1.src === 'hand' ? ['row = np.array([[50, 50, 200, 50, 50, 160, 160, 160, 30, 160, 160, 160]], np.uint8)', `k = np.ones((1, ⟦${hk1()}⟧), np.uint8)                  # ${t('SE แบน', 'a flat SE')} 1 × k`, `print(cv.morphologyEx(row, cv.⟦${CVOP[S1.op]}⟧, k))`]
+  : ["img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", `k = cv.getStructuringElement(cv.MORPH_ELLIPSE, (⟦${S1.k}⟧, ⟦${S1.k}⟧))`, `out = cv.morphologyEx(img, cv.⟦${CVOP[S1.op]}⟧, k)`, `print(img.mean(), out.mean())   # ${V1.out ? `${f2(IP.describe(BD).mean).replace('−', '-')} ${f2(IP.describe(V1.out).mean).replace('−', '-')}` : ''}`]);
+const ctl1 = el('ctl1');
+const rs1 = ui.radio(ctl1, [{ id: 'p1-board', label: t('แผงวงจร', 'the board'), on: true }, { id: 'p1-hand', label: t('แถว 12 ค่าของโจทย์', 'the problem\'s 12-value row') }], id => { S1.src = id.slice(3); p1.redraw(); read1(); code1(); w1.redraw(); });
+const ro1 = ui.radio(ctl1, ['erode', 'dilate', 'open', 'close'].map(k => ({ id: 'p1-' + k, label: nm(k), on: k === S1.op })), id => { S1.op = id.slice(3); calc1(); });
+const sk1 = ui.slider(ctl1, { id: 's1k', label: t('ขนาด SE k', 'SE size k'), min: 3, max: 21, step: 2, value: S1.k, fmt: v => `${v} × ${v}`, oninput: v => { S1.k = v; later('c1', calc1); } });
+wrapCols(ctl1); calc1();
+LS.ask(el('ask1'), { fields: [{ label: t('opening ที่ x = 2 =', 'opening at x = 2 ='), ok: x => x === 50, w: 4 }, { label: t('closing ที่ x = 8 =', 'closing at x = 8 ='), ok: x => x === 160, w: 4 }],
+  check: v => v[0] === 200 ? t('200 คือค่าเดิม: opening ตัดยอดที่แคบกว่า SE ออก ลอง erosion (min) ก่อน แล้วจึง dilation (max)', '200 is the value before: opening cuts off peaks narrower than the SE. Do the erosion (min) first, then the dilation (max)')
+    : v[1] === 30 ? t('30 คือค่าเดิม: closing ถมหลุมที่แคบกว่า SE ลอง dilation (max) ก่อน แล้วจึง erosion (min)', '30 is the value before: closing fills pits narrower than the SE. Do the dilation (max) first, then the erosion (min)') : '' });
+const put1 = k => { S1.src = k <= 3 ? 'hand' : 'board'; rs1.set('p1-' + S1.src); S1.op = ['', 'erode', 'open', 'close', 'open', 'close'][k]; ro1.set('p1-' + S1.op); S1.k = k <= 3 ? 3 : 5; sk1.set(S1.k); S1.row = 58; calc1(); };
+const E1 = G.row1d(G.ROW1, 3, 'erode'), O1 = G.row1d(G.ROW1, 3, 'open'), CL1 = G.row1d(G.ROW1, 3, 'close'), D1v = G.row1d(G.ROW1, 3, 'dilate');
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { Object.assign(S1, { src: 'board', op: 'erode', k: 5, row: 60 }); rs1.set('p1-board'); ro1.set('p1-erode'); sk1.set(5); calc1(); } }, steps: [
+  { why: t(`<b>erosion = min</b> ของสามค่า (x − 1, x, x + 1) ขอบภาพไม่มีผล จึงที่ x = 0 ใช้แค่สองค่า: ได้ ${E1.join(', ')} ยอด 200 หายทันที แต่หลุม 30 กว้างขึ้นเป็นสามพิกเซล (x = 7, 8, 9)`, `<b>Erosion = the min</b> of three values (x − 1, x, x + 1); outside the picture has no effect, so at x = 0 only two values count: ${E1.join(', ')}. The 200 peak is gone at once, but the 30 dip has widened to three pixels (x = 7, 8, 9)`),
+    tex: '\\begin{aligned}[f \\ominus b](2) &= \\min(50, 200, 50) = 50 \\\\ [f \\ominus b](8) &= \\min(160, 30, 160) = 30\\end{aligned}' },
+  { why: t(`<b>opening = dilation (max) ของผล erosion</b>: ${O1.join(', ')} ที่ x = 2 ได้ max(50, 50, 50) = <b>50</b> ยอดที่แคบกว่า SE หายไปถาวร ส่วนที่ราบ 160 กว้างสามพิกเซล (x = 5–7) SE ใส่ได้พอดีจึงกลับมาเหมือนเดิม หลุม 30 ก็กลับมากว้างหนึ่งพิกเซลเท่าเดิม`, `<b>Opening = the dilation (max) of the erosion</b>: ${O1.join(', ')}. At x = 2: max(50, 50, 50) = <b>50</b>; the peak narrower than the SE is gone for good, while the 160 plateau, three pixels wide (x = 5–7), fits the SE exactly and comes back unchanged; the 30 dip is back to one pixel too`),
+    tex: '[f \\circ b](2) = \\max(50, 50, 50) = 50' },
+  { why: t(`<b>closing = erosion (min) ของผล dilation</b>: dilation ได้ ${D1v.join(', ')} แล้ว erosion ได้ ${CL1.join(', ')} ที่ x = 8 ได้ min(160, 160, 160) = <b>160</b> หลุมถูกถม ส่วนยอด 200 ยังอยู่: closing ไม่แตะสิ่งสว่าง`, `<b>Closing = the erosion (min) of the dilation</b>: the dilation gives ${D1v.join(', ')}, then the erosion ${CL1.join(', ')}. At x = 8: min(160, 160, 160) = <b>160</b>: the dip is filled, while the 200 peak stays: closing does not touch bright things`),
+    tex: '[f \\bullet b](8) = \\min(160, 160, 160) = 160' },
+  { why: t('<b>บนแผงวงจร</b> opening ด้วยวงรี 5 × 5: ตัวอักษรสว่างบนตัวชิปและเส้นสว่างบาง ๆ หายไป (แคบกว่า SE) พื้นและแผ่นทองแดงใหญ่ยังอยู่ ภาพมืดลงเล็กน้อย กราฟของแถว 58 ตัดยอดแคบ ๆ ทุกยอด', '<b>On the board</b>, opening with a 5 × 5 ellipse: the bright letters on the chips and the thin bright lines are gone (narrower than the SE), the background and the large copper pads stay, the picture gets a little darker; the graph of row 58 loses every narrow peak') },
+  { why: t('<b>closing</b> ด้วยวงรี 5 × 5: ร่องมืดแคบ ๆ ถูกถม ภาพสว่างขึ้นเล็กน้อย ทุกพิกเซล opening ≤ f ≤ closing (ชุดทดสอบตรวจไว้) สองคำสั่งนี้จึงเป็นตัวกรองที่ "เลือกตามรูปร่างและขนาด" ไม่ใช่ตามความถี่ อย่าง box หรือ Gaussian ที่ทำให้ขอบเบลอทั้งหมด', '<b>Closing</b> with a 5 × 5 ellipse: the narrow dark grooves are filled and the picture gets a little brighter. At every pixel opening ≤ f ≤ closing (checked by the tests). These are filters that select by shape and size, not by frequency like the box or Gaussian filters, which blur every edge') }],
+  answer: t('opening ที่ x = 2 = <b>50</b> (ยอดหาย) · closing ที่ x = 8 = <b>160</b> (หลุมถูกถม)', 'opening at x = 2 = <b>50</b> (the peak is gone) · closing at x = 8 = <b>160</b> (the dip is filled)') });
+
+/* ================= 2: black-hat and top-hat against uneven light ================= */
+const PG = G.page(), PROW = 70;
+const S2 = { mode: 'paper', k: 5, view: 'bh', hand: 0, step: 0 }; let V2 = {};
+const calc2 = () => { if (S2.mode === 'paper') { const r = G.blackhat(S2.k); V2 = { r, a: PG.img, cl: G.closing(S2.k) }; }
+  else { const th = G.tophat(S2.k), T = IP.otsu(IP.hist(th)).T; V2 = { th, T, bw: IP.threshold(th, T), a: G.shadowBoard(), op: IP.morphEx(G.shadowBoard(), 'open', SE(S2.k)) }; }
+  w2.redraw(); p2.redraw(); read2(); code2(); };
+const view2 = () => { if (S2.mode === 'paper') return { bh: V2.r.bh, close: V2.cl, bw: V2.r.bw, raw: G.raw().bw }[S2.view]; return { bh: V2.th, close: V2.op, bw: V2.bw, raw: IP.threshold(V2.a, IP.otsu(IP.hist(V2.a)).T) }[S2.view]; };
+const VN2 = { bh: ['black-hat', 'black-hat'], close: ['closing (พื้นที่ประมาณได้)', 'closing (the background)'], bw: ['Otsu หลัง black-hat', 'Otsu after the black-hat'], raw: ['Otsu ตรง ๆ', 'Otsu alone'] };
+const vlab2 = () => S2.mode === 'paper' ? t(VN2[S2.view][0], VN2[S2.view][1]) : { bh: 'top-hat', close: t('opening (พื้น)', 'opening (the background)'), bw: t('Otsu หลัง top-hat', 'Otsu after the top-hat'), raw: t('Otsu ตรง ๆ', 'Otsu alone') }[S2.view];
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.69, maxH: 300, sideLoupe: true, get: () => V2.a ? { a: V2.a, b: view2(), la: S2.mode === 'paper' ? t('กระดาษ', 'paper') : t('แผงวงจรในเงา', 'board in a shadow'), lb: `${vlab2()}${S2.view === 'raw' ? '' : ` ${S2.k} × ${S2.k}`}` } : null,
+  overlay: (c, B) => { const y = B.y + (PROW + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 1.5; c.globalAlpha = 0.8; c.beginPath(); c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); c.stroke(); c.globalAlpha = 1; } });
+const p2 = IPW.stage(el('cv2p'), { aspect: w => w >= 520 ? 0.36 : 0.62, maxH: 260, minH: 180, draw: (c, W, H) => { if (!V2.a) return; const CC = C();
+  if (S2.hand) { const k = S2.hand, cl = G.row1d(G.ROW2, k, 'close'), bh = G.row1d(G.ROW2, k, 'blackhat');
+    barRow(c, W, H, { row: G.ROW2, res: cl, k, at: 4, seY: Math.min(255, cl[4] + 16), lab: t(`แถวของโจทย์ (แท่ง) closing 1 × ${k} (เส้นฟ้า)`, `the problem's row (bars), closing 1 × ${k} (blue line)`), resLab: `black-hat: ${bh.join(' ')}`, mark: [3, 4, 5] }); return; }
+  const im = V2.a, f = G.row(im, PROW), bg = G.row(S2.mode === 'paper' ? V2.cl : V2.op, PROW), hb = G.row(S2.mode === 'paper' ? V2.r.bh : V2.th, PROW), n = f.length, x0 = 34, x1 = W - 8, y0 = 24, y1 = H - 22, X = i => x0 + i / (n - 1) * (x1 - x0), Y = v => y1 - v / 255 * (y1 - y0);
+  c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.strokeStyle = CC.line; c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 128, 255].forEach(v => c.fillText(String(v), x0 - 4, Y(v)));
+  c.textAlign = 'center'; c.textBaseline = 'top'; [0, n - 1].forEach(i => c.fillText(String(i), X(i), y1 + 4));
+  const line = (v, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); v.forEach((y, i) => { if (i) c.lineTo(X(i), Y(y)); else c.moveTo(X(i), Y(y)); }); c.stroke(); };
+  line(f, CC.muted, 1.3); line(bg, CC.warn, 1.8); line(hb, CC.accent, 1.6);
+  const labs = [[`${t('แถว', 'row')} ${PROW}: f`, CC.muted], [S2.mode === 'paper' ? 'closing' : 'opening', CC.warn], [S2.mode === 'paper' ? 'black-hat' : 'top-hat', CC.accent]];
+  let lx = x0; c.font = IPW.font(11.5, 700); c.textAlign = 'left'; c.textBaseline = 'bottom'; labs.forEach(([s, col]) => { c.fillStyle = col; c.fillText(s, lx, y0 - 4); lx += c.measureText(s).width + 14; }); } });
+const read2 = () => { if (!V2.a) return; if (S2.hand) { const k = S2.hand; el('ro2').innerHTML = `${t('แถวของโจทย์', 'the problem\'s row')} · closing 1 × ${k} = ${G.row1d(G.ROW2, k, 'close').join(', ')} · black-hat = <b>${G.row1d(G.ROW2, k, 'blackhat').join(', ')}</b>`; return; }
+  if (S2.mode === 'paper') { const r = V2.r, R0 = G.raw();
+    el('ro2').innerHTML = `Otsu ${t('ตรง ๆ', 'alone')}: T ${R0.T}, ${t('กระดาษกลายเป็นดำ', 'paper turned black')} ${pc(R0.sc.fake)} % · black-hat ${S2.k} × ${S2.k} + Otsu: T <b>${r.T}</b>, ${t('กระดาษกลายเป็นดำ', 'paper turned black')} <b>${pc(r.sc.fake)} %</b>, ${t('หาหมึกพบ', 'ink found')} <b>${pc(r.sc.found)} %</b>`; }
+  else el('ro2').innerHTML = `top-hat ${S2.k} × ${S2.k} · ${t('ค่าสูงสุด', 'max')} ${IP.describe(V2.th).max} · Otsu T <b>${V2.T}</b> · ${t('พิกเซลสว่างที่พบ', 'bright pixels found')} <b>${big(IP.nz(V2.bw))}</b>`; };
+const code2 = IPW.code(el('code2'), () => S2.hand ? ['row = np.array([[200, 190, 180, 70, 65, 60, 150, 140, 130]], np.uint8)', `k = np.ones((1, ⟦${S2.hand}⟧), np.uint8)`, 'print(cv.morphologyEx(row, cv.MORPH_CLOSE, k))', 'print(cv.morphologyEx(row, cv.MORPH_BLACKHAT, k))   # closing − f']
+  : S2.mode === 'paper' ? ["img = cv.imread('paper.png', cv.IMREAD_GRAYSCALE)", `k = cv.getStructuringElement(cv.MORPH_ELLIPSE, (⟦${S2.k}⟧, ⟦${S2.k}⟧))`, 'bh = cv.morphologyEx(img, cv.MORPH_BLACKHAT, k)        # ' + t('หมึกสว่าง พื้นดำ', 'ink bright, paper black'),
+    'T, bw = cv.threshold(bh, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU)   # ' + t('หมึก = 0', 'ink = 0'), `print(T)   # ${V2.r ? V2.r.T : ''}`]
+  : ["img = cv.imread('board_shadow.png', cv.IMREAD_GRAYSCALE)", `k = cv.getStructuringElement(cv.MORPH_ELLIPSE, (⟦${S2.k}⟧, ⟦${S2.k}⟧))`, 'th = cv.morphologyEx(img, cv.MORPH_TOPHAT, k)          # ' + t('สิ่งสว่างที่เล็กกว่า SE', 'bright things smaller than the SE'), 'T, bw = cv.threshold(th, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', `print(T)   # ${V2.T ?? ''}`]);
+const ctl2 = el('ctl2');
+const rm2 = ui.radio(ctl2, [{ id: 'p2-paper', label: t('กระดาษ: black-hat', 'paper: black-hat'), on: true }, { id: 'p2-board', label: t('แผงวงจรในเงา: top-hat', 'board in a shadow: top-hat') }], id => { S2.mode = id.slice(3); S2.hand = 0; calc2(); });
+const rv2 = ui.radio(ctl2, [['bh', 'black-hat / top-hat', 'black-hat / top-hat'], ['close', 'พื้น (closing / opening)', 'background (closing / opening)'], ['bw', 'Otsu หลังจากนั้น', 'Otsu after it'], ['raw', 'Otsu ตรง ๆ', 'Otsu alone']].map(([k, th, en]) => ({ id: 'p2-v' + k, label: t(th, en), on: k === S2.view })), id => { S2.view = id.slice(4); w2.redraw(); });
+const sk2 = ui.slider(ctl2, { id: 's2k', label: t('ขนาด SE วงรี', 'elliptic SE size'), min: 3, max: 31, step: 2, value: S2.k, fmt: v => `${v} × ${v}`, oninput: v => { S2.k = v; S2.hand = 0; later('c2', calc2); } });
+wrapCols(ctl2); calc2();
+LS.ask(el('ask2'), { fields: [{ label: t('black-hat 1 × 5 ที่ x = 4 =', 'black-hat 1 × 5 at x = 4 ='), ok: x => x === 85, w: 4 }, { label: t('black-hat 1 × 3 ที่ x = 4 =', 'black-hat 1 × 3 at x = 4 ='), ok: x => x === 5, w: 4 }],
+  check: v => v[0] === 115 || v[0] === 105 ? t('closing ที่ x = 4 ไม่ใช่ค่ากระดาษข้างซ้าย: dilation 1 × 5 แล้ว erosion 1 × 5 ได้ 150', 'The closing at x = 4 is not the paper value on the left: a 1 × 5 dilation then a 1 × 5 erosion gives 150') : v[1] === 85 ? t('SE 1 × 3 ไม่กว้างกว่าหมึก (3 พิกเซล) closing จึงถมหลุมไม่ได้', 'A 1 × 3 SE is not wider than the 3-pixel stroke, so the closing cannot fill it') : '' });
+const SM2 = G.smallest(0.9), B15 = G.blackhat(15), R0 = G.raw();
+LS.choose(el('ask2b'), { options: ['5 × 5', '9 × 9', '13 × 13', '21 × 21'], answer: 2,
+  onPick: i => { const k = [5, 9, 13, 21][i], r = G.blackhat(k); el('ask2b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + t(`${k} × ${k}: หาหมึกพบ ${pc(r.sc.found)} % กระดาษกลายเป็นดำ ${pc(r.sc.fake)} %`, `${k} × ${k}: ink found ${pc(r.sc.found)} %, paper turned black ${pc(r.sc.fake)} %`)); } });
+const put2 = k => { S2.mode = 'paper'; rm2.set('p2-paper'); S2.hand = k === 1 || k === 2 ? 5 : k === 3 ? 3 : 0; S2.view = k === 4 ? 'bw' : k === 5 ? 'bh' : k === 6 ? 'bh' : 'bh';
+  if (k === 6) { S2.mode = 'board'; rm2.set('p2-board'); } rv2.set('p2-v' + S2.view); S2.k = k === 5 ? SM2 : 15; sk2.set(S2.k); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { Object.assign(S2, { mode: 'paper', k: 5, view: 'bh', hand: 0 }); rm2.set('p2-paper'); rv2.set('p2-vbh'); sk2.set(5); calc2(); } }, steps: [
+  { why: t(`<b>closing 1 × 5</b>: dilation (max ของห้าค่า) ได้ ${G.row1d(G.ROW2, 5, 'dilate').join(', ')} แล้ว erosion (min ของห้าค่า) ได้ ${G.row1d(G.ROW2, 5, 'close').join(', ')} หลุมหมึกถูกถมด้วยระดับกระดาษ 150: closing คือ "กระดาษเปล่า" ที่ประมาณได้ ตามแสงที่ลดลงไปทางขวาด้วย`, `<b>Closing 1 × 5</b>: the dilation (max of five) gives ${G.row1d(G.ROW2, 5, 'dilate').join(', ')}, then the erosion (min of five) ${G.row1d(G.ROW2, 5, 'close').join(', ')}. The ink pit is filled at the paper level 150: the closing is an estimate of the blank paper, following the light as it falls to the right`),
+    tex: '[f \\bullet b](4) = \\min(\\ldots) = 150' },
+  { why: t(`<b>black-hat = closing − f</b>: ${G.row1d(G.ROW2, 5, 'blackhat').join(', ')} หมึกกลายเป็นค่าสูง 80, 85, 90 บนพื้นเป็นศูนย์ ไม่ว่าแสงตรงนั้นจะสว่างหรือมืด (ปลายขวามีรั่ว 10 และ 20 ตรงที่แสงลดลงเร็ว)`, `<b>Black-hat = closing − f</b>: ${G.row1d(G.ROW2, 5, 'blackhat').join(', ')}. The ink becomes high values 80, 85, 90 on a zero background, however bright or dark the light is there (a small leak of 10 and 20 at the right end, where the light falls fast)`),
+    tex: '\\text{black-hat}(4) = 150 - 65 = 85' },
+  { why: t(`<b>SE 1 × 3 ไม่กว้างกว่าหมึก</b> (3 พิกเซล): closing ได้ ${G.row1d(G.ROW2, 3, 'close').join(', ')} หลุมไม่ถูกถม black-hat ที่หมึกเหลือ ${G.row1d(G.ROW2, 3, 'blackhat').slice(3, 6).join(', ')}: หาหมึกไม่พบ กฎคือ SE ต้องกว้างกว่าสิ่งที่ต้องการแยกออกมา`, `<b>A 1 × 3 SE is not wider than the 3-pixel stroke</b>: the closing gives ${G.row1d(G.ROW2, 3, 'close').join(', ')}, the pit is not filled, and the black-hat on the ink is only ${G.row1d(G.ROW2, 3, 'blackhat').slice(3, 6).join(', ')}: the ink is missed. The rule: the SE must be wider than what you want to lift out`),
+    tex: '\\text{black-hat}_{1 \\times 3}(4) = 70 - 65 = 5' },
+  { why: t(`<b>บนกระดาษทั้งแผ่น</b>: Otsu ตรง ๆ (T ${R0.T}) ทำให้กระดาษด้านมืด ${pc(R0.sc.fake)} % กลายเป็นดำ black-hat วงรี 15 × 15 แล้ว Otsu (T ${B15.T}, THRESH_BINARY_INV ให้หมึกเป็น 0) กระดาษกลายเป็นดำ ${pc(B15.sc.fake)} % หาหมึกพบ ${pc(B15.sc.found)} % ดีกว่า homomorphic ของหน้า 8.4 (4.41 %) และไม่ต้องใช้ FFT`, `<b>On the whole page</b>: Otsu alone (T ${R0.T}) turns ${pc(R0.sc.fake)} % of the paper black on the dark side. A 15 × 15 elliptic black-hat then Otsu (T ${B15.T}, THRESH_BINARY_INV so the ink is 0) turns ${pc(B15.sc.fake)} % of the paper black and finds ${pc(B15.sc.found)} % of the ink: better than the homomorphic filter of page 8.4 (4.41 %), with no FFT`) },
+  { why: t(`<b>ขนาด SE</b>: เส้นใต้หนาราว 10 พิกเซลเป็นหมึกที่กว้างที่สุด วงรี 11 × 11 หาหมึกพบ ${pc(G.blackhat(11).sc.found)} % เท่านั้น 13 × 13 พบ ${pc(G.blackhat(SM2).sc.found)} % (เล็กที่สุดที่ถึง 90 % โดยกระดาษไม่กลายเป็นดำเลย) SE เล็กไป black-hat เหลือแค่ขอบของเส้นหนา (หมึกกลวง เหมือน adaptive threshold ที่ block เล็กไปในหน้า 5.3) ใหญ่ขึ้นไม่เสีย แต่ช้าลง`, `<b>The SE size</b>: the underline, about 10 pixels thick, is the widest ink. An 11 × 11 ellipse finds only ${pc(G.blackhat(11).sc.found)} % of the ink, 13 × 13 finds ${pc(G.blackhat(SM2).sc.found)} % (the smallest to reach 90 % with no paper turned black). Too small an SE leaves only the edges of thick strokes (hollow ink, like an adaptive threshold with too small a block on page 5.3); a bigger one does no harm, it is only slower`) },
+  { why: t('<b>top-hat</b> คือคู่ของ black-hat สำหรับสิ่งสว่าง: แผงวงจรที่ด้านหนึ่งอยู่ในเงา f − opening ตัดพื้นที่ไม่สม่ำเสมอออก เหลือตัวอักษร ขอบแผ่นทองแดง และเส้นสว่างที่แคบกว่า SE แล้ว Otsu ค่าเดียวใช้ได้ทั้งภาพ เลือก top-hat เมื่อวัตถุสว่างกว่าพื้น black-hat เมื่อวัตถุมืดกว่าพื้น', '<b>The top-hat</b> is the black-hat\'s twin for bright things: on a board with one side in a shadow, f − opening removes the uneven background and keeps the letters, the pad edges and the bright lines narrower than the SE, after which one Otsu threshold works on the whole picture. Choose the top-hat when the objects are brighter than the background, the black-hat when they are darker') }],
+  answer: t(`black-hat 1 × 5 ที่ x = 4 = <b>85</b> (150 − 65) · 1 × 3 = <b>5</b> (หาหมึกไม่พบ) · SE วงรีเล็กที่สุดที่หาหมึกได้ 90 % คือ <b>13 × 13</b>`, `black-hat 1 × 5 at x = 4 = <b>85</b> (150 − 65) · 1 × 3 = <b>5</b> (the ink is missed) · the smallest elliptic SE finding 90 % of the ink is <b>13 × 13</b>`) });
+
+/* ================= 3: the gradient and granulometry ================= */
+const PEL = G.pellets(), GROW = 58;
+const S3 = { mode: 'grad', gk: 3, d: 5, smooth: true, step: 0 }; let V3 = {};
+const GR = { s: null, r: null, pend: false };
+/* the granulometry takes a few hundred ms: compute it one size at a time, then draw */
+const ensureGran = (smooth, done) => { const key = smooth ? 's' : 'r'; if (GR[key]) { done(); return; } const sizes = G.SIZES3.slice(); let i = 0;
+  const tick = () => { if (i < sizes.length) { G.openD(sizes[i], smooth); i++; setTimeout(tick, 0); return; } GR[key] = G.granulo(G.SIZES3, smooth); done(); }; tick(); };
+const calc3 = () => { if (S3.mode === 'grad') V3 = { a: BD, b: G.gradient(S3.gk), sob: G.sobel() };
+  else { V3 = { a: S3.smooth ? G.smooth() : PEL.img, b: G.openD(S3.d, S3.smooth) }; if (!GR[S3.smooth ? 's' : 'r']) ensureGran(S3.smooth, () => { p3.redraw(); read3(); }); }
+  w3.redraw(); p3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.69, maxH: 300, sideLoupe: true, get: () => V3.a ? (S3.mode === 'grad' ? { a: V3.a, b: V3.b, la: t('แผงวงจร', 'board'), lb: `gradient ${S3.gk} × ${S3.gk}` } : { a: V3.a, b: V3.b, la: S3.smooth ? t('เรียบแล้ว', 'smoothed') : t('ภาพเดิม', 'as taken'), lb: `opening d = ${S3.d}` }) : null,
+  overlay: (c, B) => { if (S3.mode !== 'grad') return; const y = B.y + (GROW + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 1.5; c.globalAlpha = 0.8; c.beginPath(); c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); c.stroke(); c.globalAlpha = 1; } });
+const p3 = IPW.stage(el('cv3p'), { aspect: w => w >= 520 ? 0.36 : 0.62, maxH: 260, minH: 190, draw: (c, W, H) => { if (!V3.a) return; const CC = C();
+  if (S3.mode === 'grad') { const f = G.row(BD, GROW), g = G.row(V3.b, GROW), s = G.row(V3.sob, GROW), n = f.length, x0 = 34, x1 = W - 8, y0 = 24, y1 = H - 22, X = i => x0 + i / (n - 1) * (x1 - x0), Y = v => y1 - v / 255 * (y1 - y0);
+    c.fillStyle = CC.panel2; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.strokeStyle = CC.line; c.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 128, 255].forEach(v => c.fillText(String(v), x0 - 4, Y(v)));
+    c.textAlign = 'center'; c.textBaseline = 'top'; [0, n - 1].forEach(i => c.fillText(String(i), X(i), y1 + 4));
+    const line = (v, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); v.forEach((y, i) => { if (i) c.lineTo(X(i), Y(y)); else c.moveTo(X(i), Y(y)); }); c.stroke(); };
+    line(f, CC.muted, 1.2); line(s, CC.warn, 1.4); line(g, CC.accent, 1.8);
+    let lx = x0; c.font = IPW.font(11.5, 700); c.textAlign = 'left'; c.textBaseline = 'bottom'; [[`${t('แถว', 'row')} ${GROW}: f`, CC.muted], [`gradient ${S3.gk} × ${S3.gk}`, CC.accent], ['Sobel / 4', CC.warn]].forEach(([s2, col]) => { c.fillStyle = col; c.fillText(s2, lx, y0 - 4); lx += c.measureText(s2).width + 14; }); return; }
+  const gr = GR[S3.smooth ? 's' : 'r'], x0 = 50, x1 = W - 8, y0 = 26, y1 = H - 24;
+  c.fillStyle = CC.muted; c.font = IPW.font(11.5, 600); c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(t('ผลรวมที่ลดลงเมื่อเพิ่มขนาดจาน', 'drop of the sum at each disk size') + (S3.smooth ? '' : t(' (ไม่ทำให้เรียบก่อน)', ' (not smoothed first)')), x0, 3);
+  if (!gr) { c.fillText(t('กำลังคำนวณ…', 'computing…'), x0, 26); return; }
+  const mx = Math.max(...gr.map(g => g.drop)), n = gr.length, bw = (x1 - x0) / n, Y = v => y1 - Math.max(0, v) / mx * (y1 - y0);
+  c.strokeStyle = CC.line; c.beginPath(); c.moveTo(x0, y1 + 0.5); c.lineTo(x1, y1 + 0.5); c.stroke();
+  gr.forEach((g, i) => { const on = g.d === S3.d; c.fillStyle = on ? CC.accent2 : CC.accent; c.globalAlpha = on ? 1 : 0.75; c.fillRect(x0 + i * bw + bw * 0.15, Y(g.drop), bw * 0.7, y1 - Y(g.drop)); c.globalAlpha = 1;
+    c.fillStyle = CC.muted; c.font = IPW.mono(W < 520 ? 9 : 10); c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(g.d), x0 + (i + 0.5) * bw, y1 + 4); });
+  c.fillStyle = CC.muted; c.font = IPW.mono(10); c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(Math.round(mx / 1000) + 'k', x0 - 4, Y(mx)); c.fillText('0', x0 - 4, y1); } });
+const read3 = () => { if (!V3.a) return; if (S3.mode === 'grad') { const D = IP.describe(V3.b), Ds = IP.describe(V3.sob); el('ro3').innerHTML = `gradient ${S3.gk} × ${S3.gk}: ${t('ค่าเฉลี่ย', 'mean')} <b>${f2(D.mean)}</b>, ${t('ค่าสูงสุด', 'max')} ${D.max} · Sobel |g<sub>x</sub>| + |g<sub>y</sub>| ÷ 4: ${t('ค่าเฉลี่ย', 'mean')} ${f2(Ds.mean)}`; return; }
+  const gr = GR[S3.smooth ? 's' : 'r'], g = gr && gr.find(x => x.d === S3.d), L = G.left(S3.d, S3.smooth);
+  el('ro3').innerHTML = `opening ${t('ด้วยจาน', 'with a disk')} d = <b>${S3.d}</b> · ${t('ผลรวม', 'sum')} S(d) = ${g ? big(g.S) : '…'}${g && S3.step ? ` · ${t('ลดลงจากขนาดก่อน', 'drop from the size before')} <b>${big(g.drop)}</b>` : ''} · ${t('เม็ดที่ยังอยู่ (เล็ก กลาง ใหญ่)', 'pellets left (small, medium, large)')} ${L[4]}, ${L[7]}, ${L[11]}`; };
+const code3 = IPW.code(el('code3'), () => S3.mode === 'grad' ? ["img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", `k = cv.getStructuringElement(cv.MORPH_RECT, (⟦${S3.gk}⟧, ⟦${S3.gk}⟧))`, 'grad = cv.morphologyEx(img, cv.MORPH_GRADIENT, k)        # dilate − erode', `print(grad.mean())   # ${V3.b ? f2(IP.describe(V3.b).mean).replace('−', '-') : ''}`]
+  : ["pel = cv.imread('pellets.png', cv.IMREAD_GRAYSCALE)", ...(S3.smooth ? ['k3 = cv.getStructuringElement(cv.MORPH_ELLIPSE, (3, 3))', 'pel = cv.morphologyEx(cv.morphologyEx(pel, cv.MORPH_OPEN, k3), cv.MORPH_CLOSE, k3)'] : []),
+    `k = cv.getStructuringElement(cv.MORPH_ELLIPSE, (⟦${S3.d}⟧, ⟦${S3.d}⟧))`, `print(int(cv.morphologyEx(pel, cv.MORPH_OPEN, k).sum()))   # ${(() => { const gr = GR[S3.smooth ? 's' : 'r'], g = gr && gr.find(x => x.d === S3.d); return g ? g.S : ''; })()}`]);
+const ctl3 = el('ctl3');
+const rm3 = ui.radio(ctl3, [{ id: 'p3-grad', label: 'gradient', on: true }, { id: 'p3-gran', label: 'granulometry' }], id => { S3.mode = id.slice(3); calc3(); });
+const rg3 = ui.radio(ctl3, [3, 5].map(k => ({ id: 'p3-g' + k, label: `gradient ${k} × ${k}`, on: k === S3.gk })), id => { S3.gk = +id.slice(4); if (S3.mode !== 'grad') { S3.mode = 'grad'; rm3.set('p3-grad'); } calc3(); });
+const sd3 = ui.slider(ctl3, { id: 's3d', label: t('ขนาดจาน d (granulometry)', 'disk size d (granulometry)'), min: 1, max: 31, step: 2, value: S3.d, fmt: v => `${v} × ${v}`, oninput: v => { S3.d = v; if (S3.mode !== 'gran') { S3.mode = 'gran'; rm3.set('p3-gran'); } later('c3', calc3); } });
+const tb3 = ui.buttons(ctl3, [{ id: 'p3-smooth', label: t('ทำให้เรียบก่อน (open-close 3)', 'smooth first (open-close 3)'), on: true, onclick: b => { S3.smooth = !S3.smooth; b.classList.toggle('on', S3.smooth); if (S3.mode !== 'gran') { S3.mode = 'gran'; rm3.set('p3-gran'); } calc3(); } },
+  { id: 'p3-save', label: t('บันทึก pellets.png', 'save pellets.png'), onclick: () => IPW.save(PEL.img, 'pellets.png') }]);
+wrapCols(ctl3); calc3();
+/* the drop table of the problem (from the engine) */
+(() => { const gr = G.granulo(), rows = gr.filter(g => g.d >= 7 && g.d <= 25);
+  el('gtab').innerHTML = `<table class="gtab"><tr><th>d</th>${rows.map(g => `<th>${g.d}</th>`).join('')}</tr><tr><th>${t('ลดลง', 'drop')}</th>${rows.map(g => `<td>${big(g.drop)}</td>`).join('')}</tr></table>`;
+  GR.s = gr; })();
+LS.ask(el('ask3'), { fields: [{ label: t('เม็ดเล็ก d =', 'small d ='), ok: x => x === 9, w: 3.4 }, { label: t('เม็ดกลาง d =', 'medium d ='), ok: x => x === 15, w: 3.4 }, { label: t('เม็ดใหญ่ d =', 'large d ='), ok: x => x === 23, w: 3.4 }],
+  check: v => v.every(x => x % 2 === 0) ? t('d ในตารางเป็นเลขคี่ เลือก d ที่ผลรวมลดลงมากผิดปกติ', 'The d in the table are odd: pick the d where the sum drops unusually much') : v[0] === 4 || v[1] === 7 || v[2] === 11 ? t('นั่นคือรัศมี ส่วนที่ถามคือความกว้าง d = 2r + 1', 'That is the radius; the question asks for the width d = 2r + 1') : '' });
+const gr0 = G.granulo(), dr = d => gr0.find(g => g.d === d).drop, rS = d => G.sum(G.openD(d, false)), raw0 = [null, { drop: rS(1) - rS(3) }, { drop: rS(3) - rS(5) }];   /* only the two noise drops of the unsmoothed picture */
+const put3 = k => { if (k <= 2) { S3.mode = 'grad'; rm3.set('p3-grad'); S3.gk = 3; rg3.set('p3-g3'); calc3(); return; }
+  S3.mode = 'gran'; rm3.set('p3-gran'); S3.smooth = k !== 3; tb3['p3-smooth'].classList.toggle('on', S3.smooth); S3.d = k === 3 ? 5 : k === 4 ? 9 : 15; sd3.set(S3.d); calc3(); };
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { Object.assign(S3, { mode: 'grad', gk: 3, d: 5, smooth: true }); rm3.set('p3-grad'); rg3.set('p3-g3'); sd3.set(5); tb3['p3-smooth'].classList.add('on'); calc3(); } }, steps: [
+  { why: t(`<b>gradient ด้วยมือ</b>: ขั้นบันได 40 | 200 กับ SE 1 × 3: dilation − erosion = ${G.row1d(G.STEP, 3, 'gradient').join(', ')} ขอบกลายเป็นค่าสูงกว้างสองพิกเซล (หนึ่งพิกเซลแต่ละข้างของขอบ) ที่เรียบได้ 0 และไม่มีค่าติดลบ`, `<b>The gradient by hand</b>: a step 40 | 200 with a 1 × 3 SE: dilation − erosion = ${G.row1d(G.STEP, 3, 'gradient').join(', ')}. The edge becomes a high value two pixels wide (one on each side of the edge), flat parts give 0, and nothing is negative`),
+    tex: '(f \\oplus b) - (f \\ominus b) = 200 - 40 = 160' },
+  { why: t(`<b>บนแผงวงจร</b>: gradient 3 × 3 ค่าเฉลี่ย ${f2(IP.describe(G.gradient(3)).mean)} เทียบ Sobel ของบทที่ 7 (|g<sub>x</sub>| + |g<sub>y</sub>| หาร 4) ${f2(IP.describe(G.sobel()).mean)} gradient ไม่สนทิศของขอบ ได้เส้นหนาสม่ำเสมอ เหมาะเป็นภาพ "ภูมิประเทศของขอบ" ที่ watershed ในบทที่ 11 ใช้`, `<b>On the board</b>: the 3 × 3 gradient has a mean of ${f2(IP.describe(G.gradient(3)).mean)}, against ${f2(IP.describe(G.sobel()).mean)} for chapter 7's Sobel (|g<sub>x</sub>| + |g<sub>y</sub>| divided by 4). The gradient ignores the edge's direction and gives even, thick lines: the "landscape of edges" the watershed of chapter 11 works on`) },
+  { why: t(`<b>granulometry ต้องทำให้เรียบก่อน</b>: บนภาพที่ยังมี noise opening ด้วยจาน 3 และ 5 ตัดยอด noise ออก ผลรวมลดลง ${big(raw0[1].drop)} และ ${big(raw0[2].drop)} มากเท่ากับเม็ดเล็กทั้งกลุ่ม (ยอดปลอม) Gonzalez จึงทำ opening แล้ว closing ด้วย SE เล็กก่อน`, `<b>Granulometry needs smoothing first</b>: on the noisy picture, opening with disks of 3 and 5 cuts off the noise peaks, and the sum drops by ${big(raw0[1].drop)} and ${big(raw0[2].drop)}, as much as the whole group of small pellets (false peaks). That is why Gonzalez first opens and closes with a small SE`) },
+  { why: t(`<b>หลังทำให้เรียบ</b>: opening ด้วยจานที่ใหญ่ขึ้นตัดเม็ดที่จานใส่ไม่ได้ทิ้งทั้งเม็ด ผลรวมลดลงเล็กน้อยทุกขั้น (ขอบเม็ดที่เป็นขั้นบันได) แต่ที่ d = 9 ลดลง ${big(dr(9))}: เม็ดเล็กทั้ง 14 เม็ดหายพร้อมกัน`, `<b>After smoothing</b>: opening with a bigger disk removes every pellet the disk does not fit in, whole. The sum drops a little at every step (the staircase edges of the pellets), but at d = 9 it drops by ${big(dr(9))}: all 14 small pellets vanish at once`) },
+  { why: t(`<b>อ่านขนาดจากยอด</b>: ยอดอยู่ที่ d = 9 (${big(dr(9))}), 15 (${big(dr(15))}) และ 23 (${big(dr(23))}) เม็ดกว้าง 9, 15 และ 23 พิกเซล (รัศมี 4, 7, 11) จาน d ของ OpenCV อ้วนกว่าวงกลมดิจิทัลขนาดเดียวกันเล็กน้อย เม็ดจึงหายที่ d เท่ากับความกว้างของมันพอดี และจำนวนเม็ด ≈ ที่ลดลง ÷ (พื้นที่เม็ด × 130) เช่นเม็ดกลาง ${big(dr(15))} ÷ (149 × 130) = ${(dr(15) / (149 * 130)).toFixed(2)} ≈ 9 เม็ด`, `<b>Read the sizes from the peaks</b>: they are at d = 9 (${big(dr(9))}), 15 (${big(dr(15))}) and 23 (${big(dr(23))}): the pellets are 9, 15 and 23 pixels across (radius 4, 7, 11). OpenCV's d × d ellipse is slightly fatter than a digital disk of the same width, so a pellet vanishes exactly at d = its width. And the number of pellets ≈ the drop ÷ (a pellet's area × 130): for the medium ones ${big(dr(15))} ÷ (149 × 130) = ${(dr(15) / (149 * 130)).toFixed(2)} ≈ 9`),
+    tex: 'n \\approx \\frac{\\Delta S}{\\text{area} \\times (190 - 60)}' }],
+  answer: t('เม็ดเล็กหายที่ d = <b>9</b> · เม็ดกลาง d = <b>15</b> · เม็ดใหญ่ d = <b>23</b> (กว้าง 9, 15, 23 พิกเซล)', 'the small pellets vanish at d = <b>9</b> · the medium at d = <b>15</b> · the large at d = <b>23</b> (9, 15 and 23 pixels across)') });
+
+/* ================= the program, block by block ================= */
+const isPage = im => im === PG.img;
+const grid4 = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < Math.min(h, m.h); y++) for (let x = 0; x < Math.min(w, m.w); x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * m.w + x]; }); return o; };
+const blackShare = bw => { let n = 0; for (const v of bw.d) if (!v) n++; return n / bw.d.length; };
+IPW.prog(el('prog1'), { file: 'paper.png', input: () => PG.img, start: 3, blocks: [
+  { t: ['อ่านภาพและลอง Otsu ตรง ๆ', 'Read the picture and try Otsu alone'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('paper.png', cv.IMREAD_GRAYSCALE)", 'T0, bw0 = cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(img.shape, T0, round((bw0 == 0).mean() * 100, 2))'],
+    run: p => { const T = IP.otsu(IP.hist(p.img)).T, bw = IP.threshold(p.img, T); return { img: bw, src: p.img, T0: T, bw0: bw }; },
+    out: s => [`(${s.src.h}, ${s.src.w}) ${s.T0}.0 ${(100 * blackShare(s.bw0)).toFixed(2)}`], nums: s => [{ k: ['Otsu T', 'Otsu T'], a: null, b: s.T0, f: 0 }, { k: ['ส่วนที่เป็นดำ (%)', 'share black (%)'], a: null, b: 100 * blackShare(s.bw0), f: 2 }],
+    does: ['อ่านภาพเทาแล้วใช้ Otsu ค่าเดียวทั้งภาพ (หน้า 5.2) พิมพ์ขนาดภาพ ค่า T และสัดส่วนพิกเซลที่กลายเป็นดำ', 'Reads the picture in gray and uses a single Otsu threshold for the whole picture (page 5.2); prints the size, T, and the share of pixels that turned black'],
+    change: s => isPage(s.src) ? [`ด้านที่แสงน้อยกลายเป็นดำทั้งแถบ (ดำ ${(100 * blackShare(s.bw0)).toFixed(2)} % ของภาพ ทั้งที่หมึกมีราว 11 %) T ค่าเดียวใช้ไม่ได้เมื่อแสงไม่สม่ำเสมอ`, `The dim side turns black as a whole (${(100 * blackShare(s.bw0)).toFixed(2)} % of the picture is black, while the ink is about 11 %): a single T cannot work when the light is uneven`] : [`ดำ ${(100 * blackShare(s.bw0)).toFixed(2)} % ของภาพ`, `${(100 * blackShare(s.bw0)).toFixed(2)} % of the picture is black`],
+    use: ['ลอง threshold ตรง ๆ ก่อนเสมอเพื่อเห็นปัญหา ถ้าพื้นเปลี่ยนความสว่างช้า ๆ ทั้งภาพ ให้แก้พื้นก่อน (black-hat, top-hat, homomorphic) หรือใช้ adaptive threshold', 'Always try a plain threshold first to see the problem. When the background brightness drifts slowly across the picture, fix the background first (black-hat, top-hat, homomorphic) or use an adaptive threshold'] },
+  { t: ['สร้าง structuring element วงรี', 'Make an elliptic structuring element'], params: [{ k: 'k', label: ['ขนาด SE', 'SE size'], min: 3, max: 31, step: 2, v: 15, fmt: v => `${v} × ${v}` }],
+    code: P => [`k = cv.getStructuringElement(cv.MORPH_ELLIPSE, (⟦${P.k}⟧, ⟦${P.k}⟧))`, 'print(k.shape, int(k.sum()))'],
+    run: (p, P) => ({ ...p, img: p.src, k: P.k }), plain: true, out: s => [`(${s.k}, ${s.k}) ${IP.getSE('ellipse', s.k).flat().reduce((a, b) => a + b, 0)}`],
+    does: ['<code>cv.getStructuringElement</code> สร้าง SE รูปวงรีขนาด k × k (อาร์เรย์ 0/1) พิมพ์ขนาดและจำนวนจุดที่เป็น 1', '<code>cv.getStructuringElement</code> makes a k × k elliptic SE (an array of 0s and 1s); prints its size and how many points are 1'],
+    change: () => ['ภาพยังไม่เปลี่ยน บล็อกนี้เตรียม SE ให้บล็อกถัดไป', 'The picture does not change: this block prepares the SE for the next ones'],
+    use: ['ใช้วงรีเมื่อวัตถุไม่มีทิศ (หมึกโค้ง เม็ดกลม) ใช้สี่เหลี่ยมเมื่อวัตถุเป็นแนวตั้งแนวนอน ขนาดต้องใหญ่กว่าเส้นหมึกที่หนาที่สุด', 'Use an ellipse when the objects have no direction (curved ink, round pellets), a rectangle for horizontal and vertical things; the size must be larger than the thickest stroke'] },
+  { t: ['closing: กระดาษที่ไม่มีหมึก', 'Closing: the paper without the ink'],
+    code: () => ['bg = cv.morphologyEx(img, cv.MORPH_CLOSE, k)            # ' + t('ถมหมึกด้วยระดับกระดาษ', 'fill the ink with the paper level'), 'print(img.mean(), bg.mean())'],
+    run: p => { const bg = IP.morphEx(p.src, 'close', IP.getSE('ellipse', p.k)); return { ...p, img: bg, bg }; },
+    out: s => [`${f2(IP.describe(s.src).mean).replace('−', '-')} ${f2(IP.describe(s.bg).mean).replace('−', '-')}`],
+    nums: s => [{ k: ['ค่าเฉลี่ย', 'mean'], a: IP.describe(s.src).mean, b: IP.describe(s.bg).mean, f: 2 }],
+    does: ['closing = dilation แล้ว erosion: SE กลิ้งเหนือผิวภาพ หลุมมืดที่แคบกว่า SE (หมึก) ถูกถมด้วยค่าของกระดาษรอบ ๆ', 'Closing = a dilation then an erosion: the SE rolls over the picture\'s surface, and every dark pit narrower than the SE (the ink) is filled with the surrounding paper level'],
+    change: s => [`หมึกหายไป เหลือแต่ความสว่างของกระดาษที่ลดลงจากมุมบนซ้าย ค่าเฉลี่ย ${f2(IP.describe(s.src).mean)} → ${f2(IP.describe(s.bg).mean)}`, `The ink is gone and only the paper's brightness is left, falling from the top left corner; the mean goes ${f2(IP.describe(s.src).mean)} → ${f2(IP.describe(s.bg).mean)}`],
+    use: ['ภาพนี้คือการประมาณพื้นหลัง (background) ใช้หารหรือลบออกจากภาพเพื่อแก้แสง หรือดูว่าแสงในสายการผลิตสม่ำเสมอแค่ไหน', 'This is an estimate of the background: divide or subtract it to correct the light, or use it to check how even the lighting on the line is'] },
+  { t: ['black-hat: หมึกบนพื้นดำ', 'Black-hat: ink on a black background'],
+    code: () => ['bh = cv.morphologyEx(img, cv.MORPH_BLACKHAT, k)          # bg − img', 'print(bh.max(), int((bh > 0).sum()))'],
+    run: p => { const bh = IP.sub(p.bg, p.src); return { ...p, img: bh, bh }; },
+    out: s => [`${IP.describe(s.bh).max} ${IP.nz(s.bh)}`], nums: s => [{ k: ['ค่าสูงสุด', 'max'], a: IP.describe(s.src).max, b: IP.describe(s.bh).max, f: 0 }],
+    does: ['<code>MORPH_BLACKHAT</code> คือ closing − ภาพเดิม ได้เฉพาะส่วนที่มืดกว่ากระดาษรอบ ๆ และแคบกว่า SE ผลเป็นภาพสว่างบนพื้นดำ', '<code>MORPH_BLACKHAT</code> is the closing minus the picture: only what is darker than the surrounding paper and narrower than the SE is left, bright on a black background'],
+    change: s => [`หมึกกลายเป็นเส้นสว่างบนพื้นดำเรียบทั้งแผ่น ไม่ว่าจะอยู่ด้านสว่างหรือด้านมืดของกระดาษ ค่าสูงสุด ${IP.describe(s.bh).max}`, `The ink becomes bright lines on an evenly black background, on the bright and the dark side of the paper alike; the maximum is ${IP.describe(s.bh).max}`],
+    use: ['ตรวจตัวหนังสือ รอยขีดข่วน หรือรอยดำบนชิ้นงานที่แสงไม่สม่ำเสมอ ถ้าสิ่งที่ต้องการสว่างกว่าพื้น ให้ใช้ <code>MORPH_TOPHAT</code> แทน', 'Inspecting print, scratches or dark marks on parts under uneven light; when what you want is brighter than the background, use <code>MORPH_TOPHAT</code> instead'] },
+  { t: ['Otsu บน black-hat', 'Otsu on the black-hat'],
+    code: () => ['T, bw = cv.threshold(bh, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU)   # ' + t('หมึก = 0', 'ink = 0'), 'print(T, round((bw == 0).mean() * 100, 2))'],
+    run: p => { const T = IP.otsu(IP.hist(p.bh)).T, bw = IP.threshold(p.bh, T, 255, 'binary_inv'); return { ...p, img: bw, T, bw }; },
+    out: s => [`${s.T}.0 ${(100 * blackShare(s.bw)).toFixed(2)}`],
+    nums: (s, p, P, S) => [{ k: ['ส่วนที่เป็นดำ (%)', 'share black (%)'], a: 100 * blackShare(S[1].bw0), b: 100 * blackShare(s.bw), f: 2 }],
+    does: ['Otsu หาค่า T บนภาพ black-hat ซึ่งตอนนี้มีสองกลุ่มชัดเจน (พื้นศูนย์และหมึก) <code>THRESH_BINARY_INV</code> ให้หมึกเป็นดำบนพื้นขาวเหมือนหน้า 5.x', 'Otsu finds T on the black-hat, which now has two clear groups (the zero background and the ink); <code>THRESH_BINARY_INV</code> makes the ink black on white, as on pages 5.x'],
+    change: s => isPage(s.src) ? [`ตัวหนังสือครบทั้งแผ่น กระดาษด้านมืดไม่กลายเป็นดำแล้ว (ส่วนที่เป็นดำ ${(100 * blackShare(s.bw)).toFixed(2)} % ของภาพ) เทียบกับหน้าเว็บที่มีคำตอบจริง: ${S2 && G.blackhat(15) ? `กระดาษกลายเป็นดำ ${pc(G.blackhat(15).sc.fake)} % หาหมึกพบ ${pc(G.blackhat(15).sc.found)} % ที่ SE 15` : ''}`, `The whole page of writing is there, and the dim side of the paper no longer turns black (${(100 * blackShare(s.bw)).toFixed(2)} % of the picture is black). Against the page's known answer: ${pc(G.blackhat(15).sc.fake)} % of the paper black and ${pc(G.blackhat(15).sc.found)} % of the ink found with a 15 SE`] : [`ส่วนที่เป็นดำ ${(100 * blackShare(s.bw)).toFixed(2)} %`, `${(100 * blackShare(s.bw)).toFixed(2)} % black`],
+    use: ['black-hat + Otsu เป็นขั้นมาตรฐานของการอ่านตัวหนังสือ (OCR) หรือตรวจรอยบนชิ้นงานใต้แสงที่ควบคุมไม่ได้', 'Black-hat + Otsu is a standard first stage for reading print (OCR) or inspecting marks on parts under light you cannot control'] },
+  { t: ['gradient ของกระดาษ', 'The paper\'s gradient'], params: [{ k: 'g', label: ['ขนาด SE ของ gradient', 'gradient SE size'], choices: [[3, '3 × 3', '3 × 3'], [5, '5 × 5', '5 × 5']], v: 3 }],
+    code: P => [`k3 = cv.getStructuringElement(cv.MORPH_RECT, (⟦${P.g}⟧, ⟦${P.g}⟧))`, 'grad = cv.morphologyEx(img, cv.MORPH_GRADIENT, k3)        # dilate − erode', 'print(grad.mean(), grad.max())'],
+    run: (p, P) => { const g = IP.morphEx(p.src, 'gradient', IP.getSE('rect', P.g)); return { ...p, img: g, grad: g }; },
+    out: s => [`${f2(IP.describe(s.grad).mean).replace('−', '-')} ${IP.describe(s.grad).max}`], nums: s => [{ k: ['ค่าเฉลี่ย', 'mean'], a: IP.describe(s.src).mean, b: IP.describe(s.grad).mean, f: 2 }],
+    does: ['<code>MORPH_GRADIENT</code> คือ dilation − erosion ของภาพ สูงที่ขอบ เป็นศูนย์ในที่เรียบ', '<code>MORPH_GRADIENT</code> is the picture\'s dilation minus its erosion: high at edges, zero in flat areas'],
+    change: s => [`เหลือแต่ขอบของเส้นหมึกเป็นเส้นคู่ (ทั้งสองข้างของเส้น) ด้านมืดของกระดาษขอบจางกว่าเพราะความต่างของค่าเทาน้อยกว่า ค่าเฉลี่ย ${f2(IP.describe(s.grad).mean)}`, `Only the edges of the strokes are left, as double lines (both sides of each stroke); on the dim side they are fainter, because the gray-level differences are smaller there. Mean ${f2(IP.describe(s.grad).mean)}`],
+    use: ['ใช้ gradient เป็นภาพ "ความสูงของขอบ" สำหรับ watershed (บทที่ 11) หรือเป็นตัวหาขอบที่ไม่ขึ้นกับทิศ ถ้าแสงไม่สม่ำเสมอ ให้แก้พื้นก่อน (บล็อก 4)', 'Use the gradient as the "height of the edges" for the watershed (chapter 11) or as an edge finder that does not depend on direction; under uneven light, fix the background first (block 4)'] },
+  { t: ['granulometry ของเม็ดวัตถุ', 'Granulometry of the pellets'], params: [{ k: 'sm', label: ['ทำให้เรียบก่อน', 'smooth first'], choices: [[1, 'ใช่ (open-close 3)', 'yes (open-close 3)'], [0, 'ไม่', 'no']], v: 1 }],
+    code: P => ["pel = cv.imread('pellets.png', cv.IMREAD_GRAYSCALE)", ...(P.sm ? ['k3 = cv.getStructuringElement(cv.MORPH_ELLIPSE, (3, 3))', 'pel = cv.morphologyEx(cv.morphologyEx(pel, cv.MORPH_OPEN, k3), cv.MORPH_CLOSE, k3)'] : []),
+      'sizes = list(range(1, 32, 2))', 'S = [int(pel.sum())] + [int(cv.morphologyEx(pel, cv.MORPH_OPEN, cv.getStructuringElement(cv.MORPH_ELLIPSE, (d, d))).sum()) for d in sizes[1:]]', 'drop = -np.diff(S)                                   # ' + t('ลดลงเมื่อขยายจาน', 'the drop at each size'), 'print([sizes[i + 1] for i in np.argsort(drop)[-3:]])'],
+    run: (p, P) => { const sm = !!P.sm, gr = G.granulo(G.SIZES3, sm), top = gr.slice(1).map(g => g).sort((a, b) => a.drop - b.drop).slice(-3).map(g => g.d); return { ...p, img: sm ? G.smooth() : PEL.img, gr, top, sm }; },
+    out: s => [`[${s.top.join(', ')}]`], plain: true,
+    does: ['ทำ opening ด้วยจานวงรีขนาด d = 3, 5, …, 31 รวมค่าเทาของผลแต่ละขนาด แล้วหาว่าผลรวมลดลงมากที่สุดที่ขนาดใด สามขนาดที่ลดลงมากที่สุดคือขนาดของเม็ดสามกลุ่ม', 'Opens with elliptic disks of d = 3, 5, …, 31, sums the gray values of each result, and finds at which sizes the sum drops most; the three biggest drops give the sizes of the three groups of pellets'],
+    change: s => s.sm ? [`ภาพเม็ดเรียบขึ้น (noise หายไป) สามขนาดที่ผลรวมลดลงมากที่สุดคือ ${s.top.slice().sort((a, b) => a - b).join(', ')}: เม็ดกว้าง 9, 15 และ 23 พิกเซล`, `The pellets picture is smoother (the noise is gone); the three sizes where the sum drops most are ${s.top.slice().sort((a, b) => a - b).join(', ')}: pellets 9, 15 and 23 pixels across`] : [`ไม่ทำให้เรียบ: ขนาดเล็ก (3, 5) ติดอันดับเพราะ noise ถูกตัดออก ได้ ${s.top.slice().sort((a, b) => a - b).join(', ')} ซึ่งผิด`, `Not smoothed: the small sizes (3, 5) get into the top three because the noise is cut off, giving ${s.top.slice().sort((a, b) => a - b).join(', ')}, which is wrong`],
+    use: ['วัดการกระจายขนาดของเม็ดพลาสติก เม็ดยา หิน หรือฟองอากาศ โดยไม่ต้องแยกเม็ดที่ติดกัน (connected components ทำไม่ได้เมื่อเม็ดชนกัน) ขนาดเป็นพิกเซล คูณ mm ต่อพิกเซล (หน้า 1.3) เพื่อได้ขนาดจริง', 'Measures the size distribution of plastic granules, tablets, stones or bubbles without separating touching ones (connected components fail when pellets touch). Sizes come in pixels: multiply by the mm per pixel (page 1.3) for real sizes'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(img, 'paper'), (bh, 'black-hat'), (bw, f'Otsu T = {T:.0f}'), (grad, 'gradient')]):", "    plt.subplot(2, 3, i + 1 if i < 2 else i + 2); plt.imshow(im, cmap='gray', vmin=0, vmax=255); plt.title(name); plt.axis('off')",
+      "plt.subplot(2, 3, 3); plt.bar(sizes[1:], drop); plt.xlabel('disk size d'); plt.title('granulometry')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid4([S[1].src, S[4].bh, S[5].bw, S[6].grad]) }), plain: true,
+    does: ['วางกระดาษ black-hat ผล Otsu และ gradient เป็นภาพสี่ภาพ และกราฟแท่งของ granulometry (ในหน้าเว็บแสดงเฉพาะภาพสี่ภาพ กราฟอยู่ในข้อ 3)', 'Lays out the paper, the black-hat, the Otsu result and the gradient as four pictures, with the granulometry bar chart (the page shows the four pictures; the chart is in problem 3)'],
+    change: () => ['ซ้ายบนคือกระดาษเดิม ขวาบนคือ black-hat ซ้ายล่างคือผล Otsu ที่อ่านได้ทั้งแผ่น ขวาล่างคือ gradient', 'Top left the paper as taken, top right the black-hat, bottom left the Otsu result, readable on the whole page, bottom right the gradient'],
+    use: ['ใส่ <code>vmin=0, vmax=255</code> เสมอ ไม่เช่นนั้น matplotlib จะยืดคอนทราสต์ของ black-hat (ค่าต่ำ) จนดูต่างจากที่ OpenCV เห็น', 'Always pass <code>vmin=0, vmax=255</code>, or matplotlib stretches the contrast of the (low-valued) black-hat until it looks unlike what OpenCV sees'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>

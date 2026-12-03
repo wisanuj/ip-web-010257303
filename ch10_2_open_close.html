@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="10.2 — Opening and closing">10.2 — Opening และ closing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="assets/ip.css?v=16">
+<script src="assets/stops.js?v=16"></script><script src="assets/shell.js?v=16"></script>
+<script src="assets/ip.js?v=16"></script><script src="assets/lesson.js?v=16"></script><script src="assets/ip3d.js?v=16"></script><script src="assets/ipw.js?v=16"></script><script src="assets/ch10_2.js?v=16"></script>
+<style>
+  #cv1g { touch-action: pan-y; cursor: crosshair; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 data-l="th">Opening และ closing <span class="en">Opening and closing</span></h1>
+<h1 data-l="en">Opening and closing <span class="en">Erode then dilate, or dilate then erode</span></h1>
+
+<div class="intro-duo">
+  <figure class="intro-fig" style="margin:0">
+    <svg viewBox="0 0 440 340" role="img" aria-label="a strip of 24 by 7 pixels with a 3 by 3 block carrying a one-pixel spur, a lone speck, and two 3 by 3 blocks with a one-pixel gap; below it the opening with a 3 by 3 square removes the spur and the speck, and the closing fills the gap but keeps the speck">
+      <g id="fig102"></g>
+    </svg>
+    <figcaption data-l="th">แถบ 24 × 7 พิกเซล: บล็อก 3 × 3 ที่มีติ่งยื่น 1 พิกเซล จุดโดด และบล็อก 3 × 3 สองก้อนที่ห่างกัน 1 พิกเซล opening ด้วยสี่เหลี่ยม 3 × 3 ลบติ่งและจุดโดด (กรอบแดง) closing เติมช่องว่าง (เขียว) แต่ไม่ลบอะไรเลย</figcaption>
+    <figcaption data-l="en">A strip of 24 × 7 pixels: a 3 × 3 block with a 1-pixel spur, a lone speck, and two 3 × 3 blocks 1 pixel apart. Opening with the 3 × 3 square removes the spur and the speck (red frames); closing fills the gap (green) but removes nothing.</figcaption>
+  </figure>
+  <div>
+    <p class="sub" data-l="th"><a href="ch10_1_erode_dilate.html">หน้า 10.1</a> erosion ทำให้วัตถุเล็กลงและ dilation ทำให้ใหญ่ขึ้น ถ้าใช้ทีละตัว ขนาดของทุกอย่างในภาพเปลี่ยนไป หน้านี้จับคู่สองตัวนี้ด้วย structuring element (SE) ตัวเดียวกัน <b>opening</b> คือ erosion แล้ว dilation: ลบส่วนที่ SE วางลงไปไม่ได้ (จุดโดด ติ่ง สะพานบาง) ส่วนที่เหลือกลับมาขนาดเดิม <b>closing</b> คือ dilation แล้ว erosion: เติมรูและช่องแคบที่เล็กกว่า SE โดยไม่ขยายวัตถุ</p>
+    <p class="sub" data-l="th">ข้อ 1 ทำทีละพิกเซลบนตาราง ข้อ 2 ทำความสะอาดลายนิ้วมือที่สแกนมามีจุดเลอะและเส้นขาด (ตัวอย่างของ Gonzalez) ข้อ 3 ใช้ opening ด้วยวงกลมขนาดต่าง ๆ คัดชิ้นงานตามความหนา ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="en">On <a href="ch10_1_erode_dilate.html">page 10.1</a> erosion shrinks objects and dilation grows them; used alone, either changes the size of everything in the picture. This page pairs them with the same structuring element (SE). <b>Opening</b> is erosion, then dilation: it removes what the SE cannot fit into (specks, spurs, thin bridges), and what is left comes back at its own size. <b>Closing</b> is dilation, then erosion: it fills holes and narrow gaps smaller than the SE without growing the objects.</p>
+    <p class="sub" data-l="en">Problem 1 works pixel by pixel on a grid. Problem 2 cleans a scanned fingerprint with specks and broken ridges (Gonzalez's example). Problem 3 uses openings with discs of growing size to sort parts by thickness. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+  </div>
+</div>
+
+<section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
+  <li><b>opening</b> \(A \circ B = (A \ominus B) \oplus B\) (Gonzalez 4e หัวข้อ 9.3): ยูเนียนของทุกตำแหน่งที่ B วางลงไปได้ทั้งตัวภายใน A เหมือนกลิ้ง B ไปด้านในขอบวัตถุ ส่วนที่ B เข้าไม่ถึง (บางกว่า B) หายไป ส่วนอื่นเหมือนเดิม</li>
+  <li><b>closing</b> \(A \bullet B = (A \oplus B) \ominus B\): กลิ้ง B ไปด้านนอกขอบ รูและช่องที่ B ลอดผ่านไม่ได้ถูกเติม closing คือ opening ของพื้นหลัง: \((A \bullet B)^c = A^c \circ \hat B\)</li>
+  <li><b>สมบัติ</b>: \(A \circ B \subseteq A \subseteq A \bullet B\) และทำซ้ำได้ผลเดิม (idempotent): \((A \circ B) \circ B = A \circ B\) opening ไม่เคยเพิ่มพิกเซล closing ไม่เคยลบ</li>
+  <li><b>ลำดับมีผล</b>: open แล้ว close ลบจุดเลอะก่อน แล้วซ่อมรอยขาดที่ opening ทำให้กว้างขึ้น ถ้า close ก่อน จุดเลอะที่อยู่ใกล้เส้นถูกเชื่อมติดเส้นจนลบไม่ได้</li>
+  <li><b>OpenCV</b>: <code>cv.morphologyEx(bw, cv.MORPH_OPEN, k)</code> และ <code>cv.MORPH_CLOSE</code> ระวัง <code>iterations=2</code> คือ erode สองครั้งแล้ว dilate สองครั้ง (เท่ากับ SE ใหญ่ขึ้น) ไม่ใช่ opening สองรอบ</li></ul></section>
+<section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
+  <li><b>Opening</b> \(A \circ B = (A \ominus B) \oplus B\) (Gonzalez 4e section 9.3): the union of every placement of B that fits wholly inside A, like rolling B around the inside of the boundary. Parts B cannot reach (thinner than B) vanish; the rest is unchanged.</li>
+  <li><b>Closing</b> \(A \bullet B = (A \oplus B) \ominus B\): B rolled around the outside; holes and gaps B cannot pass through are filled. Closing is opening of the background: \((A \bullet B)^c = A^c \circ \hat B\).</li>
+  <li><b>Properties</b>: \(A \circ B \subseteq A \subseteq A \bullet B\), and both are idempotent: \((A \circ B) \circ B = A \circ B\). Opening never adds a pixel; closing never removes one.</li>
+  <li><b>Order matters</b>: open then close removes the specks first, then repairs the breaks opening has widened. Close first, and specks near a ridge get joined to it and can no longer be removed.</li>
+  <li><b>OpenCV</b>: <code>cv.morphologyEx(bw, cv.MORPH_OPEN, k)</code> and <code>cv.MORPH_CLOSE</code>. Beware: <code>iterations=2</code> means erode twice, then dilate twice (a bigger SE), not opening twice.</li></ul></section>
+
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ทีละพิกเซลบนตาราง</a><a href="#ex2"><b>2</b>ลายนิ้วมือ</a><a href="#ex3"><b>3</b>คัดตามความหนา</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Pixel by pixel on a grid</a><a href="#ex2"><b>2</b>A fingerprint</a><a href="#ex3"><b>3</b>Sorting by thickness</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+
+<!-- ================= 1 ================= -->
+<section class="prob" id="ex1">
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">Opening และ closing ทีละพิกเซล</h2><h2 data-l="en">Opening and closing pixel by pixel</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.3 · คลิกหรือลากบนตารางซ้ายเพื่อระบายหรือลบพิกเซล ชี้ที่ช่องเพื่อดูว่า SE วางตรงนั้นแล้วเป็นอย่างไร</div><div class="src" data-l="en">Gonzalez 4e section 9.3 · click or drag on the left grid to paint or erase pixels; point at a cell to see the SE placed there</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: a grid with blocks, a spur, a speck, a gap and a hole, with the opening and closing formulas"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv1g"></canvas>
+      <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ภาพ A (ขาว = 1) ระบายได้ ขวา: ผลของการดำเนินการที่เลือก กรอบแดงคือพิกเซลที่ถูกลบ ช่องเขียวคือพิกเซลที่ถูกเติม กรอบสีน้ำเงินคือ SE ที่วางรอบช่องที่ชี้ ขอบตารางนับเป็น "ไม่มีผล" แบบค่าเริ่มต้นของ OpenCV</div>
+      <div class="simnote" data-l="en">Left: the picture A (white = 1), which you can paint. Right: the result of the chosen operation; red frames are pixels removed, green cells pixels added. The blue frame is the SE placed round the cell you point at. Outside the grid counts as "no effect", OpenCV's default.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ตาราง 23 × 14 ของโจทย์ (ปุ่ม "ตารางของโจทย์") มีพิกเซลขาว 84 พิกเซล: บล็อก 4 × 4 ที่มีติ่ง 1 พิกเซล จุดโดด 1 จุด บล็อก 3 × 3 สองก้อนที่ห่างกัน 1 คอลัมน์ และบล็อก 7 × 7 ที่มีรูตรงกลาง 1 พิกเซล หลัง opening และหลัง closing ด้วยสี่เหลี่ยม 3 × 3 เหลือพิกเซลขาวกี่พิกเซล</div>
+        <div data-l="en">The problem's 23 × 14 grid (the "problem's grid" button) has 84 white pixels: a 4 × 4 block with a 1-pixel spur, a lone speck, two 3 × 3 blocks one column apart, and a 7 × 7 block with a 1-pixel hole in its middle. How many white pixels are left after opening, and after closing, with the 3 × 3 square?</div></div>
+      <div id="ask1"></div><div id="st1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="prob" id="ex2">
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทำความสะอาดลายนิ้วมือ: open แล้ว close</h2><h2 data-l="en">Cleaning a fingerprint: open, then close</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.3 (ตัวอย่างลายนิ้วมือ) · ลากเส้นแบ่งเพื่อเทียบ วงส้ม = จุดเลอะที่ยังเหลือ วงแดง = รอยขาดที่ยังเหลือ</div><div class="src" data-l="en">Gonzalez 4e section 9.3 (the fingerprint example) · drag the divider to compare; orange rings = specks left, red rings = breaks left</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: a fingerprint scan, its opening, open then close, close then open, and a table of specks and breaks left"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv2w"></canvas>
+      <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้ายของเส้นแบ่ง: ลายนิ้วมือหลัง threshold (เส้นนูนขาว) มีจุดเลอะ 70 จุดในร่องและรอยขาด 50 จุดบนเส้น (ภาพสังเคราะห์ จึงรู้ตำแหน่งทุกจุด) ขวา: ผลของลำดับที่เลือก วงกลมบอกจุดเลอะและรอยขาดที่ผลลัพธ์ยังมีอยู่</div>
+      <div class="simnote" data-l="en">Left of the divider: the fingerprint after thresholding (ridges white), with 70 specks in the valleys and 50 breaks in the ridges (a synthetic print, so every place is known). Right: the result of the chosen sequence; rings mark the specks and breaks the result still has.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ลายนิ้วมือที่สแกนมามีจุดเลอะเล็ก ๆ (1–4 พิกเซล) ในร่อง และเส้นนูนขาดเป็นช่วง ๆ (ช่องละ 1 พิกเซล) เส้นนูนกว้างราว 4–5 พิกเซล ใช้ SE สี่เหลี่ยม 3 × 3 ลำดับใดลบจุดเลอะและซ่อมรอยขาดได้ดีที่สุด</div>
+        <div data-l="en">A scanned fingerprint has small specks (1–4 pixels) in its valleys and ridges broken here and there (1-pixel gaps). The ridges are about 4–5 pixels wide. With a 3 × 3 square SE, which sequence removes the specks and repairs the breaks best?</div></div>
+      <div id="ask2"></div><div id="st2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="prob" id="ex3">
+  <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">คัดชิ้นงานตามความหนาด้วย opening</h2><h2 data-l="en">Sorting parts by thickness with an opening</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 9.3 · ภาพชิ้นงานของบทที่ 1 หลัง threshold · ลากเส้นแบ่งเพื่อเทียบ ป้ายบนภาพ: W = แหวน P = หมุด L = แผ่น (สีเทา = หายไปแล้ว)</div><div class="src" data-l="en">Gonzalez 4e section 9.3 · the parts picture of chapter 1 after thresholding · drag the divider to compare; labels: W = washer, P = pin, L = plate (gray = gone)</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch10/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: the parts opened with disks of growing size and a table of washers, pins and plate kept"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv3w"></canvas>
+      <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ภาพสองค่าของชิ้นงาน (หรือหลังเติมรู) ขวา: หลัง opening ด้วยวงรีขนาด d × d ของ OpenCV ชิ้นที่วงกลมขนาดนี้วางลงไปไม่ได้เลยจะหายทั้งชิ้น</div>
+      <div class="simnote" data-l="en">Left: the binary parts picture (or after filling the holes). Right: after opening with OpenCV's d × d ellipse; any part that a disc of this size cannot fit into anywhere vanishes completely.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">บนสายพานมีแหวนรอง 3 ชิ้น (กว้าง 61, 69 และ 81 พิกเซล รูกลางกว้าง 23–33) หมุด 3 ตัว (กว้าง 19, 25, 31) และแผ่นเจาะรู 1 แผ่น (56 × 30 วางเอียง) ต้องการเก็บไว้แต่แหวน หลังเติมรูของแหวนแล้ว (ปุ่ม "เติมรูก่อน") opening ด้วยวงรี d × d ที่ d เป็นเลขคี่น้อยที่สุดเท่าไรจึงเหลือแต่แหวนสามชิ้น แล้วถ้าไม่เติมรู เมื่อเพิ่ม d อะไรอยู่ได้นานกว่ากัน</div>
+        <div data-l="en">On the belt are 3 washers (61, 69 and 81 pixels across, holes 23–33 across), 3 pins (19, 25, 31 across) and a plate with two holes (56 × 30, at an angle). Only the washers should stay. With the washers' holes filled first (the "fill the holes first" button), what is the smallest odd d for which an opening with a d × d ellipse leaves only the three washers? And without filling, as d grows, which lasts longer?</div></div>
+      <div id="ask3"></div><div id="ask3b" style="margin-top:8px"></div><div id="st3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= the program ================= -->
+<section class="prob" id="prog">
+  <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
+    <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพลายนิ้วมือที่สแกนมา (<code>fingerprint.png</code>: เส้นนูนเข้ม กระดาษสว่าง) ทำเป็นภาพสองค่าด้วย Otsu แบบกลับค่า (เส้นนูนเป็นสีขาว ตามที่ฟังก์ชัน morphology ของ OpenCV ถือว่าขาวคือวัตถุ) แล้ว open และ close ด้วย SE เดียวกัน นับจุดเลอะจากจำนวนชิ้นที่มีไม่เกิน 4 พิกเซลด้วย <code>connectedComponentsWithStats</code> เทียบลำดับ open-close กับ close-open และดูกับดัก <code>iterations=2</code></p>
+  <p class="sub" data-l="en">The program reads a scanned fingerprint (<code>fingerprint.png</code>: dark ridges, light paper), makes it binary with an inverted Otsu threshold (ridges white, since OpenCV's morphology treats white as the object), then opens and closes it with the same SE. It counts the specks as the pieces of at most 4 pixels with <code>connectedComponentsWithStats</code>, compares open-close with close-open, and shows the <code>iterations=2</code> trap.</p>
+  <figure class="slide q wide"><img src="slides/ch10/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the OpenCV code for morphologyEx opening and closing on the fingerprint and the iterations trap"></figure>
+  <div id="prog1"></div>
+</section>
+
+<section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
+  <p>opening และ closing เปลี่ยนรูปร่างเป็นกลุ่มของพิกเซล <a href="ch10_3_algorithms.html">หน้า 10.3</a> ใช้ erosion, dilation และการดำเนินการกับเซตแบบเดียวกันสร้างเครื่องมือที่เจาะจงกว่า: hit-or-miss หาลวดลายที่กำหนด หาเส้นขอบ เติมรู (แบบที่ข้อ 3 ใช้) และหาโครงร่างของวัตถุ</p></section>
+<section class="nextbox" data-l="en"><h2>After this page</h2>
+  <p>Opening and closing change shapes as groups of pixels. <a href="ch10_3_algorithms.html">Page 10.3</a> builds more specific tools from erosion, dilation and set operations: hit-or-miss to find a given pattern, boundaries, hole filling (as problem 3 used) and skeletons.</p></section>
+
+<footer class="nav" id="mc-nav"></footer>
+</div>
+
+<script>
+document.addEventListener('mc:ready', () => {
+'use strict';
+const t = MC.t, ui = MC.ui, el = id => document.getElementById(id), C = () => IPW.css(), O = CH10.oc;
+const f1 = v => LS.u(v, 1), f2 = v => LS.u(v, 2), nf = v => Number(v).toLocaleString('en-US');
+const wrapCols = ctl => ctl.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const later = (() => { const pend = {}; return (key, fn) => { if (pend[key]) return; pend[key] = 1; requestAnimationFrame(() => { pend[key] = 0; fn(); }); }; })();
+const BG = '#2b2f38', FG = '#f2f2f2';
+const OPN = { erode: ['erosion', 'erosion'], dilate: ['dilation', 'dilation'], open: ['opening', 'opening'], close: ['closing', 'closing'] };
+const opName = k => t(OPN[k][0], OPN[k][1]);
+const SEN = { rect: ['สี่เหลี่ยม 3 × 3', '3 × 3 square'], cross: ['กากบาท 3 × 3', '3 × 3 cross'] };
+
+/* ---------- the intro figure: the strip, its opening and its closing ---------- */
+(() => { const I = O.INTRO, Op = O.gridOp(I, 'open'), Cl = O.gridOp(I, 'close'), q = 12, w = I[0].length * q, x0 = (440 - w) / 2, sans = 'font-family="IBM Plex Sans Thai, sans-serif"';
+  const rows = [[I, null, 'ภาพ A', 'the picture A'], [Op, I, 'opening: erosion แล้ว dilation (B = สี่เหลี่ยม 3 × 3)', 'opening: erode, then dilate (B = 3 × 3 square)'], [Cl, I, 'closing: dilation แล้ว erosion', 'closing: dilate, then erode']];
+  let s = '';
+  rows.forEach(([R, A], k) => { const y0 = 22 + k * 108, n = O.count(R);
+    s += `<text x="${x0}" y="${y0 - 6}" font-size="12.5" font-weight="700" ${sans} fill="var(--ink)" data-l="th">${rows[k][2]} · ${n} พิกเซล</text><text x="${x0}" y="${y0 - 6}" font-size="12.5" font-weight="700" ${sans} fill="var(--ink)" data-l="en">${rows[k][3]} · ${n} pixels</text>`;
+    R.forEach((r, y) => r.forEach((v, x) => { const a = A ? A[y][x] : v, fill = v ? (a ? FG : '#8fd19e') : BG;
+      s += `<rect x="${x0 + x * q}" y="${y0 + y * q}" width="${q - 1}" height="${q - 1}" fill="${fill}"/>`;
+      if (A && a && !v) s += `<rect x="${x0 + x * q + 1}" y="${y0 + y * q + 1}" width="${q - 3}" height="${q - 3}" fill="none" stroke="var(--bad)" stroke-width="2"/>`; })); });
+  el('fig102').innerHTML = s; })();
+
+/* ================= 1: the grid ================= */
+const S1 = { grid: O.PRESETS.start.map(r => r.slice()), op: 'open', se: 'rect', hov: null, step: 0 }; let R1 = null, L1 = null;
+const K1 = () => IP.getSE(S1.se, 3);
+const calc1 = () => { R1 = O.gridOp(S1.grid, S1.op, K1()); g1.redraw(); read1(); code1(); };
+const g1 = IPW.stage(el('cv1g'), { aspect: w => w >= 560 ? 0.36 : 1.32, maxH: 560, minH: 220, draw: (c, W, H) => { if (!R1) return; const CC = C(), A = S1.grid, gw = A[0].length, gh = A.length, wide = W >= 560;
+  const pw = wide ? (W - 30) / 2 : W - 12, ph = wide ? H - 28 : (H - 52) / 2, q = Math.max(6, Math.floor(Math.min(pw / gw, ph / gh)));
+  const P = [{ x: wide ? 6 : (W - gw * q) / 2, y: 22 }, { x: wide ? W / 2 + 9 : (W - gw * q) / 2, y: wide ? 22 : 22 + gh * q + 30 }];
+  L1 = { q, x0: P[0].x, y0: P[0].y, gw, gh };
+  c.font = IPW.font(12, 700); c.textBaseline = 'bottom'; c.textAlign = 'left'; c.fillStyle = CC.ink;
+  c.fillText(`A · ${O.count(A)} ${t('พิกเซล', 'pixels')}`, P[0].x, P[0].y - 4);
+  c.fillText(`${opName(S1.op)} · ${O.count(R1)} ${t('พิกเซล', 'pixels')}`, P[1].x, P[1].y - 4);
+  [A, R1].forEach((G, k) => { const { x, y } = P[k];
+    G.forEach((r, j) => r.forEach((v, i) => { const a = A[j][i], xx = x + i * q, yy = y + j * q;
+      c.fillStyle = v ? (k && !a ? '#8fd19e' : FG) : BG; c.fillRect(xx, yy, q - 1, q - 1);
+      if (k && a && !v) { c.strokeStyle = CC.bad; c.lineWidth = 2; c.strokeRect(xx + 1.5, yy + 1.5, q - 4, q - 4); } })); });
+  const h = S1.hov; if (h) { const K = K1(); P.forEach(({ x, y }, k) => { c.strokeStyle = k ? CC.accent2 : CC.accent; c.lineWidth = 2;
+    if (!k) K.forEach((r, j) => r.forEach((v, i) => { if (!v) return; const cx = h.c + i - 1, cy = h.r + j - 1; if (cx < 0 || cy < 0 || cx >= gw || cy >= gh) return; c.strokeRect(x + cx * q + 1, y + cy * q + 1, q - 3, q - 3); }));
+    else c.strokeRect(x + h.c * q - 1, y + h.r * q - 1, q + 1, q + 1); }); } } });
+const cellAt = e => { if (!L1) return null; const r = el('cv1g').getBoundingClientRect(), x = e.clientX - r.left - L1.x0, y = e.clientY - r.top - L1.y0, c = Math.floor(x / L1.q), rr = Math.floor(y / L1.q);
+  return c >= 0 && rr >= 0 && c < L1.gw && rr < L1.gh ? { r: rr, c } : null; };
+let paint1 = null, last1 = null;
+const setCell = (p, v) => { if (!p || S1.grid[p.r][p.c] === v) return; S1.grid[p.r][p.c] = v; later('c1', calc1); };
+/* paint every cell on the straight line from the last cell to this one (pointer events skip cells on a fast drag) */
+const lineTo = (a, b, v) => { if (!a) { setCell(b, v); return; } const n = Math.max(Math.abs(b.r - a.r), Math.abs(b.c - a.c)); for (let i = 1; i <= n; i++) setCell({ r: Math.round(a.r + (b.r - a.r) * i / n), c: Math.round(a.c + (b.c - a.c) * i / n) }, v); };
+const cv1 = el('cv1g');
+cv1.addEventListener('pointerdown', e => { const p = cellAt(e); if (!p) return; paint1 = S1.grid[p.r][p.c] ? 0 : 1; setCell(p, paint1); last1 = p; S1.hov = p; });
+cv1.addEventListener('pointermove', e => { const p = cellAt(e); if (paint1 !== null && e.buttons && p) { lineTo(last1, p, paint1); last1 = p; } const k = p ? p.r + ',' + p.c : '', h = S1.hov ? S1.hov.r + ',' + S1.hov.c : ''; if (k !== h) { S1.hov = p; g1.redraw(); read1(); } });
+window.addEventListener('pointerup', () => { paint1 = null; last1 = null; });
+cv1.addEventListener('pointerleave', () => { if (S1.hov) { S1.hov = null; g1.redraw(); read1(); } });
+const read1 = () => { if (!R1) return; const A = S1.grid; let rem = 0, add = 0; A.forEach((r, j) => r.forEach((v, i) => { if (v && !R1[j][i]) rem++; if (!v && R1[j][i]) add++; }));
+  let s = `A <b>${O.count(A)}</b> → ${opName(S1.op)} (${t(SEN[S1.se][0], SEN[S1.se][1])}) <b>${O.count(R1)}</b> ${t('พิกเซล', 'pixels')} · ${t('ลบ', 'removed')} <b>${rem}</b> · ${t('เติม', 'added')} <b>${add}</b>`;
+  const h = S1.hov; if (h && (S1.op === 'erode' || S1.op === 'dilate')) { const K = K1(); let all = true, any = false; K.forEach((r, j) => r.forEach((v, i) => { if (!v) return; const y = h.r + j - 1, x = h.c + i - 1; if (y < 0 || x < 0 || y >= A.length || x >= A[0].length) return; if (A[y][x]) any = true; else all = false; }));
+    s += `<br>(${h.r}, ${h.c}): ${S1.op === 'erode' ? (all ? t('SE วางลงในวัตถุได้ทั้งตัว → 1', 'the SE fits wholly inside → 1') : t('SE มีบางช่องตกนอกวัตถุ → 0', 'part of the SE falls outside → 0')) : (any ? t('SE แตะวัตถุอย่างน้อยหนึ่งช่อง → 1', 'the SE touches the object → 1') : t('SE ไม่แตะวัตถุเลย → 0', 'the SE touches nothing → 0'))}`; }
+  else if (h) s += `<br>(${h.r}, ${h.c}): A = ${A[h.r][h.c]} → ${R1[h.r][h.c]}`;
+  el('ro1').innerHTML = s; };
+const code1 = IPW.code(el('code1'), () => [`k = cv.getStructuringElement(⟦${S1.se === 'rect' ? 'cv.MORPH_RECT' : 'cv.MORPH_CROSS'}⟧, (3, 3))`,
+  S1.op === 'open' ? 'out = cv.morphologyEx(A, ⟦cv.MORPH_OPEN⟧, k)      # erode, then dilate' : S1.op === 'close' ? 'out = cv.morphologyEx(A, ⟦cv.MORPH_CLOSE⟧, k)     # dilate, then erode' : `out = cv.${S1.op}(A, k)`,
+  `print(cv.countNonZero(A), cv.countNonZero(out))   # ${O.count(S1.grid)} ${R1 ? O.count(R1) : ''}`]);
+const ctl1 = el('ctl1');
+const rop1 = ui.radio(ctl1, ['erode', 'dilate', 'open', 'close'].map(k => ({ id: 'p1-' + k, label: opName(k), on: k === S1.op })), id => { S1.op = id.slice(3); calc1(); });
+const rs1 = ui.radio(ctl1, ['rect', 'cross'].map(k => ({ id: 'p1-' + k, label: t(SEN[k][0], SEN[k][1]), on: k === S1.se })), id => { S1.se = id.slice(3); calc1(); });
+const setGrid = k => { S1.grid = (k === 'clear' ? O.PRESETS.start.map(r => r.map(() => 0)) : O.PRESETS[k]).map(r => r.slice()); calc1(); };
+ui.buttons(ctl1, [{ id: 'p1-g-start', label: t('ตารางตัวอย่าง', 'sample grid'), onclick: () => setGrid('start') }, { id: 'p1-g-ask', label: t('ตารางของโจทย์', 'the problem\'s grid'), onclick: () => setGrid('ask') },
+  { id: 'p1-g-letter', label: t('กรอบมีช่อง', 'a frame with a gap'), onclick: () => setGrid('letter') }, { id: 'p1-g-clear', label: t('ล้าง', 'clear'), onclick: () => setGrid('clear') }]);
+wrapCols(ctl1); calc1();
+const A1 = O.ASK1, AC = O.ASK1C;
+LS.ask(el('ask1'), { fields: [{ label: t('หลัง opening =', 'after opening ='), ok: x => x === A1.open, w: 4 }, { label: t('หลัง closing =', 'after closing ='), ok: x => x === A1.close, w: 4 }],
+  check: v => v[0] === A1.er ? t(`${A1.er} คือผลของ erosion อย่างเดียว opening ต้อง dilate กลับด้วย`, `${A1.er} is the erosion alone; opening dilates it back`) : v[1] === A1.di ? t(`${A1.di} คือผลของ dilation อย่างเดียว closing ต้อง erode กลับด้วย`, `${A1.di} is the dilation alone; closing erodes it back`)
+    : v[0] === A1.n || v[1] === A1.n ? t('84 คือภาพเดิม opening ลบบางอย่าง closing เติมบางอย่างเสมอในตารางนี้', '84 is the picture as it is; in this grid opening removes something and closing adds something') : v[0] > A1.n ? t('opening ไม่เคยเพิ่มพิกเซล ผลต้องไม่เกิน 84', 'Opening never adds a pixel: the result cannot exceed 84') : v[1] < A1.n ? t('closing ไม่เคยลบพิกเซล ผลต้องไม่น้อยกว่า 84', 'Closing never removes a pixel: the result cannot be below 84') : null });
+const put1 = k => { S1.grid = O.PRESETS.ask.map(r => r.slice()); S1.se = k === 5 ? 'cross' : 'rect'; rs1.set('p1-' + S1.se); S1.op = [null, 'erode', 'open', 'close', 'open', 'open'][k]; rop1.set('p1-' + S1.op); S1.hov = null; calc1(); };
+LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.grid = O.PRESETS.start.map(r => r.slice()); S1.op = 'open'; rop1.set('p1-open'); S1.se = 'rect'; rs1.set('p1-rect'); calc1(); } }, steps: [
+  { why: t(`<b>ขั้นแรกของ opening คือ erosion</b> \\(A \\ominus B\\): เก็บเฉพาะช่องที่วาง B (3 × 3) ลงไปได้ทั้งตัว เหลือ ${A1.er} พิกเซล ติ่งและจุดโดดหายทันที บล็อก 3 × 3 เหลือแค่ช่องกลาง บล็อก 4 × 4 เหลือ 2 × 2 = 4 บล็อก 7 × 7 เหลือวง 16 ช่องรอบรู (ช่องที่ติดกับรู B วางไม่ได้)`, `<b>Opening starts with erosion</b> \\(A \\ominus B\\): keep only the cells where B (3 × 3) fits wholly. ${A1.er} pixels are left: the spur and the speck vanish at once, each 3 × 3 block keeps only its centre, the 4 × 4 block keeps 2 × 2 = 4, and the 7 × 7 block keeps a ring of 16 round the hole (B cannot sit next to the hole)`),
+    tex: `|A| = ${A1.n} \\;\\to\\; |A \\ominus B| = ${A1.er}` },
+  { why: t(`<b>แล้ว dilation</b> ด้วย B ตัวเดิม: ทุกที่ที่ B เคยวางได้กลับมาเต็มตัว บล็อกทุกก้อนกลับมาขนาดเดิมพอดี (4 × 4 = 16, 3 × 3 สองก้อน, 7 × 7 พร้อมรูเดิม) ส่วนติ่งและจุดโดดที่ B ไม่เคยวางได้ไม่กลับมา: ${A1.n} − 2 = ${A1.open}`, `<b>Then dilation</b> with the same B: every place B fitted comes back whole. Every block returns at exactly its own size (4 × 4 = 16, the two 3 × 3, the 7 × 7 with its hole), while the spur and the speck, where B never fitted, do not: ${A1.n} − 2 = ${A1.open}`),
+    tex: `A \\circ B = (A \\ominus B) \\oplus B, \\quad |A \\circ B| = ${A1.open}` },
+  { why: t(`<b>closing</b> กลับลำดับ: dilation ก่อน (${A1.di} พิกเซล ช่อง 1 คอลัมน์ระหว่างบล็อก 3 × 3 และรูถูกถม) แล้ว erosion เอาขอบที่โตขึ้นออก ช่องแคบและรูที่ B ลอดผ่านไม่ได้จึงยังเต็มอยู่: + 3 (ช่องระหว่างบล็อก) + 1 (รู) = ${A1.close} ติ่งและจุดโดดยังอยู่ เพราะ closing ไม่เคยลบ`, `<b>Closing</b> reverses the order: dilation first (${A1.di} pixels; the one-column gap between the 3 × 3 blocks and the hole get filled), then erosion takes the grown rim off. The gap and the hole, which B cannot pass through, stay filled: + 3 (the gap) + 1 (the hole) = ${A1.close}. The spur and the speck stay, because closing never removes anything`),
+    tex: `A \\bullet B = (A \\oplus B) \\ominus B, \\quad |A \\bullet B| = ${A1.n} + 3 + 1 = ${A1.close}` },
+  { why: t(`<b>สมบัติ</b>: ${A1.open} ≤ ${A1.n} ≤ ${A1.close} (opening ⊆ A ⊆ closing) กด opening ซ้ำบนผลลัพธ์ได้ ${A1.open} เท่าเดิม (idempotent) ข้อควรระวังเรื่องขอบภาพ: ค่าเริ่มต้นของ OpenCV นับนอกภาพว่า "ไม่มีผล" closing จึงต่อวัตถุที่อยู่ห่างขอบไม่ถึง 2 พิกเซลเข้ากับขอบภาพ ตารางนี้จึงเว้นขอบ 2 ช่อง และเว้นวัตถุห่างกัน 3 ช่อง (closing 3 × 3 เชื่อมช่องได้ถึง 2 ช่อง)`, `<b>Properties</b>: ${A1.open} ≤ ${A1.n} ≤ ${A1.close} (opening ⊆ A ⊆ closing). Opening the result again gives ${A1.open} again (idempotent). Mind the border: OpenCV's default counts outside as "no effect", so closing glues an object less than 2 pixels from the edge to the edge; that is why this grid keeps a 2-cell margin, and keeps objects 3 cells apart (a 3 × 3 closing bridges gaps of up to 2)`) },
+  { why: t(`<b>ถ้าใช้กากบาท 3 × 3</b>: opening เหลือ ${AC.open} (บล็อก 3 × 3 แต่ละก้อนเสียมุมสี่มุม เหลือรูปกากบาท 5 พิกเซล) closing ได้ ${AC.close} รูปร่างของ SE คือรูปร่างที่ opening "ชอบ": กากบาทเก็บมุมสี่เหลี่ยมไม่ได้ สี่เหลี่ยมเก็บได้`, `<b>With the 3 × 3 cross</b>: opening leaves ${AC.open} (each 3 × 3 block loses its four corners and becomes a 5-pixel cross), closing gives ${AC.close}. The SE's shape is the shape opening "likes": a cross cannot keep a square's corners, a square can`) }],
+  answer: t(`หลัง opening <b>${A1.open}</b> พิกเซล · หลัง closing <b>${A1.close}</b> พิกเซล`, `after opening <b>${A1.open}</b> pixels · after closing <b>${A1.close}</b> pixels`) });
+
+/* ================= 2: the fingerprint ================= */
+const PR = O.print(), E = O.EX2();
+const SEQ = { noisy: [[], 'ภาพหลัง threshold', 'after threshold'], open: [['open'], 'open', 'open'], close: [['close'], 'close', 'close'], oc: [['open', 'close'], 'open แล้ว close', 'open, then close'], co: [['close', 'open'], 'close แล้ว open', 'close, then open'], trap: [['trap'], 'MORPH_OPEN, iterations=2', 'MORPH_OPEN, iterations=2'] };
+const S2 = { seq: 'open', se: 'rect3', step: 0 }; let V2 = {};
+const K2 = () => S2.se === 'cross3' ? IP.getSE('cross', 3) : IP.getSE('rect', S2.se === 'rect5' ? 5 : 3);
+const RT = new Map();
+const trapOf = () => { const k = S2.se; if (!RT.has(k)) RT.set(k, IP.morphEx(PR.noisy, 'open', K2(), { iterations: 2 })); return RT.get(k); };
+const calc2 = () => { const out = S2.seq === 'trap' ? trapOf() : S2.seq === 'noisy' ? PR.noisy : O.run(SEQ[S2.seq][0], K2(), S2.seq + '|' + S2.se); V2 = { out, sc: O.score(out) }; w2.redraw(); read2(); code2(); };
+const w2 = IPW.wipe(el('cv2w'), { aspect: 0.75, maxH: 420, get: () => V2.out ? { a: PR.noisy, b: V2.out, la: t('หลัง threshold', 'thresholded'), lb: t(SEQ[S2.seq][1], SEQ[S2.seq][2]) } : null,
+  overlay: (c, B) => { if (!V2.out) return; const CC = C(), W = PR.clean.w, r = Math.max(4, 3.2 * B.k), d = V2.out.d;
+    c.lineWidth = 1.8; PR.specks.forEach(p => { if (!d[p.y * W + p.x]) return; c.strokeStyle = CC.warn; c.beginPath(); c.arc(B.x + (p.x + 0.5) * B.k, B.y + (p.y + 0.5) * B.k, r, 0, 7); c.stroke(); });
+    PR.breaks.forEach(p => { if (d[p.y * W + p.x]) return; c.strokeStyle = CC.bad; c.beginPath(); c.arc(B.x + (p.x + 0.5) * B.k, B.y + (p.y + 0.5) * B.k, r, 0, 7); c.stroke(); }); } });
+const read2 = () => { if (!V2.out) return; const s = V2.sc; el('ro2').innerHTML = `${t(SEQ[S2.seq][1], SEQ[S2.seq][2])} · SE ${S2.se === 'rect5' ? '5 × 5' : '3 × 3'} ${S2.se === 'cross3' ? t('กากบาท', 'cross') : t('สี่เหลี่ยม', 'square')} · ${t('จุดเลอะที่เหลือ', 'specks left')} <b>${s.specks}</b> / ${E.nSpecks} · ${t('รอยขาดที่เหลือ', 'breaks left')} <b>${s.breaks}</b> / ${E.nBreaks} · ${t('ชิ้นทั้งหมด', 'pieces')} ${O.comps(V2.out)} · ${t('พิกเซลขาว', 'white pixels')} ${nf(IP.nz(V2.out))} · ${t('ต่างจากลายนิ้วมือจริง', 'differ from the true print')} ${f2(s.pct)} %`; };
+const code2 = IPW.code(el('code2'), () => { const kk = S2.se === 'cross3' ? 'cv.MORPH_CROSS, (3, 3)' : S2.se === 'rect5' ? 'cv.MORPH_RECT, (5, 5)' : 'cv.MORPH_RECT, (3, 3)', L = [`k = cv.getStructuringElement(⟦${kk}⟧)`];
+  if (S2.seq === 'open') L.push('out = cv.morphologyEx(bw, cv.MORPH_OPEN, k)'); else if (S2.seq === 'close') L.push('out = cv.morphologyEx(bw, cv.MORPH_CLOSE, k)');
+  else if (S2.seq === 'oc') L.push('out = cv.morphologyEx(cv.morphologyEx(bw, ⟦cv.MORPH_OPEN⟧, k), ⟦cv.MORPH_CLOSE⟧, k)'); else if (S2.seq === 'co') L.push('out = cv.morphologyEx(cv.morphologyEx(bw, ⟦cv.MORPH_CLOSE⟧, k), ⟦cv.MORPH_OPEN⟧, k)');
+  else if (S2.seq === 'trap') L.push(`out = cv.morphologyEx(bw, cv.MORPH_OPEN, k, ⟦iterations=2⟧)   # ${t('erode 2 ครั้ง แล้ว dilate 2 ครั้ง', 'erode twice, then dilate twice')}`); else L.push('out = bw');
+  L.push(`print(cv.countNonZero(out))   # ${V2.out ? IP.nz(V2.out) : ''}`); return L; });
+const ctl2 = el('ctl2');
+const rq2 = ui.radio(ctl2, Object.keys(SEQ).map(k => ({ id: 'p2-' + k, label: t(SEQ[k][1], SEQ[k][2]), on: k === S2.seq })), id => { S2.seq = id.slice(3); calc2(); });
+const rk2 = ui.radio(ctl2, [['rect3', 'สี่เหลี่ยม 3 × 3', '3 × 3 square'], ['cross3', 'กากบาท 3 × 3', '3 × 3 cross'], ['rect5', 'สี่เหลี่ยม 5 × 5', '5 × 5 square']].map(([k, a, b]) => ({ id: 'p2-' + k, label: t(a, b), on: k === S2.se })), id => { S2.se = id.slice(3); calc2(); });
+wrapCols(ctl2); calc2();
+LS.choose(el('ask2'), { options: [t('open อย่างเดียว', 'open only'), t('close อย่างเดียว', 'close only'), t('open แล้ว close', 'open, then close'), t('close แล้ว open', 'close, then open')], answer: 2,
+  onPick: i => { el('ask2').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + [t(`open ลบจุดเลอะหมด (${E.open.specks} เหลือ) แต่รอยขาดยังอยู่ครบ ${E.open.breaks} และกว้างขึ้น`, `opening removes every speck (${E.open.specks} left) but all ${E.open.breaks} breaks stay, wider`), t(`close ซ่อมรอยขาดได้เกือบหมด (${E.close.breaks} เหลือ) แต่จุดเลอะยังอยู่ครบ ${E.close.specks}`, `closing repairs almost every break (${E.close.breaks} left) but all ${E.close.specks} specks stay`), t(`ใช่: จุดเลอะ ${E.oc.specks} รอยขาด ${E.oc.breaks} จาก ${E.nBreaks}`, `yes: ${E.oc.specks} specks and ${E.oc.breaks} of ${E.nBreaks} breaks left`), t(`รอยขาดหายหมด (${E.co.breaks}) แต่จุดเลอะ ${E.co.specks} จุดถูก closing ต่อเข้ากับเส้นนูนแล้ว opening ลบไม่ได้`, `the breaks are gone (${E.co.breaks}), but closing joined ${E.co.specks} specks to the ridges and opening can no longer remove them`)][i]); } });
+const put2 = k => { S2.se = 'rect3'; rk2.set('p2-rect3'); S2.seq = ['open', 'noisy', 'open', 'oc', 'co', 'trap'][k]; rq2.set('p2-' + S2.seq); calc2(); };
+LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.seq = 'open'; rq2.set('p2-open'); S2.se = 'rect3'; rk2.set('p2-rect3'); calc2(); } }, steps: [
+  { why: t(`<b>threshold</b>: ภาพที่สแกนมามีเส้นนูนเข้มบนกระดาษสว่าง Otsu แบบกลับค่า (T = ${E.T}) ทำให้เส้นนูนเป็นสีขาว ${nf(IP.nz(PR.noisy))} พิกเซล ในร่องมีจุดเลอะ ${E.nSpecks} จุด (1–4 พิกเซล) บนเส้นมีรอยขาด ${E.nBreaks} จุด (ช่องละ 1 พิกเซล) นับชิ้นได้ ${O.comps(PR.noisy)} ชิ้น ส่วนใหญ่คือจุดเลอะ`, `<b>Threshold</b>: the scan has dark ridges on light paper; an inverted Otsu threshold (T = ${E.T}) makes the ridges white, ${nf(IP.nz(PR.noisy))} pixels. The valleys hold ${E.nSpecks} specks (1–4 pixels each), the ridges ${E.nBreaks} breaks (1-pixel gaps). There are ${O.comps(PR.noisy)} pieces, most of them specks`) },
+  { why: t(`<b>opening 3 × 3</b>: จุดเลอะทุกจุดเล็กกว่า 3 × 3 จึงหายหมด (${E.nSpecks} → ${E.open.specks}) เส้นนูนกว้าง 4–5 พิกเซล B วางได้จึงกลับมาครบ แต่ตรงรอยขาด erosion กินเส้นทั้งสองข้างจนขาดตลอดความกว้าง รอยขาดยังอยู่ ${E.open.breaks} จุดและกว้างขึ้น ชิ้นเส้นนูนเพิ่มเป็น ${O.comps(O.run(['open'], O.K3(), 'open|rect3'))} ชิ้น`, `<b>Opening 3 × 3</b>: every speck is smaller than 3 × 3, so all go (${E.nSpecks} → ${E.open.specks}). The ridges, 4–5 pixels wide, hold B and come back whole, but at a break the erosion eats the ridge from both sides right across, so all ${E.open.breaks} breaks stay, now wider; the ridges are in ${O.comps(O.run(['open'], O.K3(), 'open|rect3'))} pieces`) },
+  { why: t(`<b>แล้ว closing 3 × 3</b>: ช่องที่ opening ทำให้กว้างขึ้นยังแคบกว่า 3 พิกเซลเกือบทุกจุด closing จึงต่อกลับได้ เหลือรอยขาด ${E.oc.breaks} จาก ${E.nBreaks} และไม่มีจุดเลอะ (${E.oc.specks}) closing ไม่สร้างจุดเลอะใหม่เพราะมันเติมได้แค่ช่องว่างแคบ ๆ`, `<b>Then closing 3 × 3</b>: the gaps opening widened are still narrower than 3 pixels almost everywhere, so closing joins them again: ${E.oc.breaks} of ${E.nBreaks} breaks are left and no specks (${E.oc.specks}). Closing makes no new specks, since it only fills narrow gaps`),
+    tex: `(A \\circ B) \\bullet B` },
+  { why: t(`<b>สลับลำดับ: close แล้ว open</b> closing ซ่อมรอยขาดหมด (${E.co.breaks}) แต่จุดเลอะที่อยู่ห่างเส้นนูนไม่เกิน 2 พิกเซลถูกเชื่อมติดกับเส้น กลายเป็นส่วนหนึ่งของเส้นที่ opening ลบไม่ได้แล้ว เหลือ ${E.co.specks} จุด ต้องเอาสิ่งที่ไม่ใช่วัตถุออกก่อนแล้วค่อยซ่อม`, `<b>The other order: close, then open</b>. Closing repairs every break (${E.co.breaks}), but specks within 2 pixels of a ridge get joined to it and become part of the ridge, which opening can no longer remove: ${E.co.specks} are left. Remove what is not the object first, then repair`) },
+  { why: t(`<b>กับดัก</b> <code>cv.morphologyEx(bw, cv.MORPH_OPEN, k, iterations=2)</code> คือ erode สองครั้งแล้ว dilate สองครั้ง เท่ากับ opening ด้วยสี่เหลี่ยม 5 × 5 ซึ่งใหญ่กว่าความกว้างของเส้นนูน: เหลือพิกเซลขาว ${nf(IP.nz(trapOf()))} จาก ${nf(E.ridgePx)} ของเส้นนูนจริง (${f1(100 * (1 - IP.nz(trapOf()) / E.ridgePx))} % หายไป) ส่วนการทำ opening สองรอบได้ผลเท่ากับรอบเดียว (idempotent)`, `<b>The trap</b>: <code>cv.morphologyEx(bw, cv.MORPH_OPEN, k, iterations=2)</code> means erode twice, then dilate twice, which is an opening with a 5 × 5 square, wider than the ridges: ${nf(IP.nz(trapOf()))} white pixels are left of the true print's ${nf(E.ridgePx)} (${f1(100 * (1 - IP.nz(trapOf()) / E.ridgePx))} % gone). Opening twice gives the same as opening once (idempotent)`) }],
+  answer: t(`<b>open แล้ว close</b> (ลำดับของ Gonzalez): จุดเลอะ ${E.oc.specks} รอยขาด ${E.oc.breaks} จาก ${E.nBreaks}`, `<b>open, then close</b> (Gonzalez's order): ${E.oc.specks} specks, ${E.oc.breaks} of ${E.nBreaks} breaks left`) });
+
+/* ================= 3: sorting parts by thickness ================= */
+const PA = O.parts(), A3 = O.ASK3, KN = { washer: 'W', pin: 'P', plate: 'L' };
+const S3 = { d: 15, filled: false, step: 0 }; let V3 = {};
+const calc3 = () => { const src = S3.filled ? PA.filled : PA.bw, out = O.sizeOpen(S3.d, S3.filled); V3 = { src, out, left: O.left(out), kept: O.kept(S3.d, S3.filled) }; w3.redraw(); read3(); code3(); };
+const w3 = IPW.wipe(el('cv3w'), { aspect: 0.62, maxH: 340, get: () => V3.out ? { a: V3.src, b: V3.out, la: S3.filled ? t('เติมรูแล้ว', 'holes filled') : t('ภาพสองค่า', 'binary'), lb: `opening, ${t('วงรี', 'ellipse')} ${S3.d} × ${S3.d}` } : null,
+  overlay: (c, B) => { if (!V3.out) return; const CC = C(); c.font = IPW.font(Math.max(10, Math.min(13, 1.6 * B.k * 6)), 700); c.textAlign = 'center'; c.textBaseline = 'middle';
+    PA.L.stats.slice(1).forEach((s, i) => { const on = V3.left[i] > 0, x = B.x + (s.cx + 0.5) * B.k, y = B.y + (s.y - 2) * B.k; const lab = KN[PA.kind[i]];
+      c.fillStyle = on ? CC.accent : CC.muted; c.globalAlpha = 0.92; c.beginPath(); c.arc(x, Math.max(B.y + 9, y), 9, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.fillText(lab, x, Math.max(B.y + 9, y) + 0.5); });
+    const r = S3.d / 2 * B.k; c.strokeStyle = CC.accent2; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.arc(B.x + B.w - r - 6, B.y + B.h - r - 6, r, 0, 7); c.stroke(); c.setLineDash([]); } });
+const read3 = () => { if (!V3.out) return; const k = V3.kept; el('ro3').innerHTML = `${S3.filled ? t('เติมรูแล้ว', 'holes filled') : t('ไม่เติมรู', 'holes not filled')} · opening ${t('วงรี', 'ellipse')} <b>${S3.d} × ${S3.d}</b> · ${t('แหวน', 'washers')} <b>${k.washer}</b>/3 · ${t('หมุด', 'pins')} <b>${k.pin}</b>/3 · ${t('แผ่น', 'plate')} <b>${k.plate}</b>/1 · ${t('พิกเซลขาว', 'white pixels')} ${nf(IP.nz(V3.src))} → ${nf(IP.nz(V3.out))} (${t('วงประ = ขนาดของ SE', 'dashed circle = the SE\'s size')})`; };
+const code3 = IPW.code(el('code3'), () => [...(S3.filled ? ['bw = fill_holes(bw)                 # ' + t('floodFill จาก (0, 0) แล้วกลับค่า (หน้า 10.3)', 'floodFill from (0, 0), invert, OR (page 10.3)')] : []), `k = cv.getStructuringElement(cv.MORPH_ELLIPSE, (⟦${S3.d}⟧, ⟦${S3.d}⟧))`, 'out = cv.morphologyEx(bw, cv.MORPH_OPEN, k)',
+  `n, lab, st, c = cv.connectedComponentsWithStats(out, connectivity=8)`, `print(n - 1)   # ${V3.out ? O.comps(V3.out) : ''} ${t('ชิ้นที่เหลือ', 'pieces left')}`]);
+const ctl3 = el('ctl3');
+const sd3 = ui.slider(ctl3, { id: 's3d', label: t('วงรี d × d', 'ellipse d × d'), min: 3, max: 65, step: 2, value: S3.d, fmt: v => String(v), oninput: v => { S3.d = v; later('c3', calc3); } });
+const rf3 = ui.radio(ctl3, [{ id: 'p3-raw', label: t('ไม่เติมรู', 'holes not filled'), on: true }, { id: 'p3-fill', label: t('เติมรูก่อน', 'fill the holes first') }], id => { S3.filled = id === 'p3-fill'; calc3(); });
+wrapCols(ctl3); calc3();
+LS.ask(el('ask3'), { fields: [{ label: t('d น้อยที่สุด =', 'smallest d ='), ok: x => x === A3.d, w: 4 }],
+  check: v => v[0] === A3.pinsGone ? t('d 31 ลบหมุดหมดแล้ว แต่แผ่นเจาะรูยังอยู่', 'd 31 already removes every pin, but the plate is still there') : v[0] >= A3.washersGone ? t('d ขนาดนี้ลบแหวนชิ้นเล็กไปด้วย (กว้าง 61)', 'a d this big removes the smallest washer too (61 across)') : v[0] > A3.d && v[0] < A3.washersGone ? t('ใช้ได้ แต่ยังไม่ใช่ค่าที่น้อยที่สุด', 'That works, but it is not the smallest') : v[0] < A3.pinsGone ? t('d นี้ยังมีหมุดเหลือ (หมุดใหญ่สุดกว้าง 31)', 'a pin is still left at this d (the biggest is 31 across)') : v[0] % 2 === 0 ? t('ใช้เลขคี่', 'Use an odd number') : null });
+LS.choose(el('ask3b'), { options: [t('แหวน (ชิ้นใหญ่กว่า)', 'the washers (they are bigger)'), t('หมุดตัวใหญ่ (กว้าง 31)', 'the big pin (31 across)'), t('หายพร้อมกัน', 'they go together')], answer: 1,
+  onPick: i => { el('ask3b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + [t('แหวนใหญ่กว่าก็จริง แต่ตัวแหวนเป็นวงหนาแค่ราว 19–24 พิกเซล วงกลมที่ใหญ่กว่านั้นวางลงไปไม่ได้', 'the washers are bigger, but their rings are only about 19–24 pixels thick; a bigger disc does not fit'), t('ใช่: opening วัดความหนา ไม่ใช่พื้นที่ หมุดตัน 31 พิกเซลอยู่ได้ถึง d 29 แหวนหายที่ d 21–29', 'yes: opening measures thickness, not area; the solid 31-pixel pin lasts to d 29, the washers go at d 21–29'), t('ไม่พร้อมกัน แหวนหายก่อน', 'not together: the washers go first')][i]); } });
+const put3 = k => { S3.filled = k >= 3; rf3.set(S3.filled ? 'p3-fill' : 'p3-raw'); S3.d = [15, 19, 29, 31, A3.d, 61][k]; sd3.set(S3.d); calc3(); };
+const KR = d => O.kept(d), KF = d => O.kept(d, true);
+LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.d = 15; sd3.set(15); S3.filled = false; rf3.set('p3-raw'); calc3(); } }, steps: [
+  { why: t(`<b>opening เก็บเฉพาะที่ที่วงกลมวางลงได้</b> จึงวัด "ความหนา" ของวัตถุ (วงกลมใหญ่สุดที่ใส่ลงได้) ไม่ใช่พื้นที่ d 19: แผ่นเจาะรู (หนาราว 30 แต่มีรูสองรู) และหมุดเล็ก (19) หายแล้ว เหลือแหวน ${KR(19).washer} หมุด ${KR(19).pin}`, `<b>Opening keeps only where the disc fits</b>, so it measures how <i>thick</i> an object is (the biggest disc that fits), not its area. At d 19 the plate (about 30 thick but with two holes) and the small pin (19) are already gone: ${KR(19).washer} washers, ${KR(19).pin} pins left`) },
+  { why: t(`<b>เพิ่ม d ต่อ</b>: แหวนเป็นวงหนาแค่ 19–24 พิกเซล จึงหายที่ d 21, 25 และ 29 ส่วนหมุดตัวใหญ่ (ตัน กว้าง 31) ยังอยู่ที่ d 29: เหลือแหวน ${KR(29).washer} หมุด ${KR(29).pin} ถ้าคัดชิ้นงานตามขนาดด้วย opening ตรง ๆ จะได้คำตอบกลับด้าน`, `<b>Growing d</b>: the washers are rings only 19–24 pixels thick, so they go at d 21, 25 and 29, while the big pin (solid, 31 across) is still there at d 29: ${KR(29).washer} washers, ${KR(29).pin} pin. Sorting by size with a plain opening gets it backwards`) },
+  { why: t(`<b>เติมรูก่อน</b> (floodFill จากมุมภาพแล้วกลับค่า หน้า 10.3): รูรวม ${nf(IP.nz(PA.filled) - IP.nz(PA.bw))} พิกเซลถูกเติม แหวนกลายเป็นจานตันกว้าง 61, 69 และ 81 พิกเซล ที่ d 31: หมุดหมดแล้ว (หมุดใหญ่สุดกว้าง 31 แต่วงรี 31 ของ OpenCV กว้างกว่าหมุดเล็กน้อยในบางแถว) แต่แผ่นเจาะรูยังอยู่ (แหวน ${KF(31).washer} หมุด ${KF(31).pin} แผ่น ${KF(31).plate})`, `<b>Fill the holes first</b> (floodFill from a corner, then invert: page 10.3): ${nf(IP.nz(PA.filled) - IP.nz(PA.bw))} hole pixels are filled and the washers become solid discs 61, 69 and 81 across. At d 31 every pin is gone (the biggest pin is 31 across, but OpenCV's 31 ellipse is a little wider than it on some rows) while the plate stays (${KF(31).washer} washers, ${KF(31).pin} pins, ${KF(31).plate} plate)`) },
+  { why: t(`<b>d = ${A3.d}</b>: แผ่นเจาะรู (กว้าง 30 เมื่อเติมรูแล้ว) หายไปด้วย เหลือแหวน ${KF(A3.d).washer} ชิ้นเท่านั้น`, `<b>d = ${A3.d}</b>: the plate (30 wide once its holes are filled) goes too, and only ${KF(A3.d).washer} washers are left`), tex: `d = ${A3.d}: \\; ${KF(A3.d).washer}\\ \\text{washers},\\ ${KF(A3.d).pin}\\ \\text{pins},\\ ${KF(A3.d).plate}\\ \\text{plate}` },
+  { why: t(`<b>ขอบบน</b>: d 61 ลบแหวนชิ้นเล็กที่สุด (กว้าง 61) เหลือ ${KF(61).washer} ชิ้น ทุก d ตั้งแต่ ${A3.d} ถึง 59 ใช้ได้ ในงานจริงเลือกค่ากลางช่วง (ราว 45) เพื่อเผื่อชิ้นงานที่ขนาดคลาดเคลื่อน และจำไว้ว่า opening ด้วย SE ใหญ่ทำให้ขอบของสิ่งที่เหลือโค้งตาม SE (ข้อ 1)`, `<b>The upper end</b>: d 61 removes the smallest washer (61 across), leaving ${KF(61).washer}. Any d from ${A3.d} to 59 works; in practice take the middle of the range (about 45) to allow for parts that vary in size, and remember that an opening with a big SE rounds the corners of what is left to the SE's shape (problem 1)`) }],
+  answer: t(`เติมรูแล้ว d น้อยที่สุด = <b>${A3.d}</b> (d 31 ยังเหลือแผ่น) · ไม่เติมรู: <b>หมุดตัวใหญ่</b>อยู่ได้นานกว่าแหวน`, `with the holes filled, the smallest d = <b>${A3.d}</b> (d 31 still leaves the plate) · without filling, <b>the big pin</b> outlasts the washers`) });
+
+/* ================= the program, block by block ================= */
+const GRAY = PR.gray, isPrint = im => im === GRAY;
+const binOf = im => IP.threshold(im, IP.otsu(IP.hist(im)).T, 255, 'binary_inv');
+const seK = (sh, n) => IP.getSE(sh, n);
+const pyK = (sh, n) => `cv.getStructuringElement(cv.MORPH_${sh.toUpperCase()}, (${n}, ${n}))`;
+const grid4 = ims => { const w = ims[0].w, h = ims[0].h, g = 8, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = m.d[y * w + x]; }); return o; };
+IPW.prog(el('prog1'), { file: 'fingerprint.png', input: () => GRAY, start: 5, blocks: [
+  { t: ['อ่านภาพลายนิ้วมือ', 'Read the fingerprint'],
+    code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('fingerprint.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape, img.min(), img.max())'],
+    run: p => ({ img: p.img, src: p.img }), plain: true, out: s => { const D = IP.describe(s.src); return [`(${s.src.h}, ${s.src.w}) ${D.min} ${D.max}`]; },
+    does: ['อ่านภาพเป็นภาพเทา uint8: เส้นนูนของลายนิ้วมือเข้ม (ราว 60) กระดาษสว่าง (ราว 205) มี noise เล็กน้อยจากการสแกน', 'Reads the picture as gray uint8: the ridges are dark (about 60), the paper light (about 205), with a little scanner noise'],
+    change: () => ['ยังไม่มีอะไรเปลี่ยน: นี่คือภาพตั้งต้น', 'Nothing changes yet: this is the starting picture'],
+    use: ['ภาพจากเครื่องสแกนลายนิ้วมือ กล้องอ่านบาร์โค้ด หรือกล้องตรวจชิ้นงานมักต้องทำเป็นภาพสองค่าก่อนใช้ morphology แบบสองค่า', 'Pictures from a fingerprint scanner, a barcode reader or an inspection camera are usually made binary before binary morphology'] },
+  { t: ['threshold แบบ Otsu กลับค่า', 'Inverted Otsu threshold'],
+    code: () => ['T, bw = cv.threshold(img, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU)', 'print(T, cv.countNonZero(bw))'],
+    run: (p) => { const T = IP.otsu(IP.hist(p.src)).T, bw = IP.threshold(p.src, T, 255, 'binary_inv'); return { ...p, img: bw, bw, T }; },
+    out: s => [`${s.T}.0 ${IP.nz(s.bw)}`], nums: s => [{ k: ['พิกเซลขาว (เส้นนูน)', 'white pixels (ridges)'], a: null, b: IP.nz(s.bw), f: 0 }],
+    does: ['Otsu หาค่า T เอง (ส่ง 0 เป็นค่าหลอก) และ <code>THRESH_BINARY_INV</code> ทำให้พิกเซลที่เข้มกว่า T เป็น 255: เส้นนูนกลายเป็นสีขาว ซึ่งเป็น "วัตถุ" ของ erosion และ dilation', 'Otsu finds T itself (the 0 passed is a dummy) and <code>THRESH_BINARY_INV</code> sets the pixels darker than T to 255: the ridges become white, the "object" of erosion and dilation'],
+    change: s => [`ภาพกลายเป็นสองค่า เส้นนูนขาว ${nf(IP.nz(s.bw))} พิกเซล จุดเลอะในร่องและรอยขาดบนเส้นเห็นชัดขึ้น`, `The picture is now two-valued: ${nf(IP.nz(s.bw))} white ridge pixels; the specks in the valleys and the breaks in the ridges stand out`],
+    use: ['ถ้าวัตถุเข้มบนพื้นสว่างให้ใช้ BINARY_INV เสมอก่อน morphology ถ้าลืม opening จะไปทำกับพื้นหลังแทน (ผลเหมือน closing ของวัตถุ)', 'With dark objects on a light background always use BINARY_INV before morphology; forget it and opening acts on the background instead (a closing of the objects)'] },
+  { t: ['นับชิ้นและจุดเลอะ', 'Count the pieces and the specks'],
+    code: () => ['n, lab, st, c = cv.connectedComponentsWithStats(bw, connectivity=8)', 'specks = lambda s: int((s[1:, cv.CC_STAT_AREA] <= 4).sum())   # ' + t('ชิ้นที่มีไม่เกิน 4 พิกเซล', 'pieces of at most 4 pixels'), 'print(n - 1, specks(st))'],
+    run: p => ({ ...p, img: p.bw, n0: O.comps(p.bw), s0: O.small(p.bw) }), plain: true, out: s => [`${s.n0} ${s.s0}`],
+    nums: s => [{ k: ['ชิ้นทั้งหมด', 'pieces'], a: null, b: s.n0, f: 0 }, { k: ['ชิ้น ≤ 4 พิกเซล (จุดเลอะ)', 'pieces ≤ 4 pixels (specks)'], a: null, b: s.s0, f: 0 }],
+    does: ['<code>connectedComponentsWithStats</code> แยกชิ้นที่ต่อกันแบบ 8 ทิศ แถว 0 ของ <code>st</code> คือพื้นหลัง คอลัมน์ <code>CC_STAT_AREA</code> คือจำนวนพิกเซลของแต่ละชิ้น ชิ้นที่เล็กมากคือจุดเลอะ', '<code>connectedComponentsWithStats</code> splits the picture into 8-connected pieces; row 0 of <code>st</code> is the background and the <code>CC_STAT_AREA</code> column the size of each piece; the tiny ones are specks'],
+    change: s => [`ภาพไม่เปลี่ยน ได้ตัวเลขตั้งต้น: ${s.n0} ชิ้น ในนั้น ${s.s0} ชิ้นเล็กไม่เกิน 4 พิกเซล`, `The picture does not change; the starting numbers: ${s.n0} pieces, ${s.s0} of them at most 4 pixels`],
+    use: ['นับจำนวนชิ้นก่อนและหลังกรองเป็นวิธีง่ายที่สุดที่บอกว่า morphology ทำงานตามที่ต้องการหรือไม่ โดยไม่ต้องมีภาพที่ถูกต้องไว้เทียบ', 'Counting the pieces before and after filtering is the simplest check that morphology did what you wanted, with no correct picture to compare against'] },
+  { t: ['opening', 'Opening'], params: [{ k: 'sh', label: ['รูปร่าง SE', 'SE shape'], choices: [['rect', 'สี่เหลี่ยม', 'square'], ['cross', 'กากบาท', 'cross'], ['ellipse', 'วงรี', 'ellipse']], v: 'rect' }, { k: 'n', label: ['ขนาด SE', 'SE size'], choices: [[3, '3 × 3', '3 × 3'], [5, '5 × 5', '5 × 5']], v: 3 }],
+    code: P => [`k = cv.getStructuringElement(⟦cv.MORPH_${P.sh.toUpperCase()}⟧, (⟦${P.n}⟧, ⟦${P.n}⟧))`, 'op = cv.morphologyEx(bw, cv.MORPH_OPEN, k)', 'n, lab, st, c = cv.connectedComponentsWithStats(op, connectivity=8)', 'print(n - 1, specks(st), cv.countNonZero(op))'],
+    run: (p, P) => { const K = seK(P.sh, P.n), op = IP.morphEx(p.bw, 'open', K); return { ...p, img: op, K, sh: P.sh, n: P.n, op }; },
+    out: s => [`${O.comps(s.op)} ${O.small(s.op)} ${IP.nz(s.op)}`], nums: s => [{ k: ['ชิ้น ≤ 4 พิกเซล', 'pieces ≤ 4 pixels'], a: s.s0, b: O.small(s.op), f: 0 }, { k: ['พิกเซลขาว', 'white pixels'], a: IP.nz(s.bw), b: IP.nz(s.op), f: 0 }],
+    does: ['<code>MORPH_OPEN</code> คือ erosion แล้ว dilation ด้วย k ตัวเดียวกัน: ชิ้นที่ k วางลงไปไม่ได้เลยหายไปทั้งชิ้น ส่วนอื่นกลับมาขนาดเดิม', '<code>MORPH_OPEN</code> is erosion, then dilation, with the same k: any piece k cannot fit into anywhere vanishes, and the rest comes back at its own size'],
+    change: s => [`จุดเลอะหายหมด (${s.s0} → ${O.small(s.op)} ชิ้นเล็ก) แต่ตรงรอยขาด เส้นนูนขาดกว้างขึ้น จำนวนชิ้นจึงเป็น ${O.comps(s.op)}${s.n === 5 ? ' SE 5 × 5 ใหญ่กว่าความกว้างเส้นนูน เส้นนูนส่วนใหญ่จึงหายไปด้วย' : ''}`, `The specks are gone (${s.s0} → ${O.small(s.op)} small pieces), but at the breaks the ridges are now cut wider, so there are ${O.comps(s.op)} pieces${s.n === 5 ? '. A 5 × 5 SE is wider than the ridges, so most of the ridges vanish too' : ''}`],
+    use: ['เลือก SE ให้ใหญ่กว่าสิ่งรบกวนแต่เล็กกว่าส่วนที่บางที่สุดของวัตถุที่ต้องเก็บ (ที่นี่ 3 × 3: จุดเลอะ ≤ 2 × 2 เส้นนูนกว้าง 4–5)', 'Choose an SE bigger than the clutter but smaller than the thinnest part of the object to keep (here 3 × 3: specks ≤ 2 × 2, ridges 4–5 wide)'] },
+  { t: ['closing ต่อจาก opening', 'Closing after the opening'],
+    code: () => ['oc = cv.morphologyEx(op, cv.MORPH_CLOSE, k)', 'n, lab, st, c = cv.connectedComponentsWithStats(oc, connectivity=8)', 'print(n - 1, specks(st), cv.countNonZero(oc))'],
+    run: p => { const oc = IP.morphEx(p.op, 'close', p.K); return { ...p, img: oc, oc }; },
+    out: s => [`${O.comps(s.oc)} ${O.small(s.oc)} ${IP.nz(s.oc)}`], nums: s => [{ k: ['ชิ้นทั้งหมด', 'pieces'], a: O.comps(s.op), b: O.comps(s.oc), f: 0 }, { k: ['พิกเซลขาว', 'white pixels'], a: IP.nz(s.op), b: IP.nz(s.oc), f: 0 }],
+    does: ['<code>MORPH_CLOSE</code> คือ dilation แล้ว erosion: ช่องว่างและรอยแยกที่แคบกว่า k ถูกเติม แต่ไม่มีอะไรถูกลบ', '<code>MORPH_CLOSE</code> is dilation, then erosion: gaps and cracks narrower than k are filled, and nothing is removed'],
+    change: s => [`รอยขาดบนเส้นนูนต่อกลับเกือบหมด จำนวนชิ้นลดจาก ${O.comps(s.op)} เป็น ${O.comps(s.oc)} (ลายนิ้วมือที่ไม่มี noise มี 18 ชิ้น) และไม่มีจุดเลอะกลับมา`, `The breaks in the ridges are almost all joined again: the pieces drop from ${O.comps(s.op)} to ${O.comps(s.oc)} (the print without noise has 18), and no speck comes back`],
+    use: ['ลำดับ open แล้ว close ใช้ทั่วไปกับภาพสองค่าที่มีทั้งจุดรบกวนและรอยแยก เช่น ลายนิ้วมือ ตัวอักษรที่พิมพ์ไม่เต็ม หรือภาพชิ้นงานหลัง threshold', 'Open-then-close is the usual cleaning for binary pictures with both clutter and cracks: fingerprints, badly printed characters, parts after thresholding'] },
+  { t: ['ลำดับกลับ: close แล้ว open', 'The other order: close, then open'],
+    code: () => ['co = cv.morphologyEx(cv.morphologyEx(bw, cv.MORPH_CLOSE, k), cv.MORPH_OPEN, k)', 'print(cv.countNonZero(cv.bitwise_xor(oc, co)))   # ' + t('พิกเซลที่ต่างกัน', 'pixels that differ')],
+    run: p => { const co = IP.morphEx(IP.morphEx(p.bw, 'close', p.K), 'open', p.K); return { ...p, img: co, co }; },
+    out: s => [`${IP.nz(IP.xor(s.oc, s.co))}`], nums: s => [{ k: ['พิกเซลที่ต่างจาก open-close', 'pixels unlike open-close'], a: null, b: IP.nz(IP.xor(s.oc, s.co)), f: 0 }],
+    does: ['ทำสองขั้นเดิมสลับลำดับ แล้วนับพิกเซลที่ผลสองแบบไม่ตรงกันด้วย <code>bitwise_xor</code>', 'Runs the same two steps the other way round and counts the pixels where the two results disagree, with <code>bitwise_xor</code>'],
+    change: s => [`ผลไม่เหมือนกัน ${nf(IP.nz(IP.xor(s.oc, s.co)))} พิกเซล: closing ก่อนต่อจุดเลอะที่อยู่ใกล้เส้นนูนเข้ากับเส้น ภาพนี้จึงยังมีปุ่มเล็ก ๆ ติดตามขอบเส้นนูนที่ opening ลบไม่ได้`, `The results differ in ${nf(IP.nz(IP.xor(s.oc, s.co)))} pixels: closing first joins specks near a ridge to the ridge, so this picture still has small bumps along the ridges that opening cannot remove`],
+    use: ['opening และ closing สลับที่กันไม่ได้ เลือกลำดับตามว่าต้องกำจัดอะไรก่อน: สิ่งที่ไม่ใช่วัตถุ (open) หรือช่องในวัตถุ (close)', 'Opening and closing do not commute: pick the order by what must go first, what is not the object (open) or the gaps in it (close)'] },
+  { t: ['กับดัก iterations=2', 'The iterations=2 trap'],
+    code: () => ['trap = cv.morphologyEx(bw, cv.MORPH_OPEN, k, iterations=2)   # ' + t('erode 2 ครั้ง แล้ว dilate 2 ครั้ง', 'erode twice, then dilate twice'), 'twice = cv.morphologyEx(op, cv.MORPH_OPEN, k)               # ' + t('opening ซ้ำอีกรอบ', 'opening once more'), 'print(cv.countNonZero(trap), np.array_equal(twice, op))'],
+    run: p => { const trap = IP.morphEx(p.bw, 'open', p.K, { iterations: 2 }), twice = IP.morphEx(p.op, 'open', p.K); return { ...p, img: trap, trap, same: IP.same(twice, p.op) }; },
+    out: s => [`${IP.nz(s.trap)} ${s.same ? 'True' : 'False'}`], nums: s => [{ k: ['พิกเซลขาว', 'white pixels'], a: IP.nz(s.op), b: IP.nz(s.trap), f: 0 }],
+    does: ['<code>iterations</code> ของ <code>morphologyEx</code> ใช้กับ erosion และ dilation ภายในแต่ละตัว จึงเท่ากับ opening ด้วย SE ที่ใหญ่ขึ้น ส่วนการเรียก opening ซ้ำบนผลเดิมได้ภาพเดิมทุกพิกเซล (idempotent)', '<code>morphologyEx</code>\'s <code>iterations</code> applies to the erosion and dilation inside, so it equals an opening with a bigger SE; opening the result again gives the same picture, pixel for pixel (idempotent)'],
+    change: s => [`เส้นนูนเหลือ ${nf(IP.nz(s.trap))} พิกเซลจาก ${nf(IP.nz(s.op))}: SE ที่ใหญ่ขึ้น (5 × 5 สำหรับ k 3 × 3) กว้างกว่าเส้นนูน ส่วน opening ซ้ำให้ภาพเดิม (${s.same ? 'True' : 'False'})`, `The ridges keep ${nf(IP.nz(s.trap))} of ${nf(IP.nz(s.op))} pixels: the bigger SE (5 × 5 for a 3 × 3 k) is wider than the ridges, while opening again gives the same picture (${s.same ? 'True' : 'False'})`],
+    use: ['อยากได้ผลของ SE ที่ใหญ่ขึ้นให้สร้าง SE ขนาดนั้นตรง ๆ จะอ่านโค้ดง่ายกว่า อย่าใช้ iterations กับ opening/closing โดยคิดว่า "ทำซ้ำให้สะอาดขึ้น"', 'If you want a bigger SE, make that SE directly: the code reads better. Do not use iterations with opening or closing thinking "repeat it to clean more"'] },
+  { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(bw, 'threshold'), (op, 'open'), (oc, 'open + close'), (co, 'close + open')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
+    run: (p, P, S) => ({ img: grid4([S[2].bw, S[4].op, S[5].oc, S[6].co]) }), plain: true,
+    does: ['วางภาพหลัง threshold, opening, open-close และ close-open เป็นตาราง 2 × 2', 'Lays out the thresholded picture, the opening, open-close and close-open as a 2 × 2 grid'],
+    change: () => ['ซ้ายบน: มีจุดเลอะทั่วร่อง ขวาบน: จุดเลอะหายแต่เส้นขาด ซ้ายล่าง: สะอาดและเส้นต่อกัน ขวาล่าง: เส้นต่อกันแต่มีปุ่มจากจุดเลอะที่ติดกับเส้น', 'Top left: specks all over the valleys. Top right: specks gone, ridges broken. Bottom left: clean, ridges joined. Bottom right: ridges joined, but with bumps where specks were glued on'],
+    use: ['ซูมดูภาพเต็มขนาดก่อนตัดสิน ภาพย่อใน subplot อาจซ่อนจุดเลอะและรอยขาดขนาด 1–2 พิกเซล', 'Zoom in at full size before judging: shrunken subplots can hide specks and breaks of 1–2 pixels'] }] });
+
+IPW.sticky();
+});
+</script>
+</body>
+</html>
