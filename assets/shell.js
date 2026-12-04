@@ -49,6 +49,9 @@ function pageTitle() { const t = document.querySelector('title'); if (t && lang 
 const MATH_OPTS = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false };
 MC.renderMath = el => { if (typeof renderMathInElement === 'function') renderMathInElement(el || document.body, MATH_OPTS); };
 MC.tex = (s, display) => { if (typeof katex !== 'undefined') { try { return katex.renderToString(s, { displayMode: !!display, throwOnError: false }); } catch (e) {} } return esc(s); };
+/* formulas in text a page puts in later (readouts, question labels, program notes) are set by KaTeX as they arrive; never inside SVG */
+const mathWatch = new MutationObserver(recs => { const seen = new Set(); for (const r of recs) for (const n of r.addedNodes) { const el = n.nodeType === 1 ? n : n.parentElement;
+  if (!el || seen.has(el) || el.closest('svg, .katex, script, style, code, pre') || !/\\\(|\$\$/.test(el.textContent)) continue; seen.add(el); MC.renderMath(el); } });
 /* feedback box at the end of every stop page and of the roadmap: anonymous (no name, e-mail or student id), sent straight to the
    instructor's Google Form (fetch no-cors to formResponse). Set it up as in EE_Web (feedback/create_form.gs), which creates the form and logs a
    pre-filled link: FEEDBACK.form = the id in docs.google.com/forms/d/e/<id>/viewform, entries = the entry.<number> of each question.
@@ -89,7 +92,7 @@ function feedbackBox() {
       msg.textContent = T('ส่งแล้ว ขอบคุณครับ', 'Sent. Thank you!'); ta.value = ''; box.querySelectorAll('.fb-kind input').forEach(c => { c.checked = false; }); setTimeout(() => { send.disabled = false; }, 4000); }
     catch (e) { msg.innerHTML = T('ส่งไม่สำเร็จ ลองอีกครั้ง หรือ', 'Could not send. Try again, or ') + `<a href="https://docs.google.com/forms/d/e/${FEEDBACK.form}/viewform?usp=pp_url&entry.${E.page}=${encodeURIComponent(page)}" target="_blank" rel="noopener">${T('เปิดแบบฟอร์ม', 'open the form')}</a>`; send.disabled = false; } });
 }
-document.addEventListener('DOMContentLoaded', () => { pageTitle(); topbar(); navbar(); const here = MC.here(); if (here) MC.markVisited(here.file); feedbackBox(); MC.renderMath(); document.dispatchEvent(new Event('mc:ready')); });
+document.addEventListener('DOMContentLoaded', () => { pageTitle(); topbar(); navbar(); const here = MC.here(); if (here) MC.markVisited(here.file); feedbackBox(); MC.renderMath(); mathWatch.observe(document.body, { childList: true, subtree: true }); document.dispatchEvent(new Event('mc:ready')); });
 
 /* ---------- small UI builders for the control panel ---------- */
 const ui = {};

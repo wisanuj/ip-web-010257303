@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=19">
-<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
-<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch2_3.js?v=19"></script>
+<link rel="stylesheet" href="assets/ip.css?v=22">
+<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
+<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch2_3.js?v=22"></script>
 <style>
 /* page 2.3: the pixel readout, the storage table and the patch table */
 .pxl{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-variant-numeric:tabular-nums}
@@ -67,8 +67,8 @@ table.tbl.small td.sw{width:26px}
         <text x="350" y="196" fill="var(--muted)" font-weight="400" font-size="11.5" data-l="th">พิกเซลเหลือง = (240, 210, 40)</text><text x="350" y="196" fill="var(--muted)" font-weight="400" font-size="11.5" data-l="en">yellow pixel = (240, 210, 40)</text>
       </g>
     </svg>
-    <figcaption data-l="th">ภาพสามชนิดในตาราง 4 × 4: ไบนารีมีสองค่า ภาพเทามีหนึ่งตัวเลขต่อพิกเซล ภาพสีมีสามตัวเลขต่อพิกเซล ซ้อนเป็นสามชั้น</figcaption>
-    <figcaption data-l="en">Three kinds of picture on a 4 × 4 grid: binary has two values, gray one number per pixel, colour three numbers per pixel in three stacked layers</figcaption>
+    <figcaption data-l="th">ภาพสามชนิดในตาราง \(4 \times 4\): ไบนารีมีสองค่า ภาพเทามีหนึ่งตัวเลขต่อพิกเซล ภาพสีมีสามตัวเลขต่อพิกเซล ซ้อนเป็นสามชั้น</figcaption>
+    <figcaption data-l="en">Three kinds of picture on a \(4 \times 4\) grid: binary has two values, gray one number per pixel, colour three numbers per pixel in three stacked layers</figcaption>
   </figure>
   <div>
     <p class="sub" data-l="th">หน้า 2.1 เห็นแล้วว่าภาพคือเมทริกซ์ของตัวเลข หน้านี้ดูว่า<b>ในแต่ละช่องเก็บอะไร</b> ซึ่งแบ่งภาพได้สามชนิด: <b>ภาพไบนารี</b> (binary) แต่ละพิกเซลมีแค่สองค่า ดำหรือขาว <b>ภาพเทา</b> (intensity หรือ monochrome) แต่ละพิกเซลเป็นความสว่างหนึ่งค่า และ<b>ภาพสี</b> แต่ละพิกเซลเป็นเวกเตอร์ของสามค่า แดง เขียว น้ำเงิน</p>
@@ -80,16 +80,16 @@ table.tbl.small td.sw{width:26px}
 
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>ภาพไบนารี</b>: 1 บิตต่อพิกเซล (0 ดำ, 1 ขาว) มักได้จากการ threshold แต่ OpenCV เก็บเป็น uint8 ที่มีค่า 0 กับ 255 จึงใช้ 1 ไบต์ต่อพิกเซลเท่าภาพเทา</li>
-  <li><b>ภาพเทา</b>: k บิตต่อพิกเซล มีระดับความเข้ม \(L = 2^k\) ระดับ คือ 0 ถึง \(L - 1\) ปกติ k = 8 จึงเป็น 0 ถึง 255 ใน OpenCV มี <code>shape</code> = (แถว, คอลัมน์)</li>
+  <li><b>ภาพเทา</b>: \(k\) บิตต่อพิกเซล มีระดับความเข้ม \(L = 2^k\) ระดับ คือ 0 ถึง \(L - 1\) ปกติ \(k = 8\) จึงเป็น 0 ถึง 255 ใน OpenCV มี <code>shape</code> = (แถว, คอลัมน์)</li>
   <li><b>ภาพสี</b>: แต่ละพิกเซลเป็นเวกเตอร์ (R, G, B) ช่องละ 8 บิต รวม 24 บิต <code>shape</code> = (แถว, คอลัมน์, 3) และ OpenCV เก็บลำดับเป็น B, G, R (ช่อง 0 คือน้ำเงิน) ดูกับดักการแสดงผลในหน้า 1.4</li>
   <li><b>สีเป็นเทา</b>: <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code> คำนวณ \(Y = 0.299R + 0.587G + 0.114B\) แล้วปัดเศษ น้ำหนักเป็นไปตามความไวของตาคน ไวต่อสีเขียวมากที่สุด สีน้ำเงินน้อยที่สุด ค่าเฉลี่ยธรรมดา \((R + G + B)/3\) ให้ผลผิดจากที่ตาเห็น</li>
-  <li><b>ย้อนกลับไม่ได้</b>: หลายสีให้ค่าเทาเดียวกัน และ threshold เหลือแค่ "เกินหรือไม่เกิน T" ระบบสี HSV, YCbCr และการเลือกวัตถุตามสีอยู่ในบทที่ 3</li></ul></section>
+  <li><b>ย้อนกลับไม่ได้</b>: หลายสีให้ค่าเทาเดียวกัน และ threshold เหลือแค่ "เกินหรือไม่เกิน \(T\)" ระบบสี HSV, YCbCr และการเลือกวัตถุตามสีอยู่ในบทที่ 3</li></ul></section>
 <section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
   <li><b>Binary</b>: 1 bit per pixel (0 black, 1 white), usually the result of a threshold; OpenCV keeps it as uint8 with values 0 and 255, so it takes 1 byte per pixel like a gray picture.</li>
-  <li><b>Gray</b>: k bits per pixel, \(L = 2^k\) intensity levels, 0 to \(L - 1\); usually k = 8, so 0 to 255. In OpenCV its <code>shape</code> is (rows, columns).</li>
+  <li><b>Gray</b>: \(k\) bits per pixel, \(L = 2^k\) intensity levels, 0 to \(L - 1\); usually \(k = 8\), so 0 to 255. In OpenCV its <code>shape</code> is (rows, columns).</li>
   <li><b>Colour</b>: each pixel is a vector (R, G, B), 8 bits per channel, 24 bits in all; <code>shape</code> = (rows, columns, 3), and OpenCV stores the order B, G, R (channel 0 is blue); see the display trap on page 1.4.</li>
   <li><b>Colour to gray</b>: <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code> computes \(Y = 0.299R + 0.587G + 0.114B\) and rounds. The weights follow the eye's sensitivity, highest for green and lowest for blue; the plain mean \((R + G + B)/3\) disagrees with what the eye sees.</li>
-  <li><b>No way back</b>: many colours share one gray value, and a threshold keeps only "above T or not". Colour models such as HSV and YCbCr, and picking objects by colour, are chapter 3.</li></ul></section>
+  <li><b>No way back</b>: many colours share one gray value, and a threshold keeps only "above \(T\) or not". Colour models such as HSV and YCbCr, and picking objects by colour, are chapter 3.</li></ul></section>
 
 <nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ภาพเดียว สามชนิด</a><a href="#ex2"><b>2</b>ภาพสีคือสามชั้น</a><a href="#ex3"><b>3</b>แปลงชนิดภาพและสิ่งที่หายไป</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
 <nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>One scene, three kinds</a><a href="#ex2"><b>2</b>A colour picture is three layers</a><a href="#ex3"><b>3</b>Converting, and what is lost</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
@@ -103,13 +103,13 @@ table.tbl.small td.sw{width:26px}
     <div class="card sim">
       <canvas id="cv1"></canvas>
       <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
-      <div class="simnote" data-l="th">ฝาขวดสี่สีบนถาดสีเทา (ภาพสี 320 × 200 สร้างด้วยโค้ด) ซ้ายของเส้นแบ่งเป็นภาพสีเสมอ ด้านขวาเลือกได้ว่าเป็นภาพสี เทา หรือไบนารี แว่นขยายแสดงค่าเทาของพิกเซลรอบจุด ส่วนบรรทัดใต้ภาพบอกค่าของพิกเซลนั้นในทั้งสามชนิด</div>
-      <div class="simnote" data-l="en">Four bottle caps on a gray tray (a 320 × 200 colour picture drawn by code). Left of the divider is always colour; the right side shows colour, gray or binary as chosen. The magnifier shows the gray values around the point; the line under the picture gives that pixel in all three kinds.</div>
+      <div class="simnote" data-l="th">ฝาขวดสี่สีบนถาดสีเทา (ภาพสี \(320 \times 200\) สร้างด้วยโค้ด) ซ้ายของเส้นแบ่งเป็นภาพสีเสมอ ด้านขวาเลือกได้ว่าเป็นภาพสี เทา หรือไบนารี แว่นขยายแสดงค่าเทาของพิกเซลรอบจุด ส่วนบรรทัดใต้ภาพบอกค่าของพิกเซลนั้นในทั้งสามชนิด</div>
+      <div class="simnote" data-l="en">Four bottle caps on a gray tray (a \(320 \times 200\) colour picture drawn by code). Left of the divider is always colour; the right side shows colour, gray or binary as chosen. The magnifier shows the gray values around the point; the line under the picture gives that pixel in all three kinds.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th"><b>(ก)</b> พิกเซลสี (R, G, B) = (200, 100, 50) เมื่อแปลงด้วย <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code> ได้ค่าเทาเท่าไร <b>(ข)</b> ภาพสีขนาด 640 × 480 พิกเซล แบบ 8 บิตต่อช่อง ใช้หน่วยความจำกี่ไบต์</div>
-        <div data-l="en"><b>(a)</b> What gray value does the colour pixel (R, G, B) = (200, 100, 50) become with <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code>? <b>(b)</b> How many bytes does a 640 × 480 colour picture take, at 8 bits per channel?</div></div>
+        <div data-l="th"><b>(ก)</b> พิกเซลสี \((R, G, B) = (200, 100, 50)\) เมื่อแปลงด้วย <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code> ได้ค่าเทาเท่าไร <b>(ข)</b> ภาพสีขนาด \(640 \times 480\) พิกเซล แบบ 8 บิตต่อช่อง ใช้หน่วยความจำกี่ไบต์</div>
+        <div data-l="en"><b>(a)</b> What gray value does the colour pixel \((R, G, B) = (200, 100, 50)\) become with <code>cv.cvtColor(img, cv.COLOR_BGR2GRAY)</code>? <b>(b)</b> How many bytes does a \(640 \times 480\) colour picture take, at 8 bits per channel?</div></div>
       <div id="code1"></div>
       <div id="ask1"></div><div id="st1"></div>
     </div>
@@ -147,13 +147,13 @@ table.tbl.small td.sw{width:26px}
     <div class="card sim">
       <canvas id="cv3"></canvas>
       <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">แผ่นสีเรียบแปดแผ่น (ภาพสี 320 × 164) ซ้ายของเส้นแบ่งเป็นภาพสี ด้านขวาเป็นผลของการแปลงที่เลือก "ค่าเฉลี่ย" คือ <code>img.mean(axis=2).astype(np.uint8)</code> ของ NumPy ซึ่งปัดเศษทิ้ง</div>
-      <div class="simnote" data-l="en">Eight flat colour patches (a 320 × 164 colour picture). Left of the divider is colour; the right side is the chosen conversion. "Mean" is NumPy's <code>img.mean(axis=2).astype(np.uint8)</code>, which drops the fraction.</div>
+      <div class="simnote" data-l="th">แผ่นสีเรียบแปดแผ่น (ภาพสี \(320 \times 164\)) ซ้ายของเส้นแบ่งเป็นภาพสี ด้านขวาเป็นผลของการแปลงที่เลือก "ค่าเฉลี่ย" คือ <code>img.mean(axis=2).astype(np.uint8)</code> ของ NumPy ซึ่งปัดเศษทิ้ง</div>
+      <div class="simnote" data-l="en">Eight flat colour patches (a \(320 \times 164\) colour picture). Left of the divider is colour; the right side is the chosen conversion. "Mean" is NumPy's <code>img.mean(axis=2).astype(np.uint8)</code>, which drops the fraction.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">แผ่นสีเขียว (0, 200, 0) และแผ่นสีน้ำเงิน (0, 0, 200) ถ้าใช้ค่าเฉลี่ย (R + G + B)/3 จะได้ 66 เท่ากันทั้งคู่ แต่ตาเราเห็นสีเขียวสว่างกว่ามาก <code>cv.cvtColor</code> ให้ค่าเทาของสองแผ่นนี้เท่าไร</div>
-        <div data-l="en">The green patch (0, 200, 0) and the blue patch (0, 0, 200) both give 66 by the mean (R + G + B)/3, yet the eye sees the green as much brighter. What gray values does <code>cv.cvtColor</code> give these two patches?</div></div>
+        <div data-l="th">แผ่นสีเขียว (0, 200, 0) และแผ่นสีน้ำเงิน (0, 0, 200) ถ้าใช้ค่าเฉลี่ย \((R + G + B) / 3\) จะได้ 66 เท่ากันทั้งคู่ แต่ตาเราเห็นสีเขียวสว่างกว่ามาก <code>cv.cvtColor</code> ให้ค่าเทาของสองแผ่นนี้เท่าไร</div>
+        <div data-l="en">The green patch (0, 200, 0) and the blue patch (0, 0, 200) both give 66 by the mean \((R + G + B) / 3\), yet the eye sees the green as much brighter. What gray values does <code>cv.cvtColor</code> give these two patches?</div></div>
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
@@ -212,11 +212,11 @@ LS.ask(el('ask1'), { fields: [{ label: t('(ก) ค่าเทา =', '(a) gray
 const red = S.capAt('red'), redRGB = S.rgbAt(CAPS, red.r, red.c), redY = S.weighted(redRGB);
 const put1 = k => { S1.kind = k === 1 ? 'colour' : k === 3 ? 'binary' : 'gray'; if (k === 3) { S1.T = D1.otsu; sT1.set(S1.T); } w1.S.hov = { ...red }; S1.hov = { ...red }; calc1(); };
 LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.kind = 'gray'; S1.T = 100; sT1.set(100); w1.S.hov = null; S1.hov = null; calc1(); } }, steps: () => [
-  { why: t(`<b>ภาพสี: แต่ละพิกเซลคือเวกเตอร์สามค่า</b> ที่กลางฝาสีแดง <code>img[${red.r}, ${red.c}]</code> = (R, G, B) = (${redRGB.join(', ')}) ช่องละ 8 บิต รวม 24 บิต OpenCV พิมพ์ออกมาเป็น [B, G, R] = [${redRGB.slice().reverse().join(', ')}]`, `<b>Colour: each pixel is a vector of three values</b>. At the centre of the red cap <code>img[${red.r}, ${red.c}]</code> = (R, G, B) = (${redRGB.join(', ')}), 8 bits each, 24 bits in all; OpenCV prints it as [B, G, R] = [${redRGB.slice().reverse().join(', ')}].`) },
+  { why: t(`<b>ภาพสี: แต่ละพิกเซลคือเวกเตอร์สามค่า</b> ที่กลางฝาสีแดง <code>img[${red.r}, ${red.c}]</code> = \\((R, G, B) = (\\text{${redRGB.join(', ')}})\\) ช่องละ 8 บิต รวม 24 บิต OpenCV พิมพ์ออกมาเป็น \\([B, G, R] = [\\text{${redRGB.slice().reverse().join(', ')}}]\\)`, `<b>Colour: each pixel is a vector of three values</b>. At the centre of the red cap <code>img[${red.r}, ${red.c}]</code> = \\((R, G, B) = (\\text{${redRGB.join(', ')}})\\), 8 bits each, 24 bits in all; OpenCV prints it as \\([B, G, R] = [\\text{${redRGB.slice().reverse().join(', ')}}]\\).`) },
   { why: t('<b>ภาพเทา: หนึ่งค่าต่อพิกเซล</b> คำนวณจากสามช่องด้วยน้ำหนักตามความไวของตา แล้วปัดเป็นจำนวนเต็ม', '<b>Gray: one value per pixel</b>, from the three channels with weights that follow the eye, rounded to a whole number'),
     tex: `\\begin{aligned} Y &= 0.299R + 0.587G + 0.114B \\\\ Y_{\\text{red cap}} &= 0.299(${redRGB[0]}) + 0.587(${redRGB[1]}) \\\\ &\\quad + 0.114(${redRGB[2]}) = ${S.Yexact(redRGB).toFixed(2)} \\to ${redY} \\\\ Y_{(200, 100, 50)} &= 59.8 + 58.7 + 5.7 = 124.2 \\to 124 \\end{aligned}` },
-  { why: t(`<b>ภาพไบนารี: สองค่า</b> threshold ภาพเทาที่ T = ${D1.otsu} (ค่าที่ Otsu เลือก) ฝาแดง ${redY} ≤ ${D1.otsu} จึงเป็น 0 ในทางทฤษฎีใช้แค่ 1 บิตต่อพิกเซล แต่ OpenCV เก็บเป็น uint8 ค่า 0 กับ 255`, `<b>Binary: two values</b>. Threshold the gray picture at T = ${D1.otsu} (Otsu's choice): the red cap's ${redY} ≤ ${D1.otsu}, so it is 0. In theory 1 bit per pixel, but OpenCV keeps uint8 values 0 and 255.`) },
-  { why: t('<b>หน่วยความจำ</b> = แถว × คอลัมน์ × ไบต์ต่อพิกเซล ภาพนี้ 320 × 200: สี 192 000 ไบต์ เทา 64 000 ไบต์ ไบนารีถ้าอัดบิต 8 000 ไบต์ สำหรับภาพสี 640 × 480:', '<b>Memory</b> = rows × columns × bytes per pixel. For this 320 × 200 picture: colour 192 000 bytes, gray 64 000, binary 8 000 if packed. For a 640 × 480 colour picture:'),
+  { why: t(`<b>ภาพไบนารี: สองค่า</b> threshold ภาพเทาที่ \\(T = \\text{${D1.otsu}}\\) (ค่าที่ Otsu เลือก) ฝาแดง \\(\\text{${redY}} \\le \\text{${D1.otsu}}\\) จึงเป็น 0 ในทางทฤษฎีใช้แค่ 1 บิตต่อพิกเซล แต่ OpenCV เก็บเป็น uint8 ค่า 0 กับ 255`, `<b>Binary: two values</b>. Threshold the gray picture at \\(T = \\text{${D1.otsu}}\\) (Otsu's choice): the red cap's ${redY} ≤ ${D1.otsu}, so it is 0. In theory 1 bit per pixel, but OpenCV keeps uint8 values 0 and 255.`) },
+  { why: t('<b>หน่วยความจำ</b> = แถว × คอลัมน์ × ไบต์ต่อพิกเซล ภาพนี้ \\(320 \\times 200\\): สี 192 000 ไบต์ เทา 64 000 ไบต์ ไบนารีถ้าอัดบิต 8 000 ไบต์ สำหรับภาพสี \\(640 \\times 480\\):', '<b>Memory</b> = rows × columns × bytes per pixel. For this \\(320 \\times 200\\) picture: colour 192 000 bytes, gray 64 000, binary 8 000 if packed. For a \\(640 \\times 480\\) colour picture:'),
     tex: '640 \\times 480 \\times 3 = 921\\,600\\ \\text{bytes} \\;(\\approx 0.88\\ \\text{MiB})' } ],
   answer: t('(ก) <b>124</b> (124.2 ปัดลง) · (ข) <b>921 600</b> ไบต์', '(a) <b>124</b> (124.2 rounded) · (b) <b>921 600</b> bytes') });
 
@@ -262,10 +262,10 @@ LS.choose(el('ask2'), { options: [t('B สูง R กับ G ต่ำ', 'B hi
 const yel = S.capAt('yellow'), yelRGB = S.rgbAt(CAPS, yel.r, yel.c), tr = S.rgbAt(CAPS, S.TRAY.r, S.TRAY.c);
 const put2 = k => { S2.pick = k === 2 ? { ...red } : k === 3 ? { ...yel } : k === 4 ? { ...S.TRAY } : S2.pick; S2.gap = k === 1 ? 0.32 : Math.max(S2.gap, 0.3); sG2.set(S2.gap); if (k === 1) G3.home(S2.cam); st2p.redraw(); st2t && st2t.redraw(); read2(); };
 LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.pick = { ...S.TRAY }; S2.gap = 0.12; sG2.set(0.12); G3.home(S2.cam); st2p.redraw(); st2t && st2t.redraw(); read2(); } }, steps: [
-  { why: t('<b>แยกชั้นออก</b>: ภาพสีขนาด 200 × 320 คือเมทริกซ์สามชั้นขนาด 200 × 320 ซ้อนกัน <code>shape</code> = (200, 320, 3) ดัชนีสุดท้ายคือช่อง OpenCV เรียงช่อง 0, 1, 2 เป็น B, G, R', '<b>Pull the layers apart</b>: a 200 × 320 colour picture is three stacked 200 × 320 matrices, <code>shape</code> = (200, 320, 3); the last index is the channel, and OpenCV orders channels 0, 1, 2 as B, G, R.') },
-  { why: t(`<b>ฝาแดง</b>: R = ${redRGB[0]} สูง G = ${redRGB[1]} และ B = ${redRGB[2]} ต่ำ ในภาพเทาของช่อง r ฝาแดงจึงขาว ในช่อง g และ b ฝาแดงมืด`, `<b>The red cap</b>: R = ${redRGB[0]} is high, G = ${redRGB[1]} and B = ${redRGB[2]} low; in the gray picture of channel r the red cap is white, in g and b it is dark.`) },
-  { why: t(`<b>ฝาเหลือง</b>: R = ${yelRGB[0]} และ G = ${yelRGB[1]} สูงทั้งคู่ B = ${yelRGB[2]} ต่ำ บนจอ สีเหลืองเกิดจากแสงแดงบวกแสงเขียว (การผสมสีแบบบวก) จึงสว่างทั้งในช่อง r และ g แต่มืดในช่อง b`, `<b>The yellow cap</b>: R = ${yelRGB[0]} and G = ${yelRGB[1]} are both high, B = ${yelRGB[2]} low. On a screen yellow is red light plus green light (additive mixing), so it is bright in channels r and g and dark in b.`) },
-  { why: t(`<b>ถาดสีเทา</b>: R = G = B = ${tr[0]} สีเทาทุกระดับมีสามช่องเท่ากัน ภาพเทาจึงเหมือนภาพสีที่สามชั้นเหมือนกันทุกชั้น`, `<b>The gray tray</b>: R = G = B = ${tr[0]}. Every gray has three equal channels, so a gray picture is a colour picture whose three layers are identical.`) } ],
+  { why: t('<b>แยกชั้นออก</b>: ภาพสีขนาด \\(200 \\times 320\\) คือเมทริกซ์สามชั้นขนาด \\(200 \\times 320\\) ซ้อนกัน <code>shape</code> = (200, 320, 3) ดัชนีสุดท้ายคือช่อง OpenCV เรียงช่อง 0, 1, 2 เป็น B, G, R', '<b>Pull the layers apart</b>: a \\(200 \\times 320\\) colour picture is three stacked \\(200 \\times 320\\) matrices, <code>shape</code> = (200, 320, 3); the last index is the channel, and OpenCV orders channels 0, 1, 2 as B, G, R.') },
+  { why: t(`<b>ฝาแดง</b>: \\(R = \\text{${redRGB[0]}}\\) สูง \\(G = \\text{${redRGB[1]}}\\) และ \\(B = \\text{${redRGB[2]}}\\) ต่ำ ในภาพเทาของช่อง r ฝาแดงจึงขาว ในช่อง g และ b ฝาแดงมืด`, `<b>The red cap</b>: \\(R = \\text{${redRGB[0]}}\\) is high, \\(G = \\text{${redRGB[1]}}\\) and \\(B = \\text{${redRGB[2]}}\\) low; in the gray picture of channel r the red cap is white, in g and b it is dark.`) },
+  { why: t(`<b>ฝาเหลือง</b>: \\(R = \\text{${yelRGB[0]}}\\) และ \\(G = \\text{${yelRGB[1]}}\\) สูงทั้งคู่ \\(B = \\text{${yelRGB[2]}}\\) ต่ำ บนจอ สีเหลืองเกิดจากแสงแดงบวกแสงเขียว (การผสมสีแบบบวก) จึงสว่างทั้งในช่อง r และ g แต่มืดในช่อง b`, `<b>The yellow cap</b>: \\(R = \\text{${yelRGB[0]}}\\) and \\(G = \\text{${yelRGB[1]}}\\) are both high, \\(B = \\text{${yelRGB[2]}}\\) low. On a screen yellow is red light plus green light (additive mixing), so it is bright in channels r and g and dark in b.`) },
+  { why: t(`<b>ถาดสีเทา</b>: \\(R = G = B = \\text{${tr[0]}}\\) สีเทาทุกระดับมีสามช่องเท่ากัน ภาพเทาจึงเหมือนภาพสีที่สามชั้นเหมือนกันทุกชั้น`, `<b>The gray tray</b>: \\(R = G = B = \\text{${tr[0]}}\\). Every gray has three equal channels, so a gray picture is a colour picture whose three layers are identical.`) } ],
   answer: t(`<b>R และ G สูง B ต่ำ</b>: ฝาเหลือง = (${yelRGB.join(', ')}) เพราะเหลือง = แดง + เขียว`, `<b>R and G high, B low</b>: the yellow cap = (${yelRGB.join(', ')}), because yellow = red + green`) });
 
 /* ================= 3: converting, and what is lost ================= */
@@ -273,7 +273,7 @@ const STRIP = S.strip(), S3 = { method: 'mean', out: 'gray', T: 100, hov: null, 
 const calc3 = () => { const g = S.gray(STRIP, S3.method); D3 = { g, bw: IP.threshold(g, S3.T) }; w3.redraw(); read3(); code3(); mb3.set('m-' + S3.method); ob3.set('o-' + S3.out); sT3.block.style.display = S3.out === 'binary' ? '' : 'none'; };
 const w3 = IPW.wipe(el('cv3'), { aspect: 0.56, maxH: 380, get: () => D3.g ? { a: STRIP, b: S3.out === 'gray' ? D3.g : D3.bw, la: t('สี', 'colour'), lb: S3.out === 'gray' ? (S3.method === 'mean' ? t('เทา: ค่าเฉลี่ย', 'gray: mean') : t('เทา: cvtColor', 'gray: cvtColor')) : t(`ไบนารี T = ${S3.T}`, `binary T = ${S3.T}`) } : null,
   loupeTitle: () => t('ค่าเทารอบจุด (cvtColor)', 'gray around the point (cvtColor)'), hover: h => { S3.hov = h; read3(); } });
-const mb3 = ui.radio(el('ctl3'), [{ id: 'm-mean', label: t('ค่าเฉลี่ย (R+G+B)/3', 'mean (R+G+B)/3'), on: true }, { id: 'm-weighted', label: 'cv.cvtColor (0.299, 0.587, 0.114)' }], id => { S3.method = id.slice(2); calc3(); });
+const mb3 = ui.radio(el('ctl3'), [{ id: 'm-mean', label: t('ค่าเฉลี่ย \\((R + G + B) / 3\\)', 'mean \\((R + G + B) / 3\\)'), on: true }, { id: 'm-weighted', label: 'cv.cvtColor (0.299, 0.587, 0.114)' }], id => { S3.method = id.slice(2); calc3(); });
 const ob3 = ui.radio(el('ctl3'), [{ id: 'o-gray', label: t('ผล: ภาพเทา', 'result: gray'), on: true }, { id: 'o-binary', label: t('ผล: ภาพไบนารี', 'result: binary') }], id => { S3.out = id.slice(2); calc3(); });
 el('ctl3').querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
 const sT3 = ui.slider(el('ctl3'), { id: 'sT3', label: 'threshold T', min: 0, max: 255, step: 1, value: S3.T, fmt: v => String(v), oninput: v => { S3.T = v; calc3(); } });
@@ -294,7 +294,7 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) 
     tex: '\\begin{aligned} Y_{\\text{green}} &= 0.587(200) = 117.4 \\to 117 \\\\ Y_{\\text{blue}} &= 0.114(200) = 22.8 \\to 23 \\\\ Y_{\\text{red}} &= 0.299(200) = 59.8 \\to 60 \\end{aligned}' },
   { why: t('<b>หลายสีให้ค่าเทาเดียวกัน</b>: แผ่นส้ม (200, 100, 50) และแผ่นเทา (124, 124, 124) ได้ 124 เท่ากัน ในภาพเทาแยกสองแผ่นนี้ไม่ออก จากค่าเทาหนึ่งค่าจึงย้อนกลับไปหาสีเดิมไม่ได้', '<b>Many colours share one gray</b>: the orange patch (200, 100, 50) and the gray patch (124, 124, 124) both give 124 and cannot be told apart in the gray picture; one gray value cannot lead back to the colour.'),
     tex: '\\begin{aligned} &0.299(200) + 0.587(100) + 0.114(50) \\\\ &= 124.2 \\to 124 = Y_{(124,124,124)} \\end{aligned}' },
-  { why: t(`<b>เทาเป็นไบนารี</b>: threshold ที่ T = 100 เหลือแค่ "เกิน T หรือไม่" แผ่นแดง (60) และน้ำเงิน (23) เป็น 0 แผ่นอื่นเป็น 255 หมด ทั้งเหลือง ส้ม ฟ้า ขาว ในข้อ 1 ที่ T ของ Otsu = ${D1.otsu} ฝาเหลือง (200) ก็ขาวเหมือนถาด (ราว 174) และหายไปจากภาพไบนารี`, `<b>Gray to binary</b>: a threshold at T = 100 keeps only "above T or not". Red (60) and blue (23) become 0 and every other patch 255: yellow, orange, cyan and white alike. In problem 1, at Otsu's T = ${D1.otsu}, the yellow cap (200) is as white as the tray (about 174) and vanishes from the binary picture.`) } ],
+  { why: t(`<b>เทาเป็นไบนารี</b>: threshold ที่ \\(T = 100\\) เหลือแค่ "เกิน \\(T\\) หรือไม่" แผ่นแดง (60) และน้ำเงิน (23) เป็น 0 แผ่นอื่นเป็น 255 หมด ทั้งเหลือง ส้ม ฟ้า ขาว ในข้อ 1 ที่ \\(T = \\text{${D1.otsu}}\\) ของ Otsu ฝาเหลือง (200) ก็ขาวเหมือนถาด (ราว 174) และหายไปจากภาพไบนารี`, `<b>Gray to binary</b>: a threshold at \\(T = 100\\) keeps only "above \\(T\\) or not". Red (60) and blue (23) become 0 and every other patch 255: yellow, orange, cyan and white alike. In problem 1, at Otsu's \\(T = \\text{${D1.otsu}}\\), the yellow cap (200) is as white as the tray (about 174) and vanishes from the binary picture.`) } ],
   answer: t('เขียว → <b>117</b>, น้ำเงิน → <b>23</b> (ค่าเฉลี่ยให้ 66 ทั้งคู่)', 'green → <b>117</b>, blue → <b>23</b> (the mean gives 66 for both)') });
 
 /* ================= the program, block by block ================= */
@@ -340,7 +340,7 @@ IPW.prog(el('prog1'), { file: 'caps.png', rgb: true, input: () => pgCAPSI, start
     out: s => [`${s.a} ${s.b} ${s.c}`, `${s.d}`],
     does: ['<code>nbytes</code> บอกขนาดในหน่วยความจำ ภาพสีใช้ 3 ไบต์ต่อพิกเซล ภาพเทาและภาพไบนารีของ OpenCV ใช้ 1 ไบต์ ภาพไบนารีอัดได้เหลือ 1 บิตต่อพิกเซลด้วย <code>np.packbits</code>', '<code>nbytes</code> gives the size in memory: colour takes 3 bytes per pixel, gray and OpenCV\'s binary pictures 1 byte; a binary picture can be packed to 1 bit per pixel with <code>np.packbits</code>'],
     change: s => [`สี ${s.a} ไบต์ · เทา ${s.b} · ไบนารี ${s.c} (อัดแล้ว ${s.d}) ภาพไม่เปลี่ยน`, `Colour ${s.a} bytes · gray ${s.b} · binary ${s.c} (${s.d} packed). The picture does not change`],
-    use: ['ประเมินหน่วยความจำและเวลาส่งข้อมูล: ภาพสี 640 × 480 คือ 921,600 ไบต์ ถ้างานไม่ต้องใช้สี แปลงเป็นเทาก่อนช่วยลดงานสามเท่า', 'Estimate memory and transfer time: a 640 × 480 colour picture is 921,600 bytes; if the job needs no colour, converting to gray first cuts the work by three'] },
+    use: ['ประเมินหน่วยความจำและเวลาส่งข้อมูล: ภาพสี \\(640 \\times 480\\) คือ 921,600 ไบต์ ถ้างานไม่ต้องใช้สี แปลงเป็นเทาก่อนช่วยลดงานสามเท่า', 'Estimate memory and transfer time: a \\(640 \\times 480\\) colour picture is 921,600 bytes; if the job needs no colour, converting to gray first cuts the work by three'] },
   { t: ['แสดงด้วย matplotlib', 'Show with matplotlib'],
     code: () => ['plt.figure(figsize=(12, 3.5))', "plt.subplot(1, 3, 1); plt.imshow(cv.cvtColor(img, cv.COLOR_BGR2RGB)); plt.title('colour (RGB)')", "plt.subplot(1, 3, 2); plt.imshow(gray, cmap='gray', vmin=0, vmax=255); plt.title('gray')", "plt.subplot(1, 3, 3); plt.imshow(bw, cmap='gray'); plt.title('binary')", 'plt.show()'],
     run: (p, P, S2) => ({ img: IP.montage([S2[1].img, S2[4].g, S2[5].img], 10) }), plain: true,

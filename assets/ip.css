@@ -44,7 +44,7 @@ html[data-lang="th"] [data-l="en"]{display:none !important}
 .equation-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 18px 6px;margin:8px 0 14px;text-align:center;overflow-x:auto;box-shadow:var(--shadow)}
 .equation-box .label{font-size:14px;color:var(--muted);letter-spacing:.02em;text-align:left;margin-bottom:2px}
 .equation-box .numeric{font-size:15px;color:var(--muted);margin:-2px 0 8px}
-.katex{color:var(--ink);max-width:100%}
+.katex{color:var(--ink);max-width:100%;position:relative}   /* keeps KaTeX's hidden MathML copy inside its formula, so a formula in a scrolling table cannot widen the page */
 .katex-display{overflow-x:auto;overflow-y:hidden;margin:8px 0}
 .equation-box .katex{font-size:1.04em}
 /* a box of several short formulas ($$…$$ $$…$$): one line when there is room, wrapped on a phone. The 2 px pad holds the 2 px sliver KaTeX

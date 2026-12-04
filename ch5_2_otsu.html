@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=19">
-<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
-<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch5.js?v=19"></script><script src="assets/ch5_1.js?v=19"></script><script src="assets/ch5_2.js?v=19"></script>
+<link rel="stylesheet" href="assets/ip.css?v=22">
+<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
+<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch5.js?v=22"></script><script src="assets/ch5_1.js?v=22"></script><script src="assets/ch5_2.js?v=22"></script>
 </head>
 <body>
 <div class="wrap">
@@ -69,11 +69,11 @@
   <figure class="slide q wide"><img src="slides/ch5/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: the 2 by 5 picture and the steps of the iterative method, with the question about T1 and T2"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
-      <div class="views"><div><canvas id="cv1h"></canvas><div class="vcap" data-l="th">เส้นประ<b style="color:var(--accent)">ฟ้า</b> m₂ (เฉลี่ยกลุ่มมืด) · <b style="color:var(--warn)">ส้ม</b> m₁ (เฉลี่ยกลุ่มสว่าง) · เส้นชมพู T ขณะนี้ · เส้นจางคือ T ของรอบก่อน</div><div class="vcap" data-l="en">Dashed <b style="color:var(--accent)">blue</b> m₂ (dark-group mean) · <b style="color:var(--warn)">orange</b> m₁ (bright-group mean) · pink line: T now · faint lines: T of earlier rounds</div></div>
+      <div class="views"><div><canvas id="cv1h"></canvas><div class="vcap" data-l="th">เส้นประ<b style="color:var(--accent)">ฟ้า</b> \(m_{2}\) (เฉลี่ยกลุ่มมืด) · <b style="color:var(--warn)">ส้ม</b> \(m_{1}\) (เฉลี่ยกลุ่มสว่าง) · เส้นชมพู T ขณะนี้ · เส้นจางคือ T ของรอบก่อน</div><div class="vcap" data-l="en">Dashed <b style="color:var(--accent)">blue</b> \(m_{2}\) (dark-group mean) · <b style="color:var(--warn)">orange</b> \(m_{1}\) (bright-group mean) · pink line: T now · faint lines: T of earlier rounds</div></div>
         <div><canvas id="cv1w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์ที่ T ขณะนี้</div><div class="vcap" data-l="en">Left: original · right: result at the current T</div></div></div>
       <div class="ctl" id="ctl1"></div><div class="srcbar" id="src1"></div><div class="readout" id="ro1"></div>
-      <div class="simnote" data-l="th">ภาพ "10 พิกเซล" คือโจทย์ด้านขวา (ภาพ 2 × 5) ภาพอื่นใช้วิธีเดียวกันกับทุกพิกเซลของภาพ ตารางด้านบนบอกค่าของทุกรอบที่ทำไปแล้ว หยุดเมื่อ T ขยับน้อยกว่า 0.5</div>
-      <div class="simnote" data-l="en">The "10 pixels" picture is the problem on the right (a 2 × 5 image); the other pictures run the same rounds over all their pixels. The table above lists every round done so far; it stops when T moves by less than 0.5.</div>
+      <div class="simnote" data-l="th">ภาพ "10 พิกเซล" คือโจทย์ด้านขวา (ภาพ \(2 \times 5\)) ภาพอื่นใช้วิธีเดียวกันกับทุกพิกเซลของภาพ ตารางด้านบนบอกค่าของทุกรอบที่ทำไปแล้ว หยุดเมื่อ T ขยับน้อยกว่า 0.5</div>
+      <div class="simnote" data-l="en">The "10 pixels" picture is the problem on the right (a \(2 \times 5\) image); the other pictures run the same rounds over all their pixels. The table above lists every round done so far; it stops when T moves by less than 0.5.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
@@ -92,16 +92,16 @@
   <figure class="slide q wide"><img src="slides/ch5/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the 4 by 4 picture, the between-class variance and the Otsu line of code, with the question about T 100 and ret"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
-      <div class="views"><div><canvas id="cv2h"></canvas><div class="vcap" data-l="th">เส้น<b style="color:var(--purple)">ม่วง</b>คือ σ²_B ของทุก T (ย่อให้สูงสุดเต็มกรอบ) · ลากเส้นชมพูเพื่อเปลี่ยน T</div><div class="vcap" data-l="en">The <b style="color:var(--purple)">purple</b> curve is σ²_B for every T (scaled so its top fills the frame) · drag the pink line to change T</div></div>
+      <div class="views"><div><canvas id="cv2h"></canvas><div class="vcap" data-l="th">เส้น<b style="color:var(--purple)">ม่วง</b>คือ \(\sigma_B^2\) ของทุก T (ย่อให้สูงสุดเต็มกรอบ) · ลากเส้นชมพูเพื่อเปลี่ยน T</div><div class="vcap" data-l="en">The <b style="color:var(--purple)">purple</b> curve is \(\sigma_B^2\) for every T (scaled so its top fills the frame) · drag the pink line to change T</div></div>
         <div><canvas id="cv2w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์ที่ T ขณะนี้</div><div class="vcap" data-l="en">Left: original · right: result at the current T</div></div></div>
       <div class="ctl" id="ctl2"></div><div class="srcbar" id="src2"></div><div class="readout" id="ro2"></div>
-      <div class="simnote" data-l="th">กลุ่ม 0 คือพิกเซลที่ f ≤ T (จะเป็นสีดำ) กลุ่ม 1 คือ f &gt; T (สีขาว) ตามที่ OpenCV แบ่ง ปุ่ม "Otsu" ย้าย T ไปที่ยอดของเส้นม่วง ภาพ "16 พิกเซล" คือโจทย์ด้านขวา</div>
-      <div class="simnote" data-l="en">Class 0 is the pixels with f ≤ T (they turn black), class 1 those with f &gt; T (white), as OpenCV splits them. The "Otsu" button moves T to the top of the purple curve. The "16 pixels" picture is the problem on the right.</div>
+      <div class="simnote" data-l="th">กลุ่ม 0 คือพิกเซลที่ \(f \le T\) (จะเป็นสีดำ) กลุ่ม 1 คือ \(f &gt; T\) (สีขาว) ตามที่ OpenCV แบ่ง ปุ่ม "Otsu" ย้าย T ไปที่ยอดของเส้นม่วง ภาพ "16 พิกเซล" คือโจทย์ด้านขวา</div>
+      <div class="simnote" data-l="en">Class 0 is the pixels with \(f \le T\) (they turn black), class 1 those with \(f &gt; T\) (white), as OpenCV splits them. The "Otsu" button moves T to the top of the purple curve. The "16 pixels" picture is the problem on the right.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">ภาพเทาขนาด 4 × 4 พิกเซล $$f = \begin{bmatrix} 30 & 30 & 30 & 50 \\ 50 & 50 & 50 & 50 \\ 70 & 70 & 180 & 200 \\ 200 & 200 & 220 & 220 \end{bmatrix}$$ <b>(ก)</b> ที่ T = 100 หา \(\omega_0, \mu_0, \mu_1\) และ \(\sigma_B^2\) <b>(ข)</b> <code>ret, bw = cv.threshold(f, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)</code> ได้ <code>ret</code> เท่าไร</div>
-        <div data-l="en">A 4 × 4 gray image $$f = \begin{bmatrix} 30 & 30 & 30 & 50 \\ 50 & 50 & 50 & 50 \\ 70 & 70 & 180 & 200 \\ 200 & 200 & 220 & 220 \end{bmatrix}$$ <b>(a)</b> At T = 100 find \(\omega_0, \mu_0, \mu_1\) and \(\sigma_B^2\). <b>(b)</b> What <code>ret</code> does <code>ret, bw = cv.threshold(f, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)</code> return?</div></div>
+        <div data-l="th">ภาพเทาขนาด \(4 \times 4\) พิกเซล $$f = \begin{bmatrix} 30 & 30 & 30 & 50 \\ 50 & 50 & 50 & 50 \\ 70 & 70 & 180 & 200 \\ 200 & 200 & 220 & 220 \end{bmatrix}$$ <b>(ก)</b> ที่ \(T = 100\) หา \(\omega_0, \mu_0, \mu_1\) และ \(\sigma_B^2\) <b>(ข)</b> <code>ret, bw = cv.threshold(f, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)</code> ได้ <code>ret</code> เท่าไร</div>
+        <div data-l="en">A \(4 \times 4\) gray image $$f = \begin{bmatrix} 30 & 30 & 30 & 50 \\ 50 & 50 & 50 & 50 \\ 70 & 70 & 180 & 200 \\ 200 & 200 & 220 & 220 \end{bmatrix}$$ <b>(a)</b> At \(T = 100\) find \(\omega_0, \mu_0, \mu_1\) and \(\sigma_B^2\). <b>(b)</b> What <code>ret</code> does <code>ret, bw = cv.threshold(f, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)</code> return?</div></div>
       <div id="code2"></div>
       <div id="ask2"></div><div id="st2"></div>
     </div>
@@ -119,13 +119,13 @@
       <div class="views"><div><canvas id="cv3h"></canvas><div class="vcap" data-l="th">histogram ของภาพที่เข้า Otsu (หลังเบลอ ถ้าเปิดไว้) · เส้นชมพูคือ T ที่ Otsu เลือก</div><div class="vcap" data-l="en">Histogram of the picture Otsu sees (after the blur, if on) · the pink line is Otsu's T</div></div>
         <div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: ภาพที่เข้า Otsu · ขวา: ผลลัพธ์</div><div class="vcap" data-l="en">Left: the picture Otsu sees · right: the result</div></div></div>
       <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">ภาพชิ้นงานจากหน้า 5.1 บวกสัญญาณรบกวนแบบ Gaussian ที่มีส่วนเบี่ยงเบนมาตรฐาน σ (สุ่มแบบกำหนด seed จึงได้ภาพเดิมทุกครั้ง) เพราะรู้คำตอบของทุกพิกเซล จึงบอกได้ว่าผิดกลุ่มกี่เปอร์เซ็นต์</div>
-      <div class="simnote" data-l="en">The parts picture of page 5.1 plus Gaussian noise of standard deviation σ (seeded, so it is the same picture every time). The right answer for every pixel is known, so the page can say what percentage lands on the wrong side.</div>
+      <div class="simnote" data-l="th">ภาพชิ้นงานจากหน้า 5.1 บวกสัญญาณรบกวนแบบ Gaussian ที่มีส่วนเบี่ยงเบนมาตรฐาน \(\sigma\) (สุ่มแบบกำหนด seed จึงได้ภาพเดิมทุกครั้ง) เพราะรู้คำตอบของทุกพิกเซล จึงบอกได้ว่าผิดกลุ่มกี่เปอร์เซ็นต์</div>
+      <div class="simnote" data-l="en">The parts picture of page 5.1 plus Gaussian noise of standard deviation \(\sigma\) (seeded, so it is the same picture every time). The right answer for every pixel is known, so the page can say what percentage lands on the wrong side.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">กล้องในที่แสงน้อยให้ภาพชิ้นงานที่มีสัญญาณรบกวน σ = 40 ระดับ <b>(ก)</b> ใช้ Otsu กับภาพนี้ตรง ๆ ผลเป็นอย่างไร <b>(ข)</b> ถ้าเบลอด้วย <code>cv.GaussianBlur(img, (5, 5), 0)</code> ก่อน แล้วจึงใช้ Otsu จำนวนพิกเซลที่ผิดกลุ่มจะเปลี่ยนอย่างไร</div>
-        <div data-l="en">A camera in poor light gives a picture of the parts with noise of σ = 40 levels. <b>(a)</b> What happens when Otsu is used on it directly? <b>(b)</b> If it is first blurred with <code>cv.GaussianBlur(img, (5, 5), 0)</code> and then thresholded with Otsu, how does the number of misclassified pixels change?</div></div>
+        <div data-l="th">กล้องในที่แสงน้อยให้ภาพชิ้นงานที่มีสัญญาณรบกวน \(\sigma = 40\) ระดับ <b>(ก)</b> ใช้ Otsu กับภาพนี้ตรง ๆ ผลเป็นอย่างไร <b>(ข)</b> ถ้าเบลอด้วย <code>cv.GaussianBlur(img, (5, 5), 0)</code> ก่อน แล้วจึงใช้ Otsu จำนวนพิกเซลที่ผิดกลุ่มจะเปลี่ยนอย่างไร</div>
+        <div data-l="en">A camera in poor light gives a picture of the parts with noise of \(\sigma = 40\) levels. <b>(a)</b> What happens when Otsu is used on it directly? <b>(b)</b> If it is first blurred with <code>cv.GaussianBlur(img, (5, 5), 0)</code> and then thresholded with Otsu, how does the number of misclassified pixels change?</div></div>
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
@@ -135,16 +135,16 @@
 <section class="prob" id="prog">
   <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
     <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
-  <p class="sub" data-l="th">โปรแกรมนี้หา T อัตโนมัติสามแบบบนภาพชิ้นงาน: วิธีวนซ้ำเขียนด้วย NumPy เอง, Otsu ด้วย <code>cv.THRESH_OTSU</code> และ Otsu ที่คำนวณ σ²_B ทุก T เองเพื่อดูว่า OpenCV ทำอะไร แล้วเติมสัญญาณรบกวนและเบลอก่อน Otsu สัญญาณรบกวนในเว็บสุ่มด้วย seed ของเว็บ NumPy จะได้ค่าสุ่มต่างออกไป T และจำนวนวัตถุจึงอาจต่างเล็กน้อย</p>
+  <p class="sub" data-l="th">โปรแกรมนี้หา T อัตโนมัติสามแบบบนภาพชิ้นงาน: วิธีวนซ้ำเขียนด้วย NumPy เอง, Otsu ด้วย <code>cv.THRESH_OTSU</code> และ Otsu ที่คำนวณ \(\sigma_B^2\) ทุก T เองเพื่อดูว่า OpenCV ทำอะไร แล้วเติมสัญญาณรบกวนและเบลอก่อน Otsu สัญญาณรบกวนในเว็บสุ่มด้วย seed ของเว็บ NumPy จะได้ค่าสุ่มต่างออกไป T และจำนวนวัตถุจึงอาจต่างเล็กน้อย</p>
   <p class="sub" data-l="en">This program finds T automatically three ways on the parts picture: the iterative method written in NumPy, Otsu with <code>cv.THRESH_OTSU</code>, and Otsu computed by hand for every T to see what OpenCV does; then it adds noise and blurs before Otsu. The page's noise uses its own seed, so NumPy's random numbers differ and T and the object count may differ a little.</p>
   <figure class="slide q wide"><img src="slides/ch5/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: the NumPy and OpenCV code for the iterative method, Otsu and the between-class variance of every T"></figure>
   <div id="prog1"></div>
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
-  <p>ทั้งสองวิธีหา T <b>ค่าเดียว</b>ให้ทั้งภาพ ลองเลือกภาพ "กระดาษ แสงไม่สม่ำเสมอ" ในข้อ 2: เส้นม่วงยังมียอด แต่ η ต่ำและผลลัพธ์เสียทั้งมุมสว่างและมุมมืด เพราะปัญหาไม่ได้อยู่ที่การเลือก T แต่อยู่ที่ T ค่าเดียวใช้กับทั้งภาพไม่ได้ <a href="ch5_3_adaptive.html">หน้า 5.3 adaptive threshold</a> ให้แต่ละบริเวณมี T ของตัวเอง</p></section>
+  <p>ทั้งสองวิธีหา T <b>ค่าเดียว</b>ให้ทั้งภาพ ลองเลือกภาพ "กระดาษ แสงไม่สม่ำเสมอ" ในข้อ 2: เส้นม่วงยังมียอด แต่ \(\eta\) ต่ำและผลลัพธ์เสียทั้งมุมสว่างและมุมมืด เพราะปัญหาไม่ได้อยู่ที่การเลือก T แต่อยู่ที่ T ค่าเดียวใช้กับทั้งภาพไม่ได้ <a href="ch5_3_adaptive.html">หน้า 5.3 adaptive threshold</a> ให้แต่ละบริเวณมี T ของตัวเอง</p></section>
 <section class="nextbox" data-l="en"><h2>After this page</h2>
-  <p>Both methods find <b>one</b> T for the whole picture. Pick the "paper, uneven light" picture in problem 2: the purple curve still has a top, but η is low and the result fails in both the bright and the dark corner. The trouble is not how T is chosen but that one T cannot serve the whole picture. <a href="ch5_3_adaptive.html">Page 5.3, adaptive thresholding</a>, gives every neighbourhood its own T.</p></section>
+  <p>Both methods find <b>one</b> T for the whole picture. Pick the "paper, uneven light" picture in problem 2: the purple curve still has a top, but \(\eta\) is low and the result fails in both the bright and the dark corner. The trouble is not how T is chosen but that one T cannot serve the whole picture. <a href="ch5_3_adaptive.html">Page 5.3, adaptive thresholding</a>, gives every neighbourhood its own T.</p></section>
 
 <footer class="nav" id="mc-nav"></footer>
 </div>
@@ -168,29 +168,29 @@ const h1 = IPW.hist(el('cv1h'), { aspect: 0.66, maxH: 300, get: () => { if (!D1.
   return { H: D1.H, T: T1(), Tlab: `T${'₀₁₂₃₄₅₆₇₈₉'[Math.min(9, k)]} = ${f2(T1())}`, labs: ['→ 0', '→ 255'], marks }; } });
 const w1 = IPW.wipe(el('cv1w'), { aspect: 0.66, maxH: 300, get: () => ({ a: D1.im, b: D1.bw, la: 'f', lb: 'g', mark: (v, vb) => vb ? C().warn : '' }), loupeTitle: () => t('f · ส้ม = เกิน T', 'f · orange: > T') });
 const bb1 = ui.buttons(el('ctl1'), [{ id: 'b1n', label: '', on: true, onclick: () => { S1.k = Math.min(D1.rounds.length, S1.k + 1); calc1(); } },
-  { id: 'b1a', label: t('⏩ ทำจนหยุด', '⏩ run to the end'), onclick: () => { S1.k = D1.rounds.length; calc1(); } }, { id: 'b1r', label: t('↺ เริ่มใหม่ที่ T₀', '↺ back to T₀'), onclick: () => { S1.k = 0; calc1(); } }]);
+  { id: 'b1a', label: t('⏩ ทำจนหยุด', '⏩ run to the end'), onclick: () => { S1.k = D1.rounds.length; calc1(); } }, { id: 'b1r', label: t('↺ เริ่มใหม่ที่ \\(T_{0}\\)', '↺ back to \\(T_{0}\\)'), onclick: () => { S1.k = 0; calc1(); } }]);
 el('ctl1').querySelector('.toggles').style.gridColumn = '1 / -1';
 const btn1 = () => { const done = S1.k >= D1.rounds.length; bb1.b1n.textContent = done ? t('✓ หยุดแล้ว', '✓ stopped') : t(`▶ รอบถัดไป (รอบที่ ${S1.k + 1})`, `▶ next round (round ${S1.k + 1})`); bb1.b1n.disabled = done; bb1.b1a.disabled = done; bb1.b1r.disabled = !S1.k; };
 const sync1 = CH5.srcBar(el('src1'), SRC, ['ten', 'parts', 'paper', 'eye'], () => S1.src, set1, () => D1.im);
-const read1 = () => { const R = D1.rounds, k = S1.k; let s = `<div style="overflow-x:auto"><table class="tbl" style="font-size:14px"><tr><th>${t('รอบ', 'round')}</th><th>T</th><th>m₁ (f &gt; T)</th><th>m₂ (f ≤ T)</th><th>(m₁ + m₂)/2</th><th>|ΔT|</th></tr>`;
-  s += `<tr><td>0</td><td>${f2(R[0].T)}</td><td colspan="4" style="color:var(--muted)">${t('T₀ = ค่าเฉลี่ยของภาพ', 'T₀ = the mean of the picture')}</td></tr>`;
+const read1 = () => { const R = D1.rounds, k = S1.k; let s = `<div style="overflow-x:auto"><table class="tbl" style="font-size:14px"><tr><th>${t('รอบ', 'round')}</th><th>T</th><th>\\(m_1\\)<br>(\\(f > T\\))</th><th>\\(m_2\\)<br>(\\(f \\le T\\))</th><th>\\(\\tfrac{m_1 + m_2}{2}\\)</th><th>\\(|\\Delta T|\\)</th></tr>`;
+  s += `<tr><td>0</td><td>${f2(R[0].T)}</td><td colspan="4" style="color:var(--muted)">${t('\\(T_0\\) = ค่าเฉลี่ยของภาพ', '\\(T_0\\) = the mean of the picture')}</td></tr>`;
   for (let i = 0; i < k; i++) { const r = R[i]; s += `<tr><td>${i + 1}</td><td>${f2(r.T)}</td><td>${f2(r.m1)}</td><td>${f2(r.m2)}</td><td><b>${f2(r.next)}</b></td><td>${f2(Math.abs(r.next - r.T))}${Math.abs(r.next - r.T) < 0.5 ? ' &lt; 0.5 ✓' : ''}</td></tr>`; }
   s += '</table></div>'; if (D1.truth && !SRC[S1.src].ink) s += `<div>${t('จัดผิดกลุ่ม', 'on the wrong side')} <b>${pc(IP.wrong(D1.bw, D1.truth))}</b></div>`; el('ro1').innerHTML = s; };
 const code1 = IPW.code(el('code1'), () => !D1.s ? [''] : [`import cv2 as cv`, `img = cv.imread('⟦${D1.s.file}⟧', cv.IMREAD_GRAYSCALE).astype(float)`, `T = img.mean()   # T0 = ⟦${f2(D1.rounds[0].T)}⟧`, `while True:`,
   `    m1 = img[img > T].mean(); m2 = img[img <= T].mean()`, `    T_new = (m1 + m2) / 2`, `    if abs(T_new - T) < 0.5: break`, `    T = T_new`, `print(T_new)   # ⟦${f2(D1.rounds[D1.rounds.length - 1].next)}⟧ ${t(`หลัง ${D1.rounds.length} รอบ`, `after ${D1.rounds.length} rounds`)}`]);
 set1('parts');
-LS.ask(el('ask1'), { fields: [{ label: 'T₁ =', ok: x => near(x, 110, 0.05), w: 4.5 }, { label: 'T₂ =', ok: x => near(x, 132.5, 0.05), w: 4.5 }],
+LS.ask(el('ask1'), { fields: [{ label: '\\(T_{1}\\) =', ok: x => near(x, 110, 0.05), w: 4.5 }, { label: '\\(T_{2}\\) =', ok: x => near(x, 132.5, 0.05), w: 4.5 }],
   check: v => near(v[0], 86, 0.05) ? t('86 คือ T₀ (ค่าเฉลี่ยของภาพ) ยังไม่ได้แบ่งกลุ่ม', '86 is T₀ (the mean of the picture), before any split') : near(v[1], 110, 0.05) ? t('110 คือ T₁: แบ่งใหม่ที่ 110 แล้วหาค่าเฉลี่ยของสองกลุ่มอีกครั้ง', '110 is T₁: split again at 110 and take the two means again') : '' });
 const put1 = k => { if (S1.src !== 'ten') set1('ten'); S1.k = Math.max(0, k - 1); calc1(); };
 LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.k = 0; calc1(); } }, steps: [
   { why: t('<b>เริ่มที่ค่าเฉลี่ยของภาพ</b>: ผลรวม 860 จาก 10 พิกเซล', '<b>Start at the mean of the picture</b>: a sum of 860 over 10 pixels'), tex: 'T_0 = \\frac{20 + 30 + \\dots + 200 + 220}{10} = \\frac{860}{10} = 86' },
-  { why: t('<b>รอบที่ 1</b>: แบ่งที่ 86 กลุ่มสว่าง \\(G_1\\) = {90, 200, 220} กลุ่มมืด \\(G_2\\) = {20, …, 80} (7 ค่า) แล้วย้าย T ไปกึ่งกลาง', '<b>Round 1</b>: split at 86; the bright group \\(G_1\\) = {90, 200, 220}, the dark group \\(G_2\\) = {20, …, 80} (7 values); move T half-way'),
+  { why: t('<b>รอบที่ 1</b>: แบ่งที่ 86 กลุ่มสว่าง \\(G_1 = \\{90, 200, 220\\}\\) กลุ่มมืด \\(G_2 = \\{20, \\dots, 80\\}\\) (7 ค่า) แล้วย้าย T ไปกึ่งกลาง', '<b>Round 1</b>: split at 86; the bright group \\(G_1 = \\{90, 200, 220\\}\\), the dark group \\(G_2 = \\{20, \\dots, 80\\}\\) (7 values); move T half-way'),
     tex: '\\begin{aligned} m_1 &= \\tfrac{90 + 200 + 220}{3} = 170, \\quad m_2 = \\tfrac{350}{7} = 50 \\\\ T_1 &= \\tfrac{170 + 50}{2} = 110 \\end{aligned}' },
   { why: t('<b>รอบที่ 2</b>: แบ่งที่ 110 ตอนนี้ 90 ย้ายไปอยู่กลุ่มมืด ทั้งสองค่าเฉลี่ยจึงเปลี่ยน', '<b>Round 2</b>: split at 110; now 90 moves to the dark group, so both means change'),
     tex: '\\begin{aligned} m_1 &= \\tfrac{200 + 220}{2} = 210, \\quad m_2 = \\tfrac{440}{8} = 55 \\\\ T_2 &= \\tfrac{210 + 55}{2} = 132.5 \\end{aligned}' },
   { why: t('<b>รอบที่ 3</b>: แบ่งที่ 132.5 ได้กลุ่มเดิม จึงได้ T เดิม \\(|\\Delta T| = 0 < 0.5\\) หยุด สังเกตว่า T ใดก็ได้ระหว่าง 90 ถึง 199 ให้ภาพไบนารีเดียวกัน วิธีนี้วาง T ไว้กึ่งกลางระหว่างค่าเฉลี่ยของสองกลุ่ม', '<b>Round 3</b>: splitting at 132.5 gives the same groups and so the same T, \\(|\\Delta T| = 0 < 0.5\\): stop. Any T from 90 to 199 gives the same binary image; the method puts T half-way between the two group means.'),
     tex: 'T_3 = \\tfrac{210 + 55}{2} = 132.5 = T_2' } ],
-  answer: t('T₁ = <b>110</b>, T₂ = <b>132.5</b>, หยุดที่รอบที่ 3 (T ไม่ขยับ)', 'T₁ = <b>110</b>, T₂ = <b>132.5</b>, stops in round 3 (T no longer moves)') });
+  answer: t('\\(T_1 = \\mathbf{110}\\), \\(T_2 = \\mathbf{132.5}\\), หยุดที่รอบที่ 3 (T ไม่ขยับ)', '\\(T_1 = \\mathbf{110}\\), \\(T_2 = \\mathbf{132.5}\\), stops in round 3 (T no longer moves)') });
 
 /* ================= 2: Otsu ================= */
 const S2 = { src: 'parts', T: 40, step: 0 }; let D2 = {};
@@ -203,7 +203,7 @@ const h2 = IPW.hist(el('cv2h'), { aspect: 0.66, maxH: 300, setT: v => setT2(v), 
     marks: D2.at && D2.at.w0 > 0 && D2.at.w1 > 0 ? [{ v: D2.at.m0, text: 'μ₀', col: C().accent, y: 0.62, side: -1 }, { v: D2.at.m1, text: 'μ₁', col: C().warn, y: 0.62, side: 1 }] : [] }; } });
 const w2 = IPW.wipe(el('cv2w'), { aspect: 0.66, maxH: 300, get: () => ({ a: D2.im, b: D2.bw, la: 'f', lb: 'g', mark: (v, vb) => vb ? C().warn : '' }), loupeTitle: () => t('f · ส้ม = เกิน T', 'f · orange: > T') });
 const sl2 = ui.slider(el('ctl2'), { id: 'sl2', label: t('ระดับ T', 'level T'), min: 0, max: 255, step: 1, value: S2.T, fmt: v => String(v), oninput: v => { S2.T = v; calc2(); } });
-ui.buttons(el('ctl2'), [{ id: 'b2o', label: t('Otsu: ไปที่ยอดของ σ²_B', 'Otsu: go to the top of σ²_B'), on: true, onclick: () => setT2(D2.o.T) }]);
+ui.buttons(el('ctl2'), [{ id: 'b2o', label: t('Otsu: ไปที่ยอดของ \\(\\sigma_B^2\\)', 'Otsu: go to the top of \\(\\sigma_B^2\\)'), on: true, onclick: () => setT2(D2.o.T) }]);
 const sync2 = CH5.srcBar(el('src2'), SRC, ['tiny', 'parts', 'paper', 'eye'], () => S2.src, set2, () => D2.im);
 const read2 = () => { const a = D2.at, o = D2.o, eta = IP.otsuAt(D2.H, o.T).eta, ties = D2.ties;
   let s = `<div>T = ${S2.T}: ω₀ = ${a.w0.toFixed(3)}, ω₁ = ${a.w1.toFixed(3)}, μ₀ = ${isFinite(a.m0) ? a.m0.toFixed(2) : '—'}, μ₁ = ${isFinite(a.m1) ? a.m1.toFixed(2) : '—'}, σ²_B = <b>${a.sb.toFixed(2)}</b></div>`;
@@ -212,20 +212,20 @@ const read2 = () => { const a = D2.at, o = D2.o, eta = IP.otsuAt(D2.H, o.T).eta,
   el('ro2').innerHTML = s; };
 const code2 = IPW.code(el('code2'), () => !D2.s ? [''] : [`img = cv.imread('⟦${D2.s.file}⟧', cv.IMREAD_GRAYSCALE)`, `ret, bw = cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)`, `print(ret)   # ⟦${D2.o.T}.0⟧`]);
 set2('parts');
-LS.ask(el('ask2'), { fields: [{ label: 'σ²_B(100) =', ok: x => near(x, 5655.1, 3), w: 5.5 }, { label: 'ret =', ok: x => x === 70, w: 4 }],
+LS.ask(el('ask2'), { fields: [{ label: '\\(\\sigma_B^2(100)\\) =', ok: x => near(x, 5655.1, 3), w: 5.5 }, { label: 'ret =', ok: x => x === 70, w: 4 }],
   check: v => near(v[1], 124.5, 0.6) ? t('124.5 คือค่าเฉลี่ยของ T ที่ได้ σ²_B สูงสุดเท่ากัน (แบบ Gonzalez) แต่ OpenCV ไล่ T จาก 0 ขึ้นไปและเก็บตัวแรก', '124.5 is the average of the tied T (Gonzalez\'s way), but OpenCV scans T upwards from 0 and keeps the first')
     : v[1] === 100 ? t('100 เป็นแค่หนึ่งใน T ที่ได้ σ²_B สูงสุด OpenCV เก็บตัวแรกที่พบ', '100 is just one of the T with the top σ²_B; OpenCV keeps the first one it finds')
     : near(v[0], 155.33 ** 2, 30) ? t('ยังไม่ได้คูณ ω₀ω₁ = 0.625 × 0.375', 'You have not multiplied by ω₀ω₁ = 0.625 × 0.375 yet') : '' });
 const put2 = k => { if (S2.src !== 'tiny') set2('tiny'); setT2(k >= 4 ? D2.o.T : 100); };
 LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) h2.redraw(); }, steps: [
-  { why: t('<b>แบ่งที่ T = 100</b>: กลุ่ม 0 (f ≤ 100) คือ 30 สามตัว 50 ห้าตัว 70 สองตัว รวม 10 พิกเซล กลุ่ม 1 คือ 180, 200 สามตัว, 220 สองตัว รวม 6 พิกเซล', '<b>Split at T = 100</b>: class 0 (f ≤ 100) is three 30s, five 50s and two 70s, 10 pixels; class 1 is 180, three 200s and two 220s, 6 pixels'),
+  { why: t('<b>แบ่งที่ \\(T = 100\\)</b>: กลุ่ม 0 (\\(f \\le 100\\)) คือ 30 สามตัว 50 ห้าตัว 70 สองตัว รวม 10 พิกเซล กลุ่ม 1 คือ 180, 200 สามตัว, 220 สองตัว รวม 6 พิกเซล', '<b>Split at \\(T = 100\\)</b>: class 0 (\\(f \\le 100\\)) is three 30s, five 50s and two 70s, 10 pixels; class 1 is 180, three 200s and two 220s, 6 pixels'),
     tex: '\\omega_0 = \\tfrac{10}{16} = 0.625, \\qquad \\omega_1 = \\tfrac{6}{16} = 0.375' },
   { why: t('<b>ค่าเฉลี่ยของแต่ละกลุ่ม</b>', '<b>The mean of each class</b>'), tex: '\\begin{aligned} \\mu_0 &= \\tfrac{3(30) + 5(50) + 2(70)}{10} = \\tfrac{480}{10} = 48 \\\\ \\mu_1 &= \\tfrac{180 + 3(200) + 2(220)}{6} = \\tfrac{1220}{6} = 203.33 \\end{aligned}' },
   { why: t('<b>Between-class variance</b>: ยิ่งสองกลุ่มอยู่ห่างกันและมีขนาดใกล้กัน ค่านี้ยิ่งมาก', '<b>Between-class variance</b>: the further apart the two classes and the closer their sizes, the larger it is'),
     tex: '\\begin{aligned} \\sigma_B^2(100) &= \\omega_0\\,\\omega_1\\,(\\mu_0 - \\mu_1)^2 \\\\ &= 0.625(0.375)(48 - 203.33)^2 \\\\ &= 5655.1 \\end{aligned}' },
-  { why: t('<b>ลองทุก T</b> (เส้นม่วง): ทุก T ตั้งแต่ 70 ถึง 179 แบ่งพิกเซลแบบเดียวกัน จึงได้ σ²_B = 5655.1 เท่ากันหมดและเป็นค่าสูงสุด (เทียบ T = 50 ได้ 4064.1, T = 180 ได้ 4705.9) OpenCV ไล่ T จาก 0 ขึ้นไปแล้วเก็บตัวแรก จึงได้ <code>ret</code> = 70 ส่วน Gonzalez ใช้ค่าเฉลี่ยของ T ที่เท่ากัน = 124.5 ทั้งสองค่าให้ภาพไบนารีเดียวกัน', '<b>Try every T</b> (the purple curve): every T from 70 to 179 splits the pixels the same way, so they all give σ²_B = 5655.1, the largest (T = 50 gives 4064.1, T = 180 gives 4705.9). OpenCV scans T upwards from 0 and keeps the first, so <code>ret</code> = 70; Gonzalez averages the tied T, 124.5. Both give the same binary image.'),
+  { why: t('<b>ลองทุก T</b> (เส้นม่วง): ทุก T ตั้งแต่ 70 ถึง 179 แบ่งพิกเซลแบบเดียวกัน จึงได้ \\(\\sigma_B^2 = 5655.1\\) เท่ากันหมดและเป็นค่าสูงสุด (เทียบ \\(T = 50\\) ได้ 4064.1, \\(T = 180\\) ได้ 4705.9) OpenCV ไล่ T จาก 0 ขึ้นไปแล้วเก็บตัวแรก จึงได้ <code>ret</code> = 70 ส่วน Gonzalez ใช้ค่าเฉลี่ยของ T ที่เท่ากัน = 124.5 ทั้งสองค่าให้ภาพไบนารีเดียวกัน', '<b>Try every T</b> (the purple curve): every T from 70 to 179 splits the pixels the same way, so they all give \\(\\sigma_B^2 = 5655.1\\), the largest (\\(T = 50\\) gives 4064.1, \\(T = 180\\) gives 4705.9). OpenCV scans T upwards from 0 and keeps the first, so <code>ret</code> = 70; Gonzalez averages the tied T, 124.5. Both give the same binary image.'),
     tex: 'T^* = \\arg\\max_T \\sigma_B^2(T) \\;\\Rightarrow\\; \\text{ret} = 70, \\quad \\eta = \\tfrac{\\sigma_B^2}{\\sigma_G^2} = 0.967' } ],
-  answer: t('(ก) ω₀ = 0.625, μ₀ = 48, μ₁ = 203.33, σ²_B = <b>5655.1</b> · (ข) <code>ret</code> = <b>70</b>', '(a) ω₀ = 0.625, μ₀ = 48, μ₁ = 203.33, σ²_B = <b>5655.1</b> · (b) <code>ret</code> = <b>70</b>') });
+  answer: t('(ก) \\(\\omega _{0} = 0.625\\), \\(\\mu _{0} = 48\\), \\(\\mu _{1} = 203.33\\), \\(\\sigma_B^2 = \\mathbf{5655.1}\\) · (ข) <code>ret</code> = <b>70</b>', '(a) \\(\\omega _{0} = 0.625\\), \\(\\mu _{0} = 48\\), \\(\\mu _{1} = 203.33\\), \\(\\sigma_B^2 = \\mathbf{5655.1}\\) · (b) <code>ret</code> = <b>70</b>') });
 
 /* ================= 3: noise, then blur, then Otsu ================= */
 const PARTS = SRC.parts, S3 = { sig: 0, blur: 0, step: 0 }; let D3 = {};
@@ -233,8 +233,8 @@ const calc3 = () => { const N = S3.sig ? IP.addNoise(PARTS.im, S3.sig) : PARTS.i
   D3 = { In, H, o, bw: IP.threshold(In, o.T), eta: IP.otsuAt(H, o.T).eta }; h3.redraw(); w3.redraw(); read3(); code3(); };
 const h3 = IPW.hist(el('cv3h'), { aspect: 0.66, maxH: 300, get: () => D3.H ? { H: D3.H, T: D3.o.T, Tlab: `Otsu T = ${D3.o.T}`, labs: ['→ 0', '→ 255'] } : null });
 const w3 = IPW.wipe(el('cv3w'), { aspect: 0.66, maxH: 300, get: () => ({ a: D3.In, b: D3.bw, la: S3.blur ? t('หลังเบลอ', 'blurred') : 'f', lb: 'Otsu', mark: (v, vb) => vb ? C().warn : '' }), loupeTitle: () => t('f · ส้ม = เกิน T', 'f · orange: > T') });
-const sl3 = ui.slider(el('ctl3'), { id: 'sl3', label: t('สัญญาณรบกวน σ', 'noise σ'), min: 0, max: 60, step: 1, value: S3.sig, fmt: v => String(v), oninput: v => { S3.sig = v; calc3(); } });
-const rb3 = ui.radio(el('ctl3'), [{ id: 'k0', label: t('ไม่เบลอ', 'no blur'), on: true }, { id: 'k3', label: 'GaussianBlur 3×3' }, { id: 'k5', label: 'GaussianBlur 5×5' }, { id: 'k9', label: 'GaussianBlur 9×9' }], id => { S3.blur = +id.slice(1); calc3(); });
+const sl3 = ui.slider(el('ctl3'), { id: 'sl3', label: t('สัญญาณรบกวน \\(\\sigma\\)', 'noise \\(\\sigma\\)'), min: 0, max: 60, step: 1, value: S3.sig, fmt: v => String(v), oninput: v => { S3.sig = v; calc3(); } });
+const rb3 = ui.radio(el('ctl3'), [{ id: 'k0', label: t('ไม่เบลอ', 'no blur'), on: true }, { id: 'k3', label: 'GaussianBlur \\(3 \\times 3\\)' }, { id: 'k5', label: 'GaussianBlur \\(5 \\times 5\\)' }, { id: 'k9', label: 'GaussianBlur \\(9 \\times 9\\)' }], id => { S3.blur = +id.slice(1); calc3(); });
 el('ctl3').querySelector('.toggles').style.gridColumn = '1 / -1';
 const read3 = () => { const w = IP.wrong(D3.bw, PARTS.truth); el('ro3').innerHTML = `Otsu T = <b>${D3.o.T}</b> · η = <b>${D3.eta.toFixed(3)}</b> · ${t('จัดผิดกลุ่ม', 'on the wrong side')} <b style="color:var(${w < 0.01 ? '--good' : '--bad'})">${pc(w)}</b>`; };
 const code3 = IPW.code(el('code3'), () => [...(S3.blur ? [`blur = cv.GaussianBlur(img, (⟦${S3.blur}⟧, ⟦${S3.blur}⟧), 0)`] : []), `ret, bw = cv.threshold(⟦${S3.blur ? 'blur' : 'img'}⟧, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)   # ret = ⟦${D3.o ? D3.o.T : ''}.0⟧`]);
@@ -244,12 +244,12 @@ const at3 = (sig, blur) => { const N = IP.addNoise(PARTS.im, sig), In = blur ? I
 const A0 = at3(0, 0), A40 = at3(40, 0), B40 = at3(40, 5), sw = Math.sqrt(IP.gaussKernel(5).reduce((s, x) => s + x * x, 0) ** 2);
 const put3 = k => { S3.sig = k ? 40 : 0; S3.blur = k >= 3 ? 5 : 0; sl3.set(S3.sig); rb3.set('k' + S3.blur); calc3(); };
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: () => [
-  { why: t(`<b>สัญญาณรบกวนทำให้สองเนินกว้างขึ้น</b> จนหุบระหว่างเนินถูกถม η ลดจาก ${A0.eta.toFixed(3)} (ไม่มี noise) เหลือ ${A40.eta.toFixed(3)} ที่ σ = 40`, `<b>Noise widens both humps</b> until the valley between them fills up: η falls from ${A0.eta.toFixed(3)} (no noise) to ${A40.eta.toFixed(3)} at σ = 40.`) },
-  { why: t(`<b>Otsu ยังให้ T เสมอ</b> (T = ${A40.T}) แต่พิกเซลของเนินหนึ่งที่ล้ำเข้าไปอีกฝั่งของ T ถูกจัดผิดกลุ่ม ${pc(A40.w)} เห็นเป็นจุดดำในชิ้นงานและจุดขาวบนสายพาน คำตอบของ (ก): Otsu ไม่ได้ผิด แต่ไม่มี T ใดแยกได้ดี`, `<b>Otsu always returns a T</b> (T = ${A40.T}), but the pixels of each hump that reach across T are misclassified, ${pc(A40.w)}: black specks in the parts and white specks on the belt. That answers (a): Otsu is not wrong; no T can separate them well.`) },
-  { why: t(`<b>เบลอด้วย Gaussian 5 × 5 ก่อน</b>: แต่ละพิกเซลกลายเป็นค่าเฉลี่ยถ่วงน้ำหนักของ 25 พิกเซลรอบข้าง สัญญาณรบกวนที่สุ่มอิสระจึงหักล้างกัน ส่วนเบี่ยงเบนมาตรฐานเหลือ \\(\\sqrt{\\textstyle\\sum w^2}\\) = ${sw.toFixed(3)} เท่า (40 → ${(40 * sw).toFixed(1)}) สองเนินแคบลง η กลับมาที่ ${B40.eta.toFixed(3)}`, `<b>Blur with a 5 × 5 Gaussian first</b>: each pixel becomes a weighted mean of its 25 neighbours, so independent noise cancels out and its standard deviation shrinks by \\(\\sqrt{\\textstyle\\sum w^2}\\) = ${sw.toFixed(3)} (40 → ${(40 * sw).toFixed(1)}). The humps narrow and η is back at ${B40.eta.toFixed(3)}.`),
+  { why: t(`<b>สัญญาณรบกวนทำให้สองเนินกว้างขึ้น</b> จนหุบระหว่างเนินถูกถม \\(\\eta\\) ลดจาก ${A0.eta.toFixed(3)} (ไม่มี noise) เหลือ ${A40.eta.toFixed(3)} ที่ \\(\\sigma = 40\\)`, `<b>Noise widens both humps</b> until the valley between them fills up: \\(\\eta\\) falls from ${A0.eta.toFixed(3)} (no noise) to ${A40.eta.toFixed(3)} at \\(\\sigma = 40\\).`) },
+  { why: t(`<b>Otsu ยังให้ T เสมอ</b> \\((T = \\text{${A40.T}})\\) แต่พิกเซลของเนินหนึ่งที่ล้ำเข้าไปอีกฝั่งของ T ถูกจัดผิดกลุ่ม ${pc(A40.w)} เห็นเป็นจุดดำในชิ้นงานและจุดขาวบนสายพาน คำตอบของ (ก): Otsu ไม่ได้ผิด แต่ไม่มี T ใดแยกได้ดี`, `<b>Otsu always returns a T</b> \\((T = \\text{${A40.T}})\\), but the pixels of each hump that reach across T are misclassified, ${pc(A40.w)}: black specks in the parts and white specks on the belt. That answers (a): Otsu is not wrong; no T can separate them well.`) },
+  { why: t(`<b>เบลอด้วย Gaussian 5 × 5 ก่อน</b>: แต่ละพิกเซลกลายเป็นค่าเฉลี่ยถ่วงน้ำหนักของ 25 พิกเซลรอบข้าง สัญญาณรบกวนที่สุ่มอิสระจึงหักล้างกัน ส่วนเบี่ยงเบนมาตรฐานเหลือ \\(\\sqrt{\\textstyle\\sum w^2} = \\text{${sw.toFixed(3)}}\\) เท่า (\\(40 \\to \\text{${(40 * sw).toFixed(1)}}\\)) สองเนินแคบลง \\(\\eta\\) กลับมาที่ ${B40.eta.toFixed(3)}`, `<b>Blur with a 5 × 5 Gaussian first</b>: each pixel becomes a weighted mean of its 25 neighbours, so independent noise cancels out and its standard deviation shrinks by \\(\\sqrt{\\textstyle\\sum w^2} = \\text{${sw.toFixed(3)}}\\) (\\(40 \\to \\text{${(40 * sw).toFixed(1)}}\\)). The humps narrow and \\(\\eta\\) is back at ${B40.eta.toFixed(3)}.`),
     tex: `\\sigma_{\\text{blur}} = \\sigma\\sqrt{\\textstyle\\sum_{s,t} w(s,t)^2} = 40(${sw.toFixed(3)}) = ${(40 * sw).toFixed(1)}` },
-  { why: t(`<b>ผล</b>: Otsu บนภาพที่เบลอแล้วได้ T = ${B40.T} จัดผิดกลุ่มเหลือ ${pc(B40.w)} (จาก ${pc(A40.w)}) ราคาที่จ่ายคือขอบชิ้นงานเบลอเล็กน้อย และรายละเอียดที่เล็กกว่า kernel อาจหายไป ลองปุ่ม 9 × 9 เทียบ: ใช้ kernel เล็กที่สุดที่ยังได้ผล`, `<b>The result</b>: Otsu on the blurred picture gives T = ${B40.T} and only ${pc(B40.w)} wrong (down from ${pc(A40.w)}). The price: the edges of the parts blur a little, and details smaller than the kernel can disappear. Compare the 9 × 9 button: use the smallest kernel that does the job.`) } ],
-  answer: () => t(`(ก) Otsu ได้ T = ${A40.T} แต่ผิดกลุ่ม ${pc(A40.w)} · (ข) <b>ผิดน้อยลงมาก</b>: เบลอ 5 × 5 ก่อนเหลือ ${pc(B40.w)}`, `(a) Otsu gives T = ${A40.T} but ${pc(A40.w)} wrong · (b) <b>far fewer wrong</b>: ${pc(B40.w)} after a 5 × 5 blur`) });
+  { why: t(`<b>ผล</b>: Otsu บนภาพที่เบลอแล้วได้ \\(T = \\text{${B40.T}}\\) จัดผิดกลุ่มเหลือ ${pc(B40.w)} (จาก ${pc(A40.w)}) ราคาที่จ่ายคือขอบชิ้นงานเบลอเล็กน้อย และรายละเอียดที่เล็กกว่า kernel อาจหายไป ลองปุ่ม \\(9 \\times 9\\) เทียบ: ใช้ kernel เล็กที่สุดที่ยังได้ผล`, `<b>The result</b>: Otsu on the blurred picture gives \\(T = \\text{${B40.T}}\\) and only ${pc(B40.w)} wrong (down from ${pc(A40.w)}). The price: the edges of the parts blur a little, and details smaller than the kernel can disappear. Compare the \\(9 \\times 9\\) button: use the smallest kernel that does the job.`) } ],
+  answer: () => t(`(ก) Otsu ได้ \\(T = \\text{${A40.T}}\\) แต่ผิดกลุ่ม ${pc(A40.w)} · (ข) <b>ผิดน้อยลงมาก</b>: เบลอ \\(5 \\times 5\\) ก่อนเหลือ ${pc(B40.w)}`, `(a) Otsu gives \\(T = \\text{${A40.T}}\\) but ${pc(A40.w)} wrong · (b) <b>far fewer wrong</b>: ${pc(B40.w)} after a \\(5 \\times 5\\) blur`) });
 
 /* ================= the program, block by block ================= */
 const WW = CH5.w2, isP = im => im === WW.parts().img, wrq = bw => 100 * IP.wrong(bw, WW.parts().truth), f2p = x => (+x).toFixed(2);
@@ -257,7 +257,7 @@ IPW.prog(el('prog1'), { file: 'parts.png', input: () => WW.parts().img, start: 2
   { t: ['อ่านภาพ', 'Read the picture'],
     code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('parts.png', cv.IMREAD_GRAYSCALE)", "print(img.shape, f'{img.mean():.2f}')   # T0 = the mean"],
     run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) ${f2p(IP.describe(s.img).mean)}`],
-    does: ['อ่านภาพเป็นภาพเทา 8 บิต ค่าเฉลี่ยของภาพคือจุดเริ่ม T₀ ของวิธีวนซ้ำ', 'Reads the picture as 8-bit gray; its mean is the starting point T₀ of the iterative method'],
+    does: ['อ่านภาพเป็นภาพเทา 8 บิต ค่าเฉลี่ยของภาพคือจุดเริ่ม \\(T_{0}\\) ของวิธีวนซ้ำ', 'Reads the picture as 8-bit gray; its mean is the starting point \\(T_{0}\\) of the iterative method'],
     change: () => ['ยังเป็นภาพเดิม', 'Still the original picture'], use: ['ภาพสีให้แปลงเป็นเทาก่อน (<code>cv.cvtColor</code>) การหา T ทำบนภาพเทา', 'Turn a colour picture to gray first (<code>cv.cvtColor</code>); T is found on a gray picture'] },
   { t: ['วิธีวนซ้ำด้วย NumPy', 'The iterative method in NumPy'],
     code: () => ['T = img.mean()', 'while True:', '    m1 = img[img > T].mean()          # bright group G1', '    m2 = img[img <= T].mean()         # dark group G2', '    T_new = (m1 + m2) / 2', "    print(f'{T:.2f} {m1:.2f} {m2:.2f} {T_new:.2f}')", '    if abs(T_new - T) < ⟦0.5⟧: break', '    T = T_new', 'ret, bw1 = cv.threshold(img, T_new, 255, cv.THRESH_BINARY)'],
@@ -265,14 +265,14 @@ IPW.prog(el('prog1'), { file: 'parts.png', input: () => WW.parts().img, start: 2
     out: s => s.R.map(r => `${f2p(r.T)} ${f2p(r.m1)} ${f2p(r.m2)} ${f2p(r.next)}`),
     nums: s => [{ k: ['รอบ', 'rounds'], a: null, b: s.R.length, f: 0 }, { k: 'T', a: s.R[0].T, b: s.T, f: 2 }, ...(isP(s.img) ? [{ k: ['จัดผิดกลุ่ม (%) (เว็บรู้คำตอบ)', 'on the wrong side (%) (the site knows the answer)'], a: null, b: wrq(s.bw), f: 2 }] : [])],
     does: ['ทำตาม Gonzalez 10.3 ทุกบรรทัด: <code>img[img &gt; T]</code> เลือกพิกเซลกลุ่มสว่างแบบ boolean mask แล้ว <code>.mean()</code> หาค่าเฉลี่ย T ใหม่คือกึ่งกลางของสองค่าเฉลี่ย หยุดเมื่อ T ขยับน้อยกว่า 0.5 <code>cv.threshold</code> ปัด T ลงเป็นจำนวนเต็มให้ภาพ 8 บิต', 'Gonzalez 10.3 line by line: <code>img[img &gt; T]</code> picks the bright group with a boolean mask and <code>.mean()</code> averages it; the new T is half-way between the two means; stop when T moves less than 0.5. <code>cv.threshold</code> rounds T down to a whole number for an 8-bit picture'],
-    change: s => [`หยุดใน ${s.R.length} รอบที่ T = ${f2p(s.T)} ภาพไบนารีแยกชิ้นงานออกจากสายพานได้`, `It stops after ${s.R.length} rounds at T = ${f2p(s.T)}; the binary picture separates the parts from the belt`],
+    change: s => [`หยุดใน ${s.R.length} รอบที่ \\(T = \\text{${f2p(s.T)}}\\) ภาพไบนารีแยกชิ้นงานออกจากสายพานได้`, `It stops after ${s.R.length} rounds at \\(T = \\text{${f2p(s.T)}}\\); the binary picture separates the parts from the belt`],
     use: ['เขียนเองได้ไม่กี่บรรทัด ใช้กับภาพที่ histogram มีสองเนินชัด', 'A few lines you can write yourself; it suits pictures whose histogram has two clear humps'] },
   { t: ['Otsu ด้วย OpenCV', 'Otsu with OpenCV'],
     code: () => ['ret, bw2 = cv.threshold(img, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(ret)   # the T Otsu chose; the 0 passed in is not used'],
     run: p => { const o = WW.otsu(p.img); return { img: p.img, o, bw: IP.threshold(p.img, o.T) }; }, show: s => s.bw,
     out: s => [`${s.o.T}.0`], nums: s => [{ k: 'η', a: null, b: s.o.eta, f: 3 }, ...(isP(s.img) ? [{ k: ['จัดผิดกลุ่ม (%)', 'on the wrong side (%)'], a: null, b: wrq(s.bw), f: 2 }] : [])],
-    does: ['บวกธง <code>cv.THRESH_OTSU</code> แล้ว OpenCV ลองทุก T เลือกตัวที่ between-class variance σ²_B มากที่สุด ค่า T ที่ส่งเข้าไป (0) ไม่ถูกใช้ T ที่ได้คืนมาใน <code>ret</code>', 'Add the flag <code>cv.THRESH_OTSU</code> and OpenCV tries every T, keeping the one with the largest between-class variance σ²_B. The T passed in (0) is ignored; the T found comes back in <code>ret</code>'],
-    change: s => [`Otsu เลือก T = ${s.o.T} (วิธีวนซ้ำได้ ${f2p(WW.iter(s.img).T)}) ทั้งสองค่าอยู่ในหุบ จึงได้ภาพไบนารีที่ดีเท่ากัน`, `Otsu picks T = ${s.o.T} (the iterative method gave ${f2p(WW.iter(s.img).T)}); both sit in the valley, so both binary pictures are equally good`],
+    does: ['บวก flag <code>cv.THRESH_OTSU</code> แล้ว OpenCV ลองทุก T เลือกตัวที่ between-class variance \\(\\sigma_B^2\\) มากที่สุด ค่า T ที่ส่งเข้าไป (0) ไม่ถูกใช้ T ที่ได้คืนมาใน <code>ret</code>', 'Add the flag <code>cv.THRESH_OTSU</code> and OpenCV tries every T, keeping the one with the largest between-class variance \\(\\sigma_B^2\\). The T passed in (0) is ignored; the T found comes back in <code>ret</code>'],
+    change: s => [`Otsu เลือก \\(T = \\text{${s.o.T}}\\) (วิธีวนซ้ำได้ ${f2p(WW.iter(s.img).T)}) ทั้งสองค่าอยู่ในหุบ จึงได้ภาพไบนารีที่ดีเท่ากัน`, `Otsu picks \\(T = \\text{${s.o.T}}\\) (the iterative method gave ${f2p(WW.iter(s.img).T)}); both sit in the valley, so both binary pictures are equally good`],
     use: ['ใช้บนสายการผลิตที่แสงเปลี่ยนไปตามเวลา: ทุกภาพได้ T ของตัวเอง', 'Use it on a line where the light drifts: every picture gets its own T'] },
   { t: ['σ²_B ทุก T ด้วย NumPy', 'σ²_B for every T in NumPy'],
     code: () => ['p = cv.calcHist([img], [0], None, [256], [0, 256]).ravel() / img.size', 'w0 = np.cumsum(p); mu = np.cumsum(p * np.arange(256)); mG = mu[-1]', "with np.errstate(divide='ignore', invalid='ignore'):", '    sb = (mG * w0 - mu) ** 2 / (w0 * (1 - w0))   # between-class variance', 'T_star = np.nanargmax(sb)', "print(T_star, f'{sb[T_star]:.1f}', f'{sb[T_star] / img.var():.3f}')   # T, max, η"],
@@ -280,16 +280,16 @@ IPW.prog(el('prog1'), { file: 'parts.png', input: () => WW.parts().img, start: 2
     show: s => CH5.histPic(s.H, { curve: s.sb.map(v => Number.isNaN(v) ? 0 : v), marks: [{ v: s.k, col: CH5.PINK }] }), plain: true,
     out: s => [`${s.k} ${s.sb[s.k].toFixed(1)} ${s.eta.toFixed(3)}`],
     nums: s => [{ k: 'T*', a: null, b: s.k, f: 0 }, { k: 'η', a: null, b: s.eta, f: 3 }],
-    does: ['คำนวณสิ่งที่ OpenCV ทำภายในเอง: w0 คือสัดส่วนพิกเซลที่ ≤ T, μ คือผลรวมสะสมของระดับ แล้ว σ²_B = (μ_G w0 − μ)² / (w0(1 − w0)) (Gonzalez 10.3) <code>np.nanargmax</code> คืน T แรกที่ได้ค่าสูงสุด เหมือน OpenCV η = σ²_B / σ²_G บอกว่าแยกได้ง่ายแค่ไหน', 'Computes what OpenCV does inside: w0 is the share of pixels ≤ T, μ the running sum of levels, and σ²_B = (μ_G w0 − μ)² / (w0(1 − w0)) (Gonzalez 10.3). <code>np.nanargmax</code> returns the first T with the largest value, as OpenCV does; η = σ²_B / σ²_G says how separable the picture is'],
-    change: s => [`ภาพที่เห็นคือ histogram กับเส้นม่วง σ²_B ยอดอยู่ที่ T = ${s.k} η = ${s.eta.toFixed(3)} ใกล้ 1 คือแยกง่าย ยอดแบนกว้างเพราะทุก T ในหุบที่ไม่มีพิกเซลให้ค่าเท่ากัน`, `The picture is the histogram with the purple σ²_B curve: its top is at T = ${s.k}, η = ${s.eta.toFixed(3)}, near 1, easy to separate. The top is flat because every T in an empty valley gives the same value`],
-    use: ['ใช้ η ตรวจคุณภาพภาพก่อนเชื่อ T: η ต่ำ (เช่น ต่ำกว่า 0.7) แปลว่าภาพแยกยาก ควรแก้แสงหรือลด noise ก่อน', 'Use η to check a picture before trusting T: a low η (say below 0.7) means a hard picture; fix the light or the noise first'] },
-  { t: ['เติมสัญญาณรบกวน', 'Add noise'], params: [{ k: 'sg', label: ['noise σ', 'noise σ'], min: 0, max: 60, step: 5, v: 40 }],
+    does: ['คำนวณสิ่งที่ OpenCV ทำภายในเอง: w0 คือสัดส่วนพิกเซลที่ \\(\\le T\\), mu คือผลรวมสะสมของระดับ แล้ว \\(\\sigma_B^2 = (\\mu_G\\, w_0 - \\mu)^2 / \\big(w_0(1 - w_0)\\big)\\) (Gonzalez 10.3) <code>np.nanargmax</code> คืน T แรกที่ได้ค่าสูงสุด เหมือน OpenCV \\(\\eta = \\sigma_B^2 / \\sigma_G^2\\) บอกว่าแยกได้ง่ายแค่ไหน', 'Computes what OpenCV does inside: w0 is the share of pixels \\(\\le T\\), mu the running sum of levels, and \\(\\sigma_B^2 = (\\mu_G\\, w_0 - \\mu)^2 / \\big(w_0(1 - w_0)\\big)\\) (Gonzalez 10.3). <code>np.nanargmax</code> returns the first T with the largest value, as OpenCV does; \\(\\eta = \\sigma_B^2 / \\sigma_G^2\\) says how separable the picture is'],
+    change: s => [`ภาพที่เห็นคือ histogram กับเส้นม่วง \\(\\sigma_B^2\\) ยอดอยู่ที่ \\(T = \\text{${s.k}}\\), \\(\\eta = \\text{${s.eta.toFixed(3)}}\\) ใกล้ 1 คือแยกง่าย ยอดแบนกว้างเพราะทุก T ในหุบที่ไม่มีพิกเซลให้ค่าเท่ากัน`, `The picture is the histogram with the purple \\(\\sigma_B^2\\) curve: its top is at \\(T = \\text{${s.k}}\\), \\(\\eta = \\text{${s.eta.toFixed(3)}}\\), near 1, easy to separate. The top is flat because every T in an empty valley gives the same value`],
+    use: ['ใช้ \\(\\eta\\) ตรวจคุณภาพภาพก่อนเชื่อ T: \\(\\eta\\) ต่ำ (เช่น ต่ำกว่า 0.7) แปลว่าภาพแยกยาก ควรแก้แสงหรือลด noise ก่อน', 'Use \\(\\eta\\) to check a picture before trusting T: a low \\(\\eta\\) (say below 0.7) means a hard picture; fix the light or the noise first'] },
+  { t: ['เติมสัญญาณรบกวน', 'Add noise'], params: [{ k: 'sg', label: ['noise \\(\\sigma\\)', 'noise \\(\\sigma\\)'], min: 0, max: 60, step: 5, v: 40 }],
     code: P => ['rng = np.random.default_rng(0)', `noisy = np.clip(np.round(img + rng.normal(0, ⟦${P.sg}⟧, img.shape)), 0, 255).astype(np.uint8)`, 'ret, bw3 = cv.threshold(noisy, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(ret, cv.connectedComponents(bw3)[0] - 1)   # T, objects'],
     run: (p, P) => { const N = WW.noisy(P.sg), o = WW.otsu(N), bw = IP.threshold(N, o.T); return { img: N, o, bw, n: WW.count(bw) }; }, show: s => s.bw,
     out: s => [`${s.o.T}.0 ${s.n}`],
     nums: s => [{ k: 'η', a: null, b: s.o.eta, f: 3 }, { k: ['วัตถุ', 'objects'], a: null, b: s.n, f: 0 }, { k: ['จัดผิดกลุ่ม (%)', 'on the wrong side (%)'], a: null, b: wrq(s.bw), f: 2 }],
     does: ['<code>rng.normal</code> สุ่ม Gaussian noise ขนาดเท่าภาพ บวกแล้วปัดและตัดให้อยู่ใน 0–255 ก่อนแปลงกลับเป็น uint8 (ถ้าแปลงตรง ๆ ค่าติดลบจะวนรอบ) บล็อกนี้ใช้ภาพชิ้นงานของเว็บเสมอ', '<code>rng.normal</code> draws Gaussian noise the size of the picture; add it, round and clip to 0–255 before turning back into uint8 (a direct cast wraps negatives round). This block always uses the site\'s parts picture'],
-    change: s => [`สองเนินกว้างจนหุบหาย η ลดเหลือ ${s.o.eta.toFixed(3)} Otsu ยังให้ T = ${s.o.T} แต่จุดขาวดำกระจายทั่วภาพ นับวัตถุได้ ${s.n.toLocaleString()}`, `Both humps widen until the valley is gone: η falls to ${s.o.eta.toFixed(3)}. Otsu still gives T = ${s.o.T}, but black and white specks cover the picture: ${s.n.toLocaleString()} objects`],
+    change: s => [`สองเนินกว้างจนหุบหาย \\(\\eta\\) ลดเหลือ ${s.o.eta.toFixed(3)} Otsu ยังให้ \\(T = \\text{${s.o.T}}\\) แต่จุดขาวดำกระจายทั่วภาพ นับวัตถุได้ ${s.n.toLocaleString()}`, `Both humps widen until the valley is gone: \\(\\eta\\) falls to ${s.o.eta.toFixed(3)}. Otsu still gives \\(T = \\text{${s.o.T}}\\), but black and white specks cover the picture: ${s.n.toLocaleString()} objects`],
     use: ['ภาพจากกล้องในที่แสงน้อยหรือ gain สูงมี noise แบบนี้', 'A camera in poor light or at high gain gives noise like this'] },
   { t: ['เบลอก่อนแล้วค่อย Otsu', 'Blur first, then Otsu'], params: [{ k: 'n', label: ['GaussianBlur', 'GaussianBlur'], choices: [[3, '3 × 3'], [5, '5 × 5'], [9, '9 × 9']], v: 5 }],
     code: P => [`blur = cv.GaussianBlur(noisy, (⟦${P.n}⟧, ⟦${P.n}⟧), 0)`, 'ret, bw4 = cv.threshold(blur, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(ret, cv.connectedComponents(bw4)[0] - 1)'],
@@ -297,7 +297,7 @@ IPW.prog(el('prog1'), { file: 'parts.png', input: () => WW.parts().img, start: 2
     out: s => [`${s.o.T}.0 ${s.n}`],
     nums: s => [{ k: 'η', a: null, b: s.o.eta, f: 3 }, { k: ['วัตถุ', 'objects'], a: null, b: s.n, f: 0 }, { k: ['จัดผิดกลุ่ม (%)', 'on the wrong side (%)'], a: null, b: wrq(s.bw), f: 2 }],
     does: ['<code>cv.GaussianBlur</code> แทนแต่ละพิกเซลด้วยค่าเฉลี่ยถ่วงน้ำหนักของเพื่อนบ้าน noise ที่สุ่มอิสระหักล้างกัน สองเนินแคบลงอีกครั้ง แล้วจึงใช้ Otsu (บทที่ 6 อธิบายการเบลอละเอียด)', '<code>cv.GaussianBlur</code> replaces each pixel with a weighted mean of its neighbours; independent noise cancels out and the humps narrow again, then Otsu runs (chapter 6 explains blurring in full)'],
-    change: s => [`η กลับขึ้นเป็น ${s.o.eta.toFixed(3)} T = ${s.o.T} จุดรบกวนเกือบหมด เหลือ ${s.n} วัตถุ`, `η climbs back to ${s.o.eta.toFixed(3)}, T = ${s.o.T}; almost every speck is gone, ${s.n} objects left`],
+    change: s => [`\\(\\eta\\) กลับขึ้นเป็น ${s.o.eta.toFixed(3)} \\(T = \\text{${s.o.T}}\\) จุดรบกวนเกือบหมด เหลือ ${s.n} วัตถุ`, `\\(\\eta\\) climbs back to ${s.o.eta.toFixed(3)}, \\(T = \\text{${s.o.T}}\\); almost every speck is gone, ${s.n} objects left`],
     use: ['ใช้ kernel เล็กที่สุดที่พอ: kernel ใหญ่ทำขอบชิ้นงานเบลอและรายละเอียดเล็กหาย', 'Use the smallest kernel that does the job: a big one blurs the parts\' edges and loses small detail'] },
   { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
     code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name) in enumerate([(bw2, 'Otsu'), (bw3, 'noisy + Otsu'), (bw4, 'blur + Otsu')]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],

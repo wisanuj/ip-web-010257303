@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=19">
-<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
-<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch1_1.js?v=19"></script>
+<link rel="stylesheet" href="assets/ip.css?v=22">
+<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
+<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch1_1.js?v=22"></script>
 <style>
 /* page 1.1: the stage buttons of the pipeline, the level chips and the parts table */
 .lvl{display:inline-block;padding:0 8px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line);margin-left:6px}
@@ -121,7 +121,7 @@ table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--pa
   <li><b>ส่วนประกอบห้าส่วน</b>: ① แสงสว่าง ทำให้สิ่งที่ต้องตรวจมีความต่างชัด ② เลนส์ กำหนดขอบเขตภาพ (FOV) ความคมชัด และระยะชัดลึก ③ เซนเซอร์ภาพ (CCD หรือ CMOS) แปลงแสงเป็นสัญญาณไฟฟ้า ④ การประมวลผล (ซอฟต์แวร์บน PC หรือในกล้องอัจฉริยะ) ⑤ การสื่อสาร: สัญญาณ I/O ไปยัง PLC (Programmable Logic Controller) หรือข้อมูลผ่าน RS-232/Ethernet</li>
   <li><b>ขั้นตอนประมวลผล</b>: รับภาพ → เตรียมภาพ (pre-processing) → หาตำแหน่งและวัด → เทียบกับข้อกำหนด → ตัดสินและส่งผล</li>
   <li><b>ระดับของการประมวลผล</b>: low-level รับภาพ ให้ภาพ (ลดสัญญาณรบกวน ทำให้คม) · mid-level รับภาพ ให้คุณลักษณะ (แบ่งส่วน วัดพื้นที่) · high-level รับคุณลักษณะ ให้ความเข้าใจหรือการตัดสินใจ</li>
-  <li><b>งานหลักห้าอย่าง</b>: ปรับภาพให้ดีขึ้น (บทที่ 4) · ฟื้นฟูภาพ (บทที่ 9) · แบ่งส่วนภาพ (บทที่ 5, 11) · morphology (บทที่ 10) · วิเคราะห์และเข้าใจภาพ (บทที่ 12–13)</li></ul></section>
+  <li><b>งานหลักห้าอย่าง</b>: ปรับภาพให้ดีขึ้น (enhancement, บทที่ 4) · ฟื้นฟูภาพ (restoration, บทที่ 9) · แบ่งส่วนภาพ (segmentation, บทที่ 5, 11) · morphology (บทที่ 10) · วิเคราะห์และเข้าใจภาพ (บทที่ 12–13)</li></ul></section>
 <section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
   <li><b>Five components</b>: ① lighting, which makes what must be inspected stand out; ② the lens, which sets the field of view (FOV), sharpness and depth of field; ③ the image sensor (CCD or CMOS), which turns light into an electrical signal; ④ processing (software on a PC or inside a smart camera); ⑤ communication: discrete I/O signals to a PLC (Programmable Logic Controller), or data over RS-232/Ethernet.</li>
   <li><b>Processing steps</b>: acquire → pre-process → locate features and measure → compare with the specification → decide and send the result.</li>
@@ -161,8 +161,8 @@ table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--pa
     <div class="card sim">
       <canvas id="cv2"></canvas>
       <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
-      <div class="simnote" data-l="th">ภาพแหวนรอง 8 ชิ้นบนสายพาน (320 × 200 พิกเซล สร้างด้วยโค้ด มีสัญญาณรบกวนและฝุ่นจุดเล็ก ๆ) ปุ่มบนเลือกขั้นที่จะดู ปุ่มล่างปิดขั้นเตรียมภาพหรือการกรองชิ้นเล็ก เพื่อดูว่าขาดขั้นนั้นแล้วผลเสียอย่างไร ระดับ low / mid / high บอกว่าขั้นนั้นรับและให้อะไร</div>
-      <div class="simnote" data-l="en">Eight washers on a belt (320 × 200 pixels, drawn by code, with noise and small specks of dust). The top buttons choose the step to look at; the lower ones switch off the pre-processing or the size filter, to see what goes wrong without them. The low / mid / high tag says what the step takes in and gives out.</div>
+      <div class="simnote" data-l="th">ภาพแหวนรอง 8 ชิ้นบนสายพาน (\(320 \times 200\) พิกเซล สร้างด้วยโค้ด มีสัญญาณรบกวนและฝุ่นจุดเล็ก ๆ) ปุ่มบนเลือกขั้นที่จะดู ปุ่มล่างปิดขั้นเตรียมภาพหรือการกรองชิ้นเล็ก เพื่อดูว่าขาดขั้นนั้นแล้วผลเสียอย่างไร ระดับ low / mid / high บอกว่าขั้นนั้นรับและให้อะไร</div>
+      <div class="simnote" data-l="en">Eight washers on a belt (\(320 \times 200\) pixels, drawn by code, with noise and small specks of dust). The top buttons choose the step to look at; the lower ones switch off the pre-processing or the size filter, to see what goes wrong without them. The low / mid / high tag says what the step takes in and gives out.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
@@ -183,7 +183,7 @@ table.tbl.parts tr.hl td{background:color-mix(in srgb,var(--accent) 12%,var(--pa
     <div class="card sim">
       <canvas id="cv3"></canvas>
       <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">ทุกภาพเป็นแหวนรองชุดเดียวกันที่ถูกทำให้เสียต่างกัน: ภาพทึม (ความต่างน้อย) ภาพที่มีจุดขาวดำแบบ salt-and-pepper ภาพไบนารีที่มีจุดรบกวนและรูเข็ม ผลลัพธ์ทุกภาพคำนวณในเบราว์เซอร์นี้ด้วยฟังก์ชันแบบเดียวกับ OpenCV</div>
+      <div class="simnote" data-l="th">ทุกภาพเป็นแหวนรองชุดเดียวกันที่ถูกทำให้เสียต่างกัน: ภาพทึม (contrast ต่ำ) ภาพที่มีจุดขาวดำแบบ salt-and-pepper ภาพไบนารีที่มีจุดรบกวนและรูเข็ม ผลลัพธ์ทุกภาพคำนวณในเบราว์เซอร์นี้ด้วยฟังก์ชันแบบเดียวกับ OpenCV</div>
       <div class="simnote" data-l="en">Every picture is the same washers, damaged in different ways: a dull, low-contrast picture, salt-and-pepper noise, a binary picture with specks and pin-holes. Every result is computed in this browser by functions that follow OpenCV.</div>
     </div>
     <div class="card solve">
@@ -344,11 +344,11 @@ LS.ask(el('ask2a'), { fields: [{ label: t('(ก) ชิ้นงาน NG =', '(
 LS.choose(el('ask2b'), { options: ['low-level', 'mid-level', 'high-level'], answer: 1, labels: [t('(ข)', '(b)'), '', ''] });
 const put2 = k => { S2.blur = true; S2.filter = true; lab2(); S2.stage = Math.min(5, k - 1); calc2(); };
 LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.stage = 0; calc2(); } }, steps: () => [
-  { why: t('<b>1. รับภาพ</b>: กล้องส่งภาพเทา 8 บิตมาให้ คือเมทริกซ์ 320 × 200 ของความสว่าง 0–255 ยังมีสัญญาณรบกวนและฝุ่นจุดเล็ก ๆ', '<b>1. Acquire</b>: the camera delivers an 8-bit gray picture, a 320 × 200 matrix of brightness 0–255, still with noise and small specks of dust.') },
-  { why: t('<b>2. เตรียมภาพ</b> (low-level: รับภาพ ให้ภาพ): GaussianBlur 5 × 5 ลดสัญญาณรบกวน และทำให้ฝุ่นขนาด 1 พิกเซลจางจนต่ำกว่า T', '<b>2. Pre-process</b> (low-level: image in, image out): a 5 × 5 GaussianBlur reduces the noise and fades 1-pixel dust below T.') },
-  { why: t(`<b>3. แบ่งส่วน</b> (mid-level): Otsu เลือก T = ${P2.T} จาก histogram (บทที่ 5) ได้ภาพไบนารี ชิ้นงานขาว สายพานดำ`, `<b>3. Segment</b> (mid-level): Otsu picks T = ${P2.T} from the histogram (chapter 5), giving a binary picture, parts white, belt black.`) },
-  { why: t(`<b>4. หาตำแหน่งและวัด</b> (mid-level: รับภาพ ให้คุณลักษณะ): connected components ติดป้ายวัตถุที่ต่อกัน ได้ ${P2.nObj} วัตถุ ตัดที่เล็กกว่า 50 px ทิ้ง (ฝุ่นขนาด 2 × 2 ที่ยังรอดจากการเบลอ) เหลือ ${P2.parts.length} ชิ้น ได้พื้นที่ จุดศูนย์กลาง และพื้นที่รูของแต่ละชิ้น คำตอบของ (ข)`, `<b>4. Locate and measure</b> (mid-level: image in, attributes out): connected components label the joined objects, ${P2.nObj} of them; those under 50 px are dropped (2 × 2 dust that survived the blur), leaving ${P2.parts.length} parts with their area, centre and hole area. This answers (b).`) },
-  { why: t(`<b>5. เทียบข้อกำหนด</b> (high-level: รับคุณลักษณะ ให้การตัดสิน): พื้นที่ต้องอยู่ใน 1150–1450 และต้องมีรู แหวนปกติวัดได้ราว 1320 px (ทฤษฎี π(22² − 8²) = 1319) ชิ้นไม่มีรูวัดได้ ${P2.ng.find(p => !p.hole).area} px ชิ้นเล็กวัดได้ ${P2.ng.find(p => p.hole).area} px`, `<b>5. Compare with the specification</b> (high-level: attributes in, decision out): the area must be 1150–1450 and there must be a hole. A good washer measures about 1320 px (theory π(22² − 8²) = 1319); the one without a hole ${P2.ng.find(p => !p.hole).area} px, the small one ${P2.ng.find(p => p.hole).area} px.`),
+  { why: t('<b>1. รับภาพ</b>: กล้องส่งภาพเทา 8 บิตมาให้ คือเมทริกซ์ \\(320 \\times 200\\) ของความสว่าง 0–255 ยังมีสัญญาณรบกวนและฝุ่นจุดเล็ก ๆ', '<b>1. Acquire</b>: the camera delivers an 8-bit gray picture, a \\(320 \\times 200\\) matrix of brightness 0–255, still with noise and small specks of dust.') },
+  { why: t('<b>2. เตรียมภาพ</b> (low-level: รับภาพ ให้ภาพ): GaussianBlur \\(5 \\times 5\\) ลดสัญญาณรบกวน และทำให้ฝุ่นขนาด 1 พิกเซลจางจนต่ำกว่า T', '<b>2. Pre-process</b> (low-level: image in, image out): a \\(5 \\times 5\\) GaussianBlur reduces the noise and fades 1-pixel dust below T.') },
+  { why: t(`<b>3. แบ่งส่วน</b> (mid-level): Otsu เลือก \\(T = \\text{${P2.T}}\\) จาก histogram (บทที่ 5) ได้ภาพไบนารี ชิ้นงานขาว สายพานดำ`, `<b>3. Segment</b> (mid-level): Otsu picks \\(T = \\text{${P2.T}}\\) from the histogram (chapter 5), giving a binary picture, parts white, belt black.`) },
+  { why: t(`<b>4. หาตำแหน่งและวัด</b> (mid-level: รับภาพ ให้คุณลักษณะ): connected components ติดป้ายวัตถุที่ต่อกัน ได้ ${P2.nObj} วัตถุ ตัดที่เล็กกว่า 50 px ทิ้ง (ฝุ่นขนาด \\(2 \\times 2\\) ที่ยังรอดจากการเบลอ) เหลือ ${P2.parts.length} ชิ้น ได้พื้นที่ จุดศูนย์กลาง และพื้นที่รูของแต่ละชิ้น คำตอบของ (ข)`, `<b>4. Locate and measure</b> (mid-level: image in, attributes out): connected components label the joined objects, ${P2.nObj} of them; those under 50 px are dropped (\\(2 \\times 2\\) dust that survived the blur), leaving ${P2.parts.length} parts with their area, centre and hole area. This answers (b).`) },
+  { why: t(`<b>5. เทียบข้อกำหนด</b> (high-level: รับคุณลักษณะ ให้การตัดสิน): พื้นที่ต้องอยู่ใน 1150–1450 และต้องมีรู แหวนปกติวัดได้ราว 1320 px (ทฤษฎี \\(\\pi (22^2 - 8^2) = 1319\\)) ชิ้นไม่มีรูวัดได้ ${P2.ng.find(p => !p.hole).area} px ชิ้นเล็กวัดได้ ${P2.ng.find(p => p.hole).area} px`, `<b>5. Compare with the specification</b> (high-level: attributes in, decision out): the area must be 1150–1450 and there must be a hole. A good washer measures about 1320 px (theory \\(\\pi (22^2 - 8^2) = 1319\\)); the one without a hole ${P2.ng.find(p => !p.hole).area} px, the small one ${P2.ng.find(p => p.hole).area} px.`),
     tex: '1150 \\le A \\le 1450 \\quad\\text{and}\\quad A_{\\text{hole}} \\ge 60' },
   { why: t(`<b>6. ตัดสินและส่งผล</b>: NG ${P2.ng.length} ชิ้น ส่งสัญญาณ I/O ไปให้ PLC ผลักออก ทั้งหกขั้นใช้เวลาไม่กี่มิลลิวินาทีในเบราว์เซอร์นี้ ลองปิดปุ่ม GaussianBlur หรือการกรองฝุ่นแล้วดูว่าฝุ่นถูกนับเป็นชิ้นงานเสียอย่างไร`, `<b>6. Decide and send</b>: ${P2.ng.length} NG parts; an I/O signal goes to the PLC to push them off. All six steps take a few milliseconds in this browser. Switch off the GaussianBlur or the dust filter and watch dust being counted as bad parts.`) } ],
   answer: () => t(`(ก) NG <b>${P2.ng.length}</b> ชิ้น (ไม่มีรู 1, เล็กเกิน 1) · (ข) <b>mid-level</b>: รับภาพไบนารี ให้ตัวเลขของแต่ละชิ้น`, `(a) <b>${P2.ng.length}</b> NG parts (one without a hole, one too small) · (b) <b>mid-level</b>: a binary picture in, numbers for each part out`) });
@@ -388,7 +388,7 @@ IPW.prog(el('prog1'), { file: 'washers.png', input: () => CH1.washers(), start: 
     code: () => ['T, bw = cv.threshold(blur, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU)', 'print(T, cv.countNonZero(bw))'],
     run: p => { const T = IP.otsu(IP.hist(p.img)).T; return { img: IP.threshold(p.img, T), T }; }, out: s => [`${s.T}.0 ${IP.nz(s.img)}`],
     does: ['Otsu เลือกค่า T ให้เองจาก histogram (บทที่ 5) พิกเซลที่สว่างกว่า T เป็นขาว 255 (ชิ้นงาน) ที่เหลือเป็นดำ 0 (สายพาน)', 'Otsu picks T from the histogram by itself (chapter 5); pixels brighter than T become white 255 (parts), the rest black 0 (belt)'],
-    change: s => [`ภาพกลายเป็นขาวดำ T = ${s.T} ชิ้นงานเป็นขาว ${IP.nz(s.img).toLocaleString('en-US')} พิกเซล ฝุ่นที่สว่างก็เป็นขาวด้วย`, `The picture turns black and white at T = ${s.T}: ${IP.nz(s.img).toLocaleString('en-US')} white pixels of parts, and the bright dust turns white too`],
+    change: s => [`ภาพกลายเป็นขาวดำ \\(T = \\text{${s.T}}\\) ชิ้นงานเป็นขาว ${IP.nz(s.img).toLocaleString('en-US')} พิกเซล ฝุ่นที่สว่างก็เป็นขาวด้วย`, `The picture turns black and white at \\(T = \\text{${s.T}}\\): ${IP.nz(s.img).toLocaleString('en-US')} white pixels of parts, and the bright dust turns white too`],
     use: ['ได้ภาพไบนารีสำหรับวัดรูปร่าง แสงต้องสม่ำเสมอ (หน้า 1.2) ถ้าไม่สม่ำเสมอใช้ adaptive threshold (หน้า 5.3)', 'A binary picture to measure shapes on; the light must be even (page 1.2), otherwise use an adaptive threshold (page 5.3)'] },
   { t: ['หาวัตถุและวัดพื้นที่', 'Locate the objects and measure them'], params: [{ k: 'minA', label: ['พื้นที่ต่ำสุด (เล็กกว่านี้คือฝุ่น)', 'smallest area (below: dust)'], min: 0, max: 100, step: 10, v: 50 }],
     code: P => ['n, lab, st, cen = cv.connectedComponentsWithStats(bw)', `keep = [k for k in range(1, n) if st[k, cv.CC_STAT_AREA] >= ⟦${P.minA}⟧]`, 'print(n - 1, len(keep))'],

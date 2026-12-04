@@ -39,6 +39,7 @@ LS.stepper = (el, o = {}) => {
   const add = anim => { const s = steps[k], li = make(s, anim); ol.appendChild(li); LS.fitMath(li); k++; if (s.onShow) s.onShow(li, anim); return li; };
   function sync() {
     const n = steps.length; [...ol.children].forEach((li, i) => { li.classList.toggle('cur', i === k - 1 && k < n); li.classList.toggle('done', i < k - 1 || k === n); });
+    LS.fitMath(ol);   // a step's look changes when it stops being the current one (Show all): fit its equations again
     const ans = k === n && n > 0 && o.answer ? (typeof o.answer === 'function' ? o.answer() : o.answer) : '';
     fin.innerHTML = ans ? `<div class="answer">${ans}</div>` : ''; if (ans) { MC.renderMath(fin); LS.fitMath(fin); }
     hint.innerHTML = k === 0 ? (o.hint || t('<b>ลองคิดเองก่อน</b> แล้วกด <b>▶ ขั้นถัดไป</b> เพื่อเปิดเฉลยทีละขั้น', '<b>Try it yourself first</b>, then press <b>▶ Next step</b> to open the solution one step at a time')) : '';

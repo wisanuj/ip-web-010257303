@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=19">
-<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
-<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch6_3.js?v=19"></script>
+<link rel="stylesheet" href="assets/ip.css?v=22">
+<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
+<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch6_3.js?v=22"></script>
 <style>
 /* page 6.3: the 1-D weights of the kernel under the 3-D bell */
 table.k1{border-collapse:collapse;font:500 13px "IBM Plex Mono",monospace;margin:4px 0}
@@ -47,31 +47,31 @@ table.k1 th{background:var(--panel2);font-family:"IBM Plex Sans Thai",sans-serif
   </figure>
   <div>
     <p class="sub" data-l="th">หน้า 6.1 สร้างตัวกรองจาก kernel ใดก็ได้ หน้านี้ใช้ kernel สองแบบที่ใช้บ่อยที่สุดเพื่อ<b>ทำให้ภาพเรียบ</b> (smoothing, lowpass): <b>ค่าเฉลี่ย</b> (box) และ <b>Gaussian</b> เป้าหมายคือลด noise ของหน้า 6.2 โดยเสียรายละเอียดให้น้อยที่สุด</p>
-    <p class="sub" data-l="th">ข้อ 1 ลองขนาด kernel 3 × 3, 5 × 5, 7 × 7 ตามสไลด์และ notebook และดูว่า noise ลดลงเท่าไร ข้อ 2 ปรับ σ ของ Gaussian แล้วดูระฆังสามมิติและ σ ที่ OpenCV เลือกเอง ข้อ 3 เทียบสองแบบที่เบลอเท่ากัน และดูว่าทำไม Gaussian คำนวณได้เร็ว ท้ายหน้ามีโปรแกรมทั้งโปรแกรมให้ดูภาพหลังโค้ดทีละช่วง</p>
+    <p class="sub" data-l="th">ข้อ 1 ลองขนาด kernel 3 × 3, 5 × 5, 7 × 7 ตามสไลด์และ notebook และดูว่า noise ลดลงเท่าไร ข้อ 2 ปรับ \(\sigma\) ของ Gaussian แล้วดูระฆังสามมิติและ \(\sigma\) ที่ OpenCV เลือกเอง ข้อ 3 เทียบสองแบบที่เบลอเท่ากัน และดูว่าทำไม Gaussian คำนวณได้เร็ว ท้ายหน้ามีโปรแกรมทั้งโปรแกรมให้ดูภาพหลังโค้ดทีละช่วง</p>
     <p class="sub" data-l="en">Page 6.1 built a filter from any kernel. This page uses the two kernels most used for <b>smoothing</b> (lowpass filtering): the <b>box</b> (average) and the <b>Gaussian</b>. The aim is to cut the noise of page 6.2 while losing as little detail as possible.</p>
-    <p class="sub" data-l="en">Problem 1 tries the kernel sizes 3 × 3, 5 × 5 and 7 × 7 of the slides and the notebook, and measures how much noise is left. Problem 2 sets the Gaussian's σ, shows the bell in 3-D and the σ OpenCV picks itself. Problem 3 compares the two at the same amount of blur and shows why the Gaussian is quick to compute. At the end is the whole program, with the picture after each block of code.</p>
+    <p class="sub" data-l="en">Problem 1 tries the kernel sizes 3 × 3, 5 × 5 and \(7 \times 7\) of the slides and the notebook, and measures how much noise is left. Problem 2 sets the Gaussian's \(\sigma\), shows the bell in 3-D and the \(\sigma\) OpenCV picks itself. Problem 3 compares the two at the same amount of blur and shows why the Gaussian is quick to compute. At the end is the whole program, with the picture after each block of code.</p>
   </div>
 </div>
 
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
-  <li><b>ค่าเฉลี่ย n × n</b> (Gonzalez 4e หัวข้อ 3.5): ทุกน้ำหนัก = 1/n² เช่น 1/9 และ 1/25 <code>cv.blur(img, (n, n))</code> ให้ผลเหมือน <code>cv.filter2D</code> กับ <code>np.full((n, n), 1/n**2)</code> ค่าเฉลี่ยของ N ค่าที่ noise เป็นอิสระกันลด σ ลงเหลือ \(\sigma/\sqrt{N}\)</li>
+  <li><b>ค่าเฉลี่ย \(n \times n\)</b> (Gonzalez 4e หัวข้อ 3.5): ทุกน้ำหนัก = \(1 / n^2\) เช่น \(1 / 9\) และ \(1 / 25\) <code>cv.blur(img, (n, n))</code> ให้ผลเหมือน <code>cv.filter2D</code> กับ <code>np.full((n, n), 1/n**2)</code> ค่าเฉลี่ยของ N ค่าที่ noise เป็นอิสระกันลด σ ลงเหลือ \(\sigma/\sqrt{N}\)</li>
   <li><b>ขนาด kernel เป็นการแลกกัน</b>: kernel ใหญ่ลด noise มาก แต่ขอบและรายละเอียดเล็กก็หายไปด้วย ขนาดที่ PSNR สูงสุดขึ้นกับปริมาณ noise</li>
-  <li><b>Gaussian</b>: \(G(x, y) = \frac{1}{2\pi\sigma^2} e^{-(x^2 + y^2)/2\sigma^2}\) (ใน kernel ปรับให้ผลรวมเป็น 1) σ บอกความกว้างของระฆัง <code>cv.GaussianBlur(img, (k, k), σ)</code> ถ้าใส่ σ = 0 OpenCV คิดจากขนาด: \(\sigma = 0.3\big(\tfrac{k - 1}{2} - 1\big) + 0.8\) (k = 5 ได้ 1.1) ถ้าใส่ขนาด (0, 0) OpenCV คิดขนาดจาก σ</li>
-  <li><b>เลือกขนาดให้เข้ากับ σ</b>: ระฆังเกือบเป็นศูนย์ที่ ±3σ ขนาด k ≈ 6σ + 1 ถ้า kernel เล็กเกินไประฆังถูกตัดขอบและทำงานคล้ายค่าเฉลี่ย</li>
-  <li><b>แยกเป็นสองรอบได้ (separable)</b>: Gaussian สองมิติ = แนวนอนคูณแนวตั้ง กรองทีละแถวแล้วทีละคอลัมน์ใช้การคูณ 2k ครั้งต่อพิกเซลแทน k² ครั้ง</li></ul></section>
+  <li><b>Gaussian</b>: \(G(x, y) = \frac{1}{2\pi\sigma^2} e^{-(x^2 + y^2)/2\sigma^2}\) (ใน kernel ปรับให้ผลรวมเป็น 1) σ บอกความกว้างของระฆัง <code>cv.GaussianBlur(img, (k, k), σ)</code> ถ้าใส่ \(\sigma = 0\) OpenCV คิดจากขนาด: \(\sigma = 0.3\big(\tfrac{k - 1}{2} - 1\big) + 0.8\) (\(k = 5\) ได้ 1.1) ถ้าใส่ขนาด (0, 0) OpenCV คิดขนาดจาก \(\sigma\)</li>
+  <li><b>เลือกขนาดให้เข้ากับ \(\sigma\)</b>: ระฆังเกือบเป็นศูนย์ที่ \(\pm 3\sigma\) ขนาด \(k \approx 6\sigma + 1\) ถ้า kernel เล็กเกินไประฆังถูกตัดขอบและทำงานคล้ายค่าเฉลี่ย</li>
+  <li><b>แยกเป็นสองรอบได้ (separable)</b>: Gaussian สองมิติ = แนวนอนคูณแนวตั้ง กรองทีละแถวแล้วทีละคอลัมน์ใช้การคูณ 2k ครั้งต่อพิกเซลแทน \(k^2\) ครั้ง</li></ul></section>
 <section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
-  <li><b>An n × n box</b> (Gonzalez 4e section 3.5): every weight is 1/n², such as 1/9 and 1/25. <code>cv.blur(img, (n, n))</code> gives the same result as <code>cv.filter2D</code> with <code>np.full((n, n), 1/n**2)</code>. Averaging N values with independent noise divides σ by \(\sqrt{N}\).</li>
+  <li><b>An \(n \times n\) box</b> (Gonzalez 4e section 3.5): every weight is \(1 / n^2\), such as \(1 / 9\) and \(1 / 25\). <code>cv.blur(img, (n, n))</code> gives the same result as <code>cv.filter2D</code> with <code>np.full((n, n), 1/n**2)</code>. Averaging N values with independent noise divides σ by \(\sqrt{N}\).</li>
   <li><b>The kernel size is a trade-off</b>: a large kernel removes much noise, but edges and small details go with it. The size with the highest PSNR depends on how much noise there is.</li>
-  <li><b>The Gaussian</b>: \(G(x, y) = \frac{1}{2\pi\sigma^2} e^{-(x^2 + y^2)/2\sigma^2}\) (in a kernel, scaled so the weights add up to 1). σ sets the width of the bell. In <code>cv.GaussianBlur(img, (k, k), σ)</code>, σ = 0 makes OpenCV work σ out from the size: \(\sigma = 0.3\big(\tfrac{k - 1}{2} - 1\big) + 0.8\) (k = 5 gives 1.1); a size of (0, 0) makes it work the size out from σ.</li>
-  <li><b>Match the size to σ</b>: the bell is almost zero at ±3σ, so k ≈ 6σ + 1. A kernel that is too small cuts the bell off and behaves more like a box.</li>
-  <li><b>Separable</b>: a 2-D Gaussian is a horizontal one times a vertical one, so filtering the rows and then the columns takes 2k multiplications per pixel instead of k².</li></ul></section>
+  <li><b>The Gaussian</b>: \(G(x, y) = \frac{1}{2\pi\sigma^2} e^{-(x^2 + y^2)/2\sigma^2}\) (in a kernel, scaled so the weights add up to 1). σ sets the width of the bell. In <code>cv.GaussianBlur(img, (k, k), σ)</code>, \(\sigma = 0\) makes OpenCV work \(\sigma\) out from the size: \(\sigma = 0.3\big(\tfrac{k - 1}{2} - 1\big) + 0.8\) (\(k = 5\) gives 1.1); a size of (0, 0) makes it work the size out from \(\sigma\).</li>
+  <li><b>Match the size to \(\sigma\)</b>: the bell is almost zero at \(\pm 3\sigma\), so \(k \approx 6\sigma + 1\). A kernel that is too small cuts the bell off and behaves more like a box.</li>
+  <li><b>Separable</b>: a 2-D Gaussian is a horizontal one times a vertical one, so filtering the rows and then the columns takes 2k multiplications per pixel instead of \(k^2\).</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ค่าเฉลี่ย 3 × 3, 5 × 5, 7 × 7</a><a href="#ex2"><b>2</b>ระฆัง Gaussian และ σ</a><a href="#ex3"><b>3</b>ค่าเฉลี่ยหรือ Gaussian</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Boxes of 3 × 3, 5 × 5, 7 × 7</a><a href="#ex2"><b>2</b>The Gaussian bell and σ</a><a href="#ex3"><b>3</b>Box or Gaussian</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ค่าเฉลี่ย 3 × 3, 5 × 5, 7 × 7</a><a href="#ex2"><b>2</b>ระฆัง Gaussian และ \(\sigma\)</a><a href="#ex3"><b>3</b>ค่าเฉลี่ยหรือ Gaussian</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>Boxes of 3 × 3, 5 × 5, 7 × 7</a><a href="#ex2"><b>2</b>The Gaussian bell and \(\sigma\)</a><a href="#ex3"><b>3</b>Box or Gaussian</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
-  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ค่าเฉลี่ย 3 × 3, 5 × 5, 7 × 7</h2><h2 data-l="en">Boxes of 3 × 3, 5 × 5 and 7 × 7</h2>
+  <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ค่าเฉลี่ย 3 × 3, 5 × 5, 7 × 7</h2><h2 data-l="en">Boxes of 3 × 3, 5 × 5 and \(7 \times 7\)</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 24–25 · notebook §6.2 · Gonzalez 4e หัวข้อ 3.5 · ลากเส้นแบ่งเพื่อเทียบ ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Pre-processing slides 24–25 · notebook §6.2 · Gonzalez 4e section 3.5 · drag the divider to compare, point at the picture for values</div></div></div>
   <figure class="slide q wide"><img src="slides/ch6/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: the noisy board and box filters of 3, 5 and 7 with their PSNR, and the question about the noise left"></figure>
   <div class="duo wide-sim">
@@ -84,8 +84,8 @@ table.k1 th{background:var(--panel2);font-family:"IBM Plex Sans Thai",sans-serif
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">ภาพเทาเรียบค่า 128 มี noise แบบ Gaussian ที่ σ = 21 (noise แต่ละพิกเซลเป็นอิสระกัน) หลังกรองด้วยค่าเฉลี่ย 3 × 3 และ 5 × 5 noise ที่เหลือมี σ เท่าไร</div>
-        <div data-l="en">A flat gray picture of value 128 carries Gaussian noise with σ = 21 (independent from pixel to pixel). After a 3 × 3 and a 5 × 5 box filter, what σ does the remaining noise have?</div></div>
+        <div data-l="th">ภาพเทาเรียบค่า 128 มี noise แบบ Gaussian ที่ \(\sigma = 21\) (noise แต่ละพิกเซลเป็นอิสระกัน) หลังกรองด้วยค่าเฉลี่ย \(3 \times 3\) และ \(5 \times 5\) noise ที่เหลือมี \(\sigma\) เท่าไร</div>
+        <div data-l="en">A flat gray picture of value 128 carries Gaussian noise with \(\sigma = 21\) (independent from pixel to pixel). After a \(3 \times 3\) and a \(5 \times 5\) box filter, what \(\sigma\) does the remaining noise have?</div></div>
       <div id="ask1"></div><div id="st1"></div>
     </div>
   </div>
@@ -93,7 +93,7 @@ table.k1 th{background:var(--panel2);font-family:"IBM Plex Sans Thai",sans-serif
 
 <!-- ================= 2 ================= -->
 <section class="prob" id="ex2">
-  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ระฆัง Gaussian และ σ</h2><h2 data-l="en">The Gaussian bell and σ</h2>
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ระฆัง Gaussian และ \(\sigma\)</h2><h2 data-l="en">The Gaussian bell and \(\sigma\)</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 26 · notebook §6.3 · เอกสาร OpenCV ของ getGaussianKernel และ GaussianBlur · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slide 26 · notebook §6.3 · OpenCV's getGaussianKernel and GaussianBlur documentation · drag the 3-D view to turn it</div></div></div>
   <figure class="slide q wide"><img src="slides/ch6/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: the 5 by 5 Gaussian kernel in 256ths, its weights beside a box, and how OpenCV picks sigma and the kernel size"></figure>
   <div class="duo wide-sim">
@@ -102,13 +102,13 @@ table.k1 th{background:var(--panel2);font-family:"IBM Plex Sans Thai",sans-serif
         <div><canvas id="cv2w"></canvas><div class="vcap" data-l="th">มี noise | cv.GaussianBlur</div><div class="vcap" data-l="en">noisy | cv.GaussianBlur</div></div></div>
       <div class="k1wrap" id="tb2"></div>
       <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">ตาราง: น้ำหนักหนึ่งมิติที่ <code>cv.getGaussianKernel</code> คืนให้ และแบบที่ GaussianBlur ใช้จริงกับภาพ 8 บิต (จำนวนเต็มในหน่วย 1/256) σ = 0 หมายถึงให้ OpenCV คิด σ จากขนาดเอง</div>
-      <div class="simnote" data-l="en">Table: the 1-D weights <code>cv.getGaussianKernel</code> returns, and the ones GaussianBlur really uses on 8-bit pictures (whole numbers in units of 1/256). σ = 0 means OpenCV works σ out from the size.</div>
+      <div class="simnote" data-l="th">ตาราง: น้ำหนักหนึ่งมิติที่ <code>cv.getGaussianKernel</code> คืนให้ และแบบที่ GaussianBlur ใช้จริงกับภาพ 8 บิต (จำนวนเต็มในหน่วย \(1 / 256\)) \(\sigma = 0\) หมายถึงให้ OpenCV คิด \(\sigma\) จากขนาดเอง</div>
+      <div class="simnote" data-l="en">Table: the 1-D weights <code>cv.getGaussianKernel</code> returns, and the ones GaussianBlur really uses on 8-bit pictures (whole numbers in units of \(1 / 256\)). \(\sigma = 0\) means OpenCV works \(\sigma\) out from the size.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">(ก) <code>cv.GaussianBlur(img, (7, 7), 0)</code> ใช้ σ เท่าไร (ข) <code>cv.GaussianBlur(img, (0, 0), 2)</code> ใช้ kernel ขนาดเท่าไร</div>
-        <div data-l="en">(a) What σ does <code>cv.GaussianBlur(img, (7, 7), 0)</code> use? (b) What kernel size does <code>cv.GaussianBlur(img, (0, 0), 2)</code> use?</div></div>
+        <div data-l="th">(ก) <code>cv.GaussianBlur(img, (7, 7), 0)</code> ใช้ \(\sigma\) เท่าไร (ข) <code>cv.GaussianBlur(img, (0, 0), 2)</code> ใช้ kernel ขนาดเท่าไร</div>
+        <div data-l="en">(a) What \(\sigma\) does <code>cv.GaussianBlur(img, (7, 7), 0)</code> use? (b) What kernel size does <code>cv.GaussianBlur(img, (0, 0), 2)</code> use?</div></div>
       <div id="ask2"></div><div id="st2"></div>
     </div>
   </div>
@@ -125,13 +125,13 @@ table.k1 th{background:var(--panel2);font-family:"IBM Plex Sans Thai",sans-serif
       <div class="views"><div><canvas id="cv3l"></canvas><div class="vcap" data-l="th">แถว 64 คอลัมน์ 16–56 ของภาพที่ไม่มี noise: เส้นทองแดงบาง 1 พิกเซล แล้วขอบของชิป</div><div class="vcap" data-l="en">row 64, columns 16–56 of the board without noise: a 1-pixel copper trace, then the edge of a chip</div></div>
         <div><canvas id="cv3d"></canvas><div class="vcap" data-l="th">จุดสว่างจุดเดียวหลังผ่านตัวกรองแต่ละแบบ (ยืดความสว่าง)</div><div class="vcap" data-l="en">a single bright dot after each filter (brightness stretched)</div></div></div>
       <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">บน: แผงวงจรที่มี noise σ = 20 ซ้ายของเส้นแบ่งกรองด้วยค่าเฉลี่ย n × n ขวากรองด้วย Gaussian ที่กว้างเท่ากัน σ = √((n² − 1)/12)</div>
-      <div class="simnote" data-l="en">Top: the board with noise σ = 20; left of the divider filtered with an n × n box, right with a Gaussian of the same width, σ = √((n² − 1)/12).</div>
+      <div class="simnote" data-l="th">บน: แผงวงจรที่มี noise \(\sigma = 20\) ซ้ายของเส้นแบ่งกรองด้วยค่าเฉลี่ย \(n \times n\) ขวากรองด้วย Gaussian ที่กว้างเท่ากัน \(\sigma = \sqrt{(n^2 - 1) / 12}\)</div>
+      <div class="simnote" data-l="en">Top: the board with noise \(\sigma = 20\); left of the divider filtered with an \(n \times n\) box, right with a Gaussian of the same width, \(\sigma = \sqrt{(n^2 - 1) / 12}\).</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">kernel Gaussian ขนาด 15 × 15 ต้องคูณกี่ครั้งต่อพิกเซลถ้าคำนวณทั้งตารางสองมิติ และกี่ครั้งถ้ากรองแนวนอนก่อนแล้วกรองแนวตั้ง (separable)</div>
-        <div data-l="en">How many multiplications per pixel does a 15 × 15 Gaussian kernel take as a full 2-D table, and how many as a horizontal pass followed by a vertical pass (separable)?</div></div>
+        <div data-l="th">kernel Gaussian ขนาด \(15 \times 15\) ต้องคูณกี่ครั้งต่อพิกเซลถ้าคำนวณทั้งตารางสองมิติ และกี่ครั้งถ้ากรองแนวนอนก่อนแล้วกรองแนวตั้ง (separable)</div>
+        <div data-l="en">How many multiplications per pixel does a \(15 \times 15\) Gaussian kernel take as a full 2-D table, and how many as a horizontal pass followed by a vertical pass (separable)?</div></div>
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
@@ -194,19 +194,19 @@ const code1 = IPW.code(el('code1'), () => !D1.L ? [] : [`rng = np.random.default
   `box = cv.filter2D(noisy, -1, k)   # = cv.blur(noisy, (${S1.n}, ${S1.n}))`, `print(cv.PSNR(img, noisy), cv.PSNR(img, box))   # ≈ ${p2(D1.p0)} ${p2(D1.L.psnr)}`]);
 const ctl1 = el('ctl1');
 const sn1 = ui.slider(ctl1, { id: 'sn1', label: t('ขนาด kernel ค่าเฉลี่ย', 'box size'), min: 3, max: 15, step: 2, value: S1.n, fmt: v => `${v} × ${v}`, oninput: v => { S1.n = v; calc1(); } });
-const ss1 = ui.slider(ctl1, { id: 'ss1', label: t('noise σ', 'noise σ'), min: 5, max: 40, step: 1, value: S1.sig, fmt: v => String(v), oninput: v => { S1.sig = v; calc1(); } });
+const ss1 = ui.slider(ctl1, { id: 'ss1', label: t('noise \\(\\sigma\\)', 'noise \\(\\sigma\\)'), min: 5, max: 40, step: 1, value: S1.sig, fmt: v => String(v), oninput: v => { S1.sig = v; calc1(); } });
 calc1();
-LS.ask(el('ask1'), { fields: [{ label: '3 × 3: σ =', ok: x => Math.abs(x - 7) < 0.051, w: 4 }, { label: '5 × 5: σ =', ok: x => Math.abs(x - 4.2) < 0.051, w: 4 }],
+LS.ask(el('ask1'), { fields: [{ label: '\\(3 \\times 3\\): \\(\\sigma\\) =', ok: x => Math.abs(x - 7) < 0.051, w: 4 }, { label: '\\(5 \\times 5\\): \\(\\sigma\\) =', ok: x => Math.abs(x - 4.2) < 0.051, w: 4 }],
   check: v => Math.abs(v[0] - 21 / 9) < 0.05 || Math.abs(v[1] - 21 / 25) < 0.05 ? t('หารด้วยจำนวนค่าตรง ๆ ไม่ใช่: σ ของค่าเฉลี่ยลดตาม √N', 'Dividing by the count itself is not it: the σ of an average falls with √N') : Math.abs(v[0] - 7) < 0.05 && Math.abs(v[1] - 21 / 4) < 0.1 ? t('5 × 5 มี 25 ค่า √25 = 5', '5 × 5 holds 25 values; √25 = 5') : null });
 const put1 = k => { S1.sig = k >= 2 && k <= 3 ? 21 : 20; ss1.set(S1.sig); S1.n = k === 2 ? 3 : k === 3 ? 5 : k === 4 ? 3 : 5; sn1.set(S1.n); calc1(); };
 LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.n = 7; sn1.set(7); S1.sig = 20; ss1.set(20); calc1(); } }, steps: [
-  { why: t('<b>ค่าเฉลี่ย n × n</b> ให้ทุกช่องมีน้ำหนักเท่ากัน 1/n² ผลคือค่าเฉลี่ยของ N = n² ค่า', '<b>An n × n box</b> gives every cell the same weight, 1/n², so the result is the mean of N = n² values'),
+  { why: t('<b>ค่าเฉลี่ย \\(n \\times n\\)</b> ให้ทุกช่องมีน้ำหนักเท่ากัน \\(1 / n^2\\) ผลคือค่าเฉลี่ยของ \\(N = n^2\\) ค่า', '<b>An \\(n \\times n\\) box</b> gives every cell the same weight, \\(1 / n^2\\), so the result is the mean of \\(N = n^2\\) values'),
     tex: '3 \\times 3:\\ \\tfrac{1}{9} \\approx 0.111, \\qquad 5 \\times 5:\\ \\tfrac{1}{25} = 0.04' },
-  { why: t('<b>ค่าเฉลี่ยของ N ค่าที่ noise เป็นอิสระกัน</b>: ความแปรปรวนหารด้วย N σ จึงหารด้วย √N สำหรับ 3 × 3 (N = 9) (ภาพจำลองตั้ง σ = 21 ให้แล้ว)', '<b>The mean of N values with independent noise</b>: the variance is divided by N, so σ is divided by √N. For 3 × 3, N = 9 (the simulation is set to σ = 21)'),
+  { why: t('<b>ค่าเฉลี่ยของ N ค่าที่ noise เป็นอิสระกัน</b>: ความแปรปรวนหารด้วย \\(N\\) \\(\\sigma\\) จึงหารด้วย \\(\\sqrt{N}\\) สำหรับ \\(3 \\times 3\\) (\\(N = 9\\)) (ภาพจำลองตั้ง \\(\\sigma = 21\\) ให้แล้ว)', '<b>The mean of N values with independent noise</b>: the variance is divided by \\(N\\), so \\(\\sigma\\) is divided by \\(\\sqrt{N}\\). For \\(3 \\times 3\\), \\(N = 9\\) (the simulation is set to \\(\\sigma = 21\\))'),
     tex: '\\sigma_{\\text{out}} = \\frac{\\sigma}{\\sqrt{N}} = \\frac{21}{\\sqrt 9} = \\frac{21}{3} = 7' },
-  { why: t('<b>5 × 5</b> มี N = 25 ค่า', '<b>5 × 5</b> holds N = 25 values'), tex: '\\sigma_{\\text{out}} = \\frac{21}{\\sqrt{25}} = \\frac{21}{5} = 4.2' },
-  { why: t(`<b>แต่ภาพจริงไม่เรียบ</b>: ค่าเฉลี่ยเฉลี่ยข้ามขอบและรายละเอียดด้วย kernel ยิ่งใหญ่ ขอบยิ่งเบลอ ที่ noise σ = 20 ขนาดที่ PSNR สูงสุดคือ ${M.best(20).n} × ${M.best(20).n} (${p2(M.best(20).psnr)} dB) ส่วนที่ σ = 25 กลายเป็น ${M.best(25).n} × ${M.best(25).n}: noise ยิ่งมากยิ่งคุ้มที่จะใช้ kernel ใหญ่ขึ้น`, `<b>But a real picture is not flat</b>: the box also averages across edges and details, and the larger the kernel the blurrier the edges. With noise σ = 20 the best PSNR comes from ${M.best(20).n} × ${M.best(20).n} (${p2(M.best(20).psnr)} dB); with σ = 25 it becomes ${M.best(25).n} × ${M.best(25).n}: the more noise, the more a larger kernel pays`) }],
-  answer: t('3 × 3: σ = <b>7</b> · 5 × 5: σ = <b>4.2</b> (σ/√N)', '3 × 3: σ = <b>7</b> · 5 × 5: σ = <b>4.2</b> (σ/√N)') });
+  { why: t('<b>\\(5 \\times 5\\)</b> มี \\(N = 25\\) ค่า', '<b>\\(5 \\times 5\\)</b> holds \\(N = 25\\) values'), tex: '\\sigma_{\\text{out}} = \\frac{21}{\\sqrt{25}} = \\frac{21}{5} = 4.2' },
+  { why: t(`<b>แต่ภาพจริงไม่เรียบ</b>: ค่าเฉลี่ยเฉลี่ยข้ามขอบและรายละเอียดด้วย kernel ยิ่งใหญ่ ขอบยิ่งเบลอ ที่ noise \\(\\sigma = 20\\) ขนาดที่ PSNR สูงสุดคือ \\(\\text{${M.best(20).n}} \\times \\text{${M.best(20).n}}\\) (${p2(M.best(20).psnr)} dB) ส่วนที่ \\(\\sigma = 25\\) กลายเป็น \\(\\text{${M.best(25).n}} \\times \\text{${M.best(25).n}}\\): noise ยิ่งมากยิ่งคุ้มที่จะใช้ kernel ใหญ่ขึ้น`, `<b>But a real picture is not flat</b>: the box also averages across edges and details, and the larger the kernel the blurrier the edges. With noise \\(\\sigma = 20\\) the best PSNR comes from \\(\\text{${M.best(20).n}} \\times \\text{${M.best(20).n}}\\) (${p2(M.best(20).psnr)} dB); with \\(\\sigma = 25\\) it becomes \\(\\text{${M.best(25).n}} \\times \\text{${M.best(25).n}}\\): the more noise, the more a larger kernel pays`) }],
+  answer: t('\\(3 \\times 3\\): \\(\\sigma = \\mathbf{7}\\) · \\(5 \\times 5\\): \\(\\sigma = \\mathbf{4.2}\\) (\\(\\sigma / \\sqrt{N}\\))', '\\(3 \\times 3\\): \\(\\sigma = \\mathbf{7}\\) · \\(5 \\times 5\\): \\(\\sigma = \\mathbf{4.2}\\) (\\(\\sigma / \\sqrt{N}\\))') });
 
 /* ================= 2: the Gaussian bell and σ ================= */
 const S2 = { n: 9, s: 0, step: 0, cam: { az: -52, el: 34, dist: 3.5, tgt: [0, 0, 0.28], fov: 30 } }; let D2 = {}; const M2 = { key: '' };
@@ -227,19 +227,19 @@ const read2 = () => { const cut = M.cut(S2.n, S2.s); el('ro2').innerHTML = `σ $
 const code2 = IPW.code(el('code2'), () => D2.sig === undefined ? [] : [`g = cv.getGaussianKernel(⟦${S2.n}⟧, ⟦${S2.s}⟧)   # ${S2.n} × 1, σ = ${LS.d(D2.sig, 3)}`, `print(g.ravel().round(4))`, `k2 = g @ g.T   # ${t('kernel สองมิติ', 'the 2-D kernel')} ${S2.n} × ${S2.n}`, `out = cv.GaussianBlur(noisy, (⟦${S2.n}⟧, ⟦${S2.n}⟧), ⟦${S2.s}⟧)`]);
 const ctl2 = el('ctl2');
 const sn2 = ui.slider(ctl2, { id: 'sn2', label: 'ksize', min: 3, max: 15, step: 2, value: S2.n, fmt: v => `${v} × ${v}`, oninput: v => { S2.n = v; calc2(); } });
-const ss2 = ui.slider(ctl2, { id: 'ss2', label: t('σ (0 = ให้ OpenCV คิด)', 'σ (0 = let OpenCV choose)'), min: 0, max: 4, step: 0.1, value: S2.s, fmt: v => v ? v.toFixed(1) : '0 (auto)', oninput: v => { S2.s = Math.round(v * 10) / 10; calc2(); } });
+const ss2 = ui.slider(ctl2, { id: 'ss2', label: t('\\(\\sigma\\) (0 = ให้ OpenCV คิด)', '\\(\\sigma\\) (0 = let OpenCV choose)'), min: 0, max: 4, step: 0.1, value: S2.s, fmt: v => v ? v.toFixed(1) : '0 (auto)', oninput: v => { S2.s = Math.round(v * 10) / 10; calc2(); } });
 calc2();
-LS.ask(el('ask2'), { fields: [{ label: t('(ก) σ =', '(a) σ ='), ok: x => Math.abs(x - 1.4) < 0.01, w: 4 }, { label: t('(ข) ksize =', '(b) ksize ='), ok: x => x === 13, w: 4 }],
+LS.ask(el('ask2'), { fields: [{ label: t('(ก) \\(\\sigma\\) =', '(a) \\(\\sigma\\) ='), ok: x => Math.abs(x - 1.4) < 0.01, w: 4 }, { label: t('(ข) ksize =', '(b) ksize ='), ok: x => x === 13, w: 4 }],
   check: v => Math.abs(v[0] - 1.1) < 0.01 ? t('1.1 เป็นของ ksize 5 ส่วน ksize 7 ให้ (7 − 1)/2 − 1 = 2', '1.1 belongs to ksize 5; for ksize 7, (7 − 1)/2 − 1 = 2') : v[1] === 12 ? t('ขนาดต้องเป็นเลขคี่ OpenCV ปัดแล้วทำให้เป็นเลขคี่ (| 1)', 'The size must be odd: OpenCV rounds and then makes it odd (| 1)') : v[1] === 7 ? t('±3σ ต้องครอบ: 6σ + 1 = 13', '±3σ must fit: 6σ + 1 = 13') : null });
 const put2 = k => { const st = [[5, 0], [7, 0], [13, 2], [5, 3]][k - 1]; S2.n = st[0]; sn2.set(S2.n); S2.s = st[1]; ss2.set(S2.s); G3.home(S2.cam); calc2(); };
 LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.n = 9; sn2.set(9); S2.s = 0; ss2.set(0); calc2(); } }, steps: [
-  { why: t('<b>น้ำหนักของ Gaussian</b> ลดลงตามระยะจากศูนย์กลาง แล้วปรับให้ผลรวมเป็น 1 kernel สองมิติคือผลคูณของแนวนอนกับแนวตั้ง ขนาด 5 ที่ σ = 0 ใช้ตารางของ OpenCV 1 4 6 4 1 / 16 (ภาพจำลอง: ตัวเลขบนแท่งคือน้ำหนัก × 256)', '<b>The Gaussian weights</b> fall off with distance from the centre and are scaled to add up to 1. The 2-D kernel is the horizontal one times the vertical one. Size 5 with σ = 0 uses OpenCV\'s table 1 4 6 4 1 / 16 (simulation: the numbers on the bars are the weights × 256)'),
+  { why: t('<b>น้ำหนักของ Gaussian</b> ลดลงตามระยะจากศูนย์กลาง แล้วปรับให้ผลรวมเป็น 1 kernel สองมิติคือผลคูณของแนวนอนกับแนวตั้ง ขนาด 5 ที่ \\(\\sigma = 0\\) ใช้ตารางของ OpenCV \\(1\\ 4\\ 6\\ 4\\ 1 / 16\\) (ภาพจำลอง: ตัวเลขบนแท่งคือน้ำหนัก × 256)', '<b>The Gaussian weights</b> fall off with distance from the centre and are scaled to add up to 1. The 2-D kernel is the horizontal one times the vertical one. Size 5 with \\(\\sigma = 0\\) uses OpenCV\'s table \\(1\\ 4\\ 6\\ 4\\ 1 / 16\\) (simulation: the numbers on the bars are the weights × 256)'),
     tex: 'g(i) = \\frac{e^{-(i - c)^2 / 2\\sigma^2}}{\\sum_j e^{-(j - c)^2 / 2\\sigma^2}}, \\qquad G(i, j) = g(i)\\, g(j)' },
-  { why: t('<b>σ = 0</b>: OpenCV คิด σ จากขนาด kernel', '<b>σ = 0</b>: OpenCV works σ out from the kernel size'), tex: '\\sigma = 0.3\\Big(\\frac{7 - 1}{2} - 1\\Big) + 0.8 = 0.3 \\times 2 + 0.8 = 1.4' },
-  { why: t('<b>ขนาด (0, 0)</b>: OpenCV คิดขนาดจาก σ ให้ครอบ ±3σ แล้วทำให้เป็นเลขคี่ (ภาพจำลอง: ระฆังลงไปเกือบถึงศูนย์ที่ขอบ)', '<b>Size (0, 0)</b>: OpenCV works the size out from σ to cover ±3σ, then makes it odd (simulation: the bell comes down almost to zero at the edges)'),
+  { why: t('<b>\\(\\sigma = 0\\)</b>: OpenCV คิด \\(\\sigma\\) จากขนาด kernel', '<b>\\(\\sigma = 0\\)</b>: OpenCV works \\(\\sigma\\) out from the kernel size'), tex: '\\sigma = 0.3\\Big(\\frac{7 - 1}{2} - 1\\Big) + 0.8 = 0.3 \\times 2 + 0.8 = 1.4' },
+  { why: t('<b>ขนาด (0, 0)</b>: OpenCV คิดขนาดจาก \\(\\sigma\\) ให้ครอบ \\(\\pm 3\\sigma\\) แล้วทำให้เป็นเลขคี่ (ภาพจำลอง: ระฆังลงไปเกือบถึงศูนย์ที่ขอบ)', '<b>Size (0, 0)</b>: OpenCV works the size out from \\(\\sigma\\) to cover \\(\\pm 3\\sigma\\), then makes it odd (simulation: the bell comes down almost to zero at the edges)'),
     tex: 'k = \\operatorname{round}(2 \\times 3\\sigma + 1)\\;|\\;1 = \\operatorname{round}(13)\\;|\\;1 = 13' },
-  { why: t('<b>ถ้า kernel เล็กเกินไปสำหรับ σ</b> เช่น 5 × 5 กับ σ = 3: ระฆังถูกตัด น้ำหนักที่ขอบเกือบเท่าที่กลาง ตัวกรองจึงทำงานคล้ายค่าเฉลี่ย ให้เลือกขนาดราว 6σ + 1 หรือใส่ขนาด (0, 0) แล้วให้ OpenCV คิดเอง', '<b>If the kernel is too small for σ</b>, such as 5 × 5 with σ = 3, the bell is cut off and the edge weights are almost as large as the centre one, so the filter acts much like a box. Choose a size of about 6σ + 1, or pass (0, 0) and let OpenCV work it out') }],
-  answer: t('(ก) σ = <b>1.4</b> · (ข) ksize = <b>13</b>', '(a) σ = <b>1.4</b> · (b) ksize = <b>13</b>') });
+  { why: t('<b>ถ้า kernel เล็กเกินไปสำหรับ \\(\\sigma\\)</b> เช่น \\(5 \\times 5\\) กับ \\(\\sigma = 3\\): ระฆังถูกตัด น้ำหนักที่ขอบเกือบเท่าที่กลาง ตัวกรองจึงทำงานคล้ายค่าเฉลี่ย ให้เลือกขนาดราว \\(6\\sigma + 1\\) หรือใส่ขนาด (0, 0) แล้วให้ OpenCV คิดเอง', '<b>If the kernel is too small for \\(\\sigma\\)</b>, such as \\(5 \\times 5\\) with \\(\\sigma = 3\\), the bell is cut off and the edge weights are almost as large as the centre one, so the filter acts much like a box. Choose a size of about \\(6\\sigma + 1\\), or pass (0, 0) and let OpenCV work it out') }],
+  answer: t('(ก) \\(\\sigma = \\mathbf{1.4}\\) · (ข) ksize = <b>13</b>', '(a) \\(\\sigma = \\mathbf{1.4}\\) · (b) ksize = <b>13</b>') });
 
 /* ================= 3: box or Gaussian ================= */
 const S3 = { n: 7, step: 0 }; let D3 = {};
@@ -259,12 +259,12 @@ LS.ask(el('ask3'), { fields: [{ label: t('สองมิติ:', '2-D:'), ok: 
 const P5 = (() => { const s = M.spread(5); return { s, b: IP.psnr(BD, IP.blur(N20, 5)), g: IP.psnr(BD, IP.GaussianBlur(N20, 0, s)) }; })();
 const put3 = k => { S3.n = k === 4 ? 15 : 5; sn3.set(S3.n); calc3(); };
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.n = 7; sn3.set(7); calc3(); } }, steps: [
-  { why: t('<b>เทียบให้ยุติธรรม</b>: ใช้ Gaussian ที่กว้างเท่าค่าเฉลี่ย (ความแปรปรวนของน้ำหนักเท่ากัน) ค่าเฉลี่ย 5 × 5 คู่กับ σ = √2', '<b>A fair comparison</b>: use a Gaussian as wide as the box (the same variance of the weights); a 5 × 5 box pairs with σ = √2'),
+  { why: t('<b>เทียบให้ยุติธรรม</b>: ใช้ Gaussian ที่กว้างเท่าค่าเฉลี่ย (ความแปรปรวนของน้ำหนักเท่ากัน) ค่าเฉลี่ย \\(5 \\times 5\\) คู่กับ \\(\\sigma = \\sqrt{2}\\)', '<b>A fair comparison</b>: use a Gaussian as wide as the box (the same variance of the weights); a \\(5 \\times 5\\) box pairs with \\(\\sigma = \\sqrt{2}\\)'),
     tex: '\\sigma = \\sqrt{\\frac{n^2 - 1}{12}} = \\sqrt{\\frac{25 - 1}{12}} = \\sqrt 2 \\approx 1.41' },
   { why: t('<b>รูปร่างของการเบลอ</b> (กราฟและจุดสว่าง): ค่าเฉลี่ยเปลี่ยนเส้นบาง 1 พิกเซลเป็นแท่งแบนกว้าง n และเปลี่ยนจุดเป็นสี่เหลี่ยม Gaussian เปลี่ยนเป็นระฆังและจุดกลม ภาพที่ผ่านค่าเฉลี่ยจึงดูเป็นเหลี่ยม', '<b>The shape of the blur</b> (plot and dot): the box turns a 1-pixel trace into a flat block n wide and a dot into a square; the Gaussian turns them into a bell and a round spot, so a box-blurred picture looks blocky') },
-  { why: t(`<b>ตัวเลข</b>: ที่ noise σ = 20 ค่าเฉลี่ย 5 × 5 ได้ PSNR ${p2(P5.b)} dB ส่วน Gaussian σ = 1.41 ได้ ${p2(P5.g)} dB Gaussian ให้น้ำหนักพิกเซลไกลน้อย จึงดึงค่าจากอีกฝั่งของขอบมาน้อยกว่า`, `<b>The numbers</b>: with noise σ = 20 the 5 × 5 box gets a PSNR of ${p2(P5.b)} dB and the Gaussian with σ = 1.41 gets ${p2(P5.g)} dB. The Gaussian gives far pixels little weight, so it pulls in less from the other side of an edge`) },
-  { why: t('<b>แยกเป็นสองรอบ</b>: G(i, j) = g(i) g(j) จึงกรองทุกแถวด้วย g ก่อน (k ครั้งต่อพิกเซล) แล้วกรองทุกคอลัมน์ด้วย g (อีก k ครั้ง) ได้ผลเท่ากับตารางสองมิติ <code>cv.GaussianBlur</code> ทำแบบนี้อยู่แล้ว (<code>cv.sepFilter2D</code> ทำด้วย kernel ที่เลือกเอง) ส่วน <code>cv.blur</code> ใช้ผลรวมสะสม เวลาจึงแทบไม่ขึ้นกับขนาด', '<b>Two passes</b>: G(i, j) = g(i) g(j), so filter every row with g first (k multiplications per pixel), then every column with g (k more): the same result as the 2-D table. <code>cv.GaussianBlur</code> already does this (<code>cv.sepFilter2D</code> does it with kernels of your own), and <code>cv.blur</code> keeps running sums, so its time hardly depends on the size'),
-    tex: '15 \\times 15 = 225 \\quad\\longrightarrow\\quad 15 + 15 = 30 \\;\\; (7.5 \\text{ เท่า / times})' }],
+  { why: t(`<b>ตัวเลข</b>: ที่ noise \\(\\sigma = 20\\) ค่าเฉลี่ย \\(5 \\times 5\\) ได้ PSNR ${p2(P5.b)} dB ส่วน Gaussian \\(\\sigma = 1.41\\) ได้ ${p2(P5.g)} dB Gaussian ให้น้ำหนักพิกเซลไกลน้อย จึงดึงค่าจากอีกฝั่งของขอบมาน้อยกว่า`, `<b>The numbers</b>: with noise \\(\\sigma = 20\\) the \\(5 \\times 5\\) box gets a PSNR of ${p2(P5.b)} dB and the Gaussian with \\(\\sigma = 1.41\\) gets ${p2(P5.g)} dB. The Gaussian gives far pixels little weight, so it pulls in less from the other side of an edge`) },
+  { why: t('<b>แยกเป็นสองรอบ</b>: \\(G(i, j) = g(i) g(j)\\) จึงกรองทุกแถวด้วย g ก่อน (k ครั้งต่อพิกเซล) แล้วกรองทุกคอลัมน์ด้วย g (อีก k ครั้ง) ได้ผลเท่ากับตารางสองมิติ <code>cv.GaussianBlur</code> ทำแบบนี้อยู่แล้ว (<code>cv.sepFilter2D</code> ทำด้วย kernel ที่เลือกเอง) ส่วน <code>cv.blur</code> ใช้ผลรวมสะสม เวลาจึงแทบไม่ขึ้นกับขนาด', '<b>Two passes</b>: \\(G(i, j) = g(i) g(j)\\), so filter every row with g first (k multiplications per pixel), then every column with g (k more): the same result as the 2-D table. <code>cv.GaussianBlur</code> already does this (<code>cv.sepFilter2D</code> does it with kernels of your own), and <code>cv.blur</code> keeps running sums, so its time hardly depends on the size'),
+    tex: '15 \\times 15 = 225 \\quad\\longrightarrow\\quad 15 + 15 = 30, \\qquad 225/30 = 7.5' }],
   answer: t('สองมิติ <b>225</b> ครั้ง · สองรอบ <b>30</b> ครั้งต่อพิกเซล', '2-D <b>225</b> · two passes <b>30</b> multiplications per pixel') });
 
 /* ================= the program, block by block ================= */
@@ -273,10 +273,10 @@ IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 2, blocks: [
   { t: ['อ่านภาพเป็นภาพเทา', 'Read the picture in gray'],
     code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('board.png', cv.IMREAD_GRAYSCALE)", 'print(img.shape, img.dtype)'],
     run: p => ({ img: p.img }), out: s => [`(${s.img.h}, ${s.img.w}) uint8`],
-    does: ['<code>cv.imread</code> กับธง <code>cv.IMREAD_GRAYSCALE</code> อ่านไฟล์เป็นภาพเทาช่องเดียว ชนิด uint8 ภาพนี้คือ "ภาพจริง" ที่จะใช้วัด PSNR', '<code>cv.imread</code> with the flag <code>cv.IMREAD_GRAYSCALE</code> reads the file as a one-channel uint8 gray picture. This is the "true" picture PSNR is measured against'],
-    change: s => [`ยังไม่มีการประมวลผล ภาพ ${s.img.h} × ${s.img.w} พิกเซล`, `No processing yet: a picture of ${s.img.h} × ${s.img.w} pixels`],
+    does: ['<code>cv.imread</code> กับflag <code>cv.IMREAD_GRAYSCALE</code> อ่านไฟล์เป็นภาพเทาช่องเดียว ชนิด uint8 ภาพนี้คือ "ภาพจริง" ที่จะใช้วัด PSNR', '<code>cv.imread</code> with the flag <code>cv.IMREAD_GRAYSCALE</code> reads the file as a one-channel uint8 gray picture. This is the "true" picture PSNR is measured against'],
+    change: s => [`ยังไม่มีการประมวลผล ภาพ \\(\\text{${s.img.h}} \\times \\text{${s.img.w}}\\) พิกเซล`, `No processing yet: a picture of \\(\\text{${s.img.h}} \\times \\text{${s.img.w}}\\) pixels`],
     use: ['ถ้าจะวัดว่าตัวกรองดีแค่ไหน ต้องมีภาพที่ไม่มี noise ไว้เทียบ (ในงานจริงใช้ภาพที่ถ่ายด้วยเวลารับแสงนาน หรือเฉลี่ยหลายภาพ)', 'To measure how good a filter is you need a picture without noise to compare with (in practice: a long exposure, or the mean of many shots)'] },
-  { t: ['เติม noise แบบ Gaussian', 'Add Gaussian noise'], params: [{ k: 'sig', label: ['noise σ', 'noise σ'], min: 5, max: 40, step: 1, v: 20 }],
+  { t: ['เติม noise แบบ Gaussian', 'Add Gaussian noise'], params: [{ k: 'sig', label: ['noise \\(\\sigma\\)', 'noise \\(\\sigma\\)'], min: 5, max: 40, step: 1, v: 20 }],
     code: P => ['rng = np.random.default_rng(0)', `noise = rng.normal(0, ⟦${P.sig}⟧, img.shape)`, 'noisy = np.clip(img + noise, 0, 255).round().astype(np.uint8)', 'print(round(cv.PSNR(img, noisy), 2))'],
     run: (p, P) => ({ img: IP.noise.gauss(p.img, P.sig, M.SEED) }), out: (s, p) => [`${p2(IP.psnr(p.img, s.img))}   # ≈`],
     nums: (s, p) => [{ k: ['PSNR เทียบภาพจริง (dB)', 'PSNR against the true picture (dB)'], a: null, b: IP.psnr(p.img, s.img), f: 2 }],
@@ -289,22 +289,22 @@ IPW.prog(el('prog1'), { file: 'board.png', input: () => BD, start: 2, blocks: [
     out: (s, p, P, S) => SIGS.map(n => `${n} ${p2(IP.psnr(S[1].img, s.box[n]))}`),
     nums: (s, p, P, S) => [{ k: ['PSNR เทียบภาพจริง (dB)', 'PSNR against the true picture (dB)'], a: IP.psnr(S[1].img, p.img), b: IP.psnr(S[1].img, s.box[P.n]), f: 2 }],
     does: ['สร้าง kernel ค่าเฉลี่ยสามขนาดแบบใน notebook แล้วกรองด้วย <code>cv.filter2D</code> (ผลเท่ากับ <code>cv.blur(noisy, (n, n))</code>) เก็บผลไว้ใน dictionary ตามขนาด', 'Makes the notebook\'s three box kernels and filters with <code>cv.filter2D</code> (the same result as <code>cv.blur(noisy, (n, n))</code>), keeping the results in a dictionary by size'],
-    change: (s, p, P, S) => { const a = IP.psnr(S[1].img, p.img), b = IP.psnr(S[1].img, s.box[P.n]); return [`เม็ด noise จางลงและภาพเบลอขึ้นตามขนาด ที่ ${P.n} × ${P.n} PSNR ${b > a ? 'ขึ้น' : 'ลง'}จาก ${p2(a)} เป็น ${p2(b)} dB`, `The grain fades and the picture blurs more with size; at ${P.n} × ${P.n} the PSNR goes ${b > a ? 'up' : 'down'} from ${p2(a)} to ${p2(b)} dB`]; },
+    change: (s, p, P, S) => { const a = IP.psnr(S[1].img, p.img), b = IP.psnr(S[1].img, s.box[P.n]); return [`เม็ด noise จางลงและภาพเบลอขึ้นตามขนาด ที่ \\(\\text{${P.n}} \\times \\text{${P.n}}\\) PSNR ${b > a ? 'ขึ้น' : 'ลง'}จาก ${p2(a)} เป็น ${p2(b)} dB`, `The grain fades and the picture blurs more with size; at \\(\\text{${P.n}} \\times \\text{${P.n}}\\) the PSNR goes ${b > a ? 'up' : 'down'} from ${p2(a)} to ${p2(b)} dB`]; },
     use: ['วนลูปหลายขนาดแล้วพิมพ์ PSNR เป็นวิธีง่ายที่สุดในการเลือกขนาด kernel ให้เหมาะกับ noise ของกล้องตัวหนึ่ง', 'Looping over sizes and printing the PSNR is the simplest way to choose a kernel size for one camera\'s noise'] },
-  { t: ['กรองด้วย Gaussian', 'Filter with a Gaussian'], params: [{ k: 'n', label: 'ksize', min: 3, max: 15, step: 2, v: 5, fmt: v => `${v} × ${v}` }, { k: 's', label: ['σ (0 = อัตโนมัติ)', 'σ (0 = auto)'], min: 0, max: 4, step: 0.1, v: 0, fmt: v => v ? v.toFixed(1) : '0 (auto)' }],
+  { t: ['กรองด้วย Gaussian', 'Filter with a Gaussian'], params: [{ k: 'n', label: 'ksize', min: 3, max: 15, step: 2, v: 5, fmt: v => `${v} × ${v}` }, { k: 's', label: ['\\(\\sigma\\) (0 = อัตโนมัติ)', '\\(\\sigma\\) (0 = auto)'], min: 0, max: 4, step: 0.1, v: 0, fmt: v => v ? v.toFixed(1) : '0 (auto)' }],
     code: P => [`gauss = cv.GaussianBlur(noisy, (⟦${P.n}⟧, ⟦${P.n}⟧), ⟦${P.s}⟧)   # σ = ${LS.d(M.sigmaOf(P.n, P.s), 3)}`, 'print(round(cv.PSNR(img, gauss), 2))'],
     run: (p, P) => ({ img: p.img, gauss: IP.GaussianBlur(p.img, P.n, P.s) }), show: s => s.gauss, out: (s, p, P, S) => [`${p2(IP.psnr(S[1].img, s.gauss))}   # ≈`],
     nums: (s, p, P, S) => [{ k: ['PSNR เทียบภาพจริง (dB)', 'PSNR against the true picture (dB)'], a: IP.psnr(S[1].img, p.img), b: IP.psnr(S[1].img, s.gauss), f: 2 }],
-    does: ['<code>cv.GaussianBlur(src, (k, k), σ)</code> กรองด้วยระฆัง Gaussian แบบสองรอบ (แถวแล้วคอลัมน์) σ = 0 ให้ OpenCV คิดจากขนาด: 0.3((k − 1)/2 − 1) + 0.8', '<code>cv.GaussianBlur(src, (k, k), σ)</code> filters with a Gaussian bell in two passes (rows, then columns). σ = 0 lets OpenCV work it out from the size: 0.3((k − 1)/2 − 1) + 0.8'],
+    does: ['<code>cv.GaussianBlur(src, (k, k), σ)</code> กรองด้วยระฆัง Gaussian แบบสองรอบ (แถวแล้วคอลัมน์) \\(\\sigma = 0\\) ให้ OpenCV คิดจากขนาด: \\(0.3((k - 1) / 2 - 1) + 0.8\\)', '<code>cv.GaussianBlur(src, (k, k), σ)</code> filters with a Gaussian bell in two passes (rows, then columns). \\(\\sigma = 0\\) lets OpenCV work it out from the size: \\(0.3((k - 1) / 2 - 1) + 0.8\\)'],
     change: (s, p, P, S) => { const b = IP.psnr(S[1].img, s.gauss), bx = Math.max(...SIGS.map(n => IP.psnr(S[1].img, S[3].box[n]))); return [`noise ลดลงโดยขอบคมกว่าค่าเฉลี่ย PSNR ${p2(b)} dB (ค่าเฉลี่ยที่ดีที่สุดในบล็อก 3 ได้ ${p2(bx)} dB)`, `The noise falls while edges stay sharper than with a box: PSNR ${p2(b)} dB (the best box of block 3 got ${p2(bx)} dB)`]; },
-    use: ['เป็นตัวกรองลด noise พื้นฐานก่อนหาขอบ (Canny ในบทที่ 7) และก่อน threshold (บทที่ 5) เลือก ksize ≈ 6σ + 1', 'The standard noise filter before finding edges (Canny, chapter 7) and before thresholding (chapter 5). Choose ksize ≈ 6σ + 1'] },
+    use: ['เป็นตัวกรองลด noise พื้นฐานก่อนหาขอบ (Canny ในบทที่ 7) และก่อน threshold (บทที่ 5) เลือก ksize ≈ \\(6\\sigma + 1\\)', 'The standard noise filter before finding edges (Canny, chapter 7) and before thresholding (chapter 5). Choose ksize ≈ \\(6\\sigma + 1\\)'] },
   { t: ['ดู kernel ที่ OpenCV ใช้', 'Look at the kernel OpenCV uses'],
     code: (P, A) => [`g = cv.getGaussianKernel(⟦${A[3].n}⟧, ⟦${A[3].s}⟧)   # ${A[3].n} × 1`, 'print(g.ravel().round(4))', 'k2 = g @ g.T                       # ' + t('ผลคูณภายนอก: kernel สองมิติ', 'outer product: the 2-D kernel'), 'print(k2.shape, round(k2.sum(), 6))', `kimg = cv.resize((k2 / k2.max() * 255).astype(np.uint8), (220, 220), interpolation=cv.INTER_NEAREST)`],
     run: (p, P, S, A) => { const n = A[3].n, K = M.k2(n, A[3].s), mx = Math.max(...K.flat()), sm = IP.img(n, n); K.flat().forEach((v, i) => { sm.d[i] = Math.floor(v / mx * 255); }); return { img: p.img, gauss: p.gauss, kimg: IP.resize(sm, 220, 220, 'nearest'), n, sig: M.sigmaOf(n, A[3].s), k1: M.k1(n, A[3].s) }; },
     show: s => s.kimg, plain: true, out: s => ['[' + s.k1.map(v => LS.d(v, 4)).join(' ') + ']', `(${s.n}, ${s.n}) 1.0`],
     does: ['<code>cv.getGaussianKernel(k, σ)</code> คืนน้ำหนักหนึ่งมิติ k ค่าที่รวมกันได้ 1 <code>g @ g.T</code> คูณเป็นตารางสองมิติ ภาพขวาคือตารางนั้นขยายให้เห็น: สว่างที่กลาง จางลงเป็นวงกลม', '<code>cv.getGaussianKernel(k, σ)</code> returns k 1-D weights that add up to 1; <code>g @ g.T</code> multiplies them into the 2-D table. The picture is that table enlarged: bright in the centre, fading in circles'],
-    change: s => [`ภาพที่แสดงไม่ใช่ภาพแผงวงจร แต่เป็น kernel ${s.n} × ${s.n} (σ = ${LS.d(s.sig, 3)}) ที่ยืดให้ช่องกลางเป็นสีขาว ผลรวมของน้ำหนักเท่ากับ 1`, `The picture shown is not the board but the ${s.n} × ${s.n} kernel (σ = ${LS.d(s.sig, 3)}), stretched so the centre cell is white; its weights add up to 1`],
-    use: ['พิมพ์ kernel ดูทุกครั้งที่ไม่แน่ใจว่า σ ที่ใส่ไปเหมาะกับขนาดหรือไม่ ถ้าค่าที่ขอบยังใหญ่ แปลว่า kernel เล็กเกินไป', 'Print the kernel whenever you are not sure σ suits the size: large values at the ends mean the kernel is too small'] },
+    change: s => [`ภาพที่แสดงไม่ใช่ภาพแผงวงจร แต่เป็น kernel \\(\\text{${s.n}} \\times \\text{${s.n}} (\\sigma = \\text{${LS.d(s.sig, 3)}})\\) ที่ยืดให้ช่องกลางเป็นสีขาว ผลรวมของน้ำหนักเท่ากับ 1`, `The picture shown is not the board but the \\(\\text{${s.n}} \\times \\text{${s.n}}\\) kernel \\((\\sigma = \\text{${LS.d(s.sig, 3)}})\\), stretched so the centre cell is white; its weights add up to 1`],
+    use: ['พิมพ์ kernel ดูทุกครั้งที่ไม่แน่ใจว่า \\(\\sigma\\) ที่ใส่ไปเหมาะกับขนาดหรือไม่ ถ้าค่าที่ขอบยังใหญ่ แปลว่า kernel เล็กเกินไป', 'Print the kernel whenever you are not sure \\(\\sigma\\) suits the size: large values at the ends mean the kernel is too small'] },
   { t: ['ค่าเฉลี่ยต่างจาก Gaussian ตรงไหน', 'Where box and Gaussian differ'],
     code: (P, A) => [`diff = cv.absdiff(box[⟦${A[2].n}⟧], gauss)`, 'show = cv.normalize(diff, None, 0, 255, cv.NORM_MINMAX)', 'print(diff.max(), round(diff.mean(), 2))'],
     run: (p, P, S, A) => { const d = IP.absdiff(S[3].box[A[2].n], S[4].gauss); return { img: IP.normalize(d), diff: d, gauss: S[4].gauss }; }, out: s => { const D = IP.describe(s.diff); return [`${D.max} ${D.mean.toFixed(2)}`]; },

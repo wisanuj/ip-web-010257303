@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=19">
-<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
-<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch4_3.js?v=19"></script>
+<link rel="stylesheet" href="assets/ip.css?v=22">
+<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
+<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch4_3.js?v=22"></script>
 <style>
 /* page 4.3: the hand-method table, with columns that open step by step */
 table.eqt{border-collapse:collapse;font:500 14px "IBM Plex Mono",monospace;margin:4px auto;min-width:100%}
@@ -48,19 +48,19 @@ table.eqt td.s{font-weight:700;color:var(--accent2)}
   </figure>
   <div>
     <p class="sub" data-l="th">หน้า 4.1 ปรับภาพด้วยฟังก์ชันที่เราเลือกเอง เช่น gamma หน้านี้ให้<b>ภาพเลือกฟังก์ชันเอง</b>: <b>histogram equalization</b> สร้างฟังก์ชันแปลงค่าจาก histogram ของภาพ โดยใช้ฟังก์ชันการแจกแจงสะสม (cumulative distribution function, CDF) ระดับความสว่างที่มีพิกเซลมากจะถูกยืดให้ห่างกัน ภาพที่ทึมหรือมืดจึงใช้ช่วง 0–255 เต็มที่โดยไม่ต้องตั้งค่าอะไรเลย</p>
-    <p class="sub" data-l="th">ข้อ 1 ทำด้วยมือบนภาพ 3 บิตขนาด 8 × 8 แบบที่ออกข้อสอบ ข้อ 2 ใช้กับภาพจริงและดูว่าทำไม CDF ใหม่เป็นเส้นทแยง ข้อ 3 เทียบสูตรของตำรากับ <code>cv.equalizeHist</code> และวิธีใช้กับภาพสี</p>
+    <p class="sub" data-l="th">ข้อ 1 ทำด้วยมือบนภาพ 3 บิตขนาด \(8 \times 8\) แบบที่ออกข้อสอบ ข้อ 2 ใช้กับภาพจริงและดูว่าทำไม CDF ใหม่เป็นเส้นทแยง ข้อ 3 เทียบสูตรของตำรากับ <code>cv.equalizeHist</code> และวิธีใช้กับภาพสี</p>
     <p class="sub" data-l="en">Page 4.1 adjusts a picture with a function we choose, such as gamma. Here <b>the picture chooses its own</b>: <b>histogram equalization</b> builds the transform from the picture's histogram, through its cumulative distribution function (CDF). Levels holding many pixels are stretched apart, so a dull or dark picture uses the whole 0–255 range with nothing to set.</p>
-    <p class="sub" data-l="en">Problem 1 does it by hand on a 3-bit 8 × 8 picture, exam style. Problem 2 applies it to a real picture and shows why the new CDF is a diagonal. Problem 3 compares the textbook formula with <code>cv.equalizeHist</code> and shows how to use it on colour pictures.</p>
+    <p class="sub" data-l="en">Problem 1 does it by hand on a 3-bit \(8 \times 8\) picture, exam style. Problem 2 applies it to a real picture and shows why the new CDF is a diagonal. Problem 3 compares the textbook formula with <code>cv.equalizeHist</code> and shows how to use it on colour pictures.</p>
   </div>
 </div>
 
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
-  <li><b>สูตร</b> (Gonzalez 4e สมการ 3-15): \(s_k = \operatorname{round}\big((L - 1)\sum_{j=0}^{k} p_r(r_j)\big)\) โดย \(p_r(r_j) = n_j / MN\) ภาพ 8 บิตมี L = 256 ภาพ 3 บิตมี L = 8</li>
+  <li><b>สูตร</b> (Gonzalez 4e สมการ 3-15): \(s_k = \operatorname{round}\big((L - 1)\sum_{j=0}^{k} p_r(r_j)\big)\) โดย \(p_r(r_j) = n_j / MN\) ภาพ 8 บิตมี \(L = 256\) ภาพ 3 บิตมี \(L = 8\)</li>
   <li><b>ทำด้วยมือ</b>: นับ \(n_k\) → หารด้วยจำนวนพิกเซลได้ \(p\) → รวมสะสมได้ CDF → คูณ \(L - 1\) → ปัดเป็นจำนวนเต็มได้ \(s_k\) → พิกเซลที่เคยเป็น \(r_k\) ทั้งหมดกลายเป็น \(s_k\)</li>
   <li><b>ผลลัพธ์ไม่แบนสนิท</b>: ภาพดิจิทัลมีระดับจำกัด equalization แค่ย้ายระดับ (บางระดับรวมกัน บางระดับว่าง) ไม่แตกพิกเซลระดับเดียวกันออกจากกัน จำนวนระดับที่ใช้จึงไม่เพิ่ม แต่ CDF ใหม่อยู่บนเส้นทแยงพอดีที่ทุกระดับที่ใช้</li>
   <li><b>cv.equalizeHist</b> ลบ CDF ของระดับแรกที่มีพิกเซลออกก่อน: \(s = \operatorname{round}\big((\text{cdf}(r) - \text{cdf}_{\min})\cdot 255/(MN - n_{\min})\big)\) ระดับที่มืดที่สุดจึงเป็น 0 เสมอ ภาพสีให้ equalize เฉพาะช่องความสว่าง (Y ของ YCrCb) ไม่ใช่ R, G, B แยกกัน</li></ul></section>
 <section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
-  <li><b>The formula</b> (Gonzalez 4e, eq. 3-15): \(s_k = \operatorname{round}\big((L - 1)\sum_{j=0}^{k} p_r(r_j)\big)\) with \(p_r(r_j) = n_j / MN\). An 8-bit picture has L = 256, a 3-bit one L = 8.</li>
+  <li><b>The formula</b> (Gonzalez 4e, eq. 3-15): \(s_k = \operatorname{round}\big((L - 1)\sum_{j=0}^{k} p_r(r_j)\big)\) with \(p_r(r_j) = n_j / MN\). An 8-bit picture has \(L = 256\), a 3-bit one \(L = 8\).</li>
   <li><b>By hand</b>: count \(n_k\) → divide by the number of pixels for \(p\) → add up for the CDF → multiply by \(L - 1\) → round to \(s_k\) → every pixel that was \(r_k\) becomes \(s_k\).</li>
   <li><b>The result is not perfectly flat</b>: a digital picture has few levels; equalization only moves levels (some merge, some stay empty) and never splits the pixels of one level, so the number of levels in use does not grow. Yet the new CDF lies exactly on the diagonal at every level in use.</li>
   <li><b>cv.equalizeHist</b> first takes away the CDF of the first level in use: \(s = \operatorname{round}\big((\text{cdf}(r) - \text{cdf}_{\min})\cdot 255/(MN - n_{\min})\big)\), so the darkest level always becomes 0. For colour, equalize the brightness channel only (Y of YCrCb), not R, G and B separately.</li></ul></section>
@@ -78,7 +78,7 @@ table.eqt td.s{font-weight:700;color:var(--accent2)}
       <div class="views"><div class="c3"><canvas id="cv1b" class="grab"></canvas></div><div><canvas id="cv1h"></canvas></div></div>
       <div class="tbwrap" id="tb1"></div>
       <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div>
-      <div class="simnote" data-l="th">ภาพ 8 × 8 พิกเซล 3 บิต (ระดับ 0–7) เป็นแท่งสามมิติ สูงตามระดับ แถบ "ก่อน → หลัง" เลื่อนทุกแท่งจากระดับเดิม r ไปที่ระดับใหม่ s ขวา: histogram ก่อน (เทา) และหลัง (ฟ้า) ตารางเปิดทีละคอลัมน์ตามขั้นของเฉลย</div>
+      <div class="simnote" data-l="th">ภาพ \(8 \times 8\) พิกเซล 3 บิต (ระดับ 0–7) เป็นแท่งสามมิติ สูงตามระดับ แถบ "ก่อน → หลัง" เลื่อนทุกแท่งจากระดับเดิม r ไปที่ระดับใหม่ s ขวา: histogram ก่อน (เทา) และหลัง (ฟ้า) ตารางเปิดทีละคอลัมน์ตามขั้นของเฉลย</div>
       <div class="simnote" data-l="en">An 8 × 8, 3-bit picture (levels 0–7) as 3-D bars, as tall as their level. The "before → after" slider moves every bar from its old level r to its new level s. Right: the histogram before (gray) and after (blue). The table opens one column at a time with the solution.</div>
     </div>
     <div class="card solve">
@@ -99,7 +99,7 @@ table.eqt td.s{font-weight:700;color:var(--accent2)}
     <div class="card sim">
       <canvas id="cv2w"></canvas>
       <div class="views"><div><canvas id="cv2h"></canvas><div class="vcap" data-l="th">histogram (แท่ง) และ CDF (เส้นม่วง) ของภาพที่เลือก</div><div class="vcap" data-l="en">histogram (bars) and CDF (purple) of the chosen picture</div></div>
-        <div><canvas id="cv2t"></canvas><div class="vcap" data-l="th">ฟังก์ชันแปลงค่า s = T(r) ที่ได้จาก CDF ของภาพเดิม</div><div class="vcap" data-l="en">the transform s = T(r) made from the original's CDF</div></div></div>
+        <div><canvas id="cv2t"></canvas><div class="vcap" data-l="th">ฟังก์ชันแปลงค่า \(s = T(r)\) ที่ได้จาก CDF ของภาพเดิม</div><div class="vcap" data-l="en">the transform \(s = T(r)\) made from the original's CDF</div></div></div>
       <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
       <div class="simnote" data-l="th">ภาพแผงวงจรที่ถูกบีบให้เหลือช่วงความสว่างแคบ (ทึม) แถบเลื่อนตั้งช่วงนั้น ซ้ายของเส้นแบ่งคือภาพทึม ขวาคือหลัง equalize</div>
       <div class="simnote" data-l="en">The circuit board squeezed into a narrow brightness range (dull); the sliders set that range. Left of the divider is the dull picture, right is after equalization.</div>
@@ -146,7 +146,7 @@ table.eqt td.s{font-weight:700;color:var(--accent2)}
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
-  <p>equalization ใช้ CDF ของ<b>ทั้งภาพ</b> ภาพที่มีทั้งส่วนสว่างและมุมมืดจึงยังไม่ดีพอ <a href="ch4_4_clahe_matching.html">หน้า 4.4</a> ทำ equalization ทีละแผ่นและจำกัดความชัน (CLAHE) และทำให้ภาพหนึ่งมีโทนตามอีกภาพ (histogram matching)</p></section>
+  <p>equalization ใช้ CDF ของ<b>ทั้งภาพ</b> ภาพที่มีทั้งส่วนสว่างและมุมมืดจึงยังไม่ดีพอ <a href="ch4_4_clahe_matching.html">หน้า 4.4</a> ทำ equalization ทีละ tile และจำกัดความชัน (CLAHE) และทำให้ภาพหนึ่งมีโทนตามอีกภาพ (histogram matching)</p></section>
 <section class="nextbox" data-l="en"><h2>After this page</h2>
   <p>Equalization uses the CDF of the <b>whole picture</b>, so a picture with both bright parts and a dark corner is still not served well. <a href="ch4_4_clahe_matching.html">Page 4.4</a> equalizes tile by tile with a limited slope (CLAHE), and gives one picture the tones of another (histogram matching).</p></section>
 
@@ -189,16 +189,16 @@ const rr1 = ui.radio(ctl1, [{ id: 'g', label: 'Gonzalez', on: true }, { id: 'cv'
 ctl1.querySelector('.toggles').style.gridColumn = '1 / -1';
 const read1 = () => { const s = sOf(), A = E.after(E.N, s); el('ro1').innerHTML = `${t('ระดับที่ใช้', 'levels in use')}: ${t('ก่อน', 'before')} ${E.used(E.N)} → ${t('หลัง', 'after')} ${E.used(A)} · ${t('ระดับว่างหลัง equalize', 'empty levels after')}: ${A.map((n, k) => n ? null : k).filter(v => v !== null).join(', ') || '—'}`; };
 tb1(); read1();
-LS.ask(el('ask1'), { fields: [{ label: 's₂ =', ok: x => x === 5, w: 3.4 }, { label: 's₃ =', ok: x => x === 6, w: 3.4 }],
+LS.ask(el('ask1'), { fields: [{ label: '\\(s_{2}\\) =', ok: x => x === 5, w: 3.4 }, { label: '\\(s_{3}\\) =', ok: x => x === 6, w: 3.4 }],
   check: v => v[0] === 4 && v[1] === 5 ? t('นั่นคือกฎของ OpenCV (ข้อ 3) สูตรของ Gonzalez คูณ CDF ด้วย L − 1 ตรง ๆ', 'That is OpenCV\'s rule (problem 3); Gonzalez multiplies the CDF by L − 1 directly') : Math.abs(v[0] - 4.8125) < 0.01 ? t('อย่าลืมปัดเป็นจำนวนเต็ม: ระดับต้องเป็น 0–7', 'Remember to round: levels must be 0–7') : v[0] === 2 ? t('2 คือ r₂ ต้องแปลงผ่าน CDF', '2 is r₂ itself; it must go through the CDF') : '' });
 const put1 = k => { S1.rule = 'g'; rr1.set('g'); S1.mix = k >= 4 ? 1 : 0; sm1.set(S1.mix); G3.home(S1.cam); b1 && b1.redraw(); h1.redraw(); tb1(); read1(); };
 LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); }, steps: [
   { why: t('<b>ความน่าจะเป็นของแต่ละระดับ</b>: หารจำนวนพิกเซลด้วย 64 เช่นระดับ 0 มี 12 พิกเซล', '<b>The probability of each level</b>: divide the counts by 64; level 0 has 12 pixels, for example'), tex: 'p(r_k) = \\frac{n_k}{MN}: \\quad p(r_0) = \\frac{12}{64} = 0.1875' },
-  { why: t('<b>บวกสะสม</b> ได้ CDF: ถึงระดับ 2 มี 12 + 18 + 14 = 44 พิกเซล', '<b>Add up</b> for the CDF: up to level 2 there are 12 + 18 + 14 = 44 pixels'), tex: '\\text{CDF}(r_2) = \\frac{44}{64} = 0.6875, \\qquad \\text{CDF}(r_3) = \\frac{52}{64} = 0.8125' },
-  { why: t('<b>คูณด้วย L − 1 = 7 แล้วปัด</b>', '<b>Multiply by L − 1 = 7 and round</b>'), tex: '\\begin{aligned} s_2 &= \\operatorname{round}(7 \\times 0.6875) = \\operatorname{round}(4.8125) = 5 \\\\ s_3 &= \\operatorname{round}(7 \\times 0.8125) = \\operatorname{round}(5.6875) = 6 \\end{aligned}' },
+  { why: t('<b>บวกสะสม</b> ได้ CDF: ถึงระดับ 2 มี \\(12 + 18 + 14 = 44\\) พิกเซล', '<b>Add up</b> for the CDF: up to level 2 there are \\(12 + 18 + 14 = 44\\) pixels'), tex: '\\text{CDF}(r_2) = \\frac{44}{64} = 0.6875, \\qquad \\text{CDF}(r_3) = \\frac{52}{64} = 0.8125' },
+  { why: t('<b>คูณด้วย \\(L - 1 = 7\\) แล้วปัด</b>', '<b>Multiply by \\(L - 1 = 7\\) and round</b>'), tex: '\\begin{aligned} s_2 &= \\operatorname{round}(7 \\times 0.6875) = \\operatorname{round}(4.8125) = 5 \\\\ s_3 &= \\operatorname{round}(7 \\times 0.8125) = \\operatorname{round}(5.6875) = 6 \\end{aligned}' },
   { why: t('<b>ย้ายพิกเซล</b>: ทุกพิกเซลที่เป็น 2 กลายเป็น 5 ทุกพิกเซลที่เป็น 3 กลายเป็น 6 (ภาพสามมิติเลื่อนไปที่ "หลัง") histogram ใหม่อยู่ที่ระดับ 1, 3, 5, 6, 7 = 12, 18, 14, 14, 6 พิกเซล', '<b>Move the pixels</b>: every 2 becomes 5 and every 3 becomes 6 (the 3-D view slides to "after"). The new histogram sits at levels 1, 3, 5, 6, 7 with 12, 18, 14, 14, 6 pixels.') },
   { why: t('<b>ไม่แบนสนิท</b>: ระดับ 3 กับ 4 รวมกันเป็น 6 ระดับ 5, 6, 7 รวมเป็น 7 และระดับ 0, 2, 4 ว่าง เพราะพิกเซลที่มีระดับเดียวกันต้องไปที่ระดับเดียวกันเสมอ แต่ภาพใช้ช่วงกว้างขึ้นมาก (เดิมพิกเซลส่วนใหญ่อยู่ที่ 0–2)', '<b>Not perfectly flat</b>: levels 3 and 4 merge into 6, levels 5, 6, 7 into 7, and levels 0, 2, 4 are empty, because pixels of one level always go to one level together. But the picture now spreads much wider (most pixels used to sit at 0–2).') } ],
-  answer: t('s₂ = <b>5</b>, s₃ = <b>6</b> · histogram ใหม่<b>ไม่แบนสนิท</b> (12, 18, 14, 14, 6 ที่ระดับ 1, 3, 5, 6, 7)', 's₂ = <b>5</b>, s₃ = <b>6</b> · the new histogram is <b>not perfectly flat</b> (12, 18, 14, 14, 6 at levels 1, 3, 5, 6, 7)') });
+  answer: t('\\(s_{2}\\) = <b>5</b>, \\(s_{3}\\) = <b>6</b> · histogram ใหม่<b>ไม่แบนสนิท</b> (12, 18, 14, 14, 6 ที่ระดับ 1, 3, 5, 6, 7)', '\\(s_{2}\\) = <b>5</b>, \\(s_{3}\\) = <b>6</b> · the new histogram is <b>not perfectly flat</b> (12, 18, 14, 14, 6 at levels 1, 3, 5, 6, 7)') });
 
 /* ================= 2: the CDF is the transform ================= */
 const S2 = { lo: 70, hi: 200, view: 'before', rule: 'cv', step: 0 }; let D2 = {};
@@ -249,7 +249,7 @@ const put3 = k => { S3.mode = k === 4 ? 'rgb' : 'y'; md3.set(S3.mode); m3.redraw
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k || was) put3(k); }, steps: () => [
   { why: t('<b>สูตรของ OpenCV</b>: ลบ CDF ของระดับแรกที่มีพิกเซล (ที่นี่ระดับ 0 มี 12 พิกเซล) แล้วหารด้วยพิกเซลที่เหลือ ระดับที่มืดที่สุดจึงเป็น 0 เสมอ', '<b>OpenCV\'s formula</b>: take away the CDF of the first level in use (here level 0, with 12 pixels) and divide by the pixels left, so the darkest level always becomes 0'),
     tex: 's = \\operatorname{round}\\Big(\\frac{\\text{cum}(r) - n_{\\min}}{MN - n_{\\min}}\\,(L - 1)\\Big)' },
-  { why: t('<b>ใส่ตัวเลข</b> (L = 8, MN = 64, n_min = 12)', '<b>Put the numbers in</b> (L = 8, MN = 64, n_min = 12)'), tex: '\\begin{aligned} s(0) &= \\operatorname{round}\\big(\\tfrac{12 - 12}{52} \\cdot 7\\big) = 0 \\\\ s(1) &= \\operatorname{round}\\big(\\tfrac{30 - 12}{52} \\cdot 7\\big) = \\operatorname{round}(2.42) = 2 \\end{aligned}' },
+  { why: t('<b>ใส่ตัวเลข</b> (\\(L = 8\\), \\(MN = 64\\), \\(n_{\\min} = 12\\))', '<b>Put the numbers in</b> (\\(L = 8\\), \\(MN = 64\\), \\(n_{\\min} = 12\\))'), tex: '\\begin{aligned} s(0) &= \\operatorname{round}\\big(\\tfrac{12 - 12}{52} \\cdot 7\\big) = 0 \\\\ s(1) &= \\operatorname{round}\\big(\\tfrac{30 - 12}{52} \\cdot 7\\big) = \\operatorname{round}(2.42) = 2 \\end{aligned}' },
   { why: t('<b>เทียบสองสูตร</b> (แถบบน): Gonzalez ให้ 1 3 5 6 6 7 7 7 OpenCV ให้ 0 2 4 5 6 7 7 7 OpenCV ใช้ช่วงเต็มจาก 0 ถึงสูงสุด ส่วนภาพ 8 บิตจริงที่มีพิกเซลหลายหมื่นตัว ความต่างนี้เหลือแค่ไม่กี่ระดับ', '<b>Compare the two</b> (top bars): Gonzalez gives 1 3 5 6 6 7 7 7, OpenCV 0 2 4 5 6 7 7 7. OpenCV uses the full range from 0 to the top. On a real 8-bit picture of tens of thousands of pixels the difference shrinks to a few levels.') },
   { why: t(`<b>ภาพสี</b>: ถ้า equalize R, G, B แยกกัน แต่ละช่องถูกยืดไม่เท่ากัน สีจึงเพี้ยน (H เปลี่ยนเฉลี่ย ${RGBY.a.toFixed(2)}) ให้แปลงเป็น YCrCb แล้ว equalize แค่ Y ความสว่างถูกยืดแต่สีคงเดิม (H เปลี่ยนแค่ ${RGBY.b.toFixed(2)})`, `<b>Colour pictures</b>: equalizing R, G and B separately stretches each channel differently, so the colours drift (H moves ${RGBY.a.toFixed(2)} on average). Convert to YCrCb and equalize only Y: the brightness is stretched and the colours stay (H moves only ${RGBY.b.toFixed(2)}).`) } ],
   answer: t('ระดับ 0 → <b>0</b>, ระดับ 1 → <b>2</b> (สูตรของ Gonzalez ให้ 1 และ 3)', 'level 0 → <b>0</b>, level 1 → <b>2</b> (Gonzalez\'s formula gives 1 and 3)') });
@@ -283,7 +283,7 @@ IPW.prog(el('prog1'), { file: 'board.png', input: () => IP.synth.board(), start:
     run: (p, Q, S) => { const eq = IP.equalize(S[1].img), H = IP.hist(eq); return { img: eq, H, same: IP.same(eq, p.img) }; }, show: s => s.img,
     out: s => [`${s.same ? 'True' : 'False'} ${py(Math.sqrt(IP.stats(s.H).var), 1)} ${E.used(s.H)}`], nums: (s, p, Q, St) => [{ k: ['ระดับที่ใช้', 'levels used'], a: E.used(St[1].H), b: E.used(s.H), f: 0 }],
     does: ['ฟังก์ชันเดียวทำทุกขั้นของบล็อก 2–3 ผลเท่ากันทุกพิกเซล ภาพต้องเป็น uint8 ช่องเดียว', 'One function does all of blocks 2–3, with the same result in every pixel; the picture must be single-channel uint8'],
-    change: s => [`ความต่างเพิ่มมาก (std ${py(Math.sqrt(IP.stats(s.H).var), 1)}) แต่ระดับที่ใช้ไม่เพิ่ม: ${E.used(s.H)} ระดับ ระดับเดิมแต่ละระดับยังเป็นระดับเดียว แค่ย้ายห่างกันออกไป (ข้อ 2)`, `Much more contrast (std ${py(Math.sqrt(IP.stats(s.H).var), 1)}), but no more levels: ${E.used(s.H)}. Each old level stays one level, only moved further apart (problem 2)`],
+    change: s => [`contrast เพิ่มมาก (std ${py(Math.sqrt(IP.stats(s.H).var), 1)}) แต่ระดับที่ใช้ไม่เพิ่ม: ${E.used(s.H)} ระดับ ระดับเดิมแต่ละระดับยังเป็นระดับเดียว แค่ย้ายห่างกันออกไป (ข้อ 2)`, `Much more contrast (std ${py(Math.sqrt(IP.stats(s.H).var), 1)}), but no more levels: ${E.used(s.H)}. Each old level stays one level, only moved further apart (problem 2)`],
     use: ['ปรับภาพทึมทั้งภาพก่อนให้คนดูหรือก่อนหาขอบ แต่ถ้าแสงไม่สม่ำเสมอใช้ CLAHE แทน (หน้า 4.4)', 'Fix a dull picture as a whole before showing it or finding edges; with uneven light use CLAHE instead (page 4.4)'] },
   { t: ['Histogram และ CDF หลัง equalize', 'The histogram and the CDF after'],
     code: () => ['cdf2 = np.cumsum(np.bincount(eq.ravel(), minlength=256)) / eq.size', 'print(round(np.abs(cdf2 - np.arange(256) / 255).max(), 3))   # how far from the diagonal'],

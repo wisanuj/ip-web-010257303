@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=19">
-<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
-<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch1_4.js?v=19"></script>
+<link rel="stylesheet" href="assets/ip.css?v=22">
+<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
+<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch1_4.js?v=22"></script>
 <style>
 /* page 1.4: the band card under the spectrum bar, the Python console readout, the tools table */
 .bandcard{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:8px 12px;margin:6px 8px;font-size:15px;line-height:1.6}
@@ -103,8 +103,8 @@
     <div class="card sim">
       <div><canvas id="cv2"></canvas></div>
       <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">แผงขนาด 40 × 26 mm (0.1 mm ต่อพิกเซล) ชิป U1 ปิดลูกบัดกรี 5 × 5 ลูกไว้ U2 คือตัวควบคุมแรงดัน R1–R3 ตัวต้านทาน ภาพเอกซเรย์: ยิ่งดูดกลืนมาก ยิ่งมืด ภาพความร้อน: สีแบบ inferno จาก 25 ถึง 100 °C (แถบสีด้านขวา) แว่นขยายแสดงค่าของช่วงคลื่นฝั่งที่ชี้: ความสว่าง ค่าที่ทะลุผ่าน หรือ °C</div>
-      <div class="simnote" data-l="en">A 40 × 26 mm board (0.1 mm per pixel). Chip U1 covers 5 × 5 solder balls; U2 is a voltage regulator, R1–R3 resistors. X-ray: the more it absorbs, the darker. Thermal: inferno colours from 25 to 100 °C (the scale on the right). The magnifier shows the values of the band on the side you point at: brightness, transmitted level, or °C.</div>
+      <div class="simnote" data-l="th">แผงขนาด \(40 \times 26\) mm (0.1 mm ต่อพิกเซล) ชิป U1 ปิดลูกบัดกรี \(5 \times 5\) ลูกไว้ U2 คือตัวควบคุมแรงดัน R1–R3 ตัวต้านทาน ภาพเอกซเรย์: ยิ่งดูดกลืนมาก ยิ่งมืด ภาพความร้อน: สีแบบ inferno จาก 25 ถึง 100 °C (แถบสีด้านขวา) แว่นขยายแสดงค่าของช่วงคลื่นฝั่งที่ชี้: ความสว่าง ค่าที่ทะลุผ่าน หรือ °C</div>
+      <div class="simnote" data-l="en">A \(40 \times 26\) mm board (0.1 mm per pixel). Chip U1 covers \(5 \times 5\) solder balls; U2 is a voltage regulator, R1–R3 resistors. X-ray: the more it absorbs, the darker. Thermal: inferno colours from 25 to 100 °C (the scale on the right). The magnifier shows the values of the band on the side you point at: brightness, transmitted level, or °C.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
@@ -126,13 +126,13 @@
       <div class="ctl" id="ctl3"></div><div class="srcbar" id="src3"></div>
       <div class="pycon" id="ro3"></div>
       <div id="code3" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">ภาพฝาขวดสี่สีบนถาดสีเทาสร้างด้วยโค้ด (320 × 200 พิกเซล) หรือเลือกภาพถ่ายของตัวเอง (ประมวลผลในเบราว์เซอร์นี้เท่านั้น) แถวล่างคือสามช่องที่ <code>cv.split(img)</code> คืนมาตามลำดับ b, g, r แต่ละช่องเป็นภาพเทา: ยิ่งสว่าง สีนั้นยิ่งมาก</div>
-      <div class="simnote" data-l="en">Four bottle caps on a gray tray, drawn by code (320 × 200 pixels), or your own photo (processed in this browser only). The bottom row is the three channels <code>cv.split(img)</code> returns, in the order b, g, r; each is a gray picture: the brighter, the more of that colour.</div>
+      <div class="simnote" data-l="th">ภาพฝาขวดสี่สีบนถาดสีเทาสร้างด้วยโค้ด (\(320 \times 200\) พิกเซล) หรือเลือกภาพถ่ายของตัวเอง (ประมวลผลในเบราว์เซอร์นี้เท่านั้น) แถวล่างคือสามช่องที่ <code>cv.split(img)</code> คืนมาตามลำดับ b, g, r แต่ละช่องเป็นภาพเทา: ยิ่งสว่าง สีนั้นยิ่งมาก</div>
+      <div class="simnote" data-l="en">Four bottle caps on a gray tray, drawn by code (\(320 \times 200\) pixels), or your own photo (processed in this browser only). The bottom row is the three channels <code>cv.split(img)</code> returns, in the order b, g, r; each is a gray picture: the brighter, the more of that colour.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th"><b>(ก)</b> ภาพถ่ายสีขนาด 640 × 480 พิกเซล (กว้าง × สูง) อ่านด้วย <code>img = cv.imread('photo.jpg')</code> แล้ว <code>print(img.shape)</code> จะพิมพ์อะไร <b>(ข)</b> <code>print(img[72, 72])</code> ของภาพฝาขวดพิมพ์ <code>[ 40  40 220]</code> พิกเซลนี้เป็นฝาขวดสีอะไร</div>
-        <div data-l="en"><b>(a)</b> A 640 × 480 colour photo (width × height) is read with <code>img = cv.imread('photo.jpg')</code>. What does <code>print(img.shape)</code> print? <b>(b)</b> For the caps picture, <code>print(img[72, 72])</code> prints <code>[ 40  40 220]</code>. Which cap is this pixel on?</div></div>
+        <div data-l="th"><b>(ก)</b> ภาพถ่ายสีขนาด \(640 \times 480\) พิกเซล (กว้าง × สูง) อ่านด้วย <code>img = cv.imread('photo.jpg')</code> แล้ว <code>print(img.shape)</code> จะพิมพ์อะไร <b>(ข)</b> <code>print(img[72, 72])</code> ของภาพฝาขวดพิมพ์ <code>[ 40  40 220]</code> พิกเซลนี้เป็นฝาขวดสีอะไร</div>
+        <div data-l="en"><b>(a)</b> A \(640 \times 480\) colour photo (width × height) is read with <code>img = cv.imread('photo.jpg')</code>. What does <code>print(img.shape)</code> print? <b>(b)</b> For the caps picture, <code>print(img[72, 72])</code> prints <code>[ 40  40 220]</code>. Which cap is this pixel on?</div></div>
       <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
     </div>
   </div>
@@ -339,13 +339,13 @@ const put3 = k => { S3.mode = k === 4 ? 'raw' : 'rgb'; md3.set('m-' + S3.mode); 
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.mode = 'rgb'; md3.set('m-rgb'); S3.hov = null; st3.redraw(); read3(); code3(); } }, steps: [
   { why: t('<b>ติดตั้งและตรวจ</b>: บนเครื่องตัวเองใช้ pip ถ้าใช้ Google Colab มี OpenCV อยู่แล้ว ข้อควรรู้: <code>cv.imshow</code> เปิดหน้าต่างใหม่ได้เฉพาะบนเครื่องตัวเอง บน Colab หรือ Jupyter ที่รันบนเซิร์ฟเวอร์ใช้ไม่ได้ จึงใช้ matplotlib แสดงภาพ', '<b>Install and check</b>: on your own computer use pip; Google Colab already has OpenCV. Note: <code>cv.imshow</code> opens a window only on your own computer; on Colab or a server-side Jupyter it does not work, so pictures are shown with matplotlib.'),
     body: '<pre class="pycon" style="margin:4px 0">pip install opencv-python\n<span class="pr">&gt;&gt;&gt;</span> import cv2\n<span class="pr">&gt;&gt;&gt;</span> print(cv2.__version__)</pre>' },
-  { why: t('<b>อ่านภาพ</b>: <code>cv.imread</code> คืนอาร์เรย์ NumPy ขนาด (แถว, คอลัมน์, ช่อง) แถวคือแนวตั้ง จึงเป็นความสูง ภาพ 640 × 480 (กว้าง × สูง) จึงได้ (480, 640, 3) ค่าแต่ละช่องเป็น uint8 ตั้งแต่ 0 ถึง 255 (ถ้าเปิดไฟล์ไม่ได้ imread ไม่แจ้งข้อผิดพลาด แต่คืน None)', '<b>Read the picture</b>: <code>cv.imread</code> returns a NumPy array of shape (rows, columns, channels). Rows run downwards, so their number is the height: a 640 × 480 picture (width × height) gives (480, 640, 3). Each value is a uint8 from 0 to 255. (If the file cannot be opened, imread raises no error but returns None.)'),
+  { why: t('<b>อ่านภาพ</b>: <code>cv.imread</code> คืนอาร์เรย์ NumPy ขนาด (แถว, คอลัมน์, ช่อง) แถวคือแนวตั้ง จึงเป็นความสูง ภาพ \\(640 \\times 480\\) (กว้าง × สูง) จึงได้ (480, 640, 3) ค่าแต่ละช่องเป็น uint8 ตั้งแต่ 0 ถึง 255 (ถ้าเปิดไฟล์ไม่ได้ imread ไม่แจ้งข้อผิดพลาด แต่คืน None)', '<b>Read the picture</b>: <code>cv.imread</code> returns a NumPy array of shape (rows, columns, channels). Rows run downwards, so their number is the height: a \\(640 \\times 480\\) picture (width × height) gives (480, 640, 3). Each value is a uint8 from 0 to 255. (If the file cannot be opened, imread raises no error but returns None.)'),
     tex: '\\begin{aligned} \\texttt{img.shape} &= (\\text{rows}, \\text{cols}, 3) \\\\ &= (480,\\ 640,\\ 3) \\end{aligned}' },
   { why: t('<b>OpenCV เก็บสีเป็น B, G, R</b>: <code>img[72, 72]</code> ของฝาขวดสีแดงพิมพ์ <code>[ 40  40 220]</code> ค่าแรกคือน้ำเงิน ค่าสุดท้ายคือแดง ในแถวล่าง ฝาแดงสว่างในช่อง r (ช่อง 2) และมืดในช่อง b (ช่อง 0) <code>b, g, r = cv.split(img)</code> จึงคืนช่องตามลำดับนี้', '<b>OpenCV keeps colours as B, G, R</b>: <code>img[72, 72]</code> on the red cap prints <code>[ 40  40 220]</code>: the first value is blue, the last is red. In the bottom row the red cap is bright in r (channel 2) and dark in b (channel 0), and <code>b, g, r = cv.split(img)</code> returns the channels in that order.') },
   { why: t('<b>กับดัก</b>: matplotlib ถือว่าค่าแรกคือแดง <code>plt.imshow(img)</code> ตรง ๆ จึงสลับแดงกับน้ำเงิน ฝาแดงกลายเป็นน้ำเงิน ฝาน้ำเงินกลายเป็นแดง ฝาเหลืองกลายเป็นฟ้า ฝาเขียวเหมือนเดิมเพราะอยู่ตรงกลาง', '<b>The trap</b>: matplotlib takes the first value as red, so a plain <code>plt.imshow(img)</code> swaps red and blue: the red cap turns blue, the blue cap red, the yellow cap light blue; the green cap stays, being in the middle.') },
   { why: t('<b>แก้</b>: แปลงลำดับก่อนแสดง (หรือกลับลำดับช่องด้วย <code>img[:, :, ::-1]</code>) ส่วนการคำนวณด้วย OpenCV เองไม่ต้องแปลง เพราะทุกฟังก์ชันของ OpenCV ถือว่าเป็น B, G, R อยู่แล้ว', '<b>The fix</b>: convert the order before showing it (or reverse the channels with <code>img[:, :, ::-1]</code>). Processing with OpenCV itself needs no conversion: every OpenCV function already assumes B, G, R.'),
     tex: '\\begin{aligned} &\\texttt{rgb = cv.cvtColor(img,} \\\\ &\\quad \\texttt{cv.COLOR\\_BGR2RGB)} \\end{aligned}' } ],
-  answer: t('(ก) <code>(480, 640, 3)</code> · (ข) <b>ฝาสีแดง</b>: [B G R] = [40 40 220]', '(a) <code>(480, 640, 3)</code> · (b) <b>the red cap</b>: [B G R] = [40 40 220]') });
+  answer: t('(ก) <code>(480, 640, 3)</code> · (ข) <b>ฝาสีแดง</b>: \\([B\\ G\\ R] = [40\\ 40\\ 220]\\)', '(a) <code>(480, 640, 3)</code> · (b) <b>the red cap</b>: \\([B\\ G\\ R] = [40\\ 40\\ 220]\\)') });
 
 /* ---------- ▶ the program block by block ---------- */
 const PX4 = im => [Math.min(im.h - 1, 72), Math.min(im.w - 1, 72)];
@@ -354,13 +354,13 @@ IPW.prog(el('prog1'), { file: 'caps.png', input: () => S.caps(), rgb: true, star
     code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('caps.png')                # B, G, R", 'print(img.shape, img.dtype)'],
     run: p => ({ img: p.img }), out: s => [`${S.shapeOf(s.img)} uint8`],
     does: ['<code>cv.imread</code> อ่านไฟล์ได้อาร์เรย์ NumPy ขนาด (แถว, คอลัมน์, 3) ชนิด uint8 สามช่องเรียงเป็น B, G, R ไม่ใช่ R, G, B ถ้าอ่านไม่ได้ (ชื่อไฟล์ผิด) จะได้ None โดยไม่มี error', '<code>cv.imread</code> gives a NumPy array of shape (rows, columns, 3), type uint8, the three channels in the order B, G, R, not R, G, B; a wrong file name gives None, without an error'],
-    change: s => [`ภาพสีขนาด ${s.img.w} × ${s.img.h} (กว้าง × สูง) แต่ shape เขียนเป็น ${S.shapeOf(s.img)}: แถวก่อน`, `A colour picture ${s.img.w} × ${s.img.h} (width × height), but the shape reads ${S.shapeOf(s.img)}: rows first`],
+    change: s => [`ภาพสีขนาด \\(\\text{${s.img.w}} \\times \\text{${s.img.h}}\\) (กว้าง × สูง) แต่ shape เขียนเป็น ${S.shapeOf(s.img)}: แถวก่อน`, `A colour picture \\(\\text{${s.img.w}} \\times \\text{${s.img.h}}\\) (width × height), but the shape reads ${S.shapeOf(s.img)}: rows first`],
     use: ['ตรวจ <code>img is None</code> ทุกครั้งหลังอ่านไฟล์ และจำว่า shape คือ (สูง, กว้าง, ช่อง)', 'Always check <code>img is None</code> after reading, and remember that the shape is (height, width, channels)'] },
   { t: ['อ่านค่าพิกเซลหนึ่งจุด', 'Read one pixel'],
     code: () => ['print(img[72, 72])                         # row 72, column 72: [B G R]'],
     run: p => ({ img: p.img }), plain: true, out: s => { const [r, c] = PX4(s.img); return [`[${S.bgrAt(s.img, r, c).map(v => String(v).padStart(3)).join(' ')}]`]; },
     does: ['<code>img[แถว, คอลัมน์]</code> ให้สามค่า B, G, R ของพิกเซลนั้น (บทที่ 2) ไม่ใช่ (x, y) แบบจุดของ OpenCV', '<code>img[row, column]</code> gives the three values B, G, R of that pixel (chapter 2), not (x, y) as OpenCV points are written'],
-    change: s => { const [r, c] = PX4(s.img), v = S.bgrAt(s.img, r, c); return [`พิกเซล (72, 72) = [${v.join(', ')}]: ค่าสุดท้าย (R) ${v[2] > v[0] + 60 ? 'มากที่สุด ฝานี้สีแดง' : 'ดูว่าช่องใดมากที่สุด'}`, `Pixel (72, 72) = [${v.join(', ')}]: ${v[2] > v[0] + 60 ? 'the last value (R) is the largest, a red cap' : 'see which channel is largest'}`]; },
+    change: s => { const [r, c] = PX4(s.img), v = S.bgrAt(s.img, r, c); return [`พิกเซล \\((72, 72) = [\\text{${v.join(', ')}}]\\): ค่าสุดท้าย (R) ${v[2] > v[0] + 60 ? 'มากที่สุด ฝานี้สีแดง' : 'ดูว่าช่องใดมากที่สุด'}`, `Pixel \\((72, 72) = [\\text{${v.join(', ')}}]\\): ${v[2] > v[0] + 60 ? 'the last value (R) is the largest, a red cap' : 'see which channel is largest'}`]; },
     use: ['อ่านค่าสีของชิ้นงานเพื่อตั้งช่วงสีในการแยกวัตถุ (บทที่ 3)', 'Read a part\'s colour to set the colour range for segmentation (chapter 3)'] },
   { t: ['แสดงด้วย matplotlib แบบผิด', 'Show it with matplotlib, the wrong way'],
     code: () => ['plt.imshow(img)                             # matplotlib expects R, G, B', 'plt.axis(\'off\'); plt.show()'],
@@ -380,7 +380,7 @@ IPW.prog(el('prog1'), { file: 'caps.png', input: () => S.caps(), rgb: true, star
     out: s => [`${s.m2.b.toFixed(1)} ${s.m2.g.toFixed(1)} ${s.m2.r.toFixed(1)}`],
     does: ['<code>cv.split</code> แยกภาพสีเป็นภาพเทาสามภาพ ช่องหนึ่งสว่างตรงที่มีสีนั้นมาก (บทที่ 2.3) ภาพของช่อง R ทำให้ฝาแดงและฝาเหลืองสว่าง', '<code>cv.split</code> gives three gray pictures; a channel is bright where that colour is strong (page 2.3): the R channel lights up the red and yellow caps'],
     change: (s, p, P) => [`ช่อง ${P.ch.toUpperCase()} เป็นภาพเทา: ฝาที่มีสีนั้นมากสว่าง ฝาอื่นมืด`, `The ${P.ch.toUpperCase()} channel as a gray picture: caps strong in that colour are bright, the others dark`],
-    use: ['บางงานใช้ช่องเดียวที่ให้ความต่างดีที่สุดแทนภาพเทา เช่น ช่อง R เพื่อหาฝาแดงบนถาดเทา', 'Some jobs use the one channel with the best contrast instead of gray, e.g. R to find red caps on a gray tray'] },
+    use: ['บางงานใช้ช่องเดียวที่ให้ contrast ดีที่สุดแทนภาพเทา เช่น ช่อง R เพื่อหาฝาแดงบนถาดเทา', 'Some jobs use the one channel with the best contrast instead of gray, e.g. R to find red caps on a gray tray'] },
   { t: ['เปลี่ยนเป็นภาพเทา', 'Turn it gray'],
     code: () => ['gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)   # 0.299 R + 0.587 G + 0.114 B', 'print(gray.shape, gray[72, 72])'],
     run: (p, P, S) => ({ img: IP.grayOf(S[1].img) }), out: s => { const [r, c] = PX4(s.img); return [`(${s.img.h}, ${s.img.w}) ${s.img.d[r * s.img.w + c]}`]; },

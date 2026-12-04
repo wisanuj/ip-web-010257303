@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=19">
-<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
-<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch7_1.js?v=19"></script>
+<link rel="stylesheet" href="assets/ip.css?v=22">
+<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
+<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch7_1.js?v=22"></script>
 </head>
 <body>
 <div class="wrap">
@@ -30,28 +30,28 @@
         <text x="432" y="104" data-l="th">f′: หนาตลอด ramp</text><text x="432" y="104" data-l="en">f′: thick along the ramp</text>
         <text x="432" y="256" data-l="th">f″: ขอบคู่ บวกและลบ</text><text x="432" y="256" data-l="en">f″: a double edge, + and −</text></g>
     </svg>
-    <figcaption data-l="th">แถวความสว่างหนึ่งแถวที่มี ramp (ขอบค่อย ๆ เปลี่ยน) จุดสว่างจุดเดียว และ step (ขอบคม) อนุพันธ์อันดับหนึ่ง f′ ตอบสนองตลอดช่วงที่ค่าเปลี่ยน อนุพันธ์อันดับสอง f″ ตอบสนองเฉพาะตรงที่ความชันเปลี่ยน ให้ค่าบวกและลบคู่กัน และแรงกว่าที่รายละเอียดเล็ก ๆ</figcaption>
-    <figcaption data-l="en">One row of brightness with a ramp (a gradual edge), a single bright point and a step (a sharp edge). The first derivative f′ responds wherever the value changes; the second derivative f″ responds only where the slope changes, in pairs of plus and minus, and more strongly to small details.</figcaption>
+    <figcaption data-l="th">แถวความสว่างหนึ่งแถวที่มี ramp (ขอบค่อย ๆ เปลี่ยน) จุดสว่างจุดเดียว และ step (ขอบคม) อนุพันธ์อันดับหนึ่ง \(f'\) ตอบสนองตลอดช่วงที่ค่าเปลี่ยน อนุพันธ์อันดับสอง \(f''\) ตอบสนองเฉพาะตรงที่ความชันเปลี่ยน ให้ค่าบวกและลบคู่กัน และแรงกว่าที่รายละเอียดเล็ก ๆ</figcaption>
+    <figcaption data-l="en">One row of brightness with a ramp (a gradual edge), a single bright point and a step (a sharp edge). The first derivative \(f'\) responds wherever the value changes; the second derivative \(f''\) responds only where the slope changes, in pairs of plus and minus, and more strongly to small details.</figcaption>
   </figure>
   <div>
     <p class="sub" data-l="th">บทที่ 6 ใช้ kernel ที่น้ำหนักเป็นบวกทั้งหมดเพื่อเฉลี่ย ทำให้ภาพเรียบ บทที่ 7 ทำตรงข้าม: ใช้ kernel ที่มีทั้งบวกและลบเพื่อ<b>หาความต่าง</b> ซึ่งก็คืออนุพันธ์ของภาพ ขอบของวัตถุคือที่ที่ความสว่างเปลี่ยนเร็ว อนุพันธ์จึงเป็นพื้นฐานของทั้งการทำภาพให้คม (หน้า 7.2–7.3) และการหาขอบ (หน้า 7.4)</p>
-    <p class="sub" data-l="th">ข้อ 1 คิดอนุพันธ์อันดับหนึ่งและสองด้วยมือบนแถวเดียว ข้อ 2 ดูขอบจริงในภาพที่เป็น ramp และ zero crossing ของ f″ ข้อ 3 ดูว่าอนุพันธ์ขยาย noise เท่าไร ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
+    <p class="sub" data-l="th">ข้อ 1 คิดอนุพันธ์อันดับหนึ่งและสองด้วยมือบนแถวเดียว ข้อ 2 ดูขอบจริงในภาพที่เป็น ramp และ zero crossing ของ \(f''\) ข้อ 3 ดูว่าอนุพันธ์ขยาย noise เท่าไร ท้ายหน้ามีโปรแกรม Python + OpenCV ทีละช่วง</p>
     <p class="sub" data-l="en">Chapter 6 used kernels with only positive weights to average and smooth. Chapter 7 does the opposite: kernels with positive and negative weights <b>take differences</b>, which are derivatives of the picture. The edge of an object is where brightness changes fast, so derivatives are the basis of both sharpening (pages 7.2–7.3) and edge detection (page 7.4).</p>
-    <p class="sub" data-l="en">Problem 1 works out first and second derivatives by hand on one row. Problem 2 looks at a real edge, which is a ramp, and at the zero crossing of f″. Problem 3 measures how much a derivative amplifies noise. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
+    <p class="sub" data-l="en">Problem 1 works out first and second derivatives by hand on one row. Problem 2 looks at a real edge, which is a ramp, and at the zero crossing of \(f''\). Problem 3 measures how much a derivative amplifies noise. The whole Python + OpenCV program, block by block, is at the end of the page.</p>
   </div>
 </div>
 
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>อนุพันธ์อันดับหนึ่ง</b> (Gonzalez 4e สมการ 3-48): \(\dfrac{\partial f}{\partial x} = f(x + 1) - f(x)\) เป็นศูนย์บนพื้นเรียบ ไม่เป็นศูนย์ตลอดแนว ramp จึงให้<b>ขอบหนา</b></li>
   <li><b>อนุพันธ์อันดับสอง</b> (สมการ 3-49): \(\dfrac{\partial^2 f}{\partial x^2} = f(x + 1) + f(x - 1) - 2f(x)\) เป็นศูนย์บนพื้นเรียบและตลอดแนว ramp ที่ชันคงที่ ไม่เป็นศูนย์ที่ต้นและปลาย ramp โดยเครื่องหมายตรงข้ามกัน จึงให้<b>ขอบคู่</b> และตอบสนองต่อจุดหรือเส้นบางแรงกว่าอนุพันธ์อันดับหนึ่ง (เหมาะกับการทำให้คม)</li>
-  <li><b>zero crossing</b>: ระหว่างค่าบวกกับค่าลบของ f″ คือกึ่งกลางของขอบ บอกตำแหน่งขอบได้แม่นถึงพิกเซล</li>
-  <li><b>noise</b>: อนุพันธ์ขยาย noise ที่เป็นอิสระต่อกัน f′ ประมาณ √2 เท่า f″ ประมาณ √6 เท่า จึงควรทำให้เรียบก่อน (Sobel มีการเฉลี่ยในตัว Canny ใช้ Gaussian ก่อน)</li>
+  <li><b>zero crossing</b>: ระหว่างค่าบวกกับค่าลบของ \(f''\) คือกึ่งกลางของขอบ บอกตำแหน่งขอบได้แม่นถึงพิกเซล</li>
+  <li><b>noise</b>: อนุพันธ์ขยาย noise ที่เป็นอิสระต่อกัน \(f'\) ประมาณ \(\sqrt{2}\) เท่า \(f''\) ประมาณ \(\sqrt{6}\) เท่า จึงควรทำให้เรียบก่อน (Sobel มีการเฉลี่ยในตัว Canny ใช้ Gaussian ก่อน)</li>
   <li><b>ชนิดข้อมูล</b>: อนุพันธ์ติดลบได้ ต้องคำนวณใน int16 หรือ float (<code>img.astype(np.int16)</code>, <code>cv.CV_16S</code>) ไม่ใช่ uint8</li></ul></section>
 <section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
   <li><b>First derivative</b> (Gonzalez 4e, eq. 3-48): \(\dfrac{\partial f}{\partial x} = f(x + 1) - f(x)\). Zero on flat areas and non-zero all along a ramp, so it gives <b>thick edges</b>.</li>
   <li><b>Second derivative</b> (eq. 3-49): \(\dfrac{\partial^2 f}{\partial x^2} = f(x + 1) + f(x - 1) - 2f(x)\). Zero on flat areas and along a ramp of constant slope, non-zero at the start and end of the ramp with opposite signs, so it gives a <b>double edge</b>, and it responds more strongly than the first derivative to points and thin lines (good for sharpening).</li>
-  <li><b>Zero crossing</b>: between the positive and the negative value of f″ lies the middle of the edge, to within a pixel.</li>
-  <li><b>Noise</b>: derivatives amplify independent noise, f′ by about √2 and f″ by about √6, so smooth first (Sobel averages inside itself; Canny uses a Gaussian first).</li>
+  <li><b>Zero crossing</b>: between the positive and the negative value of \(f''\) lies the middle of the edge, to within a pixel.</li>
+  <li><b>Noise</b>: derivatives amplify independent noise, \(f'\) by about \(\sqrt{2}\) and \(f''\) by about \(\sqrt{6}\), so smooth first (Sobel averages inside itself; Canny uses a Gaussian first).</li>
   <li><b>Data type</b>: derivatives can be negative, so compute them in int16 or float (<code>img.astype(np.int16)</code>, <code>cv.CV_16S</code>), never in uint8.</li></ul></section>
 
 <nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>อนุพันธ์ด้วยมือ</a><a href="#ex2"><b>2</b>ขอบจริงและ zero crossing</a><a href="#ex3"><b>3</b>อนุพันธ์ขยาย noise</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
@@ -66,13 +66,13 @@
     <div class="card sim">
       <canvas id="cv1" class="grab"></canvas>
       <div class="ctl" id="ctl1"></div><div class="readout" id="ro1"></div><div id="code1" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">แถบเทาด้านบนคือแถวของภาพจริง (18 พิกเซล) กราฟถัดลงมาคือ f, f′ และ f″ ของแถวนั้น แท่งสีน้ำเงินเป็นบวก แท่งแดงเป็นลบ กรอบคือตำแหน่ง x ที่เลือกและพิกเซลที่สูตรใช้</div>
-      <div class="simnote" data-l="en">The gray strip on top is the row as a picture (18 pixels); the plots below are its f, f′ and f″. Blue bars are positive, red bars negative. The frames mark the chosen x and the pixels the formula uses.</div>
+      <div class="simnote" data-l="th">แถบเทาด้านบนคือแถวของภาพจริง (18 พิกเซล) กราฟถัดลงมาคือ f, \(f'\) และ \(f''\) ของแถวนั้น แท่งสีน้ำเงินเป็นบวก แท่งแดงเป็นลบ กรอบคือตำแหน่ง x ที่เลือกและพิกเซลที่สูตรใช้</div>
+      <div class="simnote" data-l="en">The gray strip on top is the row as a picture (18 pixels); the plots below are its f, \(f'\) and \(f''\). Blue bars are positive, red bars negative. The frames mark the chosen x and the pixels the formula uses.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">แถวความสว่าง f = 60, 60, 50, 40, 30, 20, 20, 20, 20, 90, 20, 20, 20, 20, 70, 70, 70, 70 (x = 0, 1, …, 17) หา f′(3) บน ramp, f″(5) ที่ปลาย ramp และ f″(9) ที่จุดสว่าง</div>
-        <div data-l="en">A row of brightness f = 60, 60, 50, 40, 30, 20, 20, 20, 20, 90, 20, 20, 20, 20, 70, 70, 70, 70 (x = 0, 1, …, 17). Find f′(3) on the ramp, f″(5) at the foot of the ramp and f″(9) at the bright point.</div></div>
+        <div data-l="th">แถวความสว่าง \(f\) = 60, 60, 50, 40, 30, 20, 20, 20, 20, 90, 20, 20, 20, 20, 70, 70, 70, 70 (\(x = 0, 1, \ldots, 17\)) หา \(f'(3)\) บน ramp, \(f''(5)\) ที่ปลาย ramp และ \(f''(9)\) ที่จุดสว่าง</div>
+        <div data-l="en">A row of brightness \(f\) = 60, 60, 50, 40, 30, 20, 20, 20, 20, 90, 20, 20, 20, 20, 70, 70, 70, 70 (\(x = 0, 1, \ldots, 17\)). Find \(f'(3)\) on the ramp, \(f''(5)\) at the foot of the ramp and \(f''(9)\) at the bright point.</div></div>
       <div id="ask1"></div><div id="st1"></div>
     </div>
   </div>
@@ -89,13 +89,13 @@
       <canvas id="cv2w"></canvas>
       <canvas id="cv2p"></canvas>
       <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div><div id="code2" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">บน: ภาพแผงวงจรที่เบลอเล็กน้อยด้วย GaussianBlur 7 × 7 (แบบที่เลนส์จริงทำ) ขวาของเส้นแบ่งคืออนุพันธ์ที่เลือก แสดงรอบสีเทากลาง: เทากลาง = 0, สว่าง = บวก, มืด = ลบ เส้นชมพูคือแถวที่ตัด ล่าง: f, f′, f″ ของแถวนั้นบริเวณขอบขวาของชิป U1</div>
-      <div class="simnote" data-l="en">Top: the circuit board slightly blurred by a 7 × 7 GaussianBlur (as a real lens does). Right of the divider is the chosen derivative around mid-gray: mid-gray = 0, bright = positive, dark = negative. The pink line is the row cut. Bottom: f, f′ and f″ of that row around the right edge of chip U1.</div>
+      <div class="simnote" data-l="th">บน: ภาพแผงวงจรที่เบลอเล็กน้อยด้วย GaussianBlur \(7 \times 7\) (แบบที่เลนส์จริงทำ) ขวาของเส้นแบ่งคืออนุพันธ์ที่เลือก แสดงรอบสีเทากลาง: เทากลาง = 0, สว่าง = บวก, มืด = ลบ เส้นชมพูคือแถวที่ตัด ล่าง: f, \(f'\), \(f''\) ของแถวนั้นบริเวณขอบขวาของชิป U1</div>
+      <div class="simnote" data-l="en">Top: the circuit board slightly blurred by a \(7 \times 7\) GaussianBlur (as a real lens does). Right of the divider is the chosen derivative around mid-gray: mid-gray = 0, bright = positive, dark = negative. The pink line is the row cut. Bottom: f, \(f'\) and \(f''\) of that row around the right edge of chip U1.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">ในภาพจริง ขอบของชิปไม่ได้เปลี่ยนในพิกเซลเดียว แต่ไล่ขึ้นเป็น ramp กว้างหลายพิกเซล ถ้าต้องการบอกตำแหน่งของขอบให้แม่นที่สุดจาก f″ ควรเลือกที่ใด</div>
-        <div data-l="en">In a real picture the chip's edge does not change within one pixel; it rises as a ramp several pixels wide. To place the edge as precisely as possible from f″, where should you look?</div></div>
+        <div data-l="th">ในภาพจริง ขอบของชิปไม่ได้เปลี่ยนในพิกเซลเดียว แต่ไล่ขึ้นเป็น ramp กว้างหลายพิกเซล ถ้าต้องการบอกตำแหน่งของขอบให้แม่นที่สุดจาก \(f''\) ควรเลือกที่ใด</div>
+        <div data-l="en">In a real picture the chip's edge does not change within one pixel; it rises as a ramp several pixels wide. To place the edge as precisely as possible from \(f''\), where should you look?</div></div>
       <div id="ask2"></div><div id="st2"></div>
     </div>
   </div>
@@ -111,13 +111,13 @@
       <canvas id="cv3w"></canvas>
       <canvas id="cv3p"></canvas>
       <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">บน: ภาพเทาเรียบค่า 128 ที่มี Gaussian noise ซ้ายของเส้นแบ่งคือภาพ ขวาคืออนุพันธ์ที่เลือก (รอบเทากลาง ขยายแบบเดียวกันทุกแบบ) ล่าง: แถวกลางภาพ เส้นเทาคือ f − 128 เส้นน้ำเงินคือ f′ เส้นชมพูคือ f″</div>
-      <div class="simnote" data-l="en">Top: a flat gray 128 with Gaussian noise; left of the divider the picture, right the chosen derivative (around mid-gray, same scale for all). Bottom: the middle row; gray is f − 128, blue f′, pink f″.</div>
+      <div class="simnote" data-l="th">บน: ภาพเทาเรียบค่า 128 ที่มี Gaussian noise ซ้ายของเส้นแบ่งคือภาพ ขวาคืออนุพันธ์ที่เลือก (รอบเทากลาง ขยายแบบเดียวกันทุกแบบ) ล่าง: แถวกลางภาพ เส้นเทาคือ \(f - 128\) เส้นน้ำเงินคือ \(f'\) เส้นชมพูคือ \(f''\)</div>
+      <div class="simnote" data-l="en">Top: a flat gray 128 with Gaussian noise; left of the divider the picture, right the chosen derivative (around mid-gray, same scale for all). Bottom: the middle row; gray is \(f - 128\), blue \(f'\), pink \(f''\).</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">ภาพเรียบมี Gaussian noise ที่เป็นอิสระต่อกัน ส่วนเบี่ยงเบนมาตรฐาน σ = 5 หาส่วนเบี่ยงเบนมาตรฐานของ f′ = f(x + 1) − f(x) และของ f″ = f(x + 1) + f(x − 1) − 2f(x) (ตอบทศนิยม 1 ตำแหน่ง)</div>
-        <div data-l="en">A flat picture carries independent Gaussian noise with standard deviation σ = 5. Find the standard deviation of f′ = f(x + 1) − f(x) and of f″ = f(x + 1) + f(x − 1) − 2f(x) (one decimal place).</div></div>
+        <div data-l="th">ภาพเรียบมี Gaussian noise ที่เป็นอิสระต่อกัน ส่วนเบี่ยงเบนมาตรฐาน \(\sigma = 5\) หาส่วนเบี่ยงเบนมาตรฐานของ \(f' = f(x + 1) - f(x)\) และของ \(f'' = f(x + 1) + f(x - 1) - 2f(x)\) (ตอบทศนิยม 1 ตำแหน่ง)</div>
+        <div data-l="en">A flat picture carries independent Gaussian noise with standard deviation \(\sigma = 5\). Find the standard deviation of \(f' = f(x + 1) - f(x)\) and of \(f'' = f(x + 1) + f(x - 1) - 2f(x)\) (one decimal place).</div></div>
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
@@ -134,9 +134,9 @@
 </section>
 
 <section class="nextbox" data-l="th"><h2>ต่อจากหน้านี้</h2>
-  <p>f″ ตอบสนองแรงที่รายละเอียดเล็กและขอบ <a href="ch7_2_laplacian.html">หน้า 7.2</a> ใช้ Laplacian (f″ สองมิติ) ทำภาพให้คมด้วย g = f − ∇²f และดูกับดัก uint8 ใน notebook เดิม หน้า 7.3 ทำให้คมอีกวิธีด้วย unsharp masking และหน้า 7.4 ใช้ f′ สองทิศ (gradient) กับ Canny หาขอบ</p></section>
+  <p>\(f''\) ตอบสนองแรงที่รายละเอียดเล็กและขอบ <a href="ch7_2_laplacian.html">หน้า 7.2</a> ใช้ Laplacian (\(f''\) สองมิติ) ทำภาพให้คมด้วย \(g = f - \nabla^2 f\) และดูกับดัก uint8 ใน notebook เดิม หน้า 7.3 ทำให้คมอีกวิธีด้วย unsharp masking และหน้า 7.4 ใช้ \(f'\) สองทิศ (gradient) กับ Canny หาขอบ</p></section>
 <section class="nextbox" data-l="en"><h2>After this page</h2>
-  <p>f″ responds strongly to small details and edges. <a href="ch7_2_laplacian.html">Page 7.2</a> uses the Laplacian (f″ in 2-D) to sharpen with g = f − ∇²f, and looks at the uint8 trap in the old notebook. Page 7.3 sharpens another way, by unsharp masking, and page 7.4 uses f′ in two directions (the gradient) and Canny to find edges.</p></section>
+  <p>\(f''\) responds strongly to small details and edges. <a href="ch7_2_laplacian.html">Page 7.2</a> uses the Laplacian (\(f''\) in 2-D) to sharpen with \(g = f - \nabla^2 f\), and looks at the uint8 trap in the old notebook. Page 7.3 sharpens another way, by unsharp masking, and page 7.4 uses \(f'\) in two directions (the gradient) and Canny to find edges.</p></section>
 
 <footer class="nav" id="mc-nav"></footer>
 </div>
@@ -190,16 +190,16 @@ const ctl1 = el('ctl1');
 const sx1 = ui.slider(ctl1, { id: 'sx1', label: t('ตำแหน่ง x', 'position x'), min: 0, max: 17, step: 1, value: S1.x, fmt: v => String(v), oninput: v => { S1.x = v; up1(); } });
 const rs1 = ui.radio(ctl1, [{ id: 'p1-both', label: t('f′ และ f″', 'f′ and f″'), on: true }, { id: 'p1-d1', label: 'f′' }, { id: 'p1-d2', label: 'f″' }], id => { S1.show = id.slice(3); up1(); });
 wrapCols(ctl1); up1();
-LS.ask(el('ask1'), { fields: [{ label: 'f′(3) =', ok: x => x === -10, w: 3.6 }, { label: 'f″(5) =', ok: x => x === 10, w: 3.6 }, { label: 'f″(9) =', ok: x => x === -140, w: 3.6 }],
-  check: v => v[0] === 10 ? t('ระวังเครื่องหมาย: ramp ลงจาก 40 เป็น 30 ได้ −10', 'Mind the sign: the ramp goes down from 40 to 30, −10') : v[2] === 140 ? t('ที่จุดสว่าง f(x) มากกว่าเพื่อนบ้าน −2f(x) จึงทำให้ติดลบ', 'At the bright point f(x) is larger than its neighbours, so −2f(x) makes it negative') : v[2] === -70 || v[2] === 70 ? t('นั่นคือ f′ ที่จุดนั้น f″ ใช้สามพิกเซล', 'That is f′ there; f″ uses three pixels') : null });
+LS.ask(el('ask1'), { fields: [{ label: '\\(f^{\\prime}(3) =\\)', ok: x => x === -10, w: 3.6 }, { label: '\\(f^{\\prime\\prime}(5) =\\)', ok: x => x === 10, w: 3.6 }, { label: '\\(f^{\\prime\\prime}(9) =\\)', ok: x => x === -140, w: 3.6 }],
+  check: v => v[0] === 10 ? t('ระวังเครื่องหมาย: ramp ลงจาก 40 เป็น 30 ได้ −10', 'Mind the sign: the ramp goes down from 40 to 30, −10') : v[2] === 140 ? t('ที่จุดสว่าง f(x) มากกว่าเพื่อนบ้าน −2f(x) จึงทำให้ติดลบ', 'At the bright point f(x) is larger than its neighbours, so −2f(x) makes it negative') : v[2] === -70 || v[2] === 70 ? t('นั่นคือ \\(f^{\\prime}\\) ที่จุดนั้น \\(f^{\\prime\\prime}\\) ใช้สามพิกเซล', 'That is \\(f^{\\prime}\\) there; \\(f^{\\prime\\prime}\\) uses three pixels') : null });
 const put1 = k => { S1.x = [3, 3, 5, 9, 13][k - 1]; sx1.set(S1.x); S1.show = k === 1 || k === 2 ? 'd1' : k === 5 ? 'both' : 'd2'; rs1.set('p1-' + S1.show); up1(); };
 LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k) put1(k); else if (was) { S1.x = 12; sx1.set(12); S1.show = 'both'; rs1.set('p1-both'); up1(); } }, steps: [
-  { why: t('<b>อนุพันธ์อันดับหนึ่ง</b> (สมการ 3-48) ใช้ค่าตัวถัดไปลบค่าปัจจุบัน ที่ x = 3 บน ramp', '<b>The first derivative</b> (eq. 3-48): the next value minus this one; at x = 3 on the ramp'), tex: "f'(3) = f(4) - f(3) = 30 - 40 = -10" },
-  { why: t('<b>ตลอดแนว ramp</b> f′ = −10 ทุกตำแหน่ง (x = 1 ถึง 4) แต่บนพื้นเรียบเป็น 0 ขอบที่ไล่ระดับจึงได้<b>เส้นหนา</b>เท่าความยาวของ ramp', '<b>All along the ramp</b> f′ = −10 (x = 1 to 4), while it is 0 on flat areas: a gradual edge gives a <b>thick line</b> as long as the ramp') },
-  { why: t('<b>อนุพันธ์อันดับสอง</b> (สมการ 3-49) ใช้สามพิกเซล ที่ x = 5 ปลาย ramp (ความชันเปลี่ยนจาก −10 เป็น 0)', '<b>The second derivative</b> (eq. 3-49) uses three pixels; at x = 5, the foot of the ramp (the slope changes from −10 to 0)'), tex: "f''(5) = f(6) + f(4) - 2f(5) = 20 + 30 - 40 = 10" },
-  { why: t('<b>ที่จุดสว่าง</b> x = 9: f″ = −140 ขนาดเป็นสองเท่าของ f′ (±70) อนุพันธ์อันดับสองตอบสนองต่อรายละเอียดเล็กแรงกว่า จึงใช้ทำภาพให้คม (หน้า 7.2)', '<b>At the bright point</b> x = 9: f″ = −140, twice the size of f′ (±70). The second derivative responds more strongly to fine detail, which is why sharpening uses it (page 7.2)'), tex: "f''(9) = f(10) + f(8) - 2f(9) = 20 + 20 - 180 = -140" },
-  { why: t('<b>ที่ step</b> (x = 13 → 14) f′ ให้ค่าเดียว 50 แต่ f″ ให้ +50 แล้ว −50: <b>ขอบคู่</b> และระหว่างสองค่านี้คือ <b>zero crossing</b> ซึ่งเป็นกึ่งกลางของขอบพอดี', '<b>At the step</b> (x = 13 → 14) f′ gives a single 50, while f″ gives +50 and then −50: a <b>double edge</b>, and between the two lies the <b>zero crossing</b>, exactly the middle of the edge') }],
-  answer: t('f′(3) = <b>−10</b>, f″(5) = <b>10</b>, f″(9) = <b>−140</b>', 'f′(3) = <b>−10</b>, f″(5) = <b>10</b>, f″(9) = <b>−140</b>') });
+  { why: t('<b>อนุพันธ์อันดับหนึ่ง</b> (สมการ 3-48) ใช้ค่าตัวถัดไปลบค่าปัจจุบัน ที่ \\(x = 3\\) บน ramp', '<b>The first derivative</b> (eq. 3-48): the next value minus this one; at \\(x = 3\\) on the ramp'), tex: "f'(3) = f(4) - f(3) = 30 - 40 = -10" },
+  { why: t('<b>ตลอดแนว ramp</b> \\(f^{\\prime} = -10\\) ทุกตำแหน่ง (\\(x = 1\\) ถึง 4) แต่บนพื้นเรียบเป็น 0 ขอบที่ไล่ระดับจึงได้<b>เส้นหนา</b>เท่าความยาวของ ramp', '<b>All along the ramp</b> \\(f^{\\prime} = -10\\) (\\(x = 1\\) to 4), while it is 0 on flat areas: a gradual edge gives a <b>thick line</b> as long as the ramp') },
+  { why: t('<b>อนุพันธ์อันดับสอง</b> (สมการ 3-49) ใช้สามพิกเซล ที่ \\(x = 5\\) ปลาย ramp (ความชันเปลี่ยนจาก −10 เป็น 0)', '<b>The second derivative</b> (eq. 3-49) uses three pixels; at \\(x = 5\\), the foot of the ramp (the slope changes from −10 to 0)'), tex: "f''(5) = f(6) + f(4) - 2f(5) = 20 + 30 - 40 = 10" },
+  { why: t('<b>ที่จุดสว่าง</b> \\(x = 9\\): \\(f^{\\prime\\prime} = -140\\) ขนาดเป็นสองเท่าของ \\(f^{\\prime}\\) (\\(\\pm 70\\)) อนุพันธ์อันดับสองตอบสนองต่อรายละเอียดเล็กแรงกว่า จึงใช้ทำภาพให้คม (หน้า 7.2)', '<b>At the bright point</b> \\(x = 9\\): \\(f^{\\prime\\prime} = -140\\), twice the size of \\(f^{\\prime}\\) (\\(\\pm 70\\)). The second derivative responds more strongly to fine detail, which is why sharpening uses it (page 7.2)'), tex: "f''(9) = f(10) + f(8) - 2f(9) = 20 + 20 - 180 = -140" },
+  { why: t('<b>ที่ step</b> \\((x = 13 \\to 14)\\) \\(f^{\\prime}\\) ให้ค่าเดียว 50 แต่ \\(f^{\\prime\\prime}\\) ให้ +50 แล้ว −50: <b>ขอบคู่</b> และระหว่างสองค่านี้คือ <b>zero crossing</b> ซึ่งเป็นกึ่งกลางของขอบพอดี', '<b>At the step</b> \\((x = 13 \\to 14)\\) \\(f^{\\prime}\\) gives a single 50, while \\(f^{\\prime\\prime}\\) gives +50 and then −50: a <b>double edge</b>, and between the two lies the <b>zero crossing</b>, exactly the middle of the edge') }],
+  answer: t('\\(f^{\\prime}(3) =\\) <b>−10</b>, \\(f^{\\prime\\prime}(5) =\\) <b>10</b>, \\(f^{\\prime\\prime}(9) =\\) <b>−140</b>', '\\(f^{\\prime}(3) =\\) <b>−10</b>, \\(f^{\\prime\\prime}(5) =\\) <b>10</b>, \\(f^{\\prime\\prime}(9) =\\) <b>−140</b>') });
 
 /* ================= 2: real edges and zero crossings ================= */
 const BL = D.blurred(), S2 = { row: 40, view: 'd2', step: 0 }; let V2 = {};
@@ -216,15 +216,15 @@ const sr2 = ui.slider(ctl2, { id: 'sr2', label: t('แถวที่ตัด',
 const rv2 = ui.radio(ctl2, [{ id: 'p2-d1', label: t('ขวา: f′ (ตามแกน x)', 'right: f′ (along x)') }, { id: 'p2-d2', label: t('ขวา: f″ (ตามแกน x)', 'right: f″ (along x)'), on: true }], id => { S2.view = id.slice(3); w2.redraw(); });
 wrapCols(ctl2); calc2();
 const EX2 = [t('ค่าสูงสุดของ f″ อยู่ที่ต้น ramp ไม่ใช่กลางขอบ', 'The largest f″ sits at the start of the ramp, not at the middle of the edge'), t('ถูก: f″ เปลี่ยนจากบวกเป็นลบตรงกลาง ramp บอกตำแหน่งได้ถึงพิกเซล', 'Right: f″ changes from plus to minus in the middle of the ramp, to within a pixel'), t('ที่ f″ = 0 ต่อเนื่องคือพื้นเรียบหรือกลาง ramp ที่ชันคงที่ ไม่ใช่จุดเดียว', 'Where f″ stays 0 is a flat area or the straight part of a ramp, not one point')];
-LS.choose(el('ask2'), { options: [t('ที่ f″ มีค่ามากที่สุด', 'where f″ is largest'), t('ตรงที่ f″ เปลี่ยนเครื่องหมาย (zero crossing)', 'where f″ changes sign (the zero crossing)'), t('ตรงที่ f″ เป็นศูนย์ต่อเนื่องกันหลายพิกเซล', 'where f″ stays zero over several pixels')], answer: 1,
+LS.choose(el('ask2'), { options: [t('ที่ \\(f^{\\prime\\prime}\\) มีค่ามากที่สุด', 'where \\(f^{\\prime\\prime}\\) is largest'), t('ตรงที่ \\(f^{\\prime\\prime}\\) เปลี่ยนเครื่องหมาย (zero crossing)', 'where \\(f^{\\prime\\prime}\\) changes sign (the zero crossing)'), t('ตรงที่ \\(f^{\\prime\\prime}\\) เป็นศูนย์ต่อเนื่องกันหลายพิกเซล', 'where \\(f^{\\prime\\prime}\\) stays zero over several pixels')], answer: 1,
   onPick: i => { el('ask2').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EX2[i]); } });
 const put2 = k => { S2.row = 58; sr2.set(58); S2.view = k === 2 ? 'd1' : 'd2'; rv2.set('p2-' + S2.view); w2.redraw(); p2.redraw(); read2(); code2(); };
 LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k) put2(k); else if (was) { S2.row = 40; sr2.set(40); S2.view = 'd2'; rv2.set('p2-d2'); w2.redraw(); p2.redraw(); read2(); code2(); } }, steps: [
   { why: t('<b>ขอบจริงคือ ramp</b>: แถว 58 ตัดขอบขวาของชิป U1 ความสว่างขึ้นจาก 44 เป็น 107 ภายในราว 6 พิกเซล (คอลัมน์ 106–112) เพราะเลนส์และการสุ่มตัวอย่างทำให้ขอบไม่คมสนิท', '<b>Real edges are ramps</b>: row 58 crosses the right edge of chip U1, where brightness climbs from 44 to 107 over about 6 pixels (columns 106–112), because lenses and sampling never give a perfect step') },
-  { why: t('<b>f′ เป็นเนิน</b> สูงสุด 18 ที่คอลัมน์ 109 แต่ไม่เป็นศูนย์หลายพิกเซล: ถ้าใช้ f′ เกินเกณฑ์เป็นขอบ จะได้เส้นหนา (Canny ในหน้า 7.4 แก้ด้วย non-maximum suppression)', '<b>f′ is a hill</b>, 18 at column 109 at most, but non-zero over several pixels: taking every f′ above a threshold as edge gives a thick line (Canny on page 7.4 fixes this with non-maximum suppression)') },
-  { why: t('<b>f″ เป็นคู่บวก–ลบ</b>: บวกที่ต้น ramp ลบที่ปลาย ภาพ Laplacian จึงมีเส้นสว่างกับเส้นมืดคู่กันทุกขอบ (ขอบคู่)', '<b>f″ is a plus–minus pair</b>: positive at the start of the ramp, negative at its end. The Laplacian picture therefore shows a bright and a dark line side by side at every edge (a double edge)') },
-  { why: t('<b>zero crossing</b> อยู่ระหว่างคอลัมน์ 109 กับ 110 (+4 → −4) ตรงกับยอดเนินของ f′ คือกึ่งกลางของขอบ ใช้ระบุตำแหน่งขอบได้แม่นถึงพิกเซล ไม่ว่า ramp จะกว้างแค่ไหน', '<b>The zero crossing</b> lies between columns 109 and 110 (+4 → −4), at the top of the f′ hill: the middle of the edge, to within a pixel, however wide the ramp') }],
-  answer: t('<b>ตรงที่ f″ เปลี่ยนเครื่องหมาย (zero crossing)</b> ที่นี่ระหว่างคอลัมน์ 109 และ 110', '<b>Where f″ changes sign (the zero crossing)</b>, here between columns 109 and 110') });
+  { why: t('<b>\\(f^{\\prime}\\) เป็นเนิน</b> สูงสุด 18 ที่คอลัมน์ 109 แต่ไม่เป็นศูนย์หลายพิกเซล: ถ้าใช้ \\(f^{\\prime}\\) เกิน threshold เป็นขอบ จะได้เส้นหนา (Canny ในหน้า 7.4 แก้ด้วย non-maximum suppression)', '<b>\\(f^{\\prime}\\) is a hill</b>, 18 at column 109 at most, but non-zero over several pixels: taking every \\(f^{\\prime}\\) above a threshold as edge gives a thick line (Canny on page 7.4 fixes this with non-maximum suppression)') },
+  { why: t('<b>\\(f^{\\prime\\prime}\\) เป็นคู่บวก–ลบ</b>: บวกที่ต้น ramp ลบที่ปลาย ภาพ Laplacian จึงมีเส้นสว่างกับเส้นมืดคู่กันทุกขอบ (ขอบคู่)', '<b>\\(f^{\\prime\\prime}\\) is a plus–minus pair</b>: positive at the start of the ramp, negative at its end. The Laplacian picture therefore shows a bright and a dark line side by side at every edge (a double edge)') },
+  { why: t('<b>zero crossing</b> อยู่ระหว่างคอลัมน์ 109 กับ 110 (+4 → −4) ตรงกับยอดเนินของ \\(f^{\\prime}\\) คือกึ่งกลางของขอบ ใช้ระบุตำแหน่งขอบได้แม่นถึงพิกเซล ไม่ว่า ramp จะกว้างแค่ไหน', '<b>The zero crossing</b> lies between columns 109 and 110 (+4 → −4), at the top of the \\(f^{\\prime}\\) hill: the middle of the edge, to within a pixel, however wide the ramp') }],
+  answer: t('<b>ตรงที่ \\(f^{\\prime\\prime}\\) เปลี่ยนเครื่องหมาย (zero crossing)</b> ที่นี่ระหว่างคอลัมน์ 109 และ 110', '<b>Where \\(f^{\\prime\\prime}\\) changes sign (the zero crossing)</b>, here between columns 109 and 110') });
 
 /* ================= 3: derivatives amplify noise ================= */
 const S3 = { sigma: 12, blur: false, view: 'd2', step: 0 }; let V3 = {};
@@ -240,19 +240,19 @@ const read3 = () => { el('ro3').innerHTML = `σ ${t('ของภาพ', 'of th
 const code3 = IPW.code(el('code3'), () => [`rng = np.random.default_rng(0)`, `f = np.clip(np.round(128 + rng.normal(0, ⟦${S3.sigma}⟧, (120, 200))), 0, 255).astype(np.int16)`, ...(S3.blur ? [`f = cv.GaussianBlur(f.astype(np.uint8), (5, 5), 0).astype(np.int16)`] : []),
   `d1 = np.diff(f, axis=1)`, `d2 = f[:, 2:] + f[:, :-2] - 2 * f[:, 1:-1]`, `print(f.std(), d1.std(), d2.std())   # ≈ ${(V3.sf || 0).toFixed(1)}, ${(V3.s1 || 0).toFixed(1)}, ${(V3.s2 || 0).toFixed(1)}`]);
 const ctl3 = el('ctl3');
-const ss3 = ui.slider(ctl3, { id: 'ss3', label: t('noise σ', 'noise σ'), min: 1, max: 25, step: 1, value: S3.sigma, fmt: v => String(v), oninput: v => { S3.sigma = v; calc3(); } });
+const ss3 = ui.slider(ctl3, { id: 'ss3', label: t('noise \\(\\sigma\\)', 'noise \\(\\sigma\\)'), min: 1, max: 25, step: 1, value: S3.sigma, fmt: v => String(v), oninput: v => { S3.sigma = v; calc3(); } });
 const rb3 = ui.radio(ctl3, [{ id: 'p3-raw', label: t('ไม่เบลอ', 'no blur'), on: true }, { id: 'p3-blur', label: t('เบลอก่อน (GaussianBlur 5)', 'blur first (GaussianBlur 5)') }], id => { S3.blur = id === 'p3-blur'; calc3(); });
 const rv3 = ui.radio(ctl3, [{ id: 'p3-d1', label: t('ขวา: f′', 'right: f′') }, { id: 'p3-d2', label: t('ขวา: f″', 'right: f″'), on: true }], id => { S3.view = id.slice(3); w3.redraw(); });
 wrapCols(ctl3); calc3();
-LS.ask(el('ask3'), { fields: [{ label: 'σ(f′) ≈', ok: x => Math.abs(x - 7.07) < 0.25, w: 4 }, { label: 'σ(f″) ≈', ok: x => Math.abs(x - 12.25) < 0.3, w: 4 }],
-  check: v => Math.abs(v[0] - 10) < 0.2 || Math.abs(v[1] - 20) < 0.3 || Math.abs(v[1] - 15) < 0.3 ? t('ส่วนเบี่ยงเบนมาตรฐานไม่บวกกันตรง ๆ ความแปรปรวน (σ²) ต่างหากที่บวกกัน', 'Standard deviations do not add up; variances (σ²) do') : null });
+LS.ask(el('ask3'), { fields: [{ label: '\\(\\sigma(f^{\\prime}) \\approx\\)', ok: x => Math.abs(x - 7.07) < 0.25, w: 4 }, { label: 'σ(f″) ≈', ok: x => Math.abs(x - 12.25) < 0.3, w: 4 }],
+  check: v => Math.abs(v[0] - 10) < 0.2 || Math.abs(v[1] - 20) < 0.3 || Math.abs(v[1] - 15) < 0.3 ? t('ส่วนเบี่ยงเบนมาตรฐานไม่บวกกันตรง ๆ ความแปรปรวน (\\(\\sigma^2\\)) ต่างหากที่บวกกัน', 'Standard deviations do not add up; variances (\\(\\sigma^2\\)) do') : null });
 const put3 = k => { S3.sigma = 5; ss3.set(5); S3.blur = k === 4; rb3.set(S3.blur ? 'p3-blur' : 'p3-raw'); S3.view = k === 1 ? 'd1' : 'd2'; rv3.set('p3-' + S3.view); calc3(); };
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k) put3(k); else if (was) { S3.sigma = 12; ss3.set(12); S3.blur = false; rb3.set('p3-raw'); S3.view = 'd2'; rv3.set('p3-d2'); calc3(); } }, steps: () => [
-  { why: t('<b>f′ คือผลต่างของ noise สองตัวที่เป็นอิสระต่อกัน</b>: ความแปรปรวนบวกกัน', '<b>f′ is the difference of two independent noise values</b>: their variances add'), tex: "\\operatorname{Var}(f') = \\sigma^2 + \\sigma^2 = 2\\sigma^2 \\;\\Rightarrow\\; \\sigma_{f'} = \\sqrt{2}\\,\\sigma = 1.414 \\times 5 = 7.07" },
-  { why: t('<b>f″ = 1·n(x + 1) + 1·n(x − 1) − 2·n(x)</b>: ความแปรปรวนคือผลรวมของ (สัมประสิทธิ์)² × σ²', '<b>f″ = 1·n(x + 1) + 1·n(x − 1) − 2·n(x)</b>: the variance is the sum of (coefficient)² × σ²'), tex: "\\operatorname{Var}(f'') = (1 + 1 + 4)\\,\\sigma^2 = 6\\sigma^2 \\;\\Rightarrow\\; \\sigma_{f''} = \\sqrt{6}\\,\\sigma = 2.449 \\times 5 = 12.25" },
-  { why: t(`<b>ภาพจำลองวัดได้</b> ${D.noise(5).d1.toFixed(2)} และ ${D.noise(5).d2.toFixed(2)} (noise สุ่มจึงใกล้เคียงแต่ไม่เท่าพอดี) อนุพันธ์อันดับสองขยาย noise มากที่สุด ภาพ f″ ทางขวาจึงหยาบกว่า f′ ชัดเจน`, `<b>The simulation measures</b> ${D.noise(5).d1.toFixed(2)} and ${D.noise(5).d2.toFixed(2)} (random noise: close, not exact). The second derivative amplifies noise the most, so the f″ picture on the right is visibly rougher than f′`) },
-  { why: t('<b>ทำให้เรียบก่อน</b> (เลือก "เบลอก่อน"): noise ใน f′ และ f″ ลดลงมาก นี่คือเหตุผลที่ Sobel มีการเฉลี่ย [1 2 1] ในตัว และ Canny ใช้ Gaussian ก่อนหาอนุพันธ์ (หน้า 7.4)', '<b>Smooth first</b> ("blur first"): the noise in f′ and f″ drops a lot. This is why Sobel averages with [1 2 1] inside itself and Canny applies a Gaussian before taking derivatives (page 7.4)') }],
-  answer: t('σ(f′) ≈ <b>7.1</b> (√2·5), σ(f″) ≈ <b>12.2</b> (√6·5)', 'σ(f′) ≈ <b>7.1</b> (√2·5), σ(f″) ≈ <b>12.2</b> (√6·5)') });
+  { why: t('<b>\\(f^{\\prime}\\) คือผลต่างของ noise สองตัวที่เป็นอิสระต่อกัน</b>: ความแปรปรวนบวกกัน', '<b>\\(f^{\\prime}\\) is the difference of two independent noise values</b>: their variances add'), tex: "\\operatorname{Var}(f') = \\sigma^2 + \\sigma^2 = 2\\sigma^2 \\;\\Rightarrow\\; \\sigma_{f'} = \\sqrt{2}\\,\\sigma = 1.414 \\times 5 = 7.07" },
+  { why: t('<b>\\(f^{\\prime\\prime} = 1 \\cdot n(x + 1) + 1 \\cdot n(x - 1) - 2 \\cdot n(x)\\)</b>: ความแปรปรวนคือผลรวมของ (สัมประสิทธิ์)² × \\(\\sigma^2\\)', '<b>\\(f^{\\prime\\prime} = 1 \\cdot n(x + 1) + 1 \\cdot n(x - 1) - 2 \\cdot n(x)\\)</b>: the variance is the sum of (coefficient)² × \\(\\sigma^2\\)'), tex: "\\begin{aligned} \\operatorname{Var}(f'') &= (1 + 1 + 4)\\,\\sigma^2 = 6\\sigma^2 \\\\ \\Rightarrow\\; \\sigma_{f''} &= \\sqrt{6}\\,\\sigma = 2.449 \\times 5 = 12.25 \\end{aligned}" },
+  { why: t(`<b>ภาพจำลองวัดได้</b> ${D.noise(5).d1.toFixed(2)} และ ${D.noise(5).d2.toFixed(2)} (noise สุ่มจึงใกล้เคียงแต่ไม่เท่าพอดี) อนุพันธ์อันดับสองขยาย noise มากที่สุด ภาพ \\(f^{\\prime\\prime}\\) ทางขวาจึงหยาบกว่า \\(f^{\\prime}\\) ชัดเจน`, `<b>The simulation measures</b> ${D.noise(5).d1.toFixed(2)} and ${D.noise(5).d2.toFixed(2)} (random noise: close, not exact). The second derivative amplifies noise the most, so the \\(f^{\\prime\\prime}\\) picture on the right is visibly rougher than \\(f^{\\prime}\\)`) },
+  { why: t('<b>ทำให้เรียบก่อน</b> (เลือก "เบลอก่อน"): noise ใน \\(f^{\\prime}\\) และ \\(f^{\\prime\\prime}\\) ลดลงมาก นี่คือเหตุผลที่ Sobel มีการเฉลี่ย [1 2 1] ในตัว และ Canny ใช้ Gaussian ก่อนหาอนุพันธ์ (หน้า 7.4)', '<b>Smooth first</b> ("blur first"): the noise in \\(f^{\\prime}\\) and \\(f^{\\prime\\prime}\\) drops a lot. This is why Sobel averages with [1 2 1] inside itself and Canny applies a Gaussian before taking derivatives (page 7.4)') }],
+  answer: t('\\(\\sigma(f^{\\prime}) \\approx\\) <b>7.1</b> \\((\\sqrt{2} \\cdot 5)\\), \\(\\sigma(f^{\\prime\\prime}) \\approx\\) <b>12.2</b> \\((\\sqrt{6} \\cdot 5)\\)', '\\(\\sigma(f^{\\prime}) \\approx\\) <b>7.1</b> \\((\\sqrt{2} \\cdot 5)\\), \\(\\sigma(f^{\\prime\\prime}) \\approx\\) <b>12.2</b> \\((\\sqrt{6} \\cdot 5)\\)') });
 
 /* ================= the program, block by block ================= */
 const sv = F2 => IP.signedView(F2, 0.5);   /* what plt.imshow(x, cmap='gray', vmin=-255, vmax=255) shows */
@@ -267,7 +267,7 @@ IPW.prog(el('prog1'), { file: 'board.png', input: () => D.board(), start: 3, blo
     code: () => ['f = img.astype(np.int16)', 'print(f.dtype, f.min(), f.max())', `print(img[58, 109] - img[58, 110], f[58, 109] - f[58, 110])   # ${t('ขอบขวาของชิป: uint8 วนรอบ, int16 ติดลบได้', 'the chip\'s right edge: uint8 wraps round, int16 goes negative')}`],
     run: p => ({ img: p.img }), plain: true,
     out: s => { const a = s.img.d[58 * s.img.w + 109], b = s.img.d[58 * s.img.w + 110], u = ((a - b) % 256 + 256) % 256; return [`int16 ${IP.describe(s.img).min} ${IP.describe(s.img).max}`, `${u} ${a - b}`]; },
-    does: ['<code>astype(np.int16)</code> เปลี่ยนชนิดข้อมูลเป็นจำนวนเต็ม 16 บิตที่ติดลบได้ ค่าในภาพยังเหมือนเดิม uint8 ลบกันแล้วติดลบจะวนรอบ (เช่น 44 − 45 = 255) ทำให้อนุพันธ์ผิดทั้งหมด', '<code>astype(np.int16)</code> changes the type to 16-bit integers that can be negative; the values stay the same. Subtracting uint8 values wraps round when the result is negative (for example 44 − 45 = 255), which ruins every derivative'],
+    does: ['<code>astype(np.int16)</code> เปลี่ยนชนิดข้อมูลเป็นจำนวนเต็ม 16 บิตที่ติดลบได้ ค่าในภาพยังเหมือนเดิม uint8 ลบกันแล้วติดลบจะวนรอบ (เช่น \\(44 - 45 = 255\\)) ทำให้อนุพันธ์ผิดทั้งหมด', '<code>astype(np.int16)</code> changes the type to 16-bit integers that can be negative; the values stay the same. Subtracting uint8 values wraps round when the result is negative (for example \\(44 - 45 = 255\\)), which ruins every derivative'],
     change: () => ['ภาพไม่เปลี่ยน เปลี่ยนแค่ชนิดข้อมูล ดูผลที่พิมพ์: ผลต่างแบบ uint8 วนรอบ แบบ int16 ได้ค่าลบที่ถูกต้อง', 'The picture does not change, only its type. See the printed lines: the uint8 difference wraps round, the int16 one gives the correct negative value'],
     use: ['ทุกครั้งที่ลบภาพหรือหาอนุพันธ์ด้วย NumPy ให้แปลงเป็น int16 หรือ float32 ก่อน ส่วนฟังก์ชันของ OpenCV ให้ระบุ <code>cv.CV_16S</code>', 'Whenever you subtract pictures or take derivatives with NumPy, convert to int16 or float32 first; with OpenCV functions pass <code>cv.CV_16S</code>'] },
   { t: ['อนุพันธ์อันดับหนึ่งตามแกน x', 'First derivative along x'],
@@ -286,22 +286,22 @@ IPW.prog(el('prog1'), { file: 'board.png', input: () => D.board(), start: 3, blo
   { t: ['Laplacian สองมิติด้วย OpenCV', 'The 2-D Laplacian with OpenCV'], params: [{ k: 'ks', label: ['ksize', 'ksize'], choices: [[1, '1: [0 1 0; 1 −4 1; 0 1 0]'], [3, '3: [2 0 2; 0 −8 0; 2 0 2]']], v: 1 }],
     code: P => [`lap = cv.Laplacian(img, ⟦cv.CV_16S⟧, ksize=⟦${P.ks}⟧)   # f″ in x + f″ in y`, 'print(lap.dtype, lap.min(), lap.max())'],
     run: (p, P, S) => { const L = IP.Laplacian(S[1].img, P.ks); return { img: S[1].img, F: L, view: sv(L) }; }, show: s => s.view, plain: true, out: s => { let mn = 0, mx = 0; s.F.f.forEach(v => { mn = Math.min(mn, v); mx = Math.max(mx, v); }); return [`int16 ${mn} ${mx}`]; },
-    does: ['<code>cv.Laplacian</code> รวมอนุพันธ์อันดับสองทั้งสองแกน ∇²f = ∂²f/∂x² + ∂²f/∂y² (Gonzalez สมการ 3-53) ต้องใช้ <code>cv.CV_16S</code> หรือ <code>cv.CV_64F</code> เพื่อเก็บค่าลบ ksize = 1 คือ kernel 3 × 3 พื้นฐาน', '<code>cv.Laplacian</code> adds the second derivatives in both directions, ∇²f = ∂²f/∂x² + ∂²f/∂y² (Gonzalez eq. 3-53). It needs <code>cv.CV_16S</code> or <code>cv.CV_64F</code> to keep negatives; ksize = 1 is the basic 3 × 3 kernel'],
+    does: ['<code>cv.Laplacian</code> รวมอนุพันธ์อันดับสองทั้งสองแกน \\(\\nabla^2 f = \\partial^2 f/\\partial x^2 + \\partial^2 f/\\partial y^2\\) (Gonzalez สมการ 3-53) ต้องใช้ <code>cv.CV_16S</code> หรือ <code>cv.CV_64F</code> เพื่อเก็บค่าลบ ksize = 1 คือ kernel \\(3 \\times 3\\) พื้นฐาน', '<code>cv.Laplacian</code> adds the second derivatives in both directions, \\(\\nabla^2 f = \\partial^2 f/\\partial x^2 + \\partial^2 f/\\partial y^2\\) (Gonzalez eq. 3-53). It needs <code>cv.CV_16S</code> or <code>cv.CV_64F</code> to keep negatives; ksize = 1 is the basic \\(3 \\times 3\\) kernel'],
     change: (s, p, P) => [`ขอบคู่ปรากฏทั้งแนวตั้งและแนวนอน ksize = ${P.ks} ${P.ks === 3 ? 'ให้ค่าแรงกว่าและเรียบกว่า (มีการเฉลี่ยในตัว)' : 'ตอบสนองต่อรายละเอียดหนึ่งพิกเซลแรงที่สุด'}`, `Double edges now appear both across and down. ksize = ${P.ks} ${P.ks === 3 ? 'responds more strongly and more smoothly (it averages inside)' : 'responds most strongly to one-pixel detail'}`],
-    use: ['หน้า 7.2 ใช้ผลนี้ทำภาพให้คมด้วย g = f − ∇²f ห้ามใช้ <code>ddepth=-1</code> กับภาพ uint8 เพราะค่าลบถูกตัดทิ้ง', 'Page 7.2 sharpens with this result, g = f − ∇²f. Never use <code>ddepth=-1</code> on a uint8 picture: the negatives are cut off'] },
-  { t: ['อนุพันธ์กับ noise', 'Derivatives and noise'], params: [{ k: 'sg', label: ['noise σ', 'noise σ'], min: 0, max: 20, step: 1, v: 8 }],
+    use: ['หน้า 7.2 ใช้ผลนี้ทำภาพให้คมด้วย \\(g = f - \\nabla^2 f\\) ห้ามใช้ <code>ddepth=-1</code> กับภาพ uint8 เพราะค่าลบถูกตัดทิ้ง', 'Page 7.2 sharpens with this result, \\(g = f - \\nabla^2 f\\). Never use <code>ddepth=-1</code> on a uint8 picture: the negatives are cut off'] },
+  { t: ['อนุพันธ์กับ noise', 'Derivatives and noise'], params: [{ k: 'sg', label: ['noise \\(\\sigma\\)', 'noise \\(\\sigma\\)'], min: 0, max: 20, step: 1, v: 8 }],
     code: P => ['rng = np.random.default_rng(0)', `noisy = np.clip(np.round(f + rng.normal(0, ⟦${P.sg}⟧, f.shape)), 0, 255).astype(np.int16)`, 'd2n = noisy[:, 2:] + noisy[:, :-2] - 2 * noisy[:, 1:-1]', `print(d2x.std(), d2n.std())   # ≈`],
     run: (p, P, S) => { const g = P.sg ? IP.noise.gauss(S[1].img, P.sg, 3) : S[1].img, b = D.d2xF(g); return { img: g, F: b, view: sv(b), s0: D.std(S[4].F), s1: D.std(b) }; }, show: s => s.view,
     out: s => [`≈ ${s.s0.toFixed(2)} ${s.s1.toFixed(2)}`], nums: s => [{ k: ['σ ของ f″', 'σ of f″'], a: s.s0, b: s.s1, f: 2 }], plain: true,
     does: ['เติม Gaussian noise ให้ภาพแล้วหาอนุพันธ์อันดับสองอีกครั้ง เพื่อดูว่า noise ถูกขยายเท่าไร (ค่าสุ่มใน Python ต่างจากหน้าเว็บเล็กน้อย)', 'Adds Gaussian noise and takes the second derivative again, to see how much the noise is amplified (Python\'s random values differ a little from the page\'s)'],
-    change: (s, p, P) => [P.sg ? `ภาพ f″ เต็มไปด้วยเม็ด noise จนขอบจางลง σ ของ f″ เพิ่มจาก ${s.s0.toFixed(1)} เป็น ${s.s1.toFixed(1)} (noise σ ${P.sg} ถูกขยายราว √6 ≈ 2.45 เท่า)` : 'ไม่มี noise: ผลเหมือนบล็อก 4', P.sg ? `The f″ picture fills with grain and the edges fade: σ of f″ rises from ${s.s0.toFixed(1)} to ${s.s1.toFixed(1)} (noise σ ${P.sg} amplified about √6 ≈ 2.45 times)` : 'No noise: the same as block 4'],
+    change: (s, p, P) => [P.sg ? `ภาพ \\(f^{\\prime\\prime}\\) เต็มไปด้วยเม็ด noise จนขอบจางลง \\(\\sigma\\) ของ \\(f^{\\prime\\prime}\\) เพิ่มจาก ${s.s0.toFixed(1)} เป็น ${s.s1.toFixed(1)} (noise \\(\\sigma \\ \\text{${P.sg}}\\) ถูกขยายราว \\(\\sqrt{6} \\approx 2.45\\) เท่า)` : 'ไม่มี noise: ผลเหมือนบล็อก 4', P.sg ? `The \\(f^{\\prime\\prime}\\) picture fills with grain and the edges fade: \\(\\sigma\\) of \\(f^{\\prime\\prime}\\) rises from ${s.s0.toFixed(1)} to ${s.s1.toFixed(1)} (noise \\(\\sigma \\ \\text{${P.sg}}\\) amplified about \\(\\sqrt{6} \\approx 2.45\\) times)` : 'No noise: the same as block 4'],
     use: ['ก่อนหาอนุพันธ์ของภาพจากกล้องจริง ให้ลด noise ก่อน (บทที่ 6) หรือใช้ Sobel ที่เฉลี่ยในตัว', 'Before taking derivatives of a real camera picture, reduce the noise first (chapter 6), or use Sobel, which averages inside itself'] },
   { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
     code: () => ['plt.figure(figsize=(12, 3.5))', "for i, (im, name, lo, hi) in enumerate([(img, 'img', 0, 255), (dx, 'f′ along x', -255, 255), (lap, 'Laplacian', -255, 255)]):", "    plt.subplot(1, 3, i + 1); plt.imshow(im, cmap='gray', vmin=lo, vmax=hi)", "    plt.title(name); plt.axis('off')", 'plt.show()'],
     run: (p, P, S) => ({ img: IP.montage([S[1].img, S[3].view, S[5].view], 10) }), plain: true,
     does: ['ภาพที่ติดลบได้ต้องแสดงด้วย <code>vmin=-255, vmax=255</code> ให้ 0 เป็นเทากลาง ถ้าไม่ใส่ matplotlib จะยืดค่าเองจนเทียบภาพกันไม่ได้', 'Signed pictures need <code>vmin=-255, vmax=255</code> so that 0 is mid-gray; without them matplotlib stretches each picture on its own and they cannot be compared'],
     change: () => ['ภาพเดิม อนุพันธ์อันดับหนึ่งตามแกน x และ Laplacian เรียงกันแบบที่ matplotlib แสดง', 'The picture, its first derivative along x and its Laplacian, side by side as matplotlib shows them'],
-    use: ['ถ้าต้องการเห็นขอบชัดขึ้น ให้ลด vmin, vmax (เช่น ±64) แต่ใช้ค่าเดียวกันทุกภาพที่จะเทียบ', 'To see faint edges, narrow vmin, vmax (for example ±64), but use the same range for every picture you compare'] }] });
+    use: ['ถ้าต้องการเห็นขอบชัดขึ้น ให้ลด vmin, vmax (เช่น \\(\\pm 64\\)) แต่ใช้ค่าเดียวกันทุกภาพที่จะเทียบ', 'To see faint edges, narrow vmin, vmax (for example \\(\\pm 64\\)), but use the same range for every picture you compare'] }] });
 
 IPW.sticky();
 });

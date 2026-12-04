@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=19">
-<script src="assets/stops.js?v=19"></script><script src="assets/shell.js?v=19"></script>
-<script src="assets/ip.js?v=19"></script><script src="assets/lesson.js?v=19"></script><script src="assets/ip3d.js?v=19"></script><script src="assets/ipw.js?v=19"></script><script src="assets/ch5_1.js?v=19"></script>
+<link rel="stylesheet" href="assets/ip.css?v=22">
+<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
+<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch5_1.js?v=22"></script>
 </head>
 <body>
 <div class="wrap">
@@ -40,8 +40,8 @@
         <text x="300" y="120" text-anchor="middle" fill="var(--muted)" font-size="12">f &gt; T</text><text x="122" y="120" text-anchor="middle" fill="var(--muted)" font-size="12">f ≤ T</text></g>
       <text x="16" y="113" font-size="13" fill="var(--ink)" font-family="IBM Plex Sans Thai, sans-serif" transform="rotate(-90 16 113)" text-anchor="middle" data-l="th">ค่าออก g</text><text x="16" y="113" font-size="13" fill="var(--ink)" font-family="IBM Plex Sans Thai, sans-serif" transform="rotate(-90 16 113)" text-anchor="middle" data-l="en">output g</text>
     </svg>
-    <figcaption data-l="th">ฟังก์ชันแปลงค่าของ <code>cv.THRESH_BINARY</code>: ค่าเข้าไม่เกิน T ออกเป็น 0 (ดำ) มากกว่า T ออกเป็น 255 (ขาว) ที่ f = T พอดีได้ 0 (จุดทึบ)</figcaption>
-    <figcaption data-l="en">The transfer function of <code>cv.THRESH_BINARY</code>: an input up to T gives 0 (black), above T gives 255 (white); exactly f = T gives 0 (the filled dot)</figcaption>
+    <figcaption data-l="th">ฟังก์ชันแปลงค่าของ <code>cv.THRESH_BINARY</code>: ค่าเข้าไม่เกิน T ออกเป็น 0 (ดำ) มากกว่า T ออกเป็น 255 (ขาว) ที่ \(f = T\) พอดีได้ 0 (จุดทึบ)</figcaption>
+    <figcaption data-l="en">The transfer function of <code>cv.THRESH_BINARY</code>: an input up to T gives 0 (black), above T gives 255 (white); exactly \(f = T\) gives 0 (the filled dot)</figcaption>
   </figure>
   <div>
     <p class="sub" data-l="th">งาน machine vision เกือบทุกงาน เช่น นับชิ้นงาน วัดขนาด หรือหาตำหนิ เริ่มจากการแยก<b>วัตถุ</b> (foreground) ออกจาก<b>พื้นหลัง</b> (background) วิธีที่ง่ายและเร็วที่สุดคือ <b>thresholding</b>: เทียบความสว่างของทุกพิกเซลกับค่า <b>T</b> ค่าเดียว พิกเซลที่สว่างกว่า T เป็นสีขาว ที่เหลือเป็นสีดำ ผลคือ<b>ภาพไบนารี</b> (binary image) ที่มีแค่สองค่า</p>
@@ -66,8 +66,8 @@
   <li><b>The five types of <code>cv.threshold</code></b> all compare \(f > T\); they differ in what they output: BINARY, BINARY_INV, TRUNC, TOZERO, TOZERO_INV.</li>
   <li>One T fails when the light across the picture is uneven (try the "paper, uneven light" picture in problem 1). The cure is adaptive thresholding on <a href="ch5_3_adaptive.html">page 5.3</a>; finding T automatically with Otsu's method is <a href="ch5_2_otsu.html">page 5.2</a>.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ภาพคือภูมิประเทศ T คือระดับน้ำ</a><a href="#ex2"><b>2</b>ทีละพิกเซลบนเมทริกซ์ 4 × 4</a><a href="#ex3"><b>3</b>ห้าแบบของ cv.threshold</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The image is a terrain, T is the water level</a><a href="#ex2"><b>2</b>Pixel by pixel on a 4 × 4 matrix</a><a href="#ex3"><b>3</b>The five types of cv.threshold</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ภาพคือภูมิประเทศ T คือระดับน้ำ</a><a href="#ex2"><b>2</b>ทีละพิกเซลบนเมทริกซ์ \(4 \times 4\)</a><a href="#ex3"><b>3</b>ห้าแบบของ cv.threshold</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The image is a terrain, T is the water level</a><a href="#ex2"><b>2</b>Pixel by pixel on a \(4 \times 4\) matrix</a><a href="#ex3"><b>3</b>The five types of cv.threshold</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
@@ -86,7 +86,7 @@
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">ภาพชิ้นงานโลหะบนสายพาน (ภาพเทา 8 บิต 320 × 200 พิกเซล) มีแหวนรอง แผ่นเหล็ก และหมุด ต้องการภาพไบนารีที่ชิ้นงานเป็นสีขาว สายพานเป็นสีดำ เพื่อนับและวัดชิ้นงานในขั้นต่อไป <b>(ก)</b> อ่าน histogram แล้วเลือก T <b>(ข)</b> ถ้าตั้ง T ต่ำหรือสูงเกินไป ผลลัพธ์เสียอย่างไร</div>
+        <div data-l="th">ภาพชิ้นงานโลหะบนสายพาน (ภาพเทา 8 บิต \(320 \times 200\) พิกเซล) มีแหวนรอง แผ่นเหล็ก และหมุด ต้องการภาพไบนารีที่ชิ้นงานเป็นสีขาว สายพานเป็นสีดำ เพื่อนับและวัดชิ้นงานในขั้นต่อไป <b>(ก)</b> อ่าน histogram แล้วเลือก T <b>(ข)</b> ถ้าตั้ง T ต่ำหรือสูงเกินไป ผลลัพธ์เสียอย่างไร</div>
         <div data-l="en">A picture of metal parts on a conveyor belt (8-bit gray, 320 × 200 pixels): washers, a plate and pins. We want a binary image with the parts white and the belt black, to count and measure the parts in the next step. <b>(a)</b> Read the histogram and choose T. <b>(b)</b> How does the result go wrong when T is too low or too high?</div></div>
       <div id="code1"></div>
       <div id="ask1"></div><div id="st1"></div>
@@ -97,7 +97,7 @@
 
 <!-- ================= 2 ================= -->
 <section class="prob" id="ex2">
-  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทีละพิกเซลบนเมทริกซ์ 4 × 4</h2><h2 data-l="en">Pixel by pixel on a 4 × 4 matrix</h2>
+  <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทีละพิกเซลบนเมทริกซ์ \(4 \times 4\)</h2><h2 data-l="en">Pixel by pixel on a \(4 \times 4\) matrix</h2>
     <div class="src" data-l="th">สไลด์ Pre-processing หน้า 13 (ตัวเลขชุดใหม่) · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Pre-processing slides p. 13 (new numbers) · drag the 3-D view to turn it</div></div></div>
   <figure class="slide q wide"><img src="slides/ch5/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: the 4 by 4 matrix and the question about the number of white pixels at T 150"></figure>
   <div class="duo wide-sim">
@@ -105,13 +105,13 @@
       <div class="c3"><canvas id="cv2b" class="grab"></canvas></div>
       <div class="mats" id="mat2"></div>
       <div class="ctl" id="ctl2"></div><div class="readout" id="ro2"></div>
-      <div class="simnote" data-l="th">แท่งแต่ละแท่งคือพิกเซลหนึ่งพิกเซล สูงตามค่า f แผ่นโปร่งแสงคือระดับ T แท่งที่<b>สูงกว่า</b>แผ่นเป็นสีขาว (g = 255) แท่งที่ต่ำกว่าหรือเสมอแผ่นเป็นสีเข้ม (g = 0) ตารางซ้ายคือภาพต้นฉบับ ตารางขวาคือผลลัพธ์ (แถวและคอลัมน์นับจาก 0 แบบ Python: <code>img[แถว, คอลัมน์]</code>)</div>
-      <div class="simnote" data-l="en">Each bar is one pixel, as tall as its value f. The see-through sheet is the level T. Bars standing <b>above</b> the sheet are white (g = 255); bars below it or level with it are dark (g = 0). The left table is the original, the right table the result (rows and columns counted from 0 as in Python: <code>img[row, col]</code>).</div>
+      <div class="simnote" data-l="th">แท่งแต่ละแท่งคือพิกเซลหนึ่งพิกเซล สูงตามค่า f แผ่นโปร่งแสงคือระดับ T แท่งที่<b>สูงกว่า</b>แผ่นเป็นสีขาว \((g = 255)\) แท่งที่ต่ำกว่าหรือเสมอแผ่นเป็นสีเข้ม \((g = 0)\) ตารางซ้ายคือภาพต้นฉบับ ตารางขวาคือผลลัพธ์ (แถวและคอลัมน์นับจาก 0 แบบ Python: <code>img[แถว, คอลัมน์]</code>)</div>
+      <div class="simnote" data-l="en">Each bar is one pixel, as tall as its value f. The see-through sheet is the level T. Bars standing <b>above</b> the sheet are white \((g = 255)\); bars below it or level with it are dark \((g = 0)\). The left table is the original, the right table the result (rows and columns counted from 0 as in Python: <code>img[row, col]</code>).</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">ภาพเทาขนาด 4 × 4 พิกเซล $$f = \begin{bmatrix} 52 & 61 & 150 & 203 \\ 47 & 150 & 221 & 238 \\ 58 & 149 & 230 & 245 \\ 40 & 55 & 151 & 199 \end{bmatrix}$$ ผ่าน <code>ret, g = cv.threshold(f, 150, 255, cv.THRESH_BINARY)</code> ภาพผลลัพธ์ g มีพิกเซลสีขาว (255) กี่พิกเซล</div>
-        <div data-l="en">A 4 × 4 gray image $$f = \begin{bmatrix} 52 & 61 & 150 & 203 \\ 47 & 150 & 221 & 238 \\ 58 & 149 & 230 & 245 \\ 40 & 55 & 151 & 199 \end{bmatrix}$$ goes through <code>ret, g = cv.threshold(f, 150, 255, cv.THRESH_BINARY)</code>. How many white (255) pixels does g have?</div></div>
+        <div data-l="th">ภาพเทาขนาด \(4 \times 4\) พิกเซล $$f = \begin{bmatrix} 52 & 61 & 150 & 203 \\ 47 & 150 & 221 & 238 \\ 58 & 149 & 230 & 245 \\ 40 & 55 & 151 & 199 \end{bmatrix}$$ ผ่าน <code>ret, g = cv.threshold(f, 150, 255, cv.THRESH_BINARY)</code> ภาพผลลัพธ์ g มีพิกเซลสีขาว (255) กี่พิกเซล</div>
+        <div data-l="en">A \(4 \times 4\) gray image $$f = \begin{bmatrix} 52 & 61 & 150 & 203 \\ 47 & 150 & 221 & 238 \\ 58 & 149 & 230 & 245 \\ 40 & 55 & 151 & 199 \end{bmatrix}$$ goes through <code>ret, g = cv.threshold(f, 150, 255, cv.THRESH_BINARY)</code>. How many white (255) pixels does g have?</div></div>
       <div id="ask2"></div><div id="st2"></div>
     </div>
   </div>
@@ -125,15 +125,15 @@
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3f"></canvas><div class="vcap" data-l="th">ฟังก์ชันแปลงค่า: ค่าเข้า r → ค่าออก s (เทาจาง: histogram ของภาพ)</div><div class="vcap" data-l="en">Transfer function: input r → output s (faint gray: the picture's histogram)</div></div>
-        <div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์ · กรอบส้มในแว่นขยาย = f &gt; T</div><div class="vcap" data-l="en">Left: original · right: result · orange cells in the magnifier = f &gt; T</div></div></div>
+        <div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ซ้าย: ต้นฉบับ · ขวา: ผลลัพธ์ · กรอบส้มในแว่นขยาย = \(f &gt; T\)</div><div class="vcap" data-l="en">Left: original · right: result · orange cells in the magnifier = \(f &gt; T\)</div></div></div>
       <div class="ctl" id="ctl3"></div><div class="readout" id="ro3"></div><div id="code3" style="margin:0 8px"></div>
-      <div class="simnote" data-l="th">เส้นประเฉียงคือ s = r (ไม่เปลี่ยนค่า) ทุกแบบแบ่งค่าเข้าที่ T เหมือนกัน ดูว่าแต่ละแบบส่งค่าอะไรออกทางซ้ายและทางขวาของ T</div>
-      <div class="simnote" data-l="en">The dashed diagonal is s = r (no change). Every type splits the inputs at the same T; watch what each type sends out on the left and on the right of T.</div>
+      <div class="simnote" data-l="th">เส้นประเฉียงคือ \(s = r\) (ไม่เปลี่ยนค่า) ทุกแบบแบ่งค่าเข้าที่ T เหมือนกัน ดูว่าแต่ละแบบส่งค่าอะไรออกทางซ้ายและทางขวาของ T</div>
+      <div class="simnote" data-l="en">The dashed diagonal is \(s = r\) (no change). Every type splits the inputs at the same T; watch what each type sends out on the left and on the right of T.</div>
     </div>
     <div class="card solve">
       <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
-        <div data-l="th">ทุกแบบของ <code>cv.threshold(img, T, maxval, type)</code> เทียบ \(f > T\) เหมือนกัน แต่ส่งค่าออกต่างกัน <b>(ก)</b> ต้องการภาพที่ส่วนที่<b>มืด</b>กว่า T (เช่น รูม่านตา หรือรอยหมึก) เป็นสีขาว ส่วนอื่นเป็นสีดำ ใช้แบบใด <b>(ข)</b> ให้ T = 100, maxval = 255 พิกเซลค่า 180 ผ่านแบบ TRUNC ได้เท่าไร และผ่านแบบ TOZERO_INV ได้เท่าไร</div>
-        <div data-l="en">Every type of <code>cv.threshold(img, T, maxval, type)</code> compares \(f > T\); they differ in what they output. <b>(a)</b> We want the parts <b>darker</b> than T (the pupil of an eye, or ink) white and the rest black. Which type? <b>(b)</b> With T = 100 and maxval = 255, what does a pixel of value 180 become under TRUNC, and under TOZERO_INV?</div></div>
+        <div data-l="th">ทุกแบบของ <code>cv.threshold(img, T, maxval, type)</code> เทียบ \(f > T\) เหมือนกัน แต่ส่งค่าออกต่างกัน <b>(ก)</b> ต้องการภาพที่ส่วนที่<b>มืด</b>กว่า T (เช่น รูม่านตา หรือรอยหมึก) เป็นสีขาว ส่วนอื่นเป็นสีดำ ใช้แบบใด <b>(ข)</b> ให้ \(T = 100\), maxval = 255 พิกเซลค่า 180 ผ่านแบบ TRUNC ได้เท่าไร และผ่านแบบ TOZERO_INV ได้เท่าไร</div>
+        <div data-l="en">Every type of <code>cv.threshold(img, T, maxval, type)</code> compares \(f > T\); they differ in what they output. <b>(a)</b> We want the parts <b>darker</b> than T (the pupil of an eye, or ink) white and the rest black. Which type? <b>(b)</b> With \(T = 100\) and maxval = 255, what does a pixel of value 180 become under TRUNC, and under TOZERO_INV?</div></div>
       <div id="ask3a"></div><div id="ask3b"></div><div id="st3"></div>
     </div>
   </div>
@@ -239,13 +239,13 @@ const wr = T => pc(IP.wrong(IP.threshold(PARTS.img, T), PARTS.truth));
 LS.stepper(el('st1'), { onStep: k => { const was = S1.step; S1.step = k; if (k || was) put1(k); st1h.redraw(); }, steps: () => [
   { why: t(`<b>อ่าน histogram</b>: ภาพมีพิกเซลสองกลุ่ม สายพานมืด (เนินซ้าย ค่าส่วนใหญ่ ${HUMPS.belt[0]}–${HUMPS.belt[1]}) กับชิ้นงานโลหะสว่าง (เนินขวา ${HUMPS.parts[0]}–${HUMPS.parts[1]}) histogram จึงมี<b>สองเนิน</b> (bimodal) ในภาพสามมิติคือที่ราบต่ำกับเนินเขา`,
       `<b>Read the histogram</b>: the picture has two groups of pixels, the dark belt (left hump, mostly ${HUMPS.belt[0]}–${HUMPS.belt[1]}) and the bright metal parts (right hump, ${HUMPS.parts[0]}–${HUMPS.parts[1]}). The histogram has <b>two humps</b> (bimodal); in 3-D they are the low plain and the hills.`) },
-  { why: t(`<b>วาง T ในหุบ</b>ระหว่างสองเนิน ในภาพนี้หุบกว้างมาก: ทุก T ตั้งแต่ ${HUMPS.ok[0]} ถึง ${HUMPS.ok[1]} จัดผิดไม่ถึง 1 % กลางหุบอยู่ที่ราว T = ${HUMPS.valley} ระดับน้ำนี้ท่วมที่ราบทั้งหมด แต่ยอดเขาทุกลูกยังโผล่`,
-      `<b>Put T in the valley</b> between the humps. Here the valley is wide: every T from ${HUMPS.ok[0]} to ${HUMPS.ok[1]} gets under 1 % wrong, with the middle at about T = ${HUMPS.valley}. Water at this level covers the whole plain, and every hill still stands out.`),
+  { why: t(`<b>วาง T ในหุบ</b>ระหว่างสองเนิน ในภาพนี้หุบกว้างมาก: ทุก T ตั้งแต่ ${HUMPS.ok[0]} ถึง ${HUMPS.ok[1]} จัดผิดไม่ถึง 1 % กลางหุบอยู่ที่ราว \\(T = \\text{${HUMPS.valley}}\\) ระดับน้ำนี้ท่วมที่ราบทั้งหมด แต่ยอดเขาทุกลูกยังโผล่`,
+      `<b>Put T in the valley</b> between the humps. Here the valley is wide: every T from ${HUMPS.ok[0]} to ${HUMPS.ok[1]} gets under 1 % wrong, with the middle at about \\(T = \\text{${HUMPS.valley}}\\). Water at this level covers the whole plain, and every hill still stands out.`),
     tex: `g(x, y) = \\begin{cases} 255 & f(x, y) > T \\\\ 0 & f(x, y) \\le T \\end{cases} \\qquad T = ${HUMPS.valley}` },
-  { why: t(`<b>T ต่ำเกินไป</b> (T = ${LOW}): ปลายขวาของเนินสายพานโผล่พ้นน้ำ พื้นหลังกลายเป็นจุดขาวกระจายทั่วภาพ จัดผิด ${wr(LOW)} ขั้นนับชิ้นงานต่อไปจะนับจุดเหล่านี้เป็นชิ้นงานด้วย`,
-      `<b>T too low</b> (T = ${LOW}): the right end of the belt hump comes out of the water and the background breaks out in white specks, ${wr(LOW)} wrong. A part counter would count each speck as a part.`) },
-  { why: t(`<b>T สูงเกินไป</b> (T = ${HIGH}): ขอบแหวนรองที่มืดลง และชิ้นงานด้านขวาของภาพซึ่งได้แสงน้อยกว่า จมใต้น้ำ ชิ้นงานแหว่งเป็นรู จัดผิด ${wr(HIGH)} ขนาดที่วัดได้จะเล็กกว่าจริง`,
-      `<b>T too high</b> (T = ${HIGH}): the darker rims of the washers, and the parts on the right where the light is weaker, sink under the water. The parts break into pieces, ${wr(HIGH)} wrong, and every measured size comes out too small.`) } ],
+  { why: t(`<b>T ต่ำเกินไป</b> \\((T = \\text{${LOW}})\\): ปลายขวาของเนินสายพานโผล่พ้นน้ำ พื้นหลังกลายเป็นจุดขาวกระจายทั่วภาพ จัดผิด ${wr(LOW)} ขั้นนับชิ้นงานต่อไปจะนับจุดเหล่านี้เป็นชิ้นงานด้วย`,
+      `<b>T too low</b> \\((T = \\text{${LOW}})\\): the right end of the belt hump comes out of the water and the background breaks out in white specks, ${wr(LOW)} wrong. A part counter would count each speck as a part.`) },
+  { why: t(`<b>T สูงเกินไป</b> \\((T = \\text{${HIGH}})\\): ขอบแหวนรองที่มืดลง และชิ้นงานด้านขวาของภาพซึ่งได้แสงน้อยกว่า จมใต้น้ำ ชิ้นงานแหว่งเป็นรู จัดผิด ${wr(HIGH)} ขนาดที่วัดได้จะเล็กกว่าจริง`,
+      `<b>T too high</b> \\((T = \\text{${HIGH}})\\): the darker rims of the washers, and the parts on the right where the light is weaker, sink under the water. The parts break into pieces, ${wr(HIGH)} wrong, and every measured size comes out too small.`) } ],
   answer: () => t(`(ก) T ในหุบ ${HUMPS.ok[0]}–${HUMPS.ok[1]} (จัดผิด &lt; 1 %) กลางหุบ ≈ ${HUMPS.valley} · (ข) T ต่ำไป: พื้นหลังเป็นจุดขาว · T สูงไป: ชิ้นงานแหว่งและเล็กลง`,
     `(a) T in the valley ${HUMPS.ok[0]}–${HUMPS.ok[1]} (&lt; 1 % wrong), middle ≈ ${HUMPS.valley} · (b) too low: white specks in the background · too high: the parts break up and shrink`) });
 
@@ -272,7 +272,7 @@ const mat2 = () => { const k = S2.step, show = k === 0 || k >= 4, bg = v => `bac
     return vis ? `<td style="${bg(g)}">${g}</td>` : `<td style="background:var(--panel2);color:var(--muted)">?</td>`; }).join('')}</tr>`).join('');
   el('mat2').innerHTML = `<div><div class="pm-cap">${t('ต้นฉบับ', 'original')} <b>f</b></div><table class="pm">${fT}<tr><td class="idx"></td>${[0, 1, 2, 3].map(j => `<td class="idx">${j}</td>`).join('')}</tr></table></div>` +
     `<div><div class="pm-cap">${t('ผลลัพธ์', 'result')} <b>g</b> (T = ${Tq})</div><table class="pm">${gT}</table></div>`;
-  const n = F2.flat().filter(v => v > S2.T).length; el('ro2').innerHTML = `T = ${S2.T}: ${t('พิกเซลที่ f > T', 'pixels with f > T')} <b>${n}</b> ${t('จาก 16', 'of 16')}`; if (st2) st2.redraw(); };
+  const n = F2.flat().filter(v => v > S2.T).length; el('ro2').innerHTML = `\\(T = ${S2.T}\\): ${t('พิกเซลที่ \\(f > T\\)', 'pixels with \\(f > T\\)')} <b>${n}</b> ${t('จาก 16', 'of 16')}`; if (st2) st2.redraw(); };
 const sl2 = ui.slider(el('ctl2'), { id: 'sl2', label: t('ระดับ T', 'level T'), min: 0, max: 255, step: 1, value: S2.T, fmt: v => String(v), oninput: v => { S2.T = v; mat2(); } });
 mat2();
 LS.ask(el('ask2'), { fields: [{ label: t('จำนวนพิกเซลขาว =', 'white pixels ='), ok: x => x === 7, w: 4 }],
@@ -285,7 +285,7 @@ LS.stepper(el('st2'), { onStep: k => { const was = S2.step; S2.step = k; if (k |
   { why: t('<b>ระวังค่าที่เท่ากับ T</b> (สีม่วง): <code>f[0, 2]</code> = 150 และ <code>f[1, 1]</code> = 150 ไม่มากกว่า 150 จึงได้ <b>0</b> ส่วน 151 ได้ 255 และ 149 ได้ 0 ในภาพสามมิติ แท่ง 150 สองแท่งแตะแผ่นน้ำพอดีแต่ไม่โผล่', '<b>Watch the values equal to T</b> (purple): <code>f[0, 2]</code> = 150 and <code>f[1, 1]</code> = 150 are not above 150, so they give <b>0</b>; 151 gives 255 and 149 gives 0. In 3-D the two 150 bars touch the water sheet but do not stand out of it.') },
   { why: t('<b>ผลลัพธ์</b>: พิกเซลขาว 7 พิกเซล ถ้าใช้เงื่อนไข \\(\\ge\\) แบบในสไลด์เดิมจะได้ 9 พิกเซล ความต่างเกิดเฉพาะพิกเซลที่เท่ากับ T พอดี ซึ่งในภาพจริงขนาดใหญ่ก็มีหลายร้อยพิกเซล', '<b>The result</b>: 7 white pixels. With the \\(\\ge\\) of the old slides it would be 9. The difference comes only from pixels exactly equal to T, and a real picture has hundreds of them.'),
     tex: 'g = \\begin{bmatrix} 0 & 0 & 0 & 255 \\\\ 0 & 0 & 255 & 255 \\\\ 0 & 0 & 255 & 255 \\\\ 0 & 0 & 255 & 255 \\end{bmatrix}' } ],
-  answer: t('<b>7</b> พิกเซล (ถ้าใช้ f ≥ T จะได้ 9)', '<b>7</b> pixels (with f ≥ T it would be 9)') });
+  answer: t('<b>7</b> พิกเซล (ถ้าใช้ \\(f \\ge T\\) จะได้ 9)', '<b>7</b> pixels (with \\(f \\ge T\\) it would be 9)') });
 
 /* ================= 3: the five types ================= */
 const S3 = { type: 'binary', T: 110, src: 'parts', hov: null, step: 0 };
@@ -307,13 +307,13 @@ const code3 = IPW.code(el('code3'), () => [`ret, out = cv.threshold(img, ⟦${S3
 loaded.then(src3);
 LS.choose(el('ask3a'), { options: IP.TYPES.map(k => NAME[k].replace('THRESH_', '')), answer: 1, labels: ['', '', '', '', ''] });
 LS.ask(el('ask3b'), { fields: [{ label: 'TRUNC: 180 →', ok: x => x === 100, w: 3.6 }, { label: 'TOZERO_INV: 180 →', ok: x => x === 0, w: 3.6 }],
-  check: v => v[0] === 180 ? t('TRUNC ตัดค่าที่มากกว่า T ให้เหลือ T: 180 &gt; 100 จึงได้ 100', 'TRUNC cuts values above T down to T: 180 &gt; 100 gives 100.') : v[1] === 180 ? t('TOZERO_INV ทำให้ค่าที่มากกว่า T เป็น 0', 'TOZERO_INV sets values above T to 0.') : '' });
+  check: v => v[0] === 180 ? t('TRUNC ตัดค่าที่มากกว่า T ให้เหลือ T: \\(180 > 100\\) จึงได้ 100', 'TRUNC cuts values above T down to T: \\(180 > 100\\) gives 100.') : v[1] === 180 ? t('TOZERO_INV ทำให้ค่าที่มากกว่า T เป็น 0', 'TOZERO_INV sets values above T to 0.') : '' });
 const TX = { binary: '255 & f > T \\\\ 0 & f \\le T', binary_inv: '0 & f > T \\\\ 255 & f \\le T', trunc: 'T & f > T \\\\ f & f \\le T', tozero: 'f & f > T \\\\ 0 & f \\le T', tozero_inv: '0 & f > T \\\\ f & f \\le T' };
 const WHY3 = { binary: ['<b>BINARY</b>: สว่างกว่า T เป็นขาว ที่เหลือดำ ใช้แยกวัตถุสว่างบนพื้นมืด (ข้อ 1)', '<b>BINARY</b>: brighter than T becomes white, the rest black. For bright objects on a dark background (problem 1).'],
   binary_inv: ['<b>BINARY_INV</b>: กลับด้านของ BINARY ส่วนที่มืดกว่าหรือเท่ากับ T เป็นขาว ใช้กับวัตถุมืดบนพื้นสว่าง เช่น รูม่านตา หมึกบนกระดาษ หรือรูบนแผ่นโลหะที่ส่องไฟจากหลัง นี่คือคำตอบของ (ก)', '<b>BINARY_INV</b>: BINARY reversed; what is darker than or equal to T becomes white. For dark objects on a light background: a pupil, ink on paper, holes in a backlit plate. This answers (a).'],
-  trunc: ['<b>TRUNC</b>: ค่าที่มากกว่า T ถูกตัดให้เหลือ T ค่าที่เหลือไม่เปลี่ยน ผลไม่ใช่ภาพไบนารี ใช้กดส่วนที่สว่างจ้าลง (180 → 100 เมื่อ T = 100)', '<b>TRUNC</b>: values above T are cut down to T, the rest are unchanged. Not a binary image; it flattens glare (180 → 100 when T = 100).'],
+  trunc: ['<b>TRUNC</b>: ค่าที่มากกว่า T ถูกตัดให้เหลือ T ค่าที่เหลือไม่เปลี่ยน ผลไม่ใช่ภาพไบนารี ใช้กดส่วนที่สว่างจ้าลง (\\(180 \\to 100\\) เมื่อ \\(T = 100\\))', '<b>TRUNC</b>: values above T are cut down to T, the rest are unchanged. Not a binary image; it flattens glare (\\(180 \\to 100\\) when \\(T = 100\\)).'],
   tozero: ['<b>TOZERO</b>: ค่าที่ไม่เกิน T เป็น 0 ค่าที่มากกว่า T คงเดิม ลบพื้นหลังมืดทิ้งแต่เก็บรายละเอียดความสว่างของวัตถุไว้', '<b>TOZERO</b>: values up to T become 0, values above T stay. It removes a dark background but keeps the shading of the object.'],
-  tozero_inv: ['<b>TOZERO_INV</b>: ค่าที่มากกว่า T เป็น 0 ค่าที่ไม่เกิน T คงเดิม ลบส่วนสว่างทิ้ง (180 → 0 เมื่อ T = 100) นี่คือคำตอบที่สองของ (ข)', '<b>TOZERO_INV</b>: values above T become 0, the rest stay. It removes the bright parts (180 → 0 when T = 100); the second answer of (b).'] };
+  tozero_inv: ['<b>TOZERO_INV</b>: ค่าที่มากกว่า T เป็น 0 ค่าที่ไม่เกิน T คงเดิม ลบส่วนสว่างทิ้ง (\\(180 \\to 0\\) เมื่อ \\(T = 100\\)) นี่คือคำตอบที่สองของ (ข)', '<b>TOZERO_INV</b>: values above T become 0, the rest stay. It removes the bright parts (\\(180 \\to 0\\) when \\(T = 100\\)); the second answer of (b).'] };
 LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (!k && !was) return; if (k) { S3.type = IP.TYPES[k - 1]; S3.T = ex3T(S3.type); sl3.set(S3.T); } calc3(); },
   steps: IP.TYPES.map(k => ({ why: t(WHY3[k][0], WHY3[k][1]), tex: `g = \\begin{cases} ${TX[k]} \\end{cases}` })),
   answer: t('(ก) <b>BINARY_INV</b> · (ข) TRUNC: 180 → <b>100</b>, TOZERO_INV: 180 → <b>0</b>', '(a) <b>BINARY_INV</b> · (b) TRUNC: 180 → <b>100</b>, TOZERO_INV: 180 → <b>0</b>') });
@@ -341,7 +341,7 @@ IPW.prog(el('prog1'), { file: 'parts.png', input: () => W1.parts().img, start: 2
     run: (p, P) => ({ img: p.img, bw: IP.threshold(p.img, P.T) }), show: s => s.bw,
     out: (s, p, P) => [`${P.T}.0 ${IP.nz(s.bw)}`],
     nums: s => { const w = wrp(s.bw, s.img); return [{ k: ['พิกเซลขาว (%)', 'white pixels (%)'], a: null, b: 100 * IP.nz(s.bw) / s.bw.d.length, f: 1 }, ...(w === null ? [] : [{ k: ['จัดผิดกลุ่ม (%) (เว็บรู้คำตอบ)', 'on the wrong side (%) (the site knows the answer)'], a: null, b: w, f: 2 }])]; },
-    does: ['<code>cv.threshold</code> เทียบทุกพิกเซลกับ T: f &gt; T ได้ 255 ที่เหลือได้ 0 คืนค่าสองตัว <code>ret</code> คือ T ที่ใช้ และ <code>bw</code> คือภาพไบนารี <code>cv.countNonZero</code> นับพิกเซลขาว', '<code>cv.threshold</code> compares every pixel with T: f &gt; T gives 255, the rest 0. It returns two things: <code>ret</code>, the T used, and <code>bw</code>, the binary picture; <code>cv.countNonZero</code> counts the white pixels'],
+    does: ['<code>cv.threshold</code> เทียบทุกพิกเซลกับ T: \\(f > T\\) ได้ 255 ที่เหลือได้ 0 คืนค่าสองตัว <code>ret</code> คือ T ที่ใช้ และ <code>bw</code> คือภาพไบนารี <code>cv.countNonZero</code> นับพิกเซลขาว', '<code>cv.threshold</code> compares every pixel with T: \\(f > T\\) gives 255, the rest 0. It returns two things: <code>ret</code>, the T used, and <code>bw</code>, the binary picture; <code>cv.countNonZero</code> counts the white pixels'],
     change: (s, p, P) => [`ชิ้นงานเป็นสีขาวทั้งหมด สายพานเป็นสีดำ ${isParts(s.img) ? `จัดผิดกลุ่ม ${IP.wrong(s.bw, W1.parts().truth) * 100 < 0.005 ? '0' : (100 * IP.wrong(s.bw, W1.parts().truth)).toFixed(2)} %` : ''} ลองเลื่อน T ออกนอกหุบ (${W1.humps().ok[0]}–${W1.humps().ok[1]}) แล้วดูภาพเสีย`, `The parts turn white and the belt black${isParts(s.img) ? `, ${(100 * IP.wrong(s.bw, W1.parts().truth)).toFixed(2)} % on the wrong side` : ''}. Move T out of the valley (${W1.humps().ok[0]}–${W1.humps().ok[1]}) and watch the picture spoil`],
     use: ['ใช้เมื่อแสงคงที่และวัตถุกับพื้นหลังสว่างต่างกันชัด เช่น ชิ้นงานโลหะบนสายพานยางสีดำ', 'Use it when the light is steady and object and background differ clearly, such as metal parts on a black rubber belt'] },
   { t: ['นับชิ้นงาน', 'Count the parts'],
@@ -357,14 +357,14 @@ IPW.prog(el('prog1'), { file: 'parts.png', input: () => W1.parts().img, start: 2
     run: (p, P) => { const bw2 = IP.threshold(p.img, P.T2); return { img: p.img, bw: p.bw, bw2, n: W1.count(bw2), eq: W1.equal(p.img, P.T2) }; }, show: s => s.bw2,
     out: s => [`${s.n} ${s.eq}`],
     nums: s => { const w = wrp(s.bw2, s.img); return [{ k: ['วัตถุ', 'objects'], a: null, b: s.n, f: 0 }, ...(w === null ? [] : [{ k: ['จัดผิดกลุ่ม (%)', 'on the wrong side (%)'], a: null, b: w, f: 2 }])]; },
-    does: ['ลอง T นอกหุบ แล้วนับวัตถุอีกครั้ง บรรทัดที่สองนับพิกเซลที่<b>เท่ากับ</b> T พอดี ซึ่ง OpenCV ให้เป็น 0 (f &gt; T) ถ้าใช้ f ≥ T แบบสไลด์เดิม พิกเซลกลุ่มนี้จะกลายเป็นขาว', 'Tries a T outside the valley and counts the objects again. The second line counts the pixels exactly <b>equal</b> to T, which OpenCV sends to 0 (f &gt; T); with the old slides\' f ≥ T they would turn white'],
+    does: ['ลอง T นอกหุบ แล้วนับวัตถุอีกครั้ง บรรทัดที่สองนับพิกเซลที่<b>เท่ากับ</b> T พอดี ซึ่ง OpenCV ให้เป็น 0 (\\(f > T\\)) ถ้าใช้ \\(f \\ge T\\) แบบสไลด์เดิม พิกเซลกลุ่มนี้จะกลายเป็นขาว', 'Tries a T outside the valley and counts the objects again. The second line counts the pixels exactly <b>equal</b> to T, which OpenCV sends to 0 (\\(f > T\\)); with the old slides\' \\(f \\ge T\\) they would turn white'],
     change: (s, p, P) => [P.T2 === W1.LOW ? `T ต่ำไป: ปลายเนินสายพานโผล่ เกิดจุดขาว ${s.n.toLocaleString()} วัตถุ` : P.T2 === W1.HIGH ? `T สูงไป: ขอบแหวนรองและชิ้นงานด้านขวาจม ชิ้นงานแหว่งเป็น ${s.n} ชิ้น` : `T ในหุบ: ${s.n} วัตถุพอดี และแทบไม่มีพิกเซลที่เท่ากับ T`, P.T2 === W1.LOW ? `Too low: the end of the belt hump comes up as white specks, ${s.n.toLocaleString()} objects` : P.T2 === W1.HIGH ? `Too high: the washers' rims and the parts on the right sink and break into ${s.n} pieces` : `In the valley: exactly ${s.n} objects, and almost no pixels equal to T`],
     use: ['ใช้จำนวนวัตถุตรวจ T ในงานจริง: ถ้าจำนวนกระโดดเมื่อ T ขยับเล็กน้อย แปลว่า T อยู่บนเนิน ไม่ใช่ในหุบ', 'Use the object count to check T on the line: if it jumps when T moves a little, T sits on a hump, not in the valley'] },
   { t: ['ห้าแบบของ cv.threshold', 'The five types of cv.threshold'], params: [{ k: 'ty', label: ['แบบ', 'type'], choices: IP.TYPES.map(k => [k, TNAME[k].replace('THRESH_', '')]), v: 'binary_inv' }],
     code: (P, PA) => [`ret, out = cv.threshold(img, ⟦${PA[2].T}⟧, 255, cv.⟦${TNAME[P.ty]}⟧)`, 'print(out.min(), out.max(), len(np.unique(out)))   # two values = a binary picture'],
     run: (p, P, S, PA) => ({ img: p.img, out: IP.threshold(p.img, PA[2].T, 255, P.ty) }), show: s => s.out,
     out: s => { const D = IP.describe(s.out), n = IP.hist(s.out).filter(v => v).length; return [`${D.min} ${D.max} ${n}`]; },
-    does: ['ทุกแบบเทียบ f &gt; T เหมือนกัน ต่างกันที่ค่าที่ส่งออก: BINARY_INV กลับขาวดำ TRUNC ตัดค่าที่เกิน T ให้เหลือ T TOZERO เก็บเฉพาะค่าที่เกิน T TOZERO_INV เก็บเฉพาะค่าที่ไม่เกิน T', 'Every type compares f &gt; T; they differ in what they output: BINARY_INV swaps black and white, TRUNC cuts values above T down to T, TOZERO keeps only values above T, TOZERO_INV only those up to T'],
+    does: ['ทุกแบบเทียบ \\(f > T\\) เหมือนกัน ต่างกันที่ค่าที่ส่งออก: BINARY_INV กลับขาวดำ TRUNC ตัดค่าที่เกิน T ให้เหลือ T TOZERO เก็บเฉพาะค่าที่เกิน T TOZERO_INV เก็บเฉพาะค่าที่ไม่เกิน T', 'Every type compares \\(f > T\\); they differ in what they output: BINARY_INV swaps black and white, TRUNC cuts values above T down to T, TOZERO keeps only values above T, TOZERO_INV only those up to T'],
     change: (s, p, P) => [`แบบ ${TNAME[P.ty]}: ${P.ty === 'binary_inv' ? 'สายพานเป็นขาว ชิ้นงานเป็นดำ' : P.ty === 'binary' ? 'ภาพเดียวกับบล็อก 3' : P.ty === 'trunc' ? 'ชิ้นงานเป็นเทาเรียบเท่ากันหมด สายพานไม่เปลี่ยน' : P.ty === 'tozero' ? 'สายพานเป็นดำ ชิ้นงานคงความสว่างเดิม' : 'ชิ้นงานเป็นดำ สายพานคงเดิม'}`, `${TNAME[P.ty]}: ${P.ty === 'binary_inv' ? 'the belt white, the parts black' : P.ty === 'binary' ? 'the same picture as block 3' : P.ty === 'trunc' ? 'the parts flatten to one gray, the belt is unchanged' : P.ty === 'tozero' ? 'the belt black, the parts keep their shading' : 'the parts black, the belt unchanged'}`],
     use: ['วัตถุมืดบนพื้นสว่าง (รูม่านตา หมึก รูที่ส่องไฟจากหลัง) ใช้ BINARY_INV TRUNC กดแสงจ้า TOZERO ลบพื้นหลังแต่เก็บเฉดของวัตถุ', 'Dark objects on a light background (a pupil, ink, backlit holes) need BINARY_INV; TRUNC tames glare; TOZERO removes the background but keeps the object\'s shading'] },
   { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
