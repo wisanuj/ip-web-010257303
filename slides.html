@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="Chapter slides — Image Processing">สไลด์ประจำบท — การประมวลผลภาพ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ip.css?v=23">
+<script src="assets/stops.js?v=23"></script><script src="assets/shell.js?v=23"></script>
+<style>
+/* the slide viewer: every slide of one chapter's student deck, one at a time, with thumbnails and the PDF */
+.chs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chs a{display:inline-block;min-width:34px;text-align:center;padding:5px 9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px}
+.chs a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme=dark] .chs a.on{color:#06202b}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 8px}
+.bar .count{font-variant-numeric:tabular-nums;font-weight:700;min-width:70px;text-align:center}
+.bar .sp{flex:1}
+.bar a.btn{text-decoration:none;display:inline-block}
+.stage{position:relative;max-width:1100px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overflow:hidden;touch-action:pan-y}
+.stage img{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#fff;user-select:none;-webkit-user-drag:none}
+:root[data-theme=dark] .stage img{filter:brightness(.93)}
+.stage .hit{position:absolute;top:0;bottom:0;width:30%;cursor:pointer;background:none;border:0;padding:0}
+.stage .hit.l{left:0} .stage .hit.r{right:0}
+.stage .hit:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.stage:fullscreen{max-width:none;display:flex;align-items:center;justify-content:center;background:#0b0e16;border:0;border-radius:0}
+.stage:fullscreen img{width:auto;height:auto;max-width:100vw;max-height:100vh}
+.where{max-width:1100px;margin:8px auto 0;font-size:14.5px;color:var(--muted);min-height:1.5em}
+.where a{margin-right:10px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:18px 0 6px}
+.thumbs button{all:unset;cursor:pointer;display:block;border-radius:8px;border:2px solid transparent;padding:2px;background:var(--panel2)}
+.thumbs button.on{border-color:var(--accent)}
+.thumbs button:focus-visible{outline:3px solid var(--accent)}
+.thumbs img{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:6px;background:#fff}
+.thumbs span{display:block;text-align:center;font-size:12.5px;color:var(--muted);padding-top:2px}
+.vnote{font-size:14px;color:var(--muted);max-width:1100px;margin:10px auto 0}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="topbar" id="mc-top"></header>
+<h1 id="vh1"></h1>
+<nav class="chs" id="chs" aria-label="chapters"></nav>
+<div class="bar">
+  <button type="button" class="btn" id="prev">←</button><span class="count" id="count" aria-live="polite"></span><button type="button" class="btn" id="next">→</button>
+  <span class="sp"></span>
+  <button type="button" class="btn" id="fs"></button>
+  <a class="btn" id="pdf" href="#" download></a>
+</div>
+<div class="stage" id="stage"><img id="big" alt="" width="1600" height="900"><button type="button" class="hit l" id="hl"></button><button type="button" class="hit r" id="hr"></button></div>
+<div class="where" id="where"></div>
+<div class="vnote" id="vnote"></div>
+<div class="thumbs" id="thumbs"></div>
+<footer class="nav" id="mc-nav"></footer>
+</div>
+<script>
+(function () {
+'use strict';
+const t = MC.t, el = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* chapter names as on the roadmap; a chapter has a deck when IP_Web/slides/chN/deck.json exists (written by IP_Slides/build/export_web.sh) */
+const NAMES = { 1: ['Machine vision', 'Machine vision'], 2: ['พื้นฐานภาพดิจิทัล', 'Digital image fundamentals'], 3: ['สีและการแปลงทางเรขาคณิต', 'Colour and geometric operations'],
+  4: ['ปรับความสว่างและ histogram', 'Brightness and histograms'], 5: ['Thresholding', 'Thresholding'], 6: ['Convolution, noise และการทำให้เรียบ', 'Convolution, noise and smoothing'],
+  7: ['ทำให้คมและหาขอบ', 'Sharpening and edges'], 8: ['โดเมนความถี่', 'The frequency domain'], 9: ['การฟื้นฟูภาพ', 'Image restoration'], 10: ['Morphology', 'Morphology'], 11: ['การแบ่งส่วนภาพ (segmentation)', 'Segmentation'] };
+const chapters = [...new Set(MC.live().map(s => s.ch))].filter(c => NAMES[c]).sort((a, b) => a - b);
+const q = new URLSearchParams(location.search);
+let ch = +q.get('ch'); if (!chapters.includes(ch)) ch = chapters[0];
+const pad = k => String(k).padStart(2, '0'), src = k => `slides/ch${ch}/s${pad(k)}.webp`;
+let N = 0, k = 1, where = {};
+
+el('vh1').innerHTML = `${t('สไลด์บทที่', 'Chapter')} ${ch}${t('', ' slides')} · ${esc(t(NAMES[ch][0], NAMES[ch][1]))}<span class="en">${t('ชุดนักศึกษา ทุกสไลด์ของบท เลื่อนด้วยปุ่มลูกศร แตะครึ่งซ้ายหรือขวาของภาพ หรือปัดนิ้ว', 'Student version: every slide of the chapter. Arrow keys, a tap on the left or right of the slide, or a swipe')}</span>`;
+document.title = `${t('สไลด์บทที่', 'Chapter')} ${ch}${t('', ' slides')} — ${t('การประมวลผลภาพ', 'Image Processing')}`;
+el('chs').innerHTML = `<span style="align-self:center;color:var(--muted);font-size:14px;margin-right:4px">${t('บทที่', 'Chapter')}</span>` + chapters.map(c => `<a href="slides.html?ch=${c}"${c === ch ? ' class="on" aria-current="page"' : ''} title="${esc(t(NAMES[c][0], NAMES[c][1]))}">${c}</a>`).join('');
+el('fs').textContent = t('⛶ เต็มจอ', '⛶ Full screen');
+el('hl').setAttribute('aria-label', t('สไลด์ก่อนหน้า', 'previous slide')); el('hr').setAttribute('aria-label', t('สไลด์ถัดไป', 'next slide'));
+el('prev').setAttribute('aria-label', t('สไลด์ก่อนหน้า', 'previous slide')); el('next').setAttribute('aria-label', t('สไลด์ถัดไป', 'next slide'));
+el('vnote').innerHTML = t('ชุดนักศึกษามีช่องว่างไว้ทำโจทย์ เฉลยอยู่ในหน้าเว็บของแต่ละโจทย์ (ลองทำก่อน แล้วเปิดวิธีทำทีละขั้น) ลิงก์ใต้สไลด์พาไปยังหน้าที่ใช้สไลด์นั้น',
+  'The student version leaves the working boxes empty; the answers are on each problem\'s web page (try first, then open the solution step by step). The link under a slide goes to the page that uses it.');
+
+const go = (n, push) => { if (!N) return; k = Math.max(1, Math.min(N, n)); el('big').src = src(k); el('big').alt = `${t('สไลด์', 'Slide')} ${k} / ${N}`;
+  el('count').textContent = `${k} / ${N}`; el('prev').disabled = k === 1; el('next').disabled = k === N;
+  [k - 1, k + 1].filter(j => j >= 1 && j <= N).forEach(j => { const im = new Image(); im.src = src(j); });
+  el('thumbs').querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i + 1 === k); if (i + 1 === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  const w = where[k] || []; el('where').innerHTML = w.length ? `${t('สไลด์นี้อยู่ใน', 'This slide is on')} ${w.map(x => `<a href="${x.href}">${t('หน้า', 'page')} ${x.step}${x.lab ? ' · ' + x.lab : ''} →</a>`).join('')}` : '';
+  const h = `#s${k}`; if (location.hash !== h) history.replaceState(null, '', `slides.html?ch=${ch}${h}`); };
+el('prev').onclick = () => go(k - 1); el('next').onclick = () => go(k + 1); el('hl').onclick = () => go(k - 1); el('hr').onclick = () => go(k + 1);
+document.addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey || /input|select|textarea/i.test(e.target.tagName)) return;
+  const m = { ArrowLeft: -1, PageUp: -1, ArrowRight: 1, PageDown: 1, ' ': 1 }; if (m[e.key]) { e.preventDefault(); go(k + m[e.key]); }
+  else if (e.key === 'Home') go(1); else if (e.key === 'End') go(N); else if (e.key === 'f' || e.key === 'F') fs(); });
+let x0 = null; el('stage').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+el('stage').addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go(k + (dx < 0 ? 1 : -1)); }, { passive: true });
+const fs = () => { const s = el('stage'); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen().catch(() => {}); };
+el('fs').onclick = fs; if (!document.fullscreenEnabled) el('fs').style.display = 'none';
+
+fetch(`slides/ch${ch}/deck.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => {
+  N = d.n; const a = el('pdf'); a.href = `slides/ch${ch}/${d.pdf}`; a.setAttribute('download', `010257303_${d.deck || 'chapter_' + ch}_student.pdf`);
+  a.textContent = `⬇ PDF ${t('ทั้งบท', 'of the chapter')} (${d.kb >= 1024 ? (d.kb / 1024).toFixed(1) + ' MB' : d.kb + ' KB'})`;
+  el('thumbs').innerHTML = Array.from({ length: N }, (_, i) => `<button type="button" aria-label="${t('สไลด์', 'slide')} ${i + 1}"><img src="${src(i + 1)}" alt="" loading="lazy" decoding="async" width="320" height="180"><span>${i + 1}</span></button>`).join('');
+  el('thumbs').querySelectorAll('button').forEach((b, i) => b.onclick = () => { go(i + 1); el('stage').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+  go(+(location.hash.match(/^#s(\d+)$/) || [])[1] || 1);
+  /* where each slide is used: read this chapter's pages and find their slide pictures and the problem each sits in */
+  const pages = MC.live().filter(s => s.ch === ch);
+  Promise.all(pages.map(p => fetch(p.file).then(r => r.ok ? r.text() : '').catch(() => '').then(html => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll(`img[src^="slides/ch${ch}/s"]`).forEach(im => { const n = +(im.getAttribute('src').match(/s(\d+)\.webp/) || [])[1]; if (!n) return;
+      const sec = im.closest('section[id]'), no = sec && sec.querySelector('.prob-no'), id = sec ? sec.id : '';
+      const num = no && /^\d+$/.test(no.textContent.trim()) ? no.textContent.trim() : '';
+      (where[n] = where[n] || []).push({ href: p.file + (id ? '#' + id : ''), step: p.step, lab: num ? `${t('ข้อ', 'problem')} ${num}` : id === 'prog' ? t('โปรแกรมทีละช่วง', 'the program') : '' }); }); }))).then(() => go(k));
+}).catch(() => { el('stage').outerHTML = `<div class="empty">${t('บทนี้ยังไม่มีสไลด์บนเว็บ', 'This chapter has no slides on the site yet')}</div>`; el('pdf').style.display = 'none'; });
+})();
+</script>
+</body>
+</html>

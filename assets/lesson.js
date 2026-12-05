@@ -75,10 +75,12 @@ LS.stepper = (el, o = {}) => {
 let box = null;
 LS.zoom = img => {
   if (!box) { box = document.createElement('div'); box.className = 'lightbox'; box.setAttribute('role', 'dialog');
-    box.innerHTML = `<img alt=""><button type="button" class="lbx" aria-label="close">✕</button><div class="lbcap"></div>`; document.body.appendChild(box);
+    box.innerHTML = `<img alt=""><button type="button" class="lbx" aria-label="close">✕</button><div class="lbcap"></div><a class="lbdeck" href="#"></a>`; document.body.appendChild(box);
     box.addEventListener('click', () => { box.classList.remove('on'); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') box.classList.remove('on'); }); }
   box.querySelector('img').src = img.currentSrc || img.src; box.querySelector('img').alt = img.alt || '';
   const cap = img.closest('figure') && img.closest('figure').querySelector('figcaption'); box.querySelector('.lbcap').textContent = cap ? cap.textContent.replace(/·[^·]*$/, '').trim() : '';
+  const m = (img.getAttribute('src') || '').match(/slides\/ch(\d+)\/s(\d+)\.webp/), a = box.querySelector('.lbdeck');   /* the whole deck at this slide (slides.html) */
+  a.style.display = m ? '' : 'none'; if (m) { a.href = `slides.html?ch=${+m[1]}#s${+m[2]}`; a.textContent = MC.t(`ดูสไลด์ทั้งบทที่ ${+m[1]} (สไลด์ ${+m[2]}) →`, `All slides of chapter ${+m[1]} (slide ${+m[2]}) →`); }
   box.classList.add('on');
 };
 document.addEventListener('click', e => { const img = e.target.closest && e.target.closest('figure.slide img'); if (img) LS.zoom(img); });

@@ -60,6 +60,47 @@ A.crop = (im, c = A.CROP) => { const o = IP.img(c.w, c.h); for (let y = 0; y < c
 A.zoom = (im, mode, k = 8) => IP.resize(im, im.w * k, im.h * k, mode);
 A.rot20 = (im, mode) => IP.warp(im, IP.rotMat(A.C, 20), im.w, im.h, mode, 0);
 
+/* ---------- problem 4: bicubic (INTER_CUBIC, OpenCV's kernel A = −0.75) ----------
+   a row of six samples at positions −2 … 3 (POS4); the point sits at fraction t between positions 0 and 1 and bicubic uses the four
+   samples at −1, 0, 1, 2 (array indices 1 … 4). Between other positions the curves use the four samples round them, the row's ends
+   replicated (as cv.resize). EX4: the hand example (10, 10, 10, 90 at −1 … 2, t = 0.5) inside the row 10 10 10 10 90 90;
+   START4: the sim's first state, a smooth curve at t = 0.3 (nothing asked shows). ka: the kernel's A (default OpenCV's −0.75; Keys's −0.5) */
+A.POS4 = [-2, -1, 0, 1, 2, 3];
+A.EX4 = { f: [10, 10, 10, 10, 90, 90], t: 0.5 };
+A.START4 = { f: [40, 60, 100, 150, 180, 190], t: 0.3 };
+A.PRESET4 = { smooth: A.START4.f, ramp: [30, 60, 90, 120, 150, 180], edge: [10, 10, 10, 90, 90, 90], spot: [20, 20, 20, 200, 20, 20] };
+A.f4 = (f, i) => f[Math.max(0, Math.min(f.length - 1, i + 2))];   /* the sample at position i (−2 … 3), ends replicated */
+/* the three curves at any x in [−2, 3]: nearest takes the closest sample (a tie goes right, as problem 3), linear the straight line,
+   cubic the four samples round the segment weighed by IP.cubicW */
+A.curve4 = (f, x, mode, ka) => { const i0 = Math.min(2, Math.floor(x)), t = x - i0;
+  if (mode === 'nearest') return A.f4(f, t >= 0.5 ? i0 + 1 : i0);
+  if (mode === 'linear') return A.f4(f, i0) * (1 - t) + A.f4(f, i0 + 1) * t;
+  return IP.cubic1([A.f4(f, i0 - 1), A.f4(f, i0), A.f4(f, i0 + 1), A.f4(f, i0 + 2)], t, ka); };
+/* the point at fraction t between positions 0 and 1: the four weights, the four samples used, and the three values (cubic also as uint8) */
+A.at4 = (f, t, ka) => { const w = IP.cubicW(t, ka), q = [f[1], f[2], f[3], f[4]], cub = w.reduce((s, c, i) => s + c * q[i], 0);
+  return { w, q, near: A.curve4(f, t, 'nearest'), lin: A.curve4(f, t, 'linear'), cub, u8: Math.max(0, Math.min(255, Math.round(cub))) }; };
+/* the brightest and darkest value of the cubic curve between positions −2 and 3 (sampled every 1/64), against the samples' own range */
+A.range4 = (f, ka) => { let lo = Infinity, hi = -Infinity; for (let k = 0; k <= 5 * 64; k++) { const v = A.curve4(f, -2 + k / 64, 'cubic', ka); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  return { lo, hi, fmin: Math.min(...f), fmax: Math.max(...f) }; };
+/* the plate crop of problem 3 enlarged ×k: which output pixels lie outside the range of their four nearest source pixels (the pixels
+   bilinear blends) by more than mg levels. Bilinear never leaves that range; bicubic does beside a strong edge (overshoot). mask: 1 below, 2 above */
+A.over = (src, big, mg = 0) => { const sx = src.w / big.w, sy = src.h / big.h, mask = new Uint8Array(big.w * big.h), p = (r, c) => src.d[r * src.w + c]; let lo = 0, hi = 0;
+  for (let y = 0; y < big.h; y++) { const fy = Math.max(0, Math.min(src.h - 1, (y + 0.5) * sy - 0.5)), y0 = Math.floor(fy), y1 = Math.min(src.h - 1, y0 + 1);
+    for (let x = 0; x < big.w; x++) { const fx = Math.max(0, Math.min(src.w - 1, (x + 0.5) * sx - 0.5)), x0 = Math.floor(fx), x1 = Math.min(src.w - 1, x0 + 1);
+      const q = [p(y0, x0), p(y0, x1), p(y1, x0), p(y1, x1)], v = big.d[y * big.w + x];
+      if (v < Math.min(...q) - mg) { lo++; mask[y * big.w + x] = 1; } else if (v > Math.max(...q) + mg) { hi++; mask[y * big.w + x] = 2; } } }
+  return { mask, lo, hi, n: lo + hi, all: big.w * big.h }; };
+A.ROW4 = 76;   /* the row of the ×8 pictures plotted on problems 3 and 4 (source row 9) */
+A.rowOf = (im, r) => Array.from(im.d.subarray(r * im.w, (r + 1) * im.w));
+/* NumPy's printing of a short uint8 array: every value right-aligned to the widest one, e.g. [177  98  64] */
+A.npRow = a => { const s = a.map(String), n = Math.max(...s.map(x => x.length)); return '[' + s.map(x => x.padStart(n)).join(' ') + ']'; };
+A.SL4 = [26, 42];   /* the slice of row ROW4 the program prints: from the bright pixel left of the letter L into its stroke (source columns 3 … 5) */
+/* the numbers of the plate view and of the program: ranges of the crop, of the four source rows row ROW4 is made from (8 … 11), and of row ROW4 */
+A.plate4 = (src = A.crop(A.part())) => { const Z = { nearest: A.zoom(src, 'nearest'), linear: A.zoom(src, 'linear'), cubic: A.zoom(src, 'cubic') }, mm = a => { let lo = 255, hi = 0; for (const v of a) { if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; };
+  const rows = [8, 9, 10, 11].filter(r => r < src.h).flatMap(r => A.rowOf(src, r)), R = k => A.rowOf(Z[k], Math.min(A.ROW4, Z[k].h - 1));
+  return { Z, crop: mm(src.d), lin: mm(Z.linear.d), cub: mm(Z.cubic.d), src9: mm(A.rowOf(src, Math.min(9, src.h - 1))), src4: mm(rows), rowN: mm(R('nearest')), rowL: mm(R('linear')), rowC: mm(R('cubic')),
+    sliceL: R('linear').slice(...A.SL4), sliceC: R('cubic').slice(...A.SL4), overL: A.over(src, Z.linear, 0), overC: A.over(src, Z.cubic, 10) }; };
+
 /* ---------- the program walkthrough (section ▶ of the page) ----------
    forward mapping ×k the NumPy way: every source pixel (y, x) written to (round(k·y + (k − 1)/2), round(k·x + (k − 1)/2)), np.round ties to even;
    the pixels never written stay 0 (holes). Python's printing of a rounded float (repr: 0.866, 0.5, −21.603, 70.0) */

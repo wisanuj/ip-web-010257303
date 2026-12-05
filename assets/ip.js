@@ -190,13 +190,29 @@ IP.mapPt = (M, [x, y]) => { if (M.length === 2) return [M[0][0] * x + M[0][1] * 
 IP.invAffine = M => { const [[a, b, c], [d, e, f]] = M, D = a * e - b * d; return [[e / D, -b / D, (b * f - c * e) / D], [-d / D, a / D, (c * d - a * f) / D]]; };
 IP.inv3 = M => { const [[a, b, c], [d, e, f], [g, h, i]] = M, A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, D = a * A + b * B + c * C;
   return [[A / D, -(b * i - c * h) / D, (b * f - c * e) / D], [B / D, (a * i - c * g) / D, -(a * f - c * d) / D], [C / D, -(a * h - b * g) / D, (a * e - b * d) / D]]; };
+/* bicubic weights (OpenCV's interpolateCubic, A = −0.75): the weights of the four samples at positions −1, 0, 1, 2 for a point at
+   fraction t (0 ≤ t < 1) between positions 0 and 1. c0 = ((A(t+1) − 5A)(t+1) + 8A)(t+1) − 4A, c1 = ((A+2)t − (A+3))t² + 1,
+   c2 = ((A+2)(1−t) − (A+3))(1−t)² + 1, c3 = 1 − c0 − c1 − c2 (so they add up to 1). The outer two are negative for 0 < t < 1:
+   that is why bicubic is sharper than bilinear and why it overshoots beside a strong edge.
+   IP.cubicK(s): the same kernel as a function of the distance s (|s| ≤ 1, 1 < |s| < 2, else 0); IP.cubic1(f, t): the 1-D value from four samples */
+IP.CUBIC_A = -0.75;
+IP.cubicW = (t, A = IP.CUBIC_A) => { const u = t + 1, v = 1 - t, c0 = ((A * u - 5 * A) * u + 8 * A) * u - 4 * A, c1 = ((A + 2) * t - (A + 3)) * t * t + 1, c2 = ((A + 2) * v - (A + 3)) * v * v + 1;
+  return [c0, c1, c2, 1 - c0 - c1 - c2]; };
+IP.cubicK = (s, A = IP.CUBIC_A) => { const x = Math.abs(s); return x <= 1 ? ((A + 2) * x - (A + 3)) * x * x + 1 : x < 2 ? ((A * x - 5 * A) * x + 8 * A) * x - 4 * A : 0; };
+IP.cubic1 = (f, t, A) => IP.cubicW(t, A).reduce((s, w, i) => s + w * f[i], 0);
 /* cv.warpAffine / cv.warpPerspective(img, M, (w, h), flags, borderValue 0): every output pixel looks back through the inverse map
    (no holes); 'nearest' rounds the source position, 'linear' blends 4 neighbours, positions outside take the border value
-   (OpenCV's 8-bit 'linear' works on a 1/32-pixel grid in fixed point, so a value may differ from it by 1) */
+   (OpenCV's 8-bit 'linear' works on a 1/32-pixel grid in fixed point, so a value may differ from it by 1);
+   'cubic' (INTER_CUBIC) weighs the 4 × 4 neighbours with IP.cubicW, neighbours outside take the border value like the other modes,
+   and the sum is rounded and saturated to 0…255. It follows OpenCV's formula, not its fixed point (1/32-pixel positions, weights × 1024),
+   so a value may differ from cv2 by 1, a little more right beside a strong edge */
 IP.warp = (im, M, w, h, mode = 'linear', border = 0) => { const C = im.c === 3 ? 3 : 1, o = C === 3 ? IP.rgb(w, h) : IP.img(w, h), Mi = M.length === 2 ? IP.invAffine(M) : IP.inv3(M), sw = im.w, sh = im.h;
   const px = (r, c, k) => r < 0 || c < 0 || r >= sh || c >= sw ? border : im.d[(r * sw + c) * C + k];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const [sx, sy] = IP.mapPt(Mi, [x, y]), at = (y * w + x) * C;
     if (mode === 'nearest') { const c = Math.round(sx), r = Math.round(sy); for (let k = 0; k < C; k++) o.d[at + k] = px(r, c, k); continue; }
+    if (mode === 'cubic') { const x0 = Math.floor(sx), y0 = Math.floor(sy), wx = IP.cubicW(sx - x0), wy = IP.cubicW(sy - y0);
+      for (let k = 0; k < C; k++) { let v = 0; for (let i = 0; i < 4; i++) { let r = 0; for (let j = 0; j < 4; j++) r += wx[j] * px(y0 - 1 + i, x0 - 1 + j, k); v += wy[i] * r; }
+        o.d[at + k] = Math.max(0, Math.min(255, Math.round(v))); } continue; }
     const x0 = Math.floor(sx), y0 = Math.floor(sy), ax = sx - x0, ay = sy - y0;
     for (let k = 0; k < C; k++) o.d[at + k] = Math.round((px(y0, x0, k) * (1 - ax) + px(y0, x0 + 1, k) * ax) * (1 - ay) + (px(y0 + 1, x0, k) * (1 - ax) + px(y0 + 1, x0 + 1, k) * ax) * ay); }
   return o; };
@@ -214,9 +230,17 @@ IP.synth.sorting = (o = {}) => { const w = o.w || 360, h = o.h || 220, rnd = IP.
 /* ---------- cv.resize(img, (w, h), interpolation) for gray or colour pictures ----------
    'nearest' (INTER_NEAREST): source index = floor(dst · src/dst), as OpenCV (not centred);
    'linear' (INTER_LINEAR): bilinear at x_src = (x_dst + 0.5)·scale − 0.5, clamped at the edges (OpenCV's 8-bit path uses 11-bit fixed point, so a value may differ by 1);
-   'area' (INTER_AREA): when shrinking, each output pixel is the mean of the source area it covers (partial pixels weighted); when enlarging OpenCV uses linear-like weights, here 'linear' */
+   'area' (INTER_AREA): when shrinking, each output pixel is the mean of the source area it covers (partial pixels weighted); when enlarging OpenCV uses linear-like weights, here 'linear';
+   'cubic' (INTER_CUBIC): 4 × 4 neighbours weighed by IP.cubicW at x_src = (x_dst + 0.5)·scale − 0.5 (the fraction is not clamped), neighbour indices
+   clamped into the picture (replicated border, as OpenCV's resize), rounded and saturated to 0…255 (OpenCV's 8-bit path rounds each weight to 1/2048, so a value may differ by 1) */
 IP.resize = (im, w, h, mode = 'linear') => { const C = im.c === 3 ? 3 : 1, sw = im.w, sh = im.h, o = C === 3 ? IP.rgb(w, h) : IP.img(w, h), sx = sw / w, sy = sh / h;
   if (mode === 'area' && (sx < 1 || sy < 1)) mode = 'linear';
+  if (mode === 'cubic') { const tab = (n, s, lim) => Array.from({ length: n }, (_, i) => { const f = (i + 0.5) * s - 0.5, i0 = Math.floor(f);
+      return { idx: [-1, 0, 1, 2].map(j => Math.max(0, Math.min(lim - 1, i0 + j))), w: IP.cubicW(f - i0) }; }), TX = tab(w, sx, sw), TY = tab(h, sy, sh);
+    for (let y = 0; y < h; y++) { const ty = TY[y]; for (let x = 0; x < w; x++) { const tx = TX[x];
+      for (let k = 0; k < C; k++) { let v = 0; for (let i = 0; i < 4; i++) { const row = ty.idx[i] * sw; let r = 0; for (let j = 0; j < 4; j++) r += tx.w[j] * im.d[(row + tx.idx[j]) * C + k]; v += ty.w[i] * r; }
+        o.d[(y * w + x) * C + k] = Math.max(0, Math.min(255, Math.round(v))); } } }
+    return o; }
   if (mode === 'nearest') { for (let y = 0; y < h; y++) { const yy = Math.min(sh - 1, Math.floor(y * sy)); for (let x = 0; x < w; x++) { const xx = Math.min(sw - 1, Math.floor(x * sx)); for (let k = 0; k < C; k++) o.d[(y * w + x) * C + k] = im.d[(yy * sw + xx) * C + k]; } } return o; }
   if (mode === 'linear') { for (let y = 0; y < h; y++) { let fy = (y + 0.5) * sy - 0.5; fy = Math.max(0, Math.min(sh - 1, fy)); const y0 = Math.floor(fy), y1 = Math.min(sh - 1, y0 + 1), ay = fy - y0;
       for (let x = 0; x < w; x++) { let fx = (x + 0.5) * sx - 0.5; fx = Math.max(0, Math.min(sw - 1, fx)); const x0 = Math.floor(fx), x1 = Math.min(sw - 1, x0 + 1), ax = fx - x0;

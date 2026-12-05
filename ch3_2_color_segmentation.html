@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=22">
-<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
-<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch3_2.js?v=22"></script>
+<link rel="stylesheet" href="assets/ip.css?v=23">
+<script src="assets/stops.js?v=23"></script><script src="assets/shell.js?v=23"></script>
+<script src="assets/ip.js?v=23"></script><script src="assets/lesson.js?v=23"></script><script src="assets/ip3d.js?v=23"></script><script src="assets/ipw.js?v=23"></script><script src="assets/ch3_2.js?v=23"></script>
 <style>
 /* page 3.2: colour chips on the colour buttons, the score line and the pick-point table */
 .btn .cs{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.25)}
@@ -77,7 +77,7 @@ table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabul
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ช่วงใน RGB กับช่วงใน HSV เมื่อมีเงา</h2><h2 data-l="en">A box in RGB against a box in HSV, under a shadow</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 6.7 · OpenCV tutorial ของ <code>cv.inRange</code> · ลากภาพสามมิติเพื่อหมุน · ชี้ภาพเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 6.7 · OpenCV's <code>cv.inRange</code> tutorial · drag the 3-D view to turn it · point at a picture to read values</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s11.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 11: orange parts in light and in shadow, with a range in RGB and a range in HSV"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: orange parts in light and in shadow, with a range in RGB and a range in HSV"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv1c" class="grab"></canvas></div>
@@ -101,7 +101,7 @@ table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabul
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">สีแดงที่ข้ามรอยต่อ \(H\) = 0 / 180</h2><h2 data-l="en">Red across the seam at \(H\) = 0 / 180</h2>
     <div class="src" data-l="th">เอกสาร OpenCV ของ <code>cv.cvtColor</code> (H 0–180 สำหรับภาพ 8 บิต) · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV documentation of <code>cv.cvtColor</code> (H 0–180 for 8-bit pictures) · drag the divider to compare</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s12.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 12: how many red pixels sit at each H near the seam, and two single ranges tried"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: how many red pixels sit at each H near the seam, and two single ranges tried"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv2h"></canvas><div class="vcap" data-l="th">วงล้อ H ของ OpenCV (0 อยู่บนสุด ไปทางขวา) · แท่งด้านนอก = จำนวนพิกเซลสีแดงที่มี H นั้น · ส่วนโค้งด้านใน = ช่วงที่ตั้ง</div><div class="vcap" data-l="en">OpenCV's H wheel (0 at the top, increasing clockwise) · outer bars = red pixels at that H · inner arcs = the ranges set</div></div>
@@ -123,7 +123,7 @@ table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabul
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">จาก mask ถึงจุดที่หุ่นยนต์หยิบ</h2><h2 data-l="en">From the mask to the robot's pick points</h2>
     <div class="src" data-l="th">OpenCV: <code>cv.morphologyEx</code>, <code>cv.connectedComponentsWithStats</code> · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">OpenCV: <code>cv.morphologyEx</code>, <code>cv.connectedComponentsWithStats</code> · drag the divider to compare</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s13.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 13: from a mask to pick points: inRange, opening, connected components, centroids"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: from a mask to pick points: inRange, opening, connected components, centroids"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv3w"></canvas>
@@ -147,7 +147,7 @@ table.tbl.picks td,table.tbl.picks th{padding:3px 9px;font-variant-numeric:tabul
     <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
   <p class="sub" data-l="th">โปรแกรมนี้คัดชิ้นงานตามสีจากภาพถาด (<code>sorting.png</code>) ครบทั้งงาน: แปลงเป็น HSV เลือกช่วงสีด้วย <code>cv.inRange</code> เทียบกับช่วงใน BGR ทำความสะอาด mask หาจุดศูนย์กลางของแต่ละชิ้นให้หุ่นยนต์ วาดเครื่องหมาย และตัดชิ้นงานออกมา เลือกสีได้ในบล็อก 2 ภาพของตัวเองก็ใช้ได้ (ปุ่มด้านบน) ภาพจะไม่ถูกส่งไปที่ใด</p>
   <p class="sub" data-l="en">The program does the whole sorting job on the tray picture (<code>sorting.png</code>): convert to HSV, pick a colour range with <code>cv.inRange</code>, compare with a range in BGR, clean the mask, find each part's centre for a robot, mark the points and cut the parts out. Choose the colour in block 2. Your own picture works too (button above); it is never sent anywhere.</p>
-  <figure class="slide q wide"><img src="slides/ch3/s14.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 14: the OpenCV program of this page: inRange, opening, connected components and markers"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s15.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 15: the OpenCV program of this page: inRange, opening, connected components and markers"></figure>
   <div id="prog1"></div>
 </section>
 

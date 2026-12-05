@@ -7,9 +7,9 @@
 <meta name="description" content="แผนที่การเรียนวิชาการประมวลผลภาพ หน้าโต้ตอบที่ประมวลผลภาพจริงในเบราว์เซอร์ ตามด้วยโค้ด Python และ OpenCV">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/ip.css?v=22">
-<script src="assets/stops.js?v=22"></script>
-<script src="assets/shell.js?v=22"></script>
+<link rel="stylesheet" href="assets/ip.css?v=23">
+<script src="assets/stops.js?v=23"></script>
+<script src="assets/shell.js?v=23"></script>
 <style>.proto{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.04em;background:color-mix(in srgb,var(--warn) 18%,var(--panel));color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));text-transform:none}</style>
 </head>
 <body>
@@ -28,6 +28,8 @@
 
   <div class="howto" data-l="th"><b>ทุกหน้าใช้รูปแบบเดียวกัน:</b> ภาพจำลองหนึ่งชุดต่อหนึ่งโจทย์ (ลากภาพสามมิติเพื่อหมุน ชี้ภาพเพื่อดูค่าพิกเซลในแว่นขยาย ลากเส้นแบ่งเพื่อเทียบก่อน/หลัง) กล่อง "ลองตอบก่อน" แล้วเปิดเฉลยทีละขั้นด้วยปุ่ม ภาพจำลองเปลี่ยนตามขั้นที่เปิด กลับมาหน้านี้ หน้าที่เปิดแล้วจะมีเครื่องหมาย (เก็บในเบราว์เซอร์นี้)</div>
   <div class="howto" data-l="en"><b>Every page works the same way:</b> one simulation per problem (drag the 3-D view to turn it, point at a picture to read its pixels in a magnifier, drag the divider to compare before and after), a "try first" box, then the solution opened step by step, with the simulation following the open step. Back on this page, visited pages are ticked (saved in this browser).</div>
+
+  <div class="decks" id="decks"></div>
 
   <div class="road" id="road"></div>
 
@@ -53,6 +55,8 @@
       <div class="goal"><b>${pick('จะทำได้:','You will be able to:')}</b> ${esc(pick(s.outcome,s.outcome_en))}</div>
       <div class="topics">${esc(pick(s.book,s.book_en))}</div><div class="tags">${tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div></a></div>`; }
   road.innerHTML=html;
+  const chs=[...new Set(stops.filter(s=>!s.soon).map(s=>s.ch))];   /* every chapter's slides and PDF: slides.html?ch=N */
+  document.getElementById('decks').innerHTML=`<b>${pick('สไลด์และ PDF ของแต่ละบท:','Slides and PDF of each chapter:')}</b> `+chs.map(c=>`<a href="slides.html?ch=${c}" title="${pick('สไลด์บทที่ '+c,'Chapter '+c+' slides')}">${c}</a>`).join('');
   const nodes=[...road.querySelectorAll('.node[data-page]')];
   function paint(){ const v=MC.visited(); let n=0; nodes.forEach(el=>{ const d=!!v[el.dataset.page]; el.classList.toggle('visited',d); if(d) n++; });
     document.getElementById('pCount').textContent=`${n} / ${nodes.length}`; document.getElementById('pFill').style.width=Math.round(100*n/nodes.length)+'%';

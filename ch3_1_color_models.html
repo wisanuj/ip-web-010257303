@@ -8,13 +8,14 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=22">
-<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
-<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch3_1.js?v=22"></script>
+<link rel="stylesheet" href="assets/ip.css?v=23">
+<script src="assets/stops.js?v=23"></script><script src="assets/shell.js?v=23"></script>
+<script src="assets/ip.js?v=23"></script><script src="assets/lesson.js?v=23"></script><script src="assets/ip3d.js?v=23"></script><script src="assets/ipw.js?v=23"></script><script src="assets/ch3_1.js?v=23"></script>
 <style>
 /* page 3.1: the colour swatch beside a readout, and pointer-picked pictures */
 .sw{display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid var(--line);vertical-align:-4px;margin-right:4px}
-#cv1p,#cv2p{cursor:crosshair}
+#cv1p,#cv2p,#cv4p{cursor:crosshair}
+.lab4{font-size:14px;color:var(--muted);align-self:center;margin-right:2px}
 </style>
 </head>
 <body>
@@ -44,9 +45,9 @@
     <figcaption data-l="en">Left: in the RGB cube every colour is a point, and all the grays lie on the diagonal from black to white. Right: HSV puts the same colours in a cylinder: the kind of colour (H) is an angle, its vividness (S) the distance from the axis, its brightness (V) the height.</figcaption>
   </figure>
   <div>
-    <p class="sub" data-l="th">หน้า 2.3 แสดงว่าภาพสีเก็บสามตัวเลขต่อพิกเซล (R, G, B) หน้านี้ถามว่า<b>สามตัวเลขนั้นจัดวางแบบไหนจึงเหมาะกับงาน</b> RGB เหมาะกับกล้องและจอ (แสงสามสีบวกกัน) แต่ความสว่างกับชนิดของสีปนกันอยู่ในทั้งสามช่อง เงาที่ตกบนชิ้นงานจึงเปลี่ยนทั้ง R, G และ B ส่วน <b>HSV</b> แยกชนิดของสี (H) ออกจากความสว่าง (V) ซึ่งเป็นวิธีที่คนพูดถึงสี <b>CMY</b> ใช้กับหมึกพิมพ์ และ <b>YCrCb</b> แยกความสว่างออกจากสีเพื่อให้บีบอัดข้อมูลได้มาก</p>
+    <p class="sub" data-l="th">หน้า 2.3 แสดงว่าภาพสีเก็บสามตัวเลขต่อพิกเซล (R, G, B) หน้านี้ถามว่า<b>สามตัวเลขนั้นจัดวางแบบไหนจึงเหมาะกับงาน</b> RGB เหมาะกับกล้องและจอ (แสงสามสีบวกกัน) แต่ความสว่างกับชนิดของสีปนกันอยู่ในทั้งสามช่อง เงาที่ตกบนชิ้นงานจึงเปลี่ยนทั้ง R, G และ B ส่วน <b>HSV</b> แยกชนิดของสี (H) ออกจากความสว่าง (V) ซึ่งเป็นวิธีที่คนพูดถึงสี <b>CMY</b> ใช้กับหมึกพิมพ์ และ <b>YCrCb</b> แยกความสว่างออกจากสีเพื่อให้บีบอัดข้อมูลได้มาก ข้อ 4 กลับมาที่สามช่องของ OpenCV: แยกด้วย <code>cv.split</code> แก้ช่องหนึ่ง แล้วรวมกลับด้วย <code>cv.merge</code> ลำดับที่รวมคือสิ่งที่ <code>cv.imshow</code> อ่าน</p>
     <p class="sub" data-l="th">ภาพในหน้านี้คือชิ้นงานหกสีบนถาด สร้างด้วยโค้ด ส่วนขวาหนึ่งในสามของถาดอยู่ในเงา (แสงเหลือ 45 %) ชี้ภาพเพื่อดูว่าพิกเซลนั้นอยู่ที่ไหนในลูกบาศก์และในทรงกระบอก</p>
-    <p class="sub" data-l="en">Page 2.3 showed that a colour picture stores three numbers per pixel (R, G, B). This page asks <b>how to arrange those three numbers to suit a job</b>. RGB suits cameras and screens (three lights adding up), but brightness and the kind of colour are mixed through all three channels, so a shadow on a part changes R, G and B together. <b>HSV</b> separates the kind of colour (H) from brightness (V), the way people talk about colour; <b>CMY</b> is for printing inks; <b>YCrCb</b> separates brightness from colour so that the data compresses well.</p>
+    <p class="sub" data-l="en">Page 2.3 showed that a colour picture stores three numbers per pixel (R, G, B). This page asks <b>how to arrange those three numbers to suit a job</b>. RGB suits cameras and screens (three lights adding up), but brightness and the kind of colour are mixed through all three channels, so a shadow on a part changes R, G and B together. <b>HSV</b> separates the kind of colour (H) from brightness (V), the way people talk about colour; <b>CMY</b> is for printing inks; <b>YCrCb</b> separates brightness from colour so that the data compresses well. Problem 4 comes back to OpenCV's three channels: split them with <code>cv.split</code>, change one, merge them back with <code>cv.merge</code>; the order you merge in is what <code>cv.imshow</code> reads.</p>
     <p class="sub" data-l="en">The picture on this page is parts of six colours on a tray, drawn by code, with the right third of the tray in shadow (45 % of the light). Point at the picture to see where that pixel sits in the cube and in the cylinder.</p>
   </div>
 </div>
@@ -55,15 +56,17 @@
   <li><b>RGB</b>: ทุกสีเป็นจุดในลูกบาศก์ 0–255 สามแกน สีเทาอยู่บนเส้น \(R = G = B\) เงาคูณทั้งสามค่าด้วยตัวเลขเดียวกัน จุดจึงเลื่อนเข้าหามุมดำตามเส้นตรง</li>
   <li><b>HSV</b> (<code>cv.COLOR_BGR2HSV</code>): \(V = \max(R, G, B)\), \(S = 255\,(V - \min)/V\), H เป็นองศาของวงล้อสี แต่ OpenCV เก็บ <b>H ÷ 2</b> ให้พอดี 8 บิต จึงมีค่า 0–179 (เหลือง 30, เขียว 60, น้ำเงิน 120) สีแดงอยู่ทั้งใกล้ 0 และใกล้ 179 เงาเปลี่ยนแค่ V ส่วน H และ S แทบไม่เปลี่ยน</li>
   <li><b>CMY</b> (หมึกพิมพ์, ระบบลบ): \(C = 255 - R,\ M = 255 - G,\ Y = 255 - B\) และ CMYK เอาส่วนที่ซ้ำกันของสามหมึกไปพิมพ์ด้วยหมึกดำ K</li>
-  <li><b>YCrCb</b> (<code>cv.COLOR_BGR2YCrCb</code>): Y คือความสว่าง (สูตรเดียวกับภาพเทา) Cr, Cb คือผลต่างของสีแดงและน้ำเงินจาก Y ตาคนไวต่อรายละเอียดของความสว่างมากกว่าสี JPEG และวิดีโอจึงเก็บ Cr, Cb หยาบกว่า Y</li></ul></section>
+  <li><b>YCrCb</b> (<code>cv.COLOR_BGR2YCrCb</code>): Y คือความสว่าง (สูตรเดียวกับภาพเทา) Cr, Cb คือผลต่างของสีแดงและน้ำเงินจาก Y ตาคนไวต่อรายละเอียดของความสว่างมากกว่าสี JPEG และวิดีโอจึงเก็บ Cr, Cb หยาบกว่า Y</li>
+  <li><b>แยกและรวมช่อง</b>: <code>b, g, r = cv.split(img)</code> คืนภาพเทาสามภาพตามตำแหน่ง (B, G, R) <code>cv.merge([…])</code> วางภาพตามลำดับที่ให้โดยไม่รู้ชื่อตัวแปร <code>cv.imshow</code> อ่านช่อง 0, 1, 2 เป็น B, G, R ส่วน <code>plt.imshow</code> อ่านเป็น R, G, B <code>cv.merge([r, g, b])</code> แล้ว <code>cv.imshow</code> จึงสลับแดงกับน้ำเงิน แก้ช่องหนึ่ง (<code>cv.multiply</code> saturate ที่ 255) แล้วรวมกลับเป็น <code>[b, g, r]</code></li></ul></section>
 <section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
   <li><b>RGB</b>: every colour is a point in a 0–255 cube of three axes; the grays lie on the line \(R = G = B\). A shadow multiplies all three by the same number, so the point slides towards the black corner along a straight line.</li>
   <li><b>HSV</b> (<code>cv.COLOR_BGR2HSV</code>): \(V = \max(R, G, B)\), \(S = 255\,(V - \min)/V\), and H is the angle on the colour wheel, but OpenCV stores <b>H ÷ 2</b> to fit 8 bits, so it runs 0–179 (yellow 30, green 60, blue 120). Red sits both near 0 and near 179. A shadow changes only V; H and S hardly move.</li>
   <li><b>CMY</b> (printing inks, subtractive): \(C = 255 - R,\ M = 255 - G,\ Y = 255 - B\); CMYK prints the part the three inks share with black ink K.</li>
-  <li><b>YCrCb</b> (<code>cv.COLOR_BGR2YCrCb</code>): Y is the brightness (the same formula as gray), Cr and Cb the red and blue differences from Y. The eye sees detail in brightness far better than in colour, so JPEG and video keep Cr and Cb coarser than Y.</li></ul></section>
+  <li><b>YCrCb</b> (<code>cv.COLOR_BGR2YCrCb</code>): Y is the brightness (the same formula as gray), Cr and Cb the red and blue differences from Y. The eye sees detail in brightness far better than in colour, so JPEG and video keep Cr and Cb coarser than Y.</li>
+  <li><b>Split and merge</b>: <code>b, g, r = cv.split(img)</code> returns three gray pictures by position (B, G, R); <code>cv.merge([…])</code> stacks pictures in the order given and knows no variable names. <code>cv.imshow</code> reads channels 0, 1, 2 as B, G, R, <code>plt.imshow</code> as R, G, B, so <code>cv.merge([r, g, b])</code> followed by <code>cv.imshow</code> swaps red and blue. Change one channel (<code>cv.multiply</code> saturates at 255), then merge back as <code>[b, g, r]</code>.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ลูกบาศก์ RGB</a><a href="#ex2"><b>2</b>ทรงกระบอก HSV</a><a href="#ex3"><b>3</b>CMY, YCrCb: แบบจำลองตามงาน</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The RGB cube</a><a href="#ex2"><b>2</b>The HSV cylinder</a><a href="#ex3"><b>3</b>CMY, YCrCb: a model for each job</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>ลูกบาศก์ RGB</a><a href="#ex2"><b>2</b>ทรงกระบอก HSV</a><a href="#ex3"><b>3</b>CMY, YCrCb: แบบจำลองตามงาน</a><a href="#ex4"><b>4</b>แยก แก้ แล้วรวมช่อง</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>The RGB cube</a><a href="#ex2"><b>2</b>The HSV cylinder</a><a href="#ex3"><b>3</b>CMY, YCrCb: a model for each job</a><a href="#ex4"><b>4</b>Split, change, merge</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
@@ -132,13 +135,35 @@
   <figure class="slide q wide"><img src="slides/ch3/s08.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 8: small print with the colour channels or the brightness channel kept one value per 4 by 4 block"></figure>
 </section>
 
+<!-- ================= 4 ================= -->
+<section class="prob" id="ex4">
+  <div class="prob-head"><span class="prob-no">4</span><div><h2 data-l="th">แยก แก้ช่องหนึ่ง แล้วรวม: ลำดับสำคัญ</h2><h2 data-l="en">Split, change one channel, merge: the order matters</h2>
+    <div class="src" data-l="th">notebook เดิม cell 15 · ต่อจาก<a href="ch2_3_image_types.html">หน้า 2.3</a> (<code>cv.split</code> และกับดัก BGR ใน matplotlib) · คลิกภาพเพื่อเลือกพิกเซล</div><div class="src" data-l="en">The old notebook, cell 15 · follows <a href="ch2_3_image_types.html">page 2.3</a> (<code>cv.split</code> and the BGR trap in matplotlib) · click a picture to pick a pixel</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: split, change one channel, merge: the order matters"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv4p"></canvas>
+      <div><canvas id="cv4k"></canvas></div>
+      <div class="ctl" id="ctl4"></div><div class="readout" id="ro4"></div><div id="code4" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">ซ้าย: ฉากจริงที่กล้องเห็น ขวา: สิ่งที่โปรแกรมดูภาพ (<code>cv.imshow</code> หรือ <code>plt.imshow</code>) แสดงจากอาร์เรย์ <code>out</code> แถวล่าง: สามช่องของ <code>out</code> เรียงตามลำดับที่ใส่ใน <code>cv.merge</code> แต่ละช่องแสดงเป็นภาพเทา ตัวอักษรสีหลังลูกศรคือสีที่โปรแกรมดูภาพอ่านช่องนั้น คลิกภาพใดภาพหนึ่งเพื่อเลือกพิกเซล (วงกลมสีชมพู)</div>
+      <div class="simnote" data-l="en">Left: the scene as the camera saw it. Right: what the viewer (<code>cv.imshow</code> or <code>plt.imshow</code>) shows of the array <code>out</code>. Bottom row: the three channels of <code>out</code> in the order given to <code>cv.merge</code>, each as a gray picture; the coloured letter after the arrow is the colour the viewer reads that channel as. Click either picture to pick a pixel (the pink ring).</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">ชิ้นสีส้มที่ได้แสงเต็ม (แถว 60 คอลัมน์ 130) มีสี (R, G, B) = (236, 131, 28) OpenCV จึงเก็บ <code>img[60, 130]</code> เป็น [28, 131, 236] โปรแกรมทำแบบ notebook เดิม cell 15: <code>b, g, r = cv.split(img)</code> แล้ว <code>out = cv.merge([r, g, b])</code> และ <code>cv.imshow('out', out)</code> <b>(ก)</b> จอแสดงพิกเซลนั้นเป็น (R, G, B) เท่าไร <b>(ข)</b> ชิ้นส้มนั้นดูเป็นสีอะไร</div>
+        <div data-l="en">The fully lit orange part (row 60, column 130) has (R, G, B) = (236, 131, 28), so OpenCV stores <code>img[60, 130]</code> as [28, 131, 236]. The program does what the old notebook's cell 15 does: <code>b, g, r = cv.split(img)</code>, then <code>out = cv.merge([r, g, b])</code> and <code>cv.imshow('out', out)</code>. <b>(a)</b> What (R, G, B) does the screen show for that pixel? <b>(b)</b> What colour does the orange part look?</div></div>
+      <div id="ask4a"></div><div id="ask4b"></div><div id="st4"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= ▶ the program ================= -->
 <section class="prob" id="prog">
   <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
     <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
-  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพชิ้นงานหกสีบนถาด (<code>sorting.png</code> มีตัวหนังสือเล็กพิมพ์ไว้ที่ขอบ) แล้วดูภาพเดียวกันในแบบจำลองสีทีละแบบ: ช่อง B, G, R ภาพเทา HSV, CMY และ YCrCb จากนั้นลดข้อมูลสีแบบ JPEG เพื่อดูว่าตาไม่เห็นความต่าง ตัวเลขที่พิมพ์คือส้มในแสง (แถว 60 คอลัมน์ 130) และส้มในเงา (แถว 165 คอลัมน์ 305) ภาพของตัวเองก็ใช้ได้ (ปุ่มด้านบน) ภาพจะไม่ถูกส่งไปที่ใด</p>
-  <p class="sub" data-l="en">The program reads the six-colour parts on the tray (<code>sorting.png</code>, with small print at the edges) and looks at the same picture in one colour model after another: the B, G, R channels, gray, HSV, CMY and YCrCb; then it cuts the colour data the JPEG way to see that the eye does not notice. The printed numbers are the orange part in the light (row 60, column 130) and in the shadow (row 165, column 305). Your own picture works too (button above); it is never sent anywhere.</p>
-  <figure class="slide q wide"><img src="slides/ch3/s09.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 9: the OpenCV program of this page: read, split, gray, HSV, CMY, YCrCb and JPEG-style colour"></figure>
+  <p class="sub" data-l="th">โปรแกรมนี้อ่านภาพชิ้นงานหกสีบนถาด (<code>sorting.png</code> มีตัวหนังสือเล็กพิมพ์ไว้ที่ขอบ) แล้วดูภาพเดียวกันในแบบจำลองสีทีละแบบ: ช่อง B, G, R (แยกแล้วรวมกลับทั้งลำดับผิดและลำดับถูก) ภาพเทา HSV, CMY และ YCrCb จากนั้นลดข้อมูลสีแบบ JPEG เพื่อดูว่าตาไม่เห็นความต่าง ตัวเลขที่พิมพ์คือส้มในแสง (แถว 60 คอลัมน์ 130) และส้มในเงา (แถว 165 คอลัมน์ 305) ภาพของตัวเองก็ใช้ได้ (ปุ่มด้านบน) ภาพจะไม่ถูกส่งไปที่ใด</p>
+  <p class="sub" data-l="en">The program reads the six-colour parts on the tray (<code>sorting.png</code>, with small print at the edges) and looks at the same picture in one colour model after another: the B, G, R channels (split, then merged back in the wrong and the right order), gray, HSV, CMY and YCrCb; then it cuts the colour data the JPEG way to see that the eye does not notice. The printed numbers are the orange part in the light (row 60, column 130) and in the shadow (row 165, column 305). Your own picture works too (button above); it is never sent anywhere.</p>
+  <figure class="slide q wide"><img src="slides/ch3/s10.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 10: the OpenCV program of this page: read, split, gray, HSV, CMY, YCrCb and JPEG-style colour"></figure>
   <div id="prog1"></div>
 </section>
 
@@ -281,6 +306,73 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k |
   { why: t(`<b>เทียบ: เก็บ Y หยาบแทน</b> ที่บล็อก \\(4 \\times 4\\) เท่ากัน ความสว่างเปลี่ยนเฉลี่ย ${e4.l.toFixed(2)} ระดับ ตัวหนังสือเล็กเบลอจนอ่านไม่ออก ตาเห็นรายละเอียดในความสว่าง ไม่ใช่ในสี`, `<b>Compare: keep Y coarse instead</b>, with the same \\(4 \\times 4\\) blocks: the brightness changes by ${e4.l.toFixed(2)} levels on average and the small print blurs beyond reading. The eye sees detail in brightness, not in colour.`) } ],
   answer: t('(ก) C = <b>0</b>, M = <b>255</b>, Y = <b>255</b> · (ข) <b>ตาเห็นรายละเอียดของความสว่างได้ดีกว่าของสีมาก</b> จึงเก็บ Cr, Cb หยาบได้โดยไม่เห็นความต่าง', '(a) C = <b>0</b>, M = <b>255</b>, Y = <b>255</b> · (b) <b>the eye sees brightness detail far better than colour detail</b>, so Cr and Cb can be kept coarse unnoticed') });
 
+/* ================= 4: split, change one channel, merge ================= */
+const E4 = CM.ex4(), AT4 = E4.at, START4 = CM.partAt('blue');
+const S4 = { order: 'bgr', viewer: 'cv', edit: { ch: 'r', k: 1 }, sel: START4.slice(), step: 0 }, D4 = {}, BOX4 = [];
+const VIEW4 = { cv: { py: "cv.imshow('out', out)", fn: 'cv.imshow', reads: 'BGR' }, plt: { py: 'plt.imshow(out)', fn: 'plt.imshow', reads: 'RGB' } };
+const nm4 = rgb => t(...CM.NAMES[CM.colourName(rgb)]);
+const calc4 = () => { D4.pl = CM.merge(PIC, S4.order, S4.edit); D4.shown = CM.shown(D4.pl, S4.viewer); p4.redraw(); k4.redraw(); read4(); code4(); };
+/* the scene and what the viewer shows, side by side, a name under each */
+const p4 = IPW.stage(el('cv4p'), { aspect: w => ((w - 8) / 2 * PIC.h / PIC.w + 24) / w, maxH: 300, minH: 110, draw: (c, W, H) => { if (!D4.shown) return; const CC = C(), bw = (W - 8) / 2, ph = H - 24;
+  [[PIC, t('ฉากจริง (img)', 'the scene (img)')], [D4.shown, VIEW4[S4.viewer].py]].forEach(([im, lab], j) => { const B = BOX4[j] = IPW.fit(im.w, im.h, j * (bw + 8), 0, bw, ph);
+    c.drawImage(IPW.canvasOf(im), B.x, B.y, B.w, B.h);
+    if (S4.sel) { const x = B.x + (S4.sel[0] + 0.5) * B.k, y = B.y + (S4.sel[1] + 0.5) * B.k; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 8, 0, 7); c.stroke(); c.strokeStyle = CC.accent2; c.lineWidth = 2; c.stroke(); }
+    c.font = IPW.font(11.5, 600); c.fillStyle = CC.ink; c.textAlign = 'center'; c.fillText(lab, B.x + B.w / 2, B.y + B.h + 16, bw - 4); c.textAlign = 'left'; }); } });
+const pick4 = e => { const r = el('cv4p').getBoundingClientRect(), q = e.touches ? e.touches[0] : e, X = q.clientX - r.left, Y = q.clientY - r.top;
+  for (const B of BOX4) if (B && X >= B.x && X < B.x + B.w && Y >= B.y && Y < B.y + B.h) { S4.sel = [Math.min(PIC.w - 1, Math.floor((X - B.x) / B.k)), Math.min(PIC.h - 1, Math.floor((Y - B.y) / B.k))]; p4.redraw(); read4(); code4(); return; } };
+el('cv4p').addEventListener('click', pick4); el('cv4p').addEventListener('touchstart', pick4, { passive: true });
+/* the three channels of out in the order merged; the coloured letter is what the viewer reads each as */
+const k4 = IPW.stage(el('cv4k'), { aspect: w => ((w - 12) / 3 * PIC.h / PIC.w + 22) / w, maxH: 170, minH: 70, draw: (c, W, H) => { if (!D4.pl) return; const CC = C(), bw = (W - 12) / 3, ph = H - 22, reads = VIEW4[S4.viewer].reads, col = { R: CC.bad, G: CC.good, B: CC.accent };
+  D4.pl.forEach((im, j) => { const B = IPW.fit(im.w, im.h, j * (bw + 6), 0, bw, ph); c.drawImage(IPW.canvasOf(im), B.x, B.y, B.w, B.h);
+    const ch = S4.order[j], nm = ch + (S4.edit.k !== 1 && S4.edit.ch === ch ? ' ×' + S4.edit.k : ''), s1 = `${t('ช่อง', 'ch')} ${j}: ${nm} → `, as = reads[j];
+    c.font = IPW.font(11.5, 600); const w1 = c.measureText(s1).width, w2 = c.measureText(as).width, x0 = Math.max(B.x, B.x + B.w / 2 - (w1 + w2) / 2), y = B.y + B.h + 15;
+    c.fillStyle = CC.ink; c.fillText(s1, x0, y); c.fillStyle = col[as]; c.fillText(as, x0 + w1, y); }); } });
+const read4 = () => { const [x, y] = S4.sel, i = y * PIC.w + x, sc0 = [PIC.d[3 * i], PIC.d[3 * i + 1], PIC.d[3 * i + 2]], st = CM.stored(D4.pl, x, y), sc = CM.screen(st, S4.viewer), E = S4.edit, V = VIEW4[S4.viewer];
+  let s = `<div>${sw(sc0)}<code>img[${y}, ${x}]</code> = [${[sc0[2], sc0[1], sc0[0]].join(', ')}] · ${t('ฉากจริง', 'the scene')} (R, G, B) = (${sc0.join(', ')}), ${nm4(sc0)}</div>`;
+  s += `<div><code>out[${y}, ${x}]</code> = <b>[${st.join(', ')}]</b> · ${t('ช่อง 0, 1, 2 มาจาก', 'channels 0, 1, 2 come from')} ${[...S4.order].join(', ')}</div>`;
+  s += `<div>${sw(sc)}<code>${V.fn}</code> ${t('อ่านเป็น', 'reads them as')} ${[...V.reads].join(', ')} → ${t('จอแสดง', 'the screen shows')} (R, G, B) = <b>(${sc.join(', ')})</b>, ${nm4(sc)}</div>`;
+  if (E.k !== 1) s += `<div><code>${E.ch} = cv.multiply(${E.ch}, ${E.k})</code>: ${t('ช่องนี้เป็น 255 อยู่', 'this channel is 255 at')} <b>${(100 * CM.sat(D4.pl[S4.order.indexOf(E.ch)])).toFixed(1)} %</b> ${t('ของพิกเซล', 'of the pixels')}</div>`;
+  el('ro4').innerHTML = s; };
+const code4 = IPW.code(el('code4'), () => { const [x, y] = S4.sel, E = S4.edit, st = D4.pl ? CM.stored(D4.pl, x, y) : [0, 0, 0];
+  return ['b, g, r = cv.split(img)', ...(E.k !== 1 ? [`${E.ch} = cv.multiply(${E.ch}, ⟦${E.k}⟧)   # ${t('ปัดเศษ, saturate ที่ 255', 'rounds, saturates at 255')}`] : []),
+    `out = cv.merge(⟦${CM.py(S4.order)}⟧)`, S4.viewer === 'cv' ? `cv.imshow('out', out)   # ${t('อ่าน B, G, R', 'reads B, G, R')}` : `plt.imshow(out)   # ${t('อ่าน R, G, B', 'reads R, G, B')}`,
+    `print(out[⟦${y}⟧, ⟦${x}⟧])   # ${CM.npRow(st)}`]; });
+const ctl4 = el('ctl4'), lab4 = (r, s) => { Object.values(r.btns)[0].parentElement.insertAdjacentHTML('afterbegin', `<span class="lab4">${s}</span>`); return r; };
+const or4 = lab4(ui.radio(ctl4, CM.ORDERS.map(o => ({ id: 'p4-o-' + o, label: CM.py(o), on: o === S4.order })), id => { S4.order = id.slice(5); calc4(); }), 'cv.merge');
+const vw4 = lab4(ui.radio(ctl4, [{ id: 'p4-v-cv', label: 'cv.imshow (B, G, R)', on: true }, { id: 'p4-v-plt', label: 'plt.imshow (R, G, B)' }], id => { S4.viewer = id.slice(5); calc4(); }), t('ดูด้วย', 'shown by'));
+const ed4 = lab4(ui.radio(ctl4, ['b', 'g', 'r'].map(c => ({ id: 'p4-e-' + c, label: c, on: c === S4.edit.ch })), id => { S4.edit.ch = id.slice(5); calc4(); }), t('แก้ช่อง', 'change channel'));
+ctl4.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const sk4 = ui.slider(ctl4, { id: 'p4-k', label: t('ตัวคูณ k ของ cv.multiply', 'gain k of cv.multiply'), min: 0, max: 3, step: 0.25, value: 1, fmt: v => v === 1 ? t('× 1 (ไม่แก้)', '× 1 (none)') : `× ${v}`, oninput: v => { S4.edit.k = v; calc4(); } });
+calc4();
+/* the example's numbers, all from the engine */
+const IMG4 = CM.bgr(PIC, ...AT4), OUT4 = CM.stored(CM.merge(PIC, E4.order), ...AT4), SCR4 = CM.screen(OUT4, E4.viewer), H4 = IP.hsv1(...SCR4), SW4 = CM.swapList(E4.order, E4.viewer);
+const sw4 = k => SW4.find(q => q.key === k), G4 = CM.merge(PIC, 'bgr', E4.gain), OUTG4 = CM.stored(G4, ...AT4), SATG4 = CM.sat(G4[2]), RAW4 = OUT4[0] * E4.gain.k;
+const v3 = a => a.join(',\\ ');
+LS.ask(el('ask4a'), { fields: [{ label: t('(ก) จอแสดง (R', '(a) screen (R'), ok: x => x === SCR4[0], w: 3.2 }, { label: 'G', ok: x => x === SCR4[1], w: 3.2 }, { label: 'B)', ok: x => x === SCR4[2], w: 3.2 }],
+  check: v => v[0] === OUT4[0] && v[1] === OUT4[1] && v[2] === OUT4[2] ? t(`นั่นคือสีจริงของชิ้นส้ม <code>out</code> เก็บ [${OUT4.join(', ')}] ก็จริง แต่ <code>cv.imshow</code> อ่านตัวแรกเป็น B`, `That is the part's real colour. <code>out</code> does store [${OUT4.join(', ')}], but <code>cv.imshow</code> reads the first number as B`) : '' });
+LS.choose(el('ask4b'), { options: [t('น้ำเงิน', 'blue'), t('ส้ม', 'orange'), t('เขียว', 'green'), t('เทา', 'gray')], answer: 0, labels: [t('(ข)', '(b)'), '', '', ''] });
+const put4 = k => { S4.order = [, 'bgr', E4.order, E4.order, E4.order, 'bgr', 'bgr'][k] || 'bgr'; or4.set('p4-o-' + S4.order); S4.viewer = 'cv'; vw4.set('p4-v-cv');
+  S4.edit = k === 6 ? { ...E4.gain } : { ch: 'r', k: 1 }; ed4.set('p4-e-' + S4.edit.ch); sk4.set(S4.edit.k); S4.sel = (k === 0 ? START4 : k === 4 ? CM.partAt('blue') : AT4).slice(); calc4(); };
+LS.stepper(el('st4'), { onStep: k => { const was = S4.step; S4.step = k; if (k || was) put4(k); }, steps: () => [
+  { why: t(`<b><code>cv.split</code> คืนภาพเทาสามภาพตามตำแหน่ง</b>: <code>cv.imread</code> เรียงช่องเป็น B, G, R <code>b, g, r = cv.split(img)</code> จึงได้ภาพเทาสามภาพ ภาพละ \\(${PIC.h} \\times ${PIC.w}\\) แบบ uint8 ที่พิกเซลส้ม b = ${IMG4[0]}, g = ${IMG4[1]}, r = ${IMG4[2]} ชื่อ b, g, r เป็นแค่ชื่อตัวแปรที่เราตั้ง ความหมายมาจากตำแหน่ง 0, 1, 2 (<a href="ch2_3_image_types.html">หน้า 2.3</a> แสดงสามภาพนี้)`,
+      `<b><code>cv.split</code> returns three gray pictures by position</b>: <code>cv.imread</code> orders the channels B, G, R, so <code>b, g, r = cv.split(img)</code> gives three gray pictures of \\(${PIC.h} \\times ${PIC.w}\\), uint8; at the orange pixel b = ${IMG4[0]}, g = ${IMG4[1]}, r = ${IMG4[2]}. The names b, g, r are only the variable names we chose; the meaning comes from the position 0, 1, 2 (<a href="ch2_3_image_types.html">page 2.3</a> shows the three pictures).`),
+    tex: `\\begin{aligned} \\text{img}[${AT4[1]},\\ ${AT4[0]}] &= [\\,${v3(IMG4)}\\,] \\\\ b,\\ g,\\ r &= ${v3(IMG4)} \\end{aligned}` },
+  { why: t(`<b><code>cv.merge</code> วางตามลำดับที่ให้</b>: <code>cv.merge([r, g, b])</code> วาง r เป็นช่อง 0, g เป็นช่อง 1, b เป็นช่อง 2 ฟังก์ชันไม่รู้ว่าตัวแปรชื่ออะไร <code>out</code> ที่พิกเซลส้มจึงเก็บ [${OUT4.join(', ')}] (แถวล่างของภาพจำลองแสดงสามช่องตามลำดับนี้)`,
+      `<b><code>cv.merge</code> stacks in the order given</b>: <code>cv.merge([r, g, b])</code> puts r in channel 0, g in channel 1, b in channel 2; the function does not know what the variables are called. So <code>out</code> stores [${OUT4.join(', ')}] at the orange pixel (the bottom row of the simulation shows the three channels in this order).`),
+    tex: `\\begin{aligned} \\text{out} &= \\text{cv.merge}([\\,r,\\ g,\\ b\\,]) \\\\ \\text{out}[${AT4[1]},\\ ${AT4[0]}] &= [\\,${v3(OUT4)}\\,] \\end{aligned}` },
+  { why: t(`<b><code>cv.imshow</code> อ่านแบบ B, G, R เสมอ</b>: เขียนช่อง k ของ <code>out</code> ว่า \\(c_k\\) <code>cv.imshow</code> ส่ง \\(c_0\\) ไปเป็นน้ำเงิน \\(c_1\\) เป็นเขียว \\(c_2\\) เป็นแดง ${OUT4[0]} ในช่อง 0 จึงขึ้นจอเป็นน้ำเงิน และ ${OUT4[2]} ในช่อง 2 เป็นแดง จอแสดง (R, G, B) = (${SCR4.join(', ')}) ซึ่งตาเห็นเป็น<b>สีน้ำเงิน</b> (H ของ OpenCV = ${H4[0]} ใกล้น้ำเงิน 120 ของข้อ 2) นี่คือคำตอบ (ก) และ (ข)`,
+      `<b><code>cv.imshow</code> always reads B, G, R</b>: call channel k of <code>out</code> \\(c_k\\). <code>cv.imshow</code> sends \\(c_0\\) to blue, \\(c_1\\) to green and \\(c_2\\) to red, so the ${OUT4[0]} in channel 0 lights blue and the ${OUT4[2]} in channel 2 lights red. The screen shows (R, G, B) = (${SCR4.join(', ')}), which the eye sees as <b>blue</b> (OpenCV's H = ${H4[0]}, close to blue's 120 of problem 2). That answers (a) and (b).`),
+    tex: `(R,\\ G,\\ B) = (c_2,\\ c_1,\\ c_0) = (${v3(SCR4)})` },
+  { why: t(`<b>แดงกับน้ำเงินสลับกันทั้งภาพ</b>: [r, g, b] กลับลำดับช่อง 0 กับ 2 ส่วน g อยู่ตรงกลางเหมือนเดิม ชิ้นแดง (${sw4('red').scene.join(', ')}) จึงขึ้นจอเป็นน้ำเงิน (${sw4('red').screen.join(', ')}) ชิ้นน้ำเงิน (${sw4('blue').scene.join(', ')}) ที่เลือกไว้ตอนนี้กลายเป็นส้ม (${sw4('blue').screen.join(', ')}) ชิ้นเหลืองเป็นฟ้าอมเขียว แต่ถาดสีเทา (R ≈ G ≈ B) และชิ้นเขียว (${sw4('green').scene.join(', ')} → ${sw4('green').screen.join(', ')}) แทบไม่เปลี่ยน ภาพที่มีแต่สีเทาและสีเขียวจึงซ่อนข้อผิดนี้ได้ ทดสอบด้วยชิ้นงานสีแดงหรือน้ำเงินเสมอ`,
+      `<b>Red and blue swap all over the picture</b>: [r, g, b] reverses channels 0 and 2 and leaves g in the middle. The red part (${sw4('red').scene.join(', ')}) lights up blue (${sw4('red').screen.join(', ')}); the blue part (${sw4('blue').scene.join(', ')}), picked now, turns orange (${sw4('blue').screen.join(', ')}); yellow turns cyan. But the gray tray (R ≈ G ≈ B) and the green part (${sw4('green').scene.join(', ')} → ${sw4('green').screen.join(', ')}) hardly change, so a picture of only grays and greens can hide this mistake: always test with a red or a blue part.`) },
+  { why: t(`<b>แก้</b>: สำหรับ <code>cv.imshow</code> และคำสั่งอื่นของ OpenCV ให้รวมกลับตามลำดับเดิม <code>cv.merge([b, g, r])</code> ได้อาร์เรย์เท่ากับ img ทุกพิกเซล ส่วน <code>plt.imshow</code> อ่าน R, G, B จึงต้องแปลงก่อนแสดงด้วย <code>cv.cvtColor(img, cv.COLOR_BGR2RGB)</code> หรือ <code>img[:, :, ::-1]</code> สังเกตว่า <code>cv.merge([r, g, b])</code> คือภาพที่ <code>plt.imshow</code> ต้องการพอดี (ลองเลือก plt.imshow ในภาพจำลอง): อาร์เรย์เดียวกันถูกสำหรับโปรแกรมดูภาพหนึ่งและผิดสำหรับอีกโปรแกรม`,
+      `<b>The fix</b>: for <code>cv.imshow</code> and the rest of OpenCV, merge back in the original order, <code>cv.merge([b, g, r])</code>, which gives an array equal to img at every pixel. <code>plt.imshow</code> reads R, G, B, so convert before showing with <code>cv.cvtColor(img, cv.COLOR_BGR2RGB)</code> or <code>img[:, :, ::-1]</code>. Notice that <code>cv.merge([r, g, b])</code> is exactly what <code>plt.imshow</code> wants (pick plt.imshow in the simulation): the same array is right for one viewer and wrong for the other.`),
+    tex: `\\text{cv.imshow: } [\\,b,\\ g,\\ r\\,] \\qquad \\text{plt.imshow: } [\\,r,\\ g,\\ b\\,]` },
+  { why: t(`<b>แก้ช่องเดียวก่อนรวม</b>: ในโรงงาน gain ของแต่ละช่องใช้ปรับ white balance (คูณให้แผ่นเทาอ้างอิงได้ R = G = B) เช่น <code>r = cv.multiply(r, ${E4.gain.k})</code> แล้วรวมกลับด้วย <code>cv.merge([b, g, r])</code> ช่องที่แก้จึงกลับไปอยู่ช่อง 2 ซึ่งเป็น R บนจอ <code>cv.multiply</code> ปัดเศษและ saturate ที่ 255: R ของชิ้นส้ม ${OUT4[0]} × ${E4.gain.k} = ${RAW4} เกิน uint8 จึงเหลือ ${OUTG4[2]} และทั้งภาพมี R = 255 อยู่ ${(100 * SATG4).toFixed(1)} % ของพิกเซล รวมถึงถาดที่ได้แสงเกือบทั้งหมด ถาดจึงกลายเป็นสีชมพู (การคำนวณจำนวนเต็มบน uint8 ของ NumPy เช่น <code>r * 2</code> จะวนกลับแทน: หน้า 2.1) gain คูณทุกพิกเซลของช่อง จึงทำให้เฉพาะชิ้นแดงเด่นขึ้นไม่ได้ (หน้า 3.2 ใช้ HSV แทน) หลังปรับ gain ให้นับพิกเซลที่เป็น 255 เพื่อรู้ว่าข้อมูลหายไปเท่าไร และถ้ารวมผิดเป็น [r, g, b] ช่องที่คูณจะขึ้นจอเป็นน้ำเงินแทน`,
+      `<b>Change one channel before merging</b>: in a factory a gain per channel sets the white balance (multiply so that a gray reference card reads R = G = B), for example <code>r = cv.multiply(r, ${E4.gain.k})</code>, then <code>cv.merge([b, g, r])</code>, so the changed channel goes back to channel 2, R on the screen. <code>cv.multiply</code> rounds and saturates at 255: the orange part's R, ${OUT4[0]} × ${E4.gain.k} = ${RAW4}, does not fit a uint8 and becomes ${OUTG4[2]}, and over the whole picture R is 255 at ${(100 * SATG4).toFixed(1)} % of the pixels, most of the lit tray among them, so the tray turns pink (NumPy's integer arithmetic on uint8, such as <code>r * 2</code>, wraps around instead: page 2.1). A gain scales every pixel of the channel, so it cannot make only the red parts stand out (page 3.2 uses HSV for that). After a gain, count the 255s to know how much was lost; and merged wrongly as [r, g, b], the boosted channel would light up blue instead.`),
+    tex: `\\begin{aligned} r' &= \\min\\big(255,\\ \\operatorname{round}(${E4.gain.k}\\, r)\\big) \\\\ ${OUT4[0]} \\times ${E4.gain.k} &= ${RAW4} \\;\\to\\; ${OUTG4[2]} \\end{aligned}` } ],
+  answer: () => t(`(ก) จอแสดง (R, G, B) = <b>(${SCR4.join(', ')})</b> · (ข) ดูเป็น<b>สีน้ำเงิน</b>: <code>cv.imshow</code> อ่านช่อง 0 (r = ${OUT4[0]}) เป็นน้ำเงิน แก้ด้วย <code>cv.merge([b, g, r])</code>`, `(a) the screen shows (R, G, B) = <b>(${SCR4.join(', ')})</b> · (b) it looks <b>blue</b>: <code>cv.imshow</code> reads channel 0 (r = ${OUT4[0]}) as blue; fix it with <code>cv.merge([b, g, r])</code>`) });
+
 /* ---------- ▶ the program, block by block ---------- */
 const PXL = CM.PX.lit, PXD = CM.PX.dark;
 const clampPx = (im, [x, y]) => [Math.min(x, im.w - 1), Math.min(y, im.h - 1)];
@@ -290,7 +382,7 @@ const grid4c = ims => { const R = ims.map(asRGB), w = R[0].w, h = R[0].h, g = 10
   R.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++) o.d[3 * ((oy + y) * o.w + ox + x) + c] = m.d[3 * (y * w + x) + c]; }); return o; };
 const pyr = (v, nd) => { const r = Math.round(v * 10 ** nd) / 10 ** nd, s = String(r); return r === 0 ? '0.0' : /[.e]/.test(s) ? s : s + '.0'; };
 const PLN = { B: 2, G: 1, R: 0 }, HK = { H: 0, S: 1, V: 2 }, INK = { C: 0, M: 1, Y: 2 }, YK = { Y: 0, Cr: 1, Cb: 2 };
-IPW.prog(el('prog1'), { file: 'sorting.png', input: () => LAB, rgb: true, start: 3, blocks: [
+IPW.prog(el('prog1'), { file: 'sorting.png', input: () => LAB, rgb: true, start: 4, blocks: [
   { t: ['อ่านภาพสี (ลำดับ BGR)', 'Read the colour picture (BGR order)'],
     code: () => ['import cv2 as cv', 'import numpy as np', 'import matplotlib.pyplot as plt', '', "img = cv.imread('sorting.png')                # " + t('ช่องเรียง B, G, R', 'channels in B, G, R order'), 'print(img.shape, img.dtype)',
       `print(img[${PXL[1]}, ${PXL[0]}], img[${PXD[1]}, ${PXD[0]}])        # ` + t('ส้มในแสง ส้มในเงา (B, G, R)', 'orange in the light, in the shadow (B, G, R)')],
@@ -305,7 +397,21 @@ IPW.prog(el('prog1'), { file: 'sorting.png', input: () => LAB, rgb: true, start:
     out: s => { const m = k => { let a = 0; for (let i = 0; i < s.img.w * s.img.h; i++) a += s.img.d[3 * i + k]; return (a / (s.img.w * s.img.h)).toFixed(1); }; return [`${m(2)} ${m(1)} ${m(0)}`]; },
     does: ['<code>cv.split</code> แยกภาพสีเป็นภาพเทาสามภาพ ภาพละหนึ่งช่อง (ในลำดับ B, G, R) แต่ละภาพบอกว่าพิกเซลนั้นมีแสงสีนั้นมากแค่ไหน', '<code>cv.split</code> splits the colour picture into three gray pictures, one per channel (in B, G, R order); each says how much of that light every pixel has'],
     change: s => [{ R: 'ช่อง R: ชิ้นแดง ส้ม เหลือง และม่วงสว่าง ชิ้นเขียวและน้ำเงินมืด ถาดสีเทาสว่างพอ ๆ กันทุกช่อง', G: 'ช่อง G: ชิ้นเหลืองและเขียวสว่าง แดงและม่วงมืด', B: 'ช่อง B: ชิ้นน้ำเงินและม่วงสว่าง เหลืองและส้มมืดที่สุด' }[s.which], { R: 'Channel R: the red, orange, yellow and purple parts are bright, green and blue dark; the gray tray is about equally bright in every channel', G: 'Channel G: the yellow and green parts are bright, red and purple dark', B: 'Channel B: the blue and purple parts are bright, yellow and orange the darkest' }[s.which]],
-    use: ['ช่องเดียวมักพอสำหรับงานง่าย เช่น หาชิ้นสีแดงบนพื้นเขียวด้วย threshold ช่อง R หรือใช้กับกล้องที่ติดฟิลเตอร์สี แต่ถ้ามีเงา ค่าทุกช่องลดลงพร้อมกัน (บล็อก 4 แก้ด้วย HSV)', 'One channel is often enough for simple jobs, such as finding red parts on a green belt by thresholding R, or with a colour filter on the camera; but in a shadow every channel drops together (block 4 fixes that with HSV)'] },
+    use: ['ช่องเดียวมักพอสำหรับงานง่าย เช่น หาชิ้นสีแดงบนพื้นเขียวด้วย threshold ช่อง R หรือใช้กับกล้องที่ติดฟิลเตอร์สี แต่ถ้ามีเงา ค่าทุกช่องลดลงพร้อมกัน (บล็อก 5 แก้ด้วย HSV)', 'One channel is often enough for simple jobs, such as finding red parts on a green belt by thresholding R, or with a colour filter on the camera; but in a shadow every channel drops together (block 5 fixes that with HSV)'] },
+  { t: ['รวมช่องกลับ: ลำดับสำคัญ', 'Merge the channels back: the order matters'],
+    params: [{ k: 'o', label: ['ลำดับใน cv.merge', 'order in cv.merge'], choices: CM.ORDERS.map(o => [o, CM.py(o)]), v: 'rgb' }, { k: 'k', label: ['คูณช่อง r ก่อนรวม', 'gain on r before merging'], choices: [[1, '× 1 (ไม่แก้)', '× 1 (none)'], [1.5, '× 1.5'], [0, '× 0']], v: 1 }],
+    code: P => [...(P.k !== 1 ? [`r = cv.multiply(r, ⟦${P.k}⟧)                       # ` + t('ปัดเศษ และ saturate ที่ 255', 'rounds, saturates at 255')] : []),
+      `out = cv.merge(⟦${CM.py(P.o)}⟧)                    # ` + t('ช่อง 0, 1, 2 ตามลำดับนี้', 'channels 0, 1, 2 in this order'), 'fix = cv.merge([b, g, r])                    # ' + t('ลำดับ B, G, R เดิม', 'back in B, G, R order'),
+      `print(out[${PXL[1]}, ${PXL[0]}], fix[${PXL[1]}, ${PXL[0]}])`, 'print(np.array_equal(fix, img))', "plt.imshow(cv.cvtColor(out, cv.COLOR_BGR2RGB))   # " + t("สิ่งที่ cv.imshow('out', out) แสดง", "what cv.imshow('out', out) shows")],
+    run: (p, P) => { const e = { ch: 'r', k: P.k }, pl = CM.merge(p.img, P.o, e), fx = CM.merge(p.img, 'bgr', e), sp = CM.split(p.img), same = [sp.b, sp.g, sp.r].every((q, j) => q.d.every((v, i) => v === fx[j].d[i]));
+      return { img: p.img, pl, fx, same, shown: CM.shown(pl, 'cv'), o: P.o, k: P.k }; }, show: s => s.shown,
+    out: s => { const q = clampPx(s.img, PXL); return [`${CM.npRow(CM.stored(s.pl, ...q))} ${CM.npRow(CM.stored(s.fx, ...q))}`, s.same ? 'True' : 'False']; },
+    nums: s => { const q = clampPx(s.img, PXL), a = CM.bgr(s.img, ...q), st = CM.stored(s.pl, ...q); return [{ k: ['ช่อง 0 ที่พิกเซลส้ม', 'channel 0 at the orange pixel'], a: a[0], b: st[0], f: 0 }, { k: ['R บนจอ (cv.imshow) ที่พิกเซลส้ม', 'R on screen (cv.imshow) at the orange pixel'], a: a[2], b: st[2], f: 0 }]; },
+    does: ['<code>cv.merge</code> วางภาพที่ได้รับเป็นช่อง 0, 1, 2 ตามลำดับในลิสต์ ไม่สนใจชื่อตัวแปร <code>cv.imshow</code> อ่านช่อง 0, 1, 2 เป็น B, G, R เสมอ ส่วน <code>plt.imshow</code> อ่านเป็น R, G, B <code>cv.multiply(r, k)</code> คูณทั้งภาพของช่องนั้น ปัดเศษ และ saturate ที่ 255', '<code>cv.merge</code> stacks the pictures it gets as channels 0, 1, 2 in list order, whatever the variables are called. <code>cv.imshow</code> always reads channels 0, 1, 2 as B, G, R, while <code>plt.imshow</code> reads them as R, G, B. <code>cv.multiply(r, k)</code> scales the whole channel, rounds and saturates at 255'],
+    change: s => { const q = clampPx(s.img, PXL), a = CM.bgr(s.img, ...q), sc0 = [a[2], a[1], a[0]], sc = CM.screen(CM.stored(s.pl, ...q), 'cv'), ok = s.o === 'bgr', pct = (100 * CM.sat(s.pl[s.o.indexOf('r')])).toFixed(1);
+      return [`ลำดับ ${CM.py(s.o)}: <code>cv.imshow</code> อ่าน ${s.o[0]} เป็น B, ${s.o[1]} เป็น G, ${s.o[2]} เป็น R ชิ้นส้มที่จริงคือ (${sc0.join(', ')}) ขึ้นจอเป็น (${sc.join(', ')})` + (ok ? ' สีถูกต้อง' : ' สีผิด') + (s.k !== 1 ? ` ช่อง r ที่คูณ ${s.k} เป็น 255 อยู่ ${pct} % ของพิกเซล` : '') + (s.same ? ' และ fix เท่ากับ img ทุกพิกเซล (True)' : ' fix ไม่เท่ากับ img แล้ว (False) เพราะช่อง r ถูกแก้'),
+        `Order ${CM.py(s.o)}: <code>cv.imshow</code> reads ${s.o[0]} as B, ${s.o[1]} as G, ${s.o[2]} as R. The orange part, really (${sc0.join(', ')}), shows as (${sc.join(', ')})` + (ok ? ', the right colour' : ', the wrong colour') + (s.k !== 1 ? `. Channel r times ${s.k} is 255 at ${pct} % of the pixels` : '') + (s.same ? '; fix equals img at every pixel (True)' : '; fix no longer equals img (False) because r was changed')]; },
+    use: ['รวมกลับเป็น <code>[b, g, r]</code> ทุกครั้งที่ผลจะใช้ต่อกับ OpenCV เช่น หลังปรับ gain ของช่องเดียว (white balance) หรือระบายมาสก์ลงช่องเดียวเพื่อแสดงผล ส่วนการแสดงด้วย matplotlib ใช้ <code>cv.cvtColor(..., cv.COLOR_BGR2RGB)</code> หรือ <code>img[:, :, ::-1]</code>', 'Merge back as <code>[b, g, r]</code> whenever the result goes on in OpenCV, for example after a gain on one channel (white balance) or after painting a mask into one channel for display; to show it with matplotlib use <code>cv.cvtColor(..., cv.COLOR_BGR2RGB)</code> or <code>img[:, :, ::-1]</code>'] },
   { t: ['ภาพเทาด้วย cvtColor', 'Gray with cvtColor'],
     code: () => ['gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)     # 0.299 R + 0.587 G + 0.114 B', `print(gray[${PXL[1]}, ${PXL[0]}], gray[${PXD[1]}, ${PXD[0]}])`],
     run: p => ({ img: p.img, gray: IP.grayOf(p.img) }), show: s => s.gray,
@@ -348,7 +454,7 @@ IPW.prog(el('prog1'), { file: 'sorting.png', input: () => LAB, rgb: true, start:
     use: ['นี่คือเหตุผลที่ JPEG (4:2:0) และวิดีโอเก็บสีที่ความละเอียดครึ่งหนึ่ง ภาพ JPEG จึงอาจมีสีเพี้ยนตามขอบวัตถุเล็ก ๆ ถ้างานวัดสีที่ขอบละเอียด ให้บันทึกเป็น PNG', 'This is why JPEG (4:2:0) and video keep colour at half resolution, and why JPEG pictures can show wrong colour along small edges: if a job measures colour at fine edges, save PNG'] },
   { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
     code: () => ['rgb = lambda x: cv.cvtColor(x, cv.COLOR_BGR2RGB)          # ' + t('matplotlib ต้องการ R, G, B', 'matplotlib wants R, G, B'), 'plt.figure(figsize=(10, 6))', "for i, (im, name) in enumerate([(rgb(img), 'img'), (hsv[:, :, 0], 'H'), (ycc[:, :, 1], 'Cr'), (rgb(back), 'back')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray'); plt.title(name); plt.axis('off')", 'plt.show()'],
-    run: (p, P, S) => ({ img: grid4c([S[1].img, CM.plane(S[1].img, 'hsv', 0), S[6].ycc[1], S[7].back]) }), plain: true,
+    run: (p, P, S) => ({ img: grid4c([S[1].img, CM.plane(S[1].img, 'hsv', 0), S[7].ycc[1], S[8].back]) }), plain: true,
     does: ['วางภาพเดิม ช่อง H ช่อง Cr และภาพที่ลดข้อมูลสีแล้วเป็นตาราง \\(2 \\times 2\\) ภาพสีต้องแปลง BGR → RGB ก่อน <code>plt.imshow</code> ส่วนภาพช่องเดียวใช้ <code>cmap=\'gray\'</code>', 'Lays out the original, plane H, plane Cr and the picture with less colour data as a \\(2 \\times 2\\) grid. Colour pictures need BGR → RGB before <code>plt.imshow</code>; one-plane pictures use <code>cmap=\'gray\'</code>'],
     change: () => ['ถ้าลืม <code>cv.COLOR_BGR2RGB</code> ชิ้นสีน้ำเงินจะดูเป็นสีส้มและชิ้นส้มดูเป็นน้ำเงิน: ข้อมูลถูกแต่แสดงผิด', 'Forget <code>cv.COLOR_BGR2RGB</code> and the blue parts look orange and the orange ones blue: the data is right, the display is wrong'],
     use: ['<code>cv.imshow</code> ใช้ใน Colab ไม่ได้ ใช้ matplotlib แทน และแปลงช่องสีทุกครั้ง', '<code>cv.imshow</code> does not work in Colab: use matplotlib, and convert the channels every time'] }

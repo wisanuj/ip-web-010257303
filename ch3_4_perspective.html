@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=22">
-<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
-<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch3_4.js?v=22"></script>
+<link rel="stylesheet" href="assets/ip.css?v=23">
+<script src="assets/stops.js?v=23"></script><script src="assets/shell.js?v=23"></script>
+<script src="assets/ip.js?v=23"></script><script src="assets/lesson.js?v=23"></script><script src="assets/ip3d.js?v=23"></script><script src="assets/ipw.js?v=23"></script><script src="assets/ch3_4.js?v=23"></script>
 <style>
 /* page 3.4: the live 3 × 3 matrix, and the canvases whose handles are dragged */
 table.hm{border-collapse:collapse;font:500 13.5px "IBM Plex Mono",monospace;margin:2px 0}
@@ -80,7 +80,7 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">ดึงฉลากที่ถ่ายเอียงให้ตรง</h2><h2 data-l="en">Straighten a label photographed at an angle</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 (image registration, control points) · ลากจุด 1–4 ไปวางบนมุมของฉลาก · ชี้หรือแตะภาพขวาเพื่อดูค่า</div><div class="src" data-l="en">Gonzalez 4e section 2.6 (image registration, control points) · drag points 1–4 onto the label's corners · point at or tap the right picture to read values</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: a label photographed at 45 degrees with its four corners marked"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: a label photographed at 45 degrees with its four corners marked"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv1p" class="drag"></canvas><div class="vcap" data-l="th">ภาพถ่าย \(360 \times 240\) · ลากจุด 1 บนซ้าย, 2 บนขวา, 3 ล่างขวา, 4 ล่างซ้าย</div><div class="vcap" data-l="en">The photo, 360 × 240 · drag 1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left</div></div>
@@ -103,7 +103,7 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">ทำไม affine (3 จุด) ไม่พอ</h2><h2 data-l="en">Why affine (3 points) is not enough</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 · หน้า 3.3 (affine) · ลากภาพสามมิติเพื่อหมุน</div><div class="src" data-l="en">Gonzalez 4e section 2.6 · page 3.3 (affine) · drag the 3-D view to turn it</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s23.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 23: the label photo and an affine transform made from three of its corners"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: the label photo and an affine transform made from three of its corners"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="c3"><canvas id="cv2s" class="grab"></canvas></div>
@@ -127,7 +127,7 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">ภาพมุมบนสำหรับวัดขนาดจริง</h2><h2 data-l="en">A top-down view for measuring real sizes</h2>
     <div class="src" data-l="th">หน้า 1.3 (mm ต่อพิกเซล) · บทที่ 12 (การวัด) · ลากจุด 1–4 บนภาพซ้าย และจุด A, B บนภาพขวา</div><div class="src" data-l="en">Page 1.3 (mm per pixel) · chapter 12 (measuring) · drag points 1–4 on the left picture and A, B on the right one</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s24.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 24: a reference sheet and a rod photographed at an angle, and the top view at 0.5 mm per pixel"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s26.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 26: a reference sheet and a rod photographed at an angle, and the top view at 0.5 mm per pixel"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3p" class="drag"></canvas><div class="vcap" data-l="th">ภาพถ่ายเอียง \(400 \times 260\): แผ่นอ้างอิง \(200 \times 100\) mm แท่งเหล็ก และแหวนรอง</div><div class="vcap" data-l="en">The tilted photo, 400 × 260: a \(200 \times 100\) mm reference sheet, a steel rod and a washer</div></div>
@@ -144,7 +144,7 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
       <div id="ask3"></div><div id="st3"></div>
     </div>
   </div>
-  <figure class="slide q wide"><img src="slides/ch3/s26.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 26: chapter 3 summary and common mistakes"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s28.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 28: chapter 3 summary and common mistakes"></figure>
 </section>
 
 <!-- ================= ▶ the program ================= -->
@@ -153,7 +153,7 @@ table.hm td + td{border-left:0}table.hm td:not(:last-child){border-right:0}
     <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
   <p class="sub" data-l="th">โปรแกรมนี้วัดความยาวแท่งเหล็กจากภาพที่กล้องเอียงถ่าย (<code>table.png</code>, ข้อ 3 ของหน้านี้): ใช้มุมทั้งสี่ของแผ่นอ้างอิง \(200 \times 100\) mm หาเมทริกซ์ perspective แปลงเป็นภาพมุมบนที่ s mm ต่อพิกเซล แล้ววัดปลายแท่ง เทียบกับสองวิธีที่ผิด: สเกลเดียวทั้งภาพ และ affine จากสามมุม ภาพนี้ใช้ภาพของตัวเองไม่ได้ เพราะต้องรู้ตำแหน่งมุมของแผ่นอ้างอิง</p>
   <p class="sub" data-l="en">The program measures a steel rod in a photo from a tilted camera (<code>table.png</code>, problem 3 of this page): from the four corners of the \(200 \times 100\) mm reference sheet it finds the perspective matrix, makes a top view at s mm per pixel and measures between the rod's ends, then compares two wrong ways: one scale for the whole photo, and affine from three corners. This program cannot take your own picture, because it needs the reference sheet's corners.</p>
-  <figure class="slide q wide"><img src="slides/ch3/s25.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 25: the OpenCV program of this page: a perspective top view and a length in millimetres"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s27.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 27: the OpenCV program of this page: a perspective top view and a length in millimetres"></figure>
   <div id="prog1"></div>
 </section>
 

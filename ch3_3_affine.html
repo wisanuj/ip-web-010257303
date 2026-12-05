@@ -8,9 +8,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-<link rel="stylesheet" href="assets/ip.css?v=22">
-<script src="assets/stops.js?v=22"></script><script src="assets/shell.js?v=22"></script>
-<script src="assets/ip.js?v=22"></script><script src="assets/lesson.js?v=22"></script><script src="assets/ip3d.js?v=22"></script><script src="assets/ipw.js?v=22"></script><script src="assets/ch3_3.js?v=22"></script>
+<link rel="stylesheet" href="assets/ip.css?v=23">
+<script src="assets/stops.js?v=23"></script><script src="assets/shell.js?v=23"></script>
+<script src="assets/ip.js?v=23"></script><script src="assets/lesson.js?v=23"></script><script src="assets/ip3d.js?v=23"></script><script src="assets/ipw.js?v=23"></script><script src="assets/ch3_3.js?v=23"></script>
 <style>
 /* page 3.3: the live matrices, the draggable point of the 2 × 2 example */
 .mats3{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;justify-content:center;padding:2px 6px}
@@ -24,8 +24,8 @@
 <body>
 <div class="wrap">
 <header class="topbar" id="mc-top"></header>
-<h1 data-l="th">การแปลงแบบ affine และ interpolation <span class="en">Affine transforms and interpolation — one \(2 \times 3\) matrix moves the whole picture</span></h1>
-<h1 data-l="en">Affine transforms and interpolation <span class="en">One \(2 \times 3\) matrix moves the whole picture</span></h1>
+<h1 data-l="th">การแปลงแบบ affine และ interpolation <span class="en">Affine transforms and interpolation — one \(2 \times 3\) matrix moves the whole picture; nearest, bilinear or bicubic fills in the pixels</span></h1>
+<h1 data-l="en">Affine transforms and interpolation <span class="en">One \(2 \times 3\) matrix moves the whole picture; nearest, bilinear or bicubic fills in the pixels</span></h1>
 
 <div class="intro-duo">
   <figure class="intro-fig" style="margin:0">
@@ -52,34 +52,36 @@
   </figure>
   <div>
     <p class="sub" data-l="th">กล้องบนสายพานมักเห็นชิ้นงานเอียงหรือเลื่อนไปจากตำแหน่งที่คาดไว้ ก่อนวัดหรือเทียบกับแม่แบบ เราจึงต้อง<b>หมุน เลื่อน ย่อขยาย</b>ภาพให้ตรง การแปลงทั้งหมดนี้ (รวมทั้ง<b>การเฉือน</b> (shear)) เป็น<b>การแปลงแบบ affine</b>: ทุกจุด (x, y) ไปที่ (x′, y′) ด้วยสมการเชิงเส้นชุดเดียว เขียนเป็นเมทริกซ์ \(2 \times 3\) ได้ และเส้นขนานยังขนานกันหลังแปลง</p>
-    <p class="sub" data-l="th">แต่ตำแหน่งใหม่ของพิกเซลมักไม่ตกตรงจุดตาราง เช่น 37.4 หรือ 12.8 คำถามคือจะเติมค่าให้พิกเซลของภาพผลลัพธ์อย่างไร หน้านี้ตอบสองเรื่อง: ทำไม OpenCV ต้อง<b>ส่งแบบย้อนกลับ</b> (จากภาพผลลัพธ์ย้อนไปหาภาพต้นฉบับ) และการประมาณค่าระหว่างพิกเซล (<b>interpolation</b>) แบบ nearest กับ bilinear ต่างกันอย่างไร</p>
+    <p class="sub" data-l="th">แต่ตำแหน่งใหม่ของพิกเซลมักไม่ตกตรงจุดตาราง เช่น 37.4 หรือ 12.8 คำถามคือจะเติมค่าให้พิกเซลของภาพผลลัพธ์อย่างไร หน้านี้ตอบสองเรื่อง: ทำไม OpenCV ต้อง<b>ส่งแบบย้อนกลับ</b> (จากภาพผลลัพธ์ย้อนไปหาภาพต้นฉบับ) และการประมาณค่าระหว่างพิกเซล (<b>interpolation</b>) แบบ nearest, bilinear และ bicubic ต่างกันอย่างไร รวมทั้งทำไม bicubic ซึ่งคมที่สุดจึงให้ค่าเกินข้างขอบ (<b>overshoot</b>) ได้</p>
     <p class="sub" data-l="en">A camera over a belt often sees a part turned or shifted from where it should be, so before measuring it or comparing it with a template we <b>rotate, shift and scale</b> the picture back. All these moves (and <b>shear</b>) are <b>affine transforms</b>: every point (x, y) goes to (x′, y′) by one set of linear equations, written as a \(2 \times 3\) matrix, and parallel lines stay parallel.</p>
-    <p class="sub" data-l="en">But a pixel's new position rarely falls on the grid: 37.4, 12.8. How do we fill the pixels of the output? This page answers two things: why OpenCV <b>maps backwards</b> (from the output back to the source), and how the in-between values are estimated (<b>interpolation</b>), nearest against bilinear.</p>
+    <p class="sub" data-l="en">But a pixel's new position rarely falls on the grid: 37.4, 12.8. How do we fill the pixels of the output? This page answers two things: why OpenCV <b>maps backwards</b> (from the output back to the source), and how the in-between values are estimated (<b>interpolation</b>): nearest, bilinear and bicubic, and why bicubic, the sharpest of the three, can <b>overshoot</b> beside an edge.</p>
   </div>
 </div>
 
-<figure class="slide q wide"><img src="slides/ch3/s16.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 16: one 2 by 3 matrix: the plate translated, rotated and sheared"></figure>
+<figure class="slide q wide"><img src="slides/ch3/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: one 2 by 3 matrix: the plate translated, rotated and sheared"></figure>
 
 <section class="keypoints" data-l="th"><h2>ประเด็นสำคัญของหน้านี้</h2><ul>
   <li><b>affine</b>: \(\begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} a & b & t_x \\ c & d & t_y \end{bmatrix} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}\) เติมแถว \([0\ 0\ 1]\) ได้เมทริกซ์ 3 × 3 แบบ homogeneous ซึ่งทำให้การเลื่อนกลายเป็นการคูณเมทริกซ์ และการแปลงหลายครั้งต่อกันคือการคูณเมทริกซ์ (ลำดับมีผล)</li>
   <li><code>cv.getRotationMatrix2D(center, angle, scale)</code> ให้ M ที่หมุน<b>รอบจุดศูนย์กลาง</b> (มุมบวก = ทวนเข็มนาฬิกาบนจอ) ส่วนเทอม \(t_x, t_y\) คือการเลื่อนที่ทำให้จุดศูนย์กลางอยู่กับที่ ถ้าหมุนรอบจุด (0, 0) ภาพจะเหวี่ยงออกนอกกรอบ</li>
   <li><b>ส่งไปข้างหน้า</b> (forward mapping: ส่งพิกเซลต้นฉบับไปที่ใหม่) ทำให้ภาพผลลัพธ์มี<b>รู</b>และพิกเซลที่ถูกเขียนซ้ำ <code>cv.warpAffine</code> จึง<b>ส่งย้อนกลับ</b> (inverse mapping): ทุกพิกเซลของผลลัพธ์ถามว่า "ฉันมาจากไหน" ผ่าน \(M^{-1}\) แล้วอ่านค่าตรงนั้น</li>
-  <li><b>interpolation</b>: <code>INTER_NEAREST</code> ใช้ค่าพิกเซลที่ใกล้สุด (เป็นขั้น ขอบหยัก) <code>INTER_LINEAR</code> (bilinear) เฉลี่ยถ่วงน้ำหนักสี่พิกเซลรอบ (นุ่ม แต่เบลอเล็กน้อย) <code>INTER_CUBIC</code> ใช้ 16 พิกเซล คมกว่า ส่วนการย่อใช้ <code>INTER_AREA</code> (หน้า 2.2)</li></ul></section>
+  <li><b>interpolation</b>: <code>INTER_NEAREST</code> ใช้ค่าพิกเซลที่ใกล้สุด (เป็นขั้น ขอบหยัก) <code>INTER_LINEAR</code> (bilinear) เฉลี่ยถ่วงน้ำหนักสี่พิกเซลรอบ (นุ่ม แต่เบลอเล็กน้อย) ส่วนการย่อใช้ <code>INTER_AREA</code> (หน้า 2.2)</li>
+  <li><b>bicubic</b> (<code>INTER_CUBIC</code>) ใช้ \(4 \times 4 = 16\) พิกเซล น้ำหนักมาจาก kernel ของ OpenCV (\(A = -0.75\)) ซึ่งน้ำหนักของพิกเซลวงนอกติดลบ ภาพจึงคมกว่า bilinear แต่ข้างขอบที่ตัดกันแรงจะเกิด <b>overshoot</b>: ค่ามืดกว่าหรือสว่างกว่าพิกเซลรอบ ๆ ทุกตัว (ภาพ uint8 ถูก saturate ที่ 0 และ 255) และต้องคำนวณมากกว่าต่อหนึ่งพิกเซล</li></ul></section>
 <section class="keypoints" data-l="en"><h2>Key points of this page</h2><ul>
   <li><b>Affine</b>: \(\begin{bmatrix} x' \\ y' \end{bmatrix} = \begin{bmatrix} a & b & t_x \\ c & d & t_y \end{bmatrix} \begin{bmatrix} x \\ y \\ 1 \end{bmatrix}\). Adding the row \([0\ 0\ 1]\) gives a 3 × 3 homogeneous matrix: translation becomes a multiplication, and moves done one after another are matrix products (the order matters).</li>
   <li><code>cv.getRotationMatrix2D(center, angle, scale)</code> gives the M that rotates <b>about the centre</b> (a positive angle turns anticlockwise on screen); its \(t_x, t_y\) are the shift that keeps the centre in place. Rotating about (0, 0) swings the picture out of the frame.</li>
   <li><b>Forward mapping</b> (pushing each source pixel to its new place) leaves <b>holes</b> and pixels written twice. <code>cv.warpAffine</code> therefore <b>maps backwards</b>: every output pixel asks "where did I come from?" through \(M^{-1}\) and reads the source there.</li>
-  <li><b>Interpolation</b>: <code>INTER_NEAREST</code> takes the closest pixel (blocky, jagged edges); <code>INTER_LINEAR</code> (bilinear) takes a weighted mean of the four around (smooth, a little blurred); <code>INTER_CUBIC</code> uses 16 and is sharper. For shrinking use <code>INTER_AREA</code> (page 2.2).</li></ul></section>
+  <li><b>Interpolation</b>: <code>INTER_NEAREST</code> takes the closest pixel (blocky, jagged edges); <code>INTER_LINEAR</code> (bilinear) takes a weighted mean of the four around (smooth, a little blurred). For shrinking use <code>INTER_AREA</code> (page 2.2).</li>
+  <li><b>Bicubic</b> (<code>INTER_CUBIC</code>) uses \(4 \times 4 = 16\) pixels, weighted by OpenCV's kernel (\(A = -0.75\)), whose outer weights are negative: sharper than bilinear, but beside a strong edge it <b>overshoots</b>, giving values darker or brighter than every pixel around (a uint8 picture saturates them at 0 and 255). It also costs more arithmetic per pixel.</li></ul></section>
 
-<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เมทริกซ์เดียว สี่การเคลื่อนที่</a><a href="#ex2"><b>2</b>forward mapping มีรู inverse mapping ไม่มี</a><a href="#ex3"><b>3</b>interpolation: nearest กับ bilinear</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
-<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>One matrix, four moves</a><a href="#ex2"><b>2</b>Forward mapping leaves holes</a><a href="#ex3"><b>3</b>Interpolation: nearest and bilinear</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
+<nav class="toc" data-l="th"><span class="tl">ในหน้านี้:</span><a href="#ex1"><b>1</b>เมทริกซ์เดียว สี่การเคลื่อนที่</a><a href="#ex2"><b>2</b>forward mapping มีรู inverse mapping ไม่มี</a><a href="#ex3"><b>3</b>interpolation: nearest กับ bilinear</a><a href="#ex4"><b>4</b>bicubic: 16 พิกเซล คมกว่า แต่ overshoot</a><a href="#prog"><b>▶</b>โปรแกรมทีละช่วง</a></nav>
+<nav class="toc" data-l="en"><span class="tl">On this page:</span><a href="#ex1"><b>1</b>One matrix, four moves</a><a href="#ex2"><b>2</b>Forward mapping leaves holes</a><a href="#ex3"><b>3</b>Interpolation: nearest and bilinear</a><a href="#ex4"><b>4</b>Bicubic: sharper, can overshoot</a><a href="#prog"><b>▶</b>The program block by block</a></nav>
 
 <!-- ================= 1 ================= -->
 <section class="prob" id="ex1">
   <div class="prob-head"><span class="prob-no">1</span><div><h2 data-l="th">เมทริกซ์เดียว สี่การเคลื่อนที่</h2><h2 data-l="en">One matrix, four moves</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 (geometric transformations) · OpenCV tutorial: Geometric Transformations of Images · เลื่อนแถบควบคุมแล้วดูตัวเลขในเมทริกซ์</div>
     <div class="src" data-l="en">Gonzalez 4e section 2.6 (geometric transformations) · OpenCV tutorial: Geometric Transformations of Images · move the sliders and watch the numbers in the matrix</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s17.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 17: getRotationMatrix2D worked by hand for a 90 degree turn of the plate"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: getRotationMatrix2D worked by hand for a 90 degree turn of the plate"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv1"></canvas>
@@ -102,7 +104,7 @@
 <section class="prob" id="ex2">
   <div class="prob-head"><span class="prob-no">2</span><div><h2 data-l="th">forward mapping มีรู inverse mapping ไม่มี</h2><h2 data-l="en">Forward mapping leaves holes, inverse mapping does not</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.6 (forward และ inverse mapping) · ภาพเล็ก \(10 \times 10\) พิกเซล ขยายให้เห็นทุกช่อง</div><div class="src" data-l="en">Gonzalez 4e section 2.6 (forward and inverse mapping) · a \(10 \times 10\) picture, drawn large so every cell shows</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s18.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 18: a 10 by 10 picture enlarged twice by pushing each pixel forward"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: a 10 by 10 picture enlarged twice by pushing each pixel forward"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <canvas id="cv2"></canvas>
@@ -124,7 +126,7 @@
 <section class="prob" id="ex3">
   <div class="prob-head"><span class="prob-no">3</span><div><h2 data-l="th">interpolation: nearest กับ bilinear</h2><h2 data-l="en">Interpolation: nearest and bilinear</h2>
     <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 (image interpolation) · ลากจุดในสี่เหลี่ยม \(2 \times 2\) · ลากภาพสามมิติเพื่อหมุน · ลากเส้นแบ่งเพื่อเทียบ</div><div class="src" data-l="en">Gonzalez 4e section 2.4 (image interpolation) · drag the point in the \(2 \times 2\) square · drag the 3-D view to turn it · drag the divider to compare</div></div></div>
-  <figure class="slide q wide"><img src="slides/ch3/s19.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 19: nearest and bilinear interpolation between four pixels, and a small crop enlarged 8 times"></figure>
+  <figure class="slide q wide"><img src="slides/ch3/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: nearest and bilinear interpolation between four pixels, and a small crop enlarged 8 times"></figure>
   <div class="duo wide-sim">
     <div class="card sim">
       <div class="views"><div><canvas id="cv3w"></canvas><div class="vcap" data-l="th">ส่วนหนึ่งของภาพแผ่นโลหะ \(28 \times 20\) พิกเซล ขยาย ×8 · ซ้าย: nearest · ขวา: bilinear · เส้นชมพู = แถวที่ดูกราฟ</div><div class="vcap" data-l="en">A \(28 \times 20\) piece of the plate, enlarged ×8 · left: nearest · right: bilinear · pink line = the plotted row</div></div>
@@ -142,13 +144,38 @@
   </div>
 </section>
 
+<!-- ================= 4 ================= -->
+<section class="prob" id="ex4">
+  <div class="prob-head"><span class="prob-no">4</span><div><h2 data-l="th">bicubic: เพื่อนบ้าน 16 พิกเซล คมกว่า แต่ overshoot ได้</h2><h2 data-l="en">Bicubic: sixteen neighbours, sharper, can overshoot</h2>
+    <div class="src" data-l="th">Gonzalez 4e หัวข้อ 2.4 (bicubic interpolation) · Keys (1981) cubic convolution · OpenCV <code>INTER_CUBIC</code> · ลากจุดในกราฟขึ้นลง · ลากเส้นแบ่งเพื่อเทียบ</div>
+    <div class="src" data-l="en">Gonzalez 4e section 2.4 (bicubic interpolation) · Keys (1981), cubic convolution · OpenCV <code>INTER_CUBIC</code> · drag the dots of the plot up and down · drag the divider to compare</div></div></div>
+  <figure class="slide q wide"><img src="slides/ch3/s21.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 21: bicubic interpolation: sixteen neighbours, sharper, can overshoot"></figure>
+  <div class="duo wide-sim">
+    <div class="card sim">
+      <canvas id="cv4k"></canvas>
+      <div class="ctl" id="ctl4a"></div><div class="readout" id="ro4a"></div><div id="code4a" style="margin:0 8px"></div>
+      <div class="views"><div><canvas id="cv4w"></canvas><div class="vcap" data-l="th">ส่วนเดียวกับข้อ 3 ขยาย ×8 · ซ้าย: bilinear หรือ nearest · ขวา: bicubic · เส้นชมพู = แถวที่ดูกราฟ</div><div class="vcap" data-l="en">The same piece as problem 3, enlarged ×8 · left: bilinear or nearest · right: bicubic · pink line = the plotted row</div></div>
+        <div><canvas id="cv4p"></canvas><div class="vcap" data-l="th">ค่าตามแถวเดียวกัน · เส้นประ = ค่ามืดสุดและสว่างสุดของพิกเซลต้นฉบับที่แถวนี้ใช้ · แถบม่วง = bicubic ออกนอกช่วงนั้น</div><div class="vcap" data-l="en">Values along that row · dashed = the darkest and brightest source pixels this row is made from · purple bands = bicubic outside that range</div></div></div>
+      <div class="ctl" id="ctl4b"></div><div class="readout" id="ro4b"></div><div id="code4b" style="margin:0 8px"></div>
+      <div class="simnote" data-l="th">กราฟบน: พิกเซลหกตัวในแถวเดียว (ตำแหน่ง −2 ถึง 3) จุดทึบสี่ตัวคือพิกเซลที่ bicubic ใช้หาค่าที่ตำแหน่ง t ระหว่างพิกเซล 0 กับ 1 (เส้นประสีส้ม) แถบล่างคือ kernel \(h(s)\) ที่วางตรงจุดนั้น แท่งคือน้ำหนักของพิกเซลทั้งสี่ (แท่งที่ชี้ลงคือน้ำหนักติดลบ) ลากแถบล่างเพื่อเลื่อน t ปลายแถวใช้ค่าซ้ำของพิกเซลริม (แบบ <code>cv.resize</code>) เส้นประที่ 0 และ 255 คือขอบเขตของ uint8 ค่าที่เลยออกไปจะถูก saturate แต่ละพิกเซลของ bicubic ใช้ 16 พิกเซลแทน 4 จึงต้องคำนวณมากกว่า bilinear</div>
+      <div class="simnote" data-l="en">Top plot: six pixels of one row (positions −2 to 3). The four filled dots are the pixels bicubic uses for the value at t between pixels 0 and 1 (dashed orange line). The strip below is the kernel \(h(s)\) placed at that point; its bars are the weights of the four pixels (a bar pointing down is a negative weight). Drag in the strip to move t. The row's ends repeat the edge pixel (as <code>cv.resize</code> does). The dashed lines at 0 and 255 are the limits of uint8; values beyond them are saturated. Each bicubic pixel takes 16 pixels instead of 4, so it needs more arithmetic than bilinear.</div>
+    </div>
+    <div class="card solve">
+      <div class="given"><div class="gl" data-l="th">โจทย์</div><div class="gl" data-l="en">Problem</div>
+        <div data-l="th">พิกเซลสี่ตัวในแถวหนึ่งมีค่า 10, 10, 10, 90 ที่ตำแหน่ง −1, 0, 1, 2 (ขอบสว่างอยู่ทางขวา) ต้องการค่าที่จุดกึ่งกลางระหว่างตำแหน่ง 0 กับ 1 (\(t = 0.5\)) ด้วย bicubic ของ OpenCV (<code>INTER_CUBIC</code>) ซึ่งให้น้ำหนักแต่ละพิกเซลเท่ากับ kernel \(h(s)\) ที่ระยะ \(s\) จากจุดนั้นถึงพิกเซล โดย \(A = -0.75\) $$|s| \le 1: \;\; h = (A + 2)|s|^3 - (A + 3)|s|^2 + 1$$ $$1 < |s| < 2: \;\; h = A\,(|s|^3 - 5|s|^2 + 8|s| - 4)$$ <b>(ก)</b> หาน้ำหนัก \(c_0\) ของพิกเซลที่ตำแหน่ง −1 <b>(ข)</b> หาค่าที่ได้ <b>(ค)</b> ทำไมค่าที่ได้จึงน้อยกว่า 10 ทั้งที่พิกเซลทุกตัวมีค่าอย่างน้อย 10</div>
+        <div data-l="en">Four pixels of one row hold 10, 10, 10, 90 at positions −1, 0, 1, 2 (a bright edge on the right). Find the value halfway between positions 0 and 1 (\(t = 0.5\)) with OpenCV's bicubic (<code>INTER_CUBIC</code>), which weighs each pixel by the kernel \(h(s)\) at its distance \(s\) from the point, with \(A = -0.75\): $$|s| \le 1: \;\; h = (A + 2)|s|^3 - (A + 3)|s|^2 + 1$$ $$1 < |s| < 2: \;\; h = A\,(|s|^3 - 5|s|^2 + 8|s| - 4)$$ <b>(a)</b> Find the weight \(c_0\) of the pixel at position −1. <b>(b)</b> Find the value. <b>(c)</b> Why is it below 10, though every pixel is at least 10?</div></div>
+      <div id="ask4"></div><div id="ask4b" style="margin-top:8px"></div><div id="st4"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= ▶ the program ================= -->
 <section class="prob" id="prog">
   <div class="prob-head"><span class="prob-no">▶</span><div><h2 data-l="th">โปรแกรม Python + OpenCV ทีละช่วง</h2><h2 data-l="en">The Python + OpenCV program, block by block</h2>
     <div class="src" data-l="th">เลือกบล็อกเพื่อดูภาพ ณ จุดนั้น ปรับค่าในบล็อกแล้วบล็อกถัดไปคำนวณใหม่ทั้งหมด</div><div class="src" data-l="en">Pick a block to see the picture at that point; change a value in a block and every later block runs again</div></div></div>
-  <p class="sub" data-l="th">โปรแกรมนี้แปลงภาพแผ่นโลหะ (<code>part.png</code>) ด้วยเมทริกซ์ affine ทีละแบบ: เลื่อน หมุนรอบจุดกลาง ขยายส่วนเล็กด้วย nearest และ bilinear เฉือนจากสามจุด แล้วลองส่งพิกเซลไปข้างหน้าเองเพื่อดูว่าทำไม <code>cv.warpAffine</code> ต้องคำนวณย้อนกลับ ภาพของตัวเองก็ใช้ได้ (ปุ่มด้านบน) ภาพจะไม่ถูกส่งไปที่ใด</p>
-  <p class="sub" data-l="en">The program transforms the metal plate (<code>part.png</code>) with one affine matrix after another: a translation, a rotation about the centre, an enlargement of a small piece with nearest and bilinear, a shear from three points, and then pushes the pixels forward by hand to see why <code>cv.warpAffine</code> maps backwards. Your own picture works too (button above); it is never sent anywhere.</p>
-  <figure class="slide q wide"><img src="slides/ch3/s20.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 20: the OpenCV program of this page: translate, rotate, resize and shear"></figure>
+  <p class="sub" data-l="th">โปรแกรมนี้แปลงภาพแผ่นโลหะ (<code>part.png</code>) ด้วยเมทริกซ์ affine ทีละแบบ: เลื่อน หมุนรอบจุดกลาง ขยายส่วนเล็กด้วย nearest, bilinear และ bicubic พิมพ์ค่าตามแถวหนึ่งให้เห็น overshoot เฉือนจากสามจุด แล้วลองส่งพิกเซลไปข้างหน้าเองเพื่อดูว่าทำไม <code>cv.warpAffine</code> ต้องคำนวณย้อนกลับ ภาพของตัวเองก็ใช้ได้ (ปุ่มด้านบน) ภาพจะไม่ถูกส่งไปที่ใด</p>
+  <p class="sub" data-l="en">The program transforms the metal plate (<code>part.png</code>) with one affine matrix after another: a translation, a rotation about the centre, an enlargement of a small piece with nearest, bilinear and bicubic, one row's values printed to show the overshoot, a shear from three points, and then pushes the pixels forward by hand to see why <code>cv.warpAffine</code> maps backwards. Your own picture works too (button above); it is never sent anywhere.</p>
+  <figure class="slide q wide"><img src="slides/ch3/s22.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Slide 22: the OpenCV program of this page: translate, rotate, resize and shear"></figure>
   <div id="prog1"></div>
 </section>
 
@@ -310,6 +337,115 @@ LS.stepper(el('st3'), { onStep: k => { const was = S3.step; S3.step = k; if (k |
     tex: '\\begin{aligned} f &= 12.5 + 0.5\\,(32.5 - 12.5) = 22.5 \\\\ &= (1 - a)(1 - b)\\,10 + a(1 - b)\\,20 + (1 - a)\\,b\\,30 + a\\,b\\,40 \\end{aligned}' } ],
   answer: t('<b>22.5</b> (ในภาพ uint8 ได้ 23)', '<b>22.5</b> (23 in a uint8 picture)') });
 
+/* ================= 4: bicubic ================= */
+const S4 = { f: A.START4.f.slice(), t: A.START4.t, ka: -0.75, shape: 'smooth', left: 'linear', step: 0 };
+let BK = null;
+const u5 = v => LS.u(v, 5), f4 = (x, m) => A.curve4(S4.f, x, m, S4.ka);
+/* the row of six pixels with the three curves, and below it the kernel placed at the point with the four weights */
+const k4 = IPW.stage(el('cv4k'), { aspect: 0.8, maxH: 400, minH: 290, draw: (c, W, H) => { const CC = C(), x0 = 36, x1 = W - 10, yT = 30, yB = Math.round(H * 0.62), sT = yB + 30, sB = H - 20;
+  const X = p => x0 + (p + 2.45) / 5.9 * (x1 - x0), lo = -45, hi = 300, Y = v => yB - (v - lo) / (hi - lo) * (yB - yT), wl = -0.24, wh = 1.1, YW = w => sB - (w - wl) / (wh - wl) * (sB - sT);
+  BK = { X, Y, yT, yB, lo, hi };
+  c.fillStyle = CC.panel2; c.fillRect(0, 0, W, H);
+  c.fillStyle = CC.accent; c.globalAlpha = 0.07; c.fillRect(X(0), yT, X(1) - X(0), sB - yT); c.globalAlpha = 1;   /* the segment the point lies on */
+  c.fillStyle = CC.warn; c.globalAlpha = 0.07; c.fillRect(x0, yT, x1 - x0, Y(255) - yT); c.fillRect(x0, Y(0), x1 - x0, yB - Y(0)); c.globalAlpha = 1;   /* beyond uint8 */
+  c.strokeStyle = CC.muted; c.lineWidth = 1; c.setLineDash([4, 3]); [0, 255].forEach(v => { c.beginPath(); c.moveTo(x0, Y(v)); c.lineTo(x1, Y(v)); c.stroke(); }); c.setLineDash([]);
+  c.font = IPW.mono(10.5); c.fillStyle = CC.muted; c.textAlign = 'right'; c.textBaseline = 'middle'; [0, 128, 255].forEach(v => c.fillText(String(v), x0 - 4, Y(v))); [[0, '0'], [1, '1']].forEach(([w, s]) => c.fillText(s, x0 - 4, YW(w)));
+  c.textAlign = 'center'; c.textBaseline = 'top'; A.POS4.forEach(p => c.fillText(String(p).replace('-', '−'), X(p), yB + 4));
+  const path = (m, col, w, dash) => { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); for (let k = 0; k <= 320; k++) { const x = -2 + k / 64, y = Y(f4(x, m)); if (k) c.lineTo(X(x), y); else c.moveTo(X(x), y); } c.stroke(); c.setLineDash([]); };
+  path('nearest', CC.accent2, 1.4, [5, 3]); path('linear', CC.accent, 1.8); path('cubic', CC.purple, 2.6);
+  S4.f.forEach((v, i) => { const p = A.POS4[i], used = i >= 1 && i <= 4; c.fillStyle = used ? CC.ink : CC.panel; c.strokeStyle = CC.ink; c.lineWidth = 1.6; c.beginPath(); c.arc(X(p), Y(v), 6.5, 0, 7); c.fill(); c.stroke();
+    c.font = IPW.mono(11); c.fillStyle = CC.ink; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.fillText(String(v), X(p), Y(v) - 9); });
+  const P = A.at4(S4.f, S4.t, S4.ka), xt = X(S4.t);
+  c.strokeStyle = CC.warn; c.lineWidth = 1.4; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(xt, yT); c.lineTo(xt, sB); c.stroke(); c.setLineDash([]);
+  [[P.near, CC.accent2], [P.lin, CC.accent], [P.cub, CC.purple]].forEach(([v, col]) => { c.fillStyle = col; c.beginPath(); c.arc(xt, Y(v), 4.5, 0, 7); c.fill(); });
+  if (S4.step >= 4) [0.5, 2.5].forEach(x => { const v = f4(x, 'cubic'); c.fillStyle = CC.warn; c.beginPath(); c.arc(X(x), Y(v), 6, 0, 7); c.fill(); const s = LS.u(v, 2); c.font = IPW.font(11, 600); const cw = c.measureText(s).width + 12; IPW.chip(c, x < 1 ? X(x) - cw / 2 : X(x) - 12, x < 1 ? Y(v) - 34 : Y(v) + 10, s, { px: 11, col: CC.warn }); });
+  else IPW.chip(c, Math.min(x1 - 64, xt + 8), Y(P.cub) + 6, LS.u(P.cub, 2), { px: 11.5, col: CC.purple });
+  c.font = IPW.font(11.5, 700); c.textAlign = 'left'; c.textBaseline = 'top'; let lx = x0; [['nearest', CC.accent2], ['linear', CC.accent], [`cubic, A = ${LS.u(S4.ka)}`, CC.purple]].forEach(([s, col]) => { c.fillStyle = col; c.fillText(s, lx, 8); lx += c.measureText(s).width + 14; });
+  c.strokeStyle = CC.line; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, YW(0)); c.lineTo(x1, YW(0)); c.stroke();
+  c.strokeStyle = CC.purple; c.globalAlpha = 0.5; c.lineWidth = 1.5; c.beginPath(); for (let k = 0; k <= 256; k++) { const x = S4.t - 2 + k / 64, y = YW(IP.cubicK(x - S4.t, S4.ka)); if (k) c.lineTo(X(x), y); else c.moveTo(X(x), y); } c.stroke(); c.globalAlpha = 1;
+  P.w.forEach((w, i) => { const x = X(i - 1), neg = w < 0; c.strokeStyle = neg ? CC.warn : CC.ink; c.lineWidth = 4; c.beginPath(); c.moveTo(x, YW(0)); c.lineTo(x, YW(w)); c.stroke();
+    /* "c" with a small lowered index digit, then the weight */
+    const tight = X(1) - X(0) < 74, val = (tight ? '' : ' ') + LS.u(w, 3), yy = neg ? YW(w) + 14 : YW(w) - 5; c.fillStyle = neg ? CC.warn : CC.ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    c.font = IPW.mono(10.5); const wc = tight ? 0 : c.measureText('c').width, wv = c.measureText(val).width; c.font = IPW.mono(8); const wi = tight ? 0 : c.measureText(String(i)).width, xl = x - (wc + wi + wv) / 2;
+    c.font = IPW.mono(10.5); if (!tight) c.fillText('c', xl, yy); c.fillText(val, xl + wc + wi, yy); c.font = IPW.mono(8); if (!tight) c.fillText(String(i), xl + wc, yy + 3); }); } });
+/* drag a dot up or down to change that pixel; drag in the strip (or on the dashed line) to move t */
+(() => { const cv = el('cv4k'); let drag = null;
+  const P = e => { const r = cv.getBoundingClientRect(), q = e.touches ? e.touches[0] : e; return [q.clientX - r.left, q.clientY - r.top]; };
+  const pick = ([x, y]) => { if (!BK) return null; let best = null, bd = 24; S4.f.forEach((v, i) => { const d = Math.hypot(BK.X(A.POS4[i]) - x, BK.Y(v) - y); if (d < bd) { bd = d; best = i; } });
+    return best !== null ? best : y > BK.yB + 16 || Math.abs(x - BK.X(S4.t)) < 12 ? 't' : null; };
+  const move = ([x, y]) => { if (drag === 't') { S4.t = Math.max(0, Math.min(1, Math.round((x - BK.X(0)) / (BK.X(1) - BK.X(0)) * 20) / 20)); tSl4.set(S4.t); }
+    else { const v = BK.lo + (BK.yB - y) / (BK.yB - BK.yT) * (BK.hi - BK.lo); S4.f[drag] = Math.max(0, Math.min(255, Math.round(v))); S4.shape = ''; shp4.set(''); } upd4(); };
+  cv.addEventListener('mousedown', e => { drag = pick(P(e)); if (drag !== null) { e.preventDefault(); move(P(e)); } });
+  window.addEventListener('mousemove', e => { if (drag !== null) move(P(e)); }); window.addEventListener('mouseup', () => { drag = null; });
+  cv.addEventListener('mousemove', e => { if (drag === null) { const k = pick(P(e)); cv.style.cursor = k === null ? 'default' : k === 't' ? 'ew-resize' : 'ns-resize'; } });
+  cv.addEventListener('touchstart', e => { drag = pick(P(e)); if (drag !== null) move(P(e)); }, { passive: true });
+  cv.addEventListener('touchmove', e => { if (drag !== null) { e.preventDefault(); move(P(e)); } }, { passive: false });
+  cv.addEventListener('touchend', () => { drag = null; }, { passive: true }); })();
+const ctl4a = el('ctl4a');
+const tSl4 = ui.slider(ctl4a, { id: 'p4-t', label: 't', min: 0, max: 1, step: 0.05, value: S4.t, fmt: v => v.toFixed(2), oninput: v => { S4.t = v; upd4(); } });
+const shp4 = ui.radio(ctl4a, [{ id: 'p4-smooth', label: t('โค้งเรียบ', 'smooth curve'), on: true }, { id: 'p4-ramp', label: t('ทางลาด', 'ramp') }, { id: 'p4-edge', label: t('ขอบ', 'edge') }, { id: 'p4-spot', label: t('จุดสว่างจุดเดียว', 'one bright pixel') }],
+  id => { S4.shape = id.slice(3); S4.f = A.PRESET4[S4.shape].slice(); upd4(); });
+const ka4 = ui.radio(ctl4a, [{ id: 'p4-a75', label: 'A = −0.75 (OpenCV)', on: true }, { id: 'p4-a50', label: 'A = −0.5 (Keys)' }], id => { S4.ka = id === 'p4-a75' ? -0.75 : -0.5; upd4(); });
+ctl4a.querySelectorAll('.toggles').forEach(x => { x.style.gridColumn = '1 / -1'; });
+const read4a = () => { const P = A.at4(S4.f, S4.t, S4.ka), R = A.range4(S4.f, S4.ka), out = R.lo < R.fmin - 0.5 || R.hi > R.fmax + 0.5;
+  el('ro4a').innerHTML = `<div>t = ${S4.t.toFixed(2)} · ${t('น้ำหนัก', 'weights')} c₀ … c₃ = ${P.w.map(u5).join(', ')} (${t('รวมได้', 'sum')} 1)</div>` +
+    `<div>nearest <b>${P.near}</b> · linear <b>${LS.u(P.lin, 3)}</b> · cubic <b style="color:var(--purple)">${LS.u(P.cub, 3)}</b> (uint8 ${P.u8})</div>` +
+    `<div>${t('เส้น cubic ทั้งเส้นอยู่ในช่วง', 'the whole cubic curve spans')} ${LS.u(R.lo, 1)} … ${LS.u(R.hi, 1)} · ${t('ค่าพิกเซล', 'the pixels')} ${R.fmin} … ${R.fmax}${out ? ' · <b style="color:var(--warn)">overshoot</b>' : ''}</div>`; };
+const code4a = IPW.code(el('code4a'), () => [`A, t = ⟦${S4.ka}⟧, ⟦${+S4.t.toFixed(2)}⟧`, `f = np.float64([⟦${S4.f[1]}⟧, ⟦${S4.f[2]}⟧, ⟦${S4.f[3]}⟧, ⟦${S4.f[4]}⟧])   # f(−1), f(0), f(1), f(2)`,
+  'def h(s):                                # ' + t('kernel ของ OpenCV', 'OpenCV\'s kernel'), '    s = abs(s)', '    if s <= 1: return ((A + 2) * s - (A + 3)) * s * s + 1', '    if s < 2: return A * (s**3 - 5 * s**2 + 8 * s - 4)', '    return 0.0',
+  'c = np.array([h(1 + t), h(t), h(1 - t), h(2 - t)])   # ' + t('น้ำหนัก รวมได้ 1', 'the weights, sum 1'), 'print(c, c @ f)']);
+const upd4 = () => { k4.redraw(); read4a(); code4a(); };
+/* the plate crop of problem 3 enlarged ×8: bilinear (or nearest) against bicubic, and one row */
+const PL4 = A.plate4(A.crop(PART));
+const w4 = IPW.wipe(el('cv4w'), { aspect: 0.72, maxH: 300, sideLoupe: true, get: () => ({ a: PL4.Z[S4.left], b: PL4.Z.cubic, la: S4.left === 'nearest' ? 'INTER_NEAREST' : 'INTER_LINEAR', lb: 'INTER_CUBIC' }),
+  overlay: (c, B) => { const y = B.y + (A.ROW4 + 0.5) * B.k; c.strokeStyle = C().accent2; c.lineWidth = 1.5; c.beginPath(); c.moveTo(B.x, y); c.lineTo(B.x + B.w, y); c.stroke(); } });
+const p4 = IPW.lines(el('cv4p'), { aspect: 0.72, maxH: 300, get: () => { const CC = C(), nn = S4.left === 'nearest', L = A.rowOf(PL4.Z[S4.left], A.ROW4), Cb = A.rowOf(PL4.Z.cubic, A.ROW4), [lo, hi] = PL4.src4, n = L.length;
+  return { n, series: [{ v: new Array(n).fill(lo), col: CC.muted, w: 1, dash: [4, 3] }, { v: new Array(n).fill(hi), col: CC.muted, w: 1, dash: [4, 3] }, { v: L, col: nn ? CC.accent2 : CC.accent, w: 1.6, text: nn ? 'NEAREST' : 'LINEAR' }, { v: Cb, col: CC.purple, w: 2.2, text: 'CUBIC' }],
+    fill: { a: Cb.map(v => v < lo || v > hi ? 0 : 1), b: new Array(n).fill(0), col: CC.purple }, xLabel: t('คอลัมน์ (×8)', 'column (×8)') }; } });
+const lf4 = ui.radio(el('ctl4b'), [{ id: 'p4-lin', label: t('ซ้าย: INTER_LINEAR', 'left: INTER_LINEAR'), on: true }, { id: 'p4-near', label: t('ซ้าย: INTER_NEAREST', 'left: INTER_NEAREST') }], id => { S4.left = id === 'p4-lin' ? 'linear' : 'nearest'; upd4b(); });
+el('ctl4b').querySelector('.toggles').style.gridColumn = '1 / -1';
+const nf = n => n.toLocaleString('en-US');
+const read4b = () => { const nn = S4.left === 'nearest', rl = nn ? PL4.rowN : PL4.rowL;
+  el('ro4b').innerHTML = `<div>${t('แถวสีชมพู (แถว 76)', 'pink row (row 76)')}: ${t('พิกเซลต้นฉบับที่ใช้', 'the source pixels it uses')} ${PL4.src4[0]} … ${PL4.src4[1]} · ${nn ? 'nearest' : 'linear'} ${rl[0]} … ${rl[1]} · cubic <b style="color:var(--purple)">${PL4.rowC[0]} … ${PL4.rowC[1]}</b></div>` +
+    `<div>${t('ทั้งภาพ', 'whole crop')}: ${t('ต้นฉบับ', 'source')} ${PL4.crop[0]} … ${PL4.crop[1]} · linear ${PL4.lin[0]} … ${PL4.lin[1]} · cubic <b style="color:var(--purple)">${PL4.cub[0]} … ${PL4.cub[1]}</b></div>` +
+    `<div>${t('พิกเซลที่ออกนอกช่วงของสี่พิกเซลต้นฉบับรอบตัวเกิน 10 ระดับ', 'pixels more than 10 levels outside the range of their four nearest source pixels')}: linear ${PL4.overL.n} · cubic ${nf(PL4.overC.n)} ${t('จาก', 'of')} ${nf(PL4.overC.all)} (${(100 * PL4.overC.n / PL4.overC.all).toFixed(1)} %)</div>`; };
+const code4b = IPW.code(el('code4b'), () => ['crop = img[34:54, 78:106]', `left = cv.resize(crop, None, fx=8, fy=8, interpolation=cv.⟦${S4.left === 'nearest' ? 'INTER_NEAREST' : 'INTER_LINEAR'}⟧)`,
+  'right = cv.resize(crop, None, fx=8, fy=8, interpolation=cv.INTER_CUBIC)   # ' + t('16 พิกเซล', '16 pixels'), 'print(right[76].min(), right[76].max())                # ' + t('แถวสีชมพู', 'the pink row')]);
+const upd4b = () => { w4.redraw(); p4.redraw(); read4b(); code4b(); };
+upd4(); upd4b();
+LS.ask(el('ask4'), { fields: [{ label: t('(ก) \\(c_0\\) =', '(a) \\(c_0\\) ='), ok: x => Math.abs(x + 0.09375) < 0.0006, w: 5.5 }, { label: t('(ข) ค่า =', '(b) value ='), ok: x => Math.abs(x - 2.5) < 0.01 || x === 3, w: 4 }],
+  check: v => Math.abs(v[0] - 0.09375) < 0.0006 ? t('ตรวจเครื่องหมาย: ที่ \\(1 < |s| < 2\\) ค่า \\(h(s) = A(\\ldots)\\) กับ \\(A = -0.75\\) จึงติดลบ', 'Check the sign: for \\(1 < |s| < 2\\), \\(h(s) = A(\\ldots)\\) with \\(A = -0.75\\), so it is negative')
+    : Math.abs(v[0] - 0.59375) < 0.0006 ? t('นั่นคือ \\(c_1\\) (ระยะ 0.5) ส่วน \\(c_0\\) อยู่ห่าง 1.5 ใช้สูตรช่วงที่สอง', 'That is \\(c_1\\) (distance 0.5); \\(c_0\\) is 1.5 away and takes the second formula')
+    : v[1] === 10 ? t('10 คือคำตอบของ bilinear และ nearest bicubic ใช้พิกเซลวงนอกด้วย', '10 is what bilinear and nearest give; bicubic also uses the outer pixels')
+    : v[1] === 30 ? t('30 คือค่าเฉลี่ยธรรมดาของสี่พิกเซล ต้องถ่วงด้วยน้ำหนัก \\(c_0 \\ldots c_3\\)', '30 is the plain mean of the four; weigh them by \\(c_0 \\ldots c_3\\)')
+    : Math.abs(v[1] - 21.25) < 0.01 ? t('น้ำหนักวงนอกต้องติดลบ (น้ำหนักทั้งสี่รวมกันได้ 1)', 'The outer weights must be negative (the four add up to 1)') : '' });
+const EXP4 = [t('ใช่: kernel ติดลบที่ระยะ 1 ถึง 2 พิกเซลสว่างที่อยู่เลยขอบจึงดึงค่าลง (อีกฝั่งของขอบ พิกเซลมืดก็ดันค่าขึ้นเกิน 90)', 'Yes: the kernel is negative between distances 1 and 2, so the bright pixel beyond the edge pulls the value down (and on the other side of the edge the dark pixel pushes it above 90).'),
+  t('การปัดเศษเปลี่ยนค่าได้ไม่เกิน 0.5 แต่ค่าก่อนปัดก็ต่ำกว่า 10 อยู่แล้ว', 'Rounding moves a value by at most 0.5, and the value is below 10 before any rounding.'),
+  t('การเบลอให้ค่าอยู่ระหว่างพิกเซลข้าง ๆ (bilinear ที่มีแต่น้ำหนักบวกได้ 10 พอดี) การได้ค่าต่ำกว่าทุกพิกเซลต้องมีน้ำหนักติดลบ', 'Blurring keeps a value between its neighbours (bilinear, with positive weights only, gives exactly 10); going below every pixel needs a negative weight.'),
+  t('ไม่ใช่ความผิดพลาด <code>INTER_CUBIC</code> ให้ค่านี้จริง kernel ถูกออกแบบให้มีส่วนติดลบเพื่อให้ขอบคม', 'It is no mistake: <code>INTER_CUBIC</code> really returns it; the kernel has a negative part on purpose, to keep edges sharp.')];
+LS.choose(el('ask4b'), { options: [t('น้ำหนักวงนอกติดลบ ค่า 90 จึงถูกหักออก', 'the outer weights are negative, so the 90 is subtracted'), t('การปัดเศษเป็น uint8', 'rounding to uint8'), t('bicubic เฉลี่ย 16 พิกเซลจึงเบลอ', 'bicubic averages 16 pixels, so it blurs'), t('เป็นความผิดพลาด ค่าที่ถูกคือ 10', 'a mistake: the right value is 10')],
+  answer: 0, labels: ['①', '②', '③', '④'], onPick: i => { el('ask4b').querySelector('.askres').insertAdjacentHTML('beforeend', ' ' + EXP4[i]); } });
+const put4 = k => { const ex = k > 0; S4.f = (ex ? A.EX4.f : A.START4.f).slice(); S4.t = ex ? A.EX4.t : A.START4.t; S4.ka = k === 6 ? -0.5 : -0.75; S4.shape = ex ? '' : 'smooth'; if (k === 0 || k >= 5) S4.left = 'linear';
+  tSl4.set(S4.t); shp4.set(S4.shape ? 'p4-' + S4.shape : ''); ka4.set(S4.ka === -0.75 ? 'p4-a75' : 'p4-a50'); lf4.set(S4.left === 'linear' ? 'p4-lin' : 'p4-near'); upd4(); upd4b(); };
+LS.stepper(el('st4'), { onStep: k => { const was = S4.step; S4.step = k; if (k || was) put4(k); }, steps: [
+  { why: t('<b>สี่พิกเซลในแถว 16 พิกเซลในภาพ</b>: bilinear ใช้พิกเซลสองตัวข้างจุด (ในภาพคือ \\(2 \\times 2 = 4\\)) bicubic ใช้เพิ่มอีกข้างละหนึ่งตัว เป็นสี่ตัวในแถว และ \\(4 \\times 4 = 16\\) ตัวในภาพ (น้ำหนักทั้ง 16 คือน้ำหนักแนว x สี่ตัวคูณน้ำหนักแนว y สี่ตัว จึงคำนวณตามแนว x ทั้งสี่แถวก่อนแล้วตามแนว y ได้ <code>cv.resize</code> ทำแบบนี้) น้ำหนักของแต่ละพิกเซลคือ kernel \\(h(s)\\) ที่ระยะ \\(s\\) จากจุดถึงพิกเซลนั้น (แถบล่างของกราฟ)',
+      '<b>Four pixels in a row, 16 in a picture</b>: bilinear uses the two pixels either side of the point (\\(2 \\times 2 = 4\\) in a picture); bicubic adds one more on each side, four in a row and \\(4 \\times 4 = 16\\) in a picture (the 16 weights are the four x weights times the four y weights, so it can go along x on the four rows first and then along y; <code>cv.resize</code> works that way). Each pixel\'s weight is the kernel \\(h(s)\\) at its distance \\(s\\) from the point (the strip under the plot).'),
+    tex: '\\begin{aligned} s &= 1 + t,\\ t,\\ 1 - t,\\ 2 - t \\\\ &= 1.5,\\ 0.5,\\ 0.5,\\ 1.5 \\end{aligned}' },
+  { why: t('<b>น้ำหนัก</b>: สองพิกเซลในอยู่ช่วงแรกของ kernel (\\(|s| \\le 1\\)) สองพิกเซลนอกอยู่ช่วงที่สอง ซึ่งคูณด้วย \\(A < 0\\) น้ำหนักจึงติดลบ น้ำหนักทั้งสี่รวมกันได้ 1 เสมอ คำตอบ (ก)', '<b>The weights</b>: the two inner pixels fall in the first piece of the kernel (\\(|s| \\le 1\\)), the two outer ones in the second, which is multiplied by \\(A < 0\\), so their weights are negative. The four always add up to 1. This answers (a).'),
+    tex: '\\begin{aligned} c_1 = c_2 &= h(0.5) \\\\ &= 1.25\\,(0.125) - 2.25\\,(0.25) + 1 \\\\ &= 0.59375 \\\\ c_0 = c_3 &= h(1.5) \\\\ &= -0.75\\,(3.375 - 11.25 + 12 - 4) \\\\ &= -0.09375 \\end{aligned}' },
+  { why: t('<b>ค่าที่ได้</b>: ผลรวมถ่วงน้ำหนักของสี่พิกเซล ได้ 2.5 ต่ำกว่าพิกเซลทุกตัว ขณะที่ bilinear และ nearest ได้ 10 ในภาพ uint8 OpenCV ปัด 2.5 เป็น 3 คำตอบ (ข)', '<b>The value</b>: the weighted sum of the four pixels is 2.5, below every one of them, while bilinear and nearest give 10. In a uint8 picture OpenCV rounds 2.5 to 3. This answers (b).'),
+    tex: '\\begin{aligned} f(0.5) &= 10\\,(c_0 + c_1 + c_2) + 90\\,c_3 \\\\ &= 10\\,(1.09375) + 90\\,(-0.09375) \\\\ &= 10.9375 - 8.4375 = 2.5 \\end{aligned}' },
+  { why: t('<b>overshoot</b>: น้ำหนักวงนอกติดลบ พิกเซลสว่าง 90 ที่อยู่เลยขอบไปจึงถูกหักออก ค่าก่อนถึงขอบจึงต่ำกว่าพิกเซลทุกตัว อีกฝั่งของขอบ (ที่ค่า 90 ต่อไปทางขวา) พิกเซลมืด 10 ถูกหักออก ค่าจึงสูงเกิน 90 เท่ากันทั้งสองฝั่ง (จุดส้มในกราฟ) เรียกว่า overshoot หรือ ringing ขอบดูคมขึ้นเพราะชันกว่า bilinear แต่มีแถบมืดและแถบสว่างเกิดข้างขอบจริง bilinear มีแต่น้ำหนักบวก จึงไม่เคยออกนอกช่วงของสองพิกเซลข้าง ๆ คำตอบ (ค)',
+      '<b>Overshoot</b>: the outer weights are negative, so the bright 90 beyond the edge is subtracted and the value before the edge drops below every pixel. On the other side of the edge (where 90 continues to the right) the dark 10 is subtracted and the value rises above 90, by the same amount (orange dots). This is overshoot, or ringing: the edge looks sharper because it is steeper than with bilinear, but a dark and a bright band appear beside the real edge. Bilinear has positive weights only, so it never leaves the range of its two neighbours. This answers (c).'),
+    tex: '\\begin{aligned} f(2.5) &= 90\\,(c_1 + c_2 + c_3) + 10\\,c_0 \\\\ &= 98.4375 - 0.9375 = 97.5 \\end{aligned}' },
+  { why: t(`<b>บนภาพแผ่นโลหะ</b>: ส่วนเดียวกับข้อ 3 ขยาย ×8 ขอบตัวอักษรของ bicubic คมกว่า bilinear แต่ตามแถวสีชมพู เส้นของตัว L มืดลงถึง ${PL4.rowC[0]} ทั้งที่พิกเซลต้นฉบับที่แถวนี้ใช้มืดสุดแค่ ${PL4.src4[0]} และพื้นข้างตัวอักษรสว่างถึง ${PL4.rowC[1]} (สว่างสุด ${PL4.src4[1]}) ทั้งภาพ: ต้นฉบับ ${PL4.crop.join('–')}, bilinear ${PL4.lin.join('–')}, bicubic ${PL4.cub.join('–')} มี ${nf(PL4.overC.n)} จาก ${nf(PL4.overC.all)} พิกเซล (${(100 * PL4.overC.n / PL4.overC.all).toFixed(1)} %) ที่ออกนอกช่วงของสี่พิกเซลต้นฉบับรอบตัวเกิน 10 ระดับ ส่วน bilinear ไม่มีเลย`,
+      `<b>On the plate</b>: the same piece as problem 3, enlarged ×8. Bicubic letter edges are crisper than bilinear ones, but along the pink row the stroke of the L darkens to ${PL4.rowC[0]}, though the darkest source pixel this row is made from is ${PL4.src4[0]}, and the plate beside it brightens to ${PL4.rowC[1]} (brightest ${PL4.src4[1]}). The whole crop: source ${PL4.crop.join('–')}, bilinear ${PL4.lin.join('–')}, bicubic ${PL4.cub.join('–')}; ${nf(PL4.overC.n)} of ${nf(PL4.overC.all)} pixels (${(100 * PL4.overC.n / PL4.overC.all).toFixed(1)} %) lie more than 10 levels outside the range of their four nearest source pixels, and not one with bilinear.`) },
+  { why: t('<b>ราคาและการเลือกใช้</b>: แต่ละพิกเซลผลลัพธ์ใช้ 16 พิกเซลแทน 4 จึงต้องคำนวณมากกว่า ใช้ <code>INTER_CUBIC</code> ขยายภาพถ่ายเพื่อดูหรืออ่านรายละเอียด ใช้ <code>INTER_LINEAR</code> เมื่อต้องการความเร็ว หรือเมื่อแถบมืดแถบสว่างอาจหลอก threshold หรือตัวหาขอบ ใช้ <code>INTER_NEAREST</code> กับ mask และ label และ <code>INTER_AREA</code> เมื่อย่อ ค่า \\(A = -0.75\\) ของ OpenCV คมกว่า \\(A = -0.5\\) ของ Keys: กราฟตอนนี้ใช้ \\(-0.5\\) จุดเดิมได้ 5 แทน 2.5 (overshoot น้อยกว่า นุ่มกว่าเล็กน้อย) และ \\(A = -0.5\\) ตามทางลาดตรงได้พอดี ส่วน \\(-0.75\\) คลาดได้ถึง 4.8 % ของขั้นระหว่างสองพิกเซล',
+      '<b>Cost and choice</b>: each output pixel takes 16 pixels instead of 4, so it needs more arithmetic. Use <code>INTER_CUBIC</code> to enlarge a photo for viewing or for reading fine detail; <code>INTER_LINEAR</code> when speed matters or when the dark and bright bands could fool a threshold or an edge detector; <code>INTER_NEAREST</code> for masks and labels; <code>INTER_AREA</code> to shrink. OpenCV\'s \\(A = -0.75\\) is sharper than Keys\'s \\(A = -0.5\\): the plot now uses \\(-0.5\\), and the same point gives 5 instead of 2.5 (less overshoot, a little softer). \\(A = -0.5\\) also follows a straight ramp exactly; \\(-0.75\\) can miss it by up to 4.8 % of the step between two pixels.'),
+    tex: '\\begin{aligned} A = -0.5: \\quad c_0 &= -0.0625,\\ c_1 = 0.5625 \\\\ f(0.5) &= 10.625 - 5.625 = 5 \\end{aligned}' } ],
+  answer: t('(ก) \\(c_0 = -0.09375\\) · (ข) <b>2.5</b> (ในภาพ uint8 ได้ 3) ต่ำกว่าพิกเซลทุกตัว ขณะที่ bilinear และ nearest ได้ 10 · (ค) น้ำหนักวงนอกติดลบ ค่า 90 จึงถูกหักออก: overshoot ข้างขอบ',
+    '(a) \\(c_0 = -0.09375\\) · (b) <b>2.5</b> (3 in a uint8 picture), below every pixel, while bilinear and nearest give 10 · (c) the outer weights are negative, so the 90 is subtracted: overshoot beside an edge') });
+
 /* ---------- ▶ the program, block by block ---------- */
 const pf = A.pyf;
 const g4 = ims => { const w = ims[0].w, h = ims[0].h, g = 10, o = IP.img(2 * w + g, 2 * h + g); o.d.fill(255); ims.forEach((m, k) => { const ox = (k % 2) * (w + g), oy = (k >> 1) * (h + g); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) o.d[(oy + y) * o.w + ox + x] = y < m.h && x < m.w ? m.d[y * m.w + x] : 255; }); return o; };
@@ -336,13 +472,28 @@ IPW.prog(el('prog1'), { file: 'part.png', input: () => PART, start: 2, blocks: [
     does: ['<code>cv.getRotationMatrix2D(c, θ, s)</code> สร้างเมทริกซ์ที่หมุน \\(\\theta\\) องศาทวนเข็มนาฬิกา (บนจอที่แกน y ชี้ลง) รอบจุด c และย่อขยาย s เท่า คอลัมน์ที่สามคือการเลื่อนที่ทำให้จุด c อยู่กับที่', '<code>cv.getRotationMatrix2D(c, θ, s)</code> makes the matrix that turns \\(\\theta\\) degrees anticlockwise (on a screen with y pointing down) about the point c and scales by s; its third column is the shift that keeps c in place'],
     change: s => [`แผ่นโลหะหมุน ${s.ang}° รอบกลางภาพ มุมของแผ่นบางส่วนล้นกรอบ ถ้าต้องการให้เห็นทั้งแผ่น ขยายขนาดภาพผลลัพธ์แล้วบวกค่าเลื่อนในคอลัมน์ที่สาม`, `The plate turns ${s.ang}° about the picture's centre; some of its corners leave the frame. To keep it all, make the output bigger and add the shift to the third column`],
     use: ['จัดชิ้นงานที่วางเอียงให้ตรงก่อนอ่านตัวหนังสือหรือวัดขนาด (มุมหาได้จาก <code>cv.minAreaRect</code> ในบทที่ 12)', 'Straighten a part lying at an angle before reading text or measuring (the angle comes from <code>cv.minAreaRect</code> in chapter 12)'] },
-  { t: ['เทียบ interpolation: nearest กับ bilinear', 'Compare interpolation: nearest and bilinear'], params: [{ k: 'mode', label: ['วิธี', 'method'], choices: [['nearest', 'INTER_NEAREST'], ['linear', 'INTER_LINEAR']], v: 'nearest' }],
-    code: P => ['crop = img[34:54, 78:106]                             # ' + t('ตัวหนังสือ LOT และตาราง', 'the text LOT and the grid'), `big = cv.resize(crop, None, fx=8, fy=8, interpolation=cv.⟦${P.mode === 'nearest' ? 'INTER_NEAREST' : 'INTER_LINEAR'}⟧)`, 'print(big.shape)'],
+  { t: ['เทียบ interpolation: nearest, bilinear, bicubic', 'Compare interpolation: nearest, bilinear, bicubic'], params: [{ k: 'mode', label: ['วิธี', 'method'], choices: [['nearest', 'INTER_NEAREST'], ['linear', 'INTER_LINEAR'], ['cubic', 'INTER_CUBIC']], v: 'nearest' }],
+    code: P => ['crop = img[34:54, 78:106]                             # ' + t('ตัวหนังสือ LOT และตาราง', 'the text LOT and the grid'), `big = cv.resize(crop, None, fx=8, fy=8, interpolation=cv.⟦${({ nearest: 'INTER_NEAREST', linear: 'INTER_LINEAR', cubic: 'INTER_CUBIC' })[P.mode]}⟧)`, 'print(big.shape)'],
     run: (p, P) => { const c = cropOf(p.img); return { img: p.img, big: A.zoom(c, P.mode, 8), mode: P.mode }; }, show: s => s.big,
     out: s => [`(${s.big.h}, ${s.big.w})`],
-    does: ['ขยายส่วนเล็กของภาพ 8 เท่า: <code>INTER_NEAREST</code> ใช้พิกเซลที่ใกล้ที่สุดตรง ๆ <code>INTER_LINEAR</code> (bilinear) ผสมสี่พิกเซลรอบตำแหน่งตามระยะ (ข้อ 3 ของหน้านี้)', 'Enlarges a small part of the picture 8 times: <code>INTER_NEAREST</code> takes the closest pixel as it is; <code>INTER_LINEAR</code> (bilinear) blends the four pixels round the position by distance (problem 3 of this page)'],
-    change: s => [s.mode === 'nearest' ? 'nearest: เห็นพิกเซลเป็นสี่เหลี่ยมใหญ่ ขอบตัวหนังสือเป็นขั้นบันได แต่ค่าทุกค่ายังเป็นค่าเดิมของภาพ' : 'bilinear: ขอบนุ่มขึ้น ไม่เป็นขั้นบันได แต่เกิดค่าเทาใหม่ระหว่างพิกเซลเดิม', s.mode === 'nearest' ? 'Nearest: the pixels show as big squares and the text edges as stairs, but every value is one of the picture\'s own' : 'Bilinear: the edges are smoother, no stairs, but new grays appear between the old pixels'],
-    use: ['ภาพป้ายกำกับ (label) หรือ mask ใช้ nearest เพื่อไม่ให้เกิดค่าใหม่ ภาพถ่ายใช้ bilinear (ค่าปริยายของ warpAffine) หรือ <code>INTER_AREA</code> เมื่อย่อ', 'Label pictures and masks use nearest so no new values appear; photos use bilinear (warpAffine\'s default), or <code>INTER_AREA</code> when shrinking'] },
+    does: ['ขยายส่วนเล็กของภาพ 8 เท่า: <code>INTER_NEAREST</code> ใช้พิกเซลที่ใกล้ที่สุดตรง ๆ <code>INTER_LINEAR</code> (bilinear) ผสมสี่พิกเซลรอบตำแหน่งตามระยะ (ข้อ 3) <code>INTER_CUBIC</code> (bicubic) ผสม 16 พิกเซลด้วยน้ำหนักที่บางตัวติดลบ (ข้อ 4)', 'Enlarges a small part of the picture 8 times: <code>INTER_NEAREST</code> takes the closest pixel as it is; <code>INTER_LINEAR</code> (bilinear) blends the four pixels round the position by distance (problem 3); <code>INTER_CUBIC</code> (bicubic) blends 16 with weights of which some are negative (problem 4)'],
+    change: s => s.mode === 'nearest' ? ['nearest: เห็นพิกเซลเป็นสี่เหลี่ยมใหญ่ ขอบตัวหนังสือเป็นขั้นบันได แต่ค่าทุกค่ายังเป็นค่าเดิมของภาพ', 'Nearest: the pixels show as big squares and the text edges as stairs, but every value is one of the picture\'s own']
+      : s.mode === 'linear' ? ['bilinear: ขอบนุ่มขึ้น ไม่เป็นขั้นบันได แต่เกิดค่าเทาใหม่ระหว่างพิกเซลเดิม', 'Bilinear: the edges are smoother, no stairs, but new grays appear between the old pixels']
+      : ['bicubic: ขอบตัวหนังสือคมกว่า bilinear แต่ข้างขอบมีแถบมืดและแถบสว่าง (overshoot) ค่าบางค่ามืดหรือสว่างกว่าทุกพิกเซลในภาพเดิม', 'Bicubic: the letter edges are crisper than with bilinear, but dark and bright bands line the edges (overshoot): some values are darker or brighter than any pixel of the original'],
+    use: ['ภาพป้ายกำกับ (label) หรือ mask ใช้ nearest เพื่อไม่ให้เกิดค่าใหม่ ภาพถ่ายใช้ bilinear (ค่าปริยายของ warpAffine) หรือ bicubic เมื่อต้องการขยายให้คม และ <code>INTER_AREA</code> เมื่อย่อ', 'Label pictures and masks use nearest so no new values appear; photos use bilinear (warpAffine\'s default), or bicubic for a sharper enlargement, and <code>INTER_AREA</code> when shrinking'] },
+  { t: ['bicubic: ค่าเกินข้างขอบ (overshoot)', 'Bicubic: overshoot beside an edge'],
+    code: () => ['big_l = cv.resize(crop, None, fx=8, fy=8, interpolation=cv.INTER_LINEAR)', 'big_c = cv.resize(crop, None, fx=8, fy=8, interpolation=cv.INTER_CUBIC)   # ' + t('16 พิกเซล', '16 pixels'),
+      `print(big_l[${A.ROW4}, ${A.SL4[0]}:${A.SL4[1]}])                               # ` + t('แถว 76 จากพื้นสว่างเข้าไปในเส้นของตัว L', 'row 76, from the bright plate into the stroke of the L'), `print(big_c[${A.ROW4}, ${A.SL4[0]}:${A.SL4[1]}])`,
+      'print(crop.min(), crop.max(), big_l.min(), big_l.max(), big_c.min(), big_c.max())'],
+    run: p => { const P4 = A.plate4(cropOf(p.img)); return { img: p.img, P4, big: P4.Z.cubic }; }, show: s => s.big,
+    out: s => { const q = s.P4; return [A.npRow(q.sliceL), A.npRow(q.sliceC), [...q.crop, ...q.lin, ...q.cub].join(' ')]; }, plain: true,
+    nums: s => { const q = s.P4; return [{ k: ['ค่ามืดสุด: crop → bilinear', 'darkest: crop → bilinear'], a: q.crop[0], b: q.lin[0], f: 0 }, { k: ['ค่าสว่างสุด: crop → bilinear', 'brightest: crop → bilinear'], a: q.crop[1], b: q.lin[1], f: 0 },
+      { k: ['ค่ามืดสุด: crop → bicubic', 'darkest: crop → bicubic'], a: q.crop[0], b: q.cub[0], f: 0 }, { k: ['ค่าสว่างสุด: crop → bicubic', 'brightest: crop → bicubic'], a: q.crop[1], b: q.cub[1], f: 0 }]; },
+    does: ['ขยายส่วนเดียวกันสองแบบแล้วพิมพ์ค่า 16 ค่าของแถว 76 ตรงที่พื้นสว่างเปลี่ยนเป็นเส้นมืดของตัว L และค่าต่ำสุด สูงสุดของ crop และของภาพขยายทั้งสอง bilinear ใช้น้ำหนักบวกเท่านั้น จึงไม่ออกนอกช่วงของ crop bicubic มีน้ำหนักติดลบ (ข้อ 4) จึงออกนอกช่วงได้ ในภาพ uint8 ค่าที่เกินถูก saturate ที่ 0 และ 255',
+      'Enlarges the same piece both ways and prints 16 values of row 76 where the bright plate turns into the dark stroke of the L, then the lowest and highest value of the crop and of both enlargements. Bilinear has positive weights only, so it stays inside the crop\'s range; bicubic has negative weights (problem 4), so it can leave it. In a uint8 picture values beyond 0 and 255 are saturated'],
+    change: s => { const q = s.P4; return [`bicubic ขึ้นไปถึง ${Math.max(...q.sliceC)} ก่อนถึงขอบ (bilinear สูงสุด ${Math.max(...q.sliceL)}) และลงไปถึง ${Math.min(...q.sliceC)} ในเส้นตัวอักษร (bilinear ต่ำสุด ${Math.min(...q.sliceL)}) ทั้งภาพมีค่า ${q.cub[0]}–${q.cub[1]} กว้างกว่า crop (${q.crop[0]}–${q.crop[1]})`,
+      `Bicubic rises to ${Math.max(...q.sliceC)} before the edge (bilinear's highest ${Math.max(...q.sliceL)}) and falls to ${Math.min(...q.sliceC)} inside the stroke (bilinear's lowest ${Math.min(...q.sliceL)}); the whole picture spans ${q.cub[0]}–${q.cub[1]}, wider than the crop (${q.crop[0]}–${q.crop[1]})`]; },
+    use: ['ก่อนนำภาพที่ขยายด้วย bicubic ไปทำ threshold หรือหาขอบ ระวังแถบมืดแถบสว่างข้างขอบ ถ้าต้องการค่าที่ไม่เกินช่วงเดิมให้ใช้ bilinear ภาพ float (เช่น <code>np.float32</code>) จะเห็นค่าติดลบหรือเกิน 255 จริง ไม่ถูก saturate', 'Before thresholding or edge-finding a picture enlarged with bicubic, watch for the dark and bright bands beside edges; if values must stay in the original range use bilinear. A float picture (say <code>np.float32</code>) shows the negative values and values above 255 as they are, without saturation'] },
   { t: ['affine จากสามจุด', 'Affine from three points'], params: [{ k: 'sx', label: ['เลื่อนมุมล่างซ้ายไปขวา (พิกเซล)', 'bottom-left corner moved right (pixels)'], min: 0, max: 60, step: 10, v: 30 }],
     code: P => ['src = np.float32([[30, 25], [170, 25], [30, 115]])     # ' + t('สามมุมของแผ่น', 'three corners of the plate'), `dst = np.float32([[30, 25], [170, 25], [${30 + P.sx}, 115]])`, 'Ash = cv.getAffineTransform(src, dst)', 'for row in Ash: print(*np.round(row, 3))', 'sheared = cv.warpAffine(img, Ash, (w, h))'],
     run: (p, P) => { const M = A.shear3(P.sx); return { img: p.img, M, sheared: IP.warp(p.img, M, p.img.w, p.img.h, 'linear', 0) }; }, show: s => s.sheared,
@@ -358,9 +509,10 @@ IPW.prog(el('prog1'), { file: 'part.png', input: () => PART, start: 2, blocks: [
     change: s => [`ภาพใหญ่ขึ้นเป็น \\(\\text{${s.fw.w}} \\times \\text{${s.fw.h}}\\) แต่มีรูดำ ${s.holes} จาก ${s.size} พิกเซล (${(100 * s.holes / s.size).toFixed(0)} %) เห็นเป็นตาข่าย`, `The picture grows to \\(\\text{${s.fw.w}} \\times \\text{${s.fw.h}}\\) but ${s.holes} of its ${s.size} pixels are black holes (${(100 * s.holes / s.size).toFixed(0)} %): a mesh`],
     use: ['เมื่อเขียนการแปลงเอง (เช่น กับ map ที่สร้างเองใน <code>cv.remap</code>) ให้คิดแบบย้อนกลับเสมอ: พิกเซลปลายทางมาจากไหน', 'When writing a transform yourself (for instance a map of your own for <code>cv.remap</code>), always think backwards: where does each output pixel come from'] },
   { t: ['แสดงผลด้วย matplotlib', 'Show the results with matplotlib'],
-    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(moved, 'translate'), (rot, 'rotate'), (sheared, 'shear'), (out, 'forward ×2')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255); plt.title(name); plt.axis('off')", 'plt.show()'],
-    run: (p, P, S) => ({ img: g4([S[2].moved, S[3].rot, S[5].sheared, S[6].fw]) }), plain: true,
-    does: ['วางผลการเลื่อน หมุน เฉือน และการส่งไปข้างหน้าเป็นตาราง \\(2 \\times 2\\) (ภาพสุดท้ายบนเว็บแสดงเฉพาะมุมซ้ายบนขนาดเท่าภาพเดิม)', 'Lays out the translation, rotation, shear and forward mapping as a \\(2 \\times 2\\) grid (on the web the last one shows only its top-left corner at the original size)'],
+    code: () => ['plt.figure(figsize=(10, 7))', "for i, (im, name) in enumerate([(moved, 'translate'), (rot, 'rotate'), (sheared, 'shear'), (out, 'forward ×2')]):", "    plt.subplot(2, 2, i + 1); plt.imshow(im, cmap='gray', vmin=0, vmax=255); plt.title(name); plt.axis('off')", 'plt.show()',
+      'plt.figure(figsize=(8, 3))                            # ' + t('แถว 76 ของบล็อก 5', 'row 76 of block 5'), "plt.plot(big_l[76], label='INTER_LINEAR'); plt.plot(big_c[76], label='INTER_CUBIC')", 'plt.legend(); plt.show()'],
+    run: (p, P, S) => ({ img: g4([S[2].moved, S[3].rot, S[6].sheared, S[7].fw]) }), plain: true,
+    does: ['วางผลการเลื่อน หมุน เฉือน และการส่งไปข้างหน้าเป็นตาราง \\(2 \\times 2\\) (ภาพสุดท้ายบนเว็บแสดงเฉพาะมุมซ้ายบนขนาดเท่าภาพเดิม) แล้วเปิดอีกหน้าต่างวาดค่าตามแถว 76 ของ bilinear กับ bicubic (กราฟเดียวกับข้อ 4 บนเว็บแสดงเฉพาะตาราง)', 'Lays out the translation, rotation, shear and forward mapping as a \\(2 \\times 2\\) grid (on the web the last one shows only its top-left corner at the original size), then a second window plots row 76 of bilinear and bicubic (the plot of problem 4; the web shows only the grid)'],
     change: () => ['ภาพที่ได้จาก warpAffine ทั้งสามไม่มีรู ภาพสุดท้ายเป็นตาข่าย', 'The three warpAffine results have no holes; the last one is a mesh'],
     use: ['ใส่ <code>vmin=0, vmax=255</code> เพื่อให้เทียบความสว่างข้ามภาพได้', 'Pass <code>vmin=0, vmax=255</code> so the brightness compares across pictures'] }
 ] });

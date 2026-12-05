@@ -78,4 +78,38 @@ C.bgr = (im, x, y) => { const i = y * im.w + x; return [im.d[3 * i + 2], im.d[3 
 C.PX = { lit: [130, 60], dark: [305, 165] };
 /* one plane of a colour picture as gray (H shown ×255/179, as plt.imshow(..., vmin=0, vmax=179) would) */
 C.plane = (im, model, k) => { const P = C.planes(im, model); return P[k]; };
+
+/* ---------- problem 4: split, change one channel, merge (the order matters) ----------
+   The engine keeps a colour picture as R, G, B; OpenCV's array is B, G, R, so b, g, r = cv.split(img) gives the planes 2, 1, 0 of the engine's picture.
+   cv.merge([…]) only stacks the planes it is given as channels 0, 1, 2, in the order given; it knows no names.
+   cv.imshow reads channel 0 as B, 1 as G, 2 as R; plt.imshow reads channel 0 as R, 1 as G, 2 as B.
+   One plane may be changed first: cv.multiply(plane, k) rounds to the nearest (cvRound, ties to even) and saturates to 0…255; k = 0 empties the plane.
+   The gains offered are multiples of 0.25, exact in float32, so rounding here matches OpenCV's float path. */
+C.ORDERS = ['bgr', 'brg', 'gbr', 'grb', 'rgb', 'rbg'];
+C.py = order => '[' + [...order].join(', ') + ']';
+C.split = im => ({ b: IP.channel(im, 2), g: IP.channel(im, 1), r: IP.channel(im, 0) });
+C.mul = (v, k) => Math.max(0, Math.min(255, IP.rint(v * k)));
+C.mulPlane = (P, k) => { const o = IP.img(P.w, P.h); for (let i = 0; i < P.d.length; i++) o.d[i] = C.mul(P.d[i], k); return o; };
+/* the array cv.merge builds, as its three planes [channel 0, 1, 2]: order 'rgb' = cv.merge([r, g, b]); edit { ch: 'r', k: 1.5 } = r = cv.multiply(r, 1.5) first */
+C.merge = (im, order, edit) => { const s = C.split(im); if (edit && edit.k !== 1) s[edit.ch] = C.mulPlane(s[edit.ch], edit.k); return [...order].map(n => s[n]); };
+/* what a viewer shows of those planes, as an engine (R, G, B) picture: 'cv' = cv.imshow (reads B, G, R), 'plt' = plt.imshow (reads R, G, B) */
+C.shown = (planes, viewer) => { const [p0, p1, p2] = planes, o = IP.rgb(p0.w, p0.h), cv = viewer !== 'plt';
+  for (let i = 0; i < p0.d.length; i++) { o.d[3 * i] = cv ? p2.d[i] : p0.d[i]; o.d[3 * i + 1] = p1.d[i]; o.d[3 * i + 2] = cv ? p0.d[i] : p2.d[i]; } return o; };
+/* one pixel: the stored array values [c0, c1, c2] and the (R, G, B) a viewer puts on the screen */
+C.stored = (planes, x, y) => planes.map(P => P.d[y * P.w + x]);
+C.screen = (stored, viewer) => viewer === 'plt' ? stored.slice() : [stored[2], stored[1], stored[0]];
+/* a rough colour name from OpenCV's H, S, V (H 0–179): what the eye would call the colour */
+C.NAMES = { red: ['แดง', 'red'], orange: ['ส้ม', 'orange'], yellow: ['เหลือง', 'yellow'], green: ['เขียว', 'green'], cyan: ['ฟ้าอมเขียว (cyan)', 'cyan'], blue: ['น้ำเงิน', 'blue'], purple: ['ม่วง', 'purple'], gray: ['เทา', 'gray'] };
+C.colourName = rgb => { const [h, s, v] = IP.hsv1(...rgb); if (s < 60 || v < 40) return 'gray';
+  return h < 8 || h >= 170 ? 'red' : h < 20 ? 'orange' : h < 35 ? 'yellow' : h < 85 ? 'green' : h < 100 ? 'cyan' : h < 130 ? 'blue' : 'purple'; };
+/* the share of a plane's pixels at 255 (after a gain: how much was cut off) */
+C.sat = P => { let n = 0; for (let i = 0; i < P.d.length; i++) if (P.d[i] === 255) n++; return n / P.d.length; };
+/* the centre pixel of a part of each colour, in the light if there is one (green has both its parts in the shadow): where problem 4 and its steps point */
+C.partAt = key => { const P = C.pic(), k = IP.synth.SORT.findIndex(s => s.key === key), w = P.img.w, on = P.parts.filter(q => q.k === k), p = on.find(q => q.x < w * 0.6 - q.r) || on[0]; return p ? [p.x, p.y] : null; };
+/* every colour's part as the scene has it and as a viewer shows the merged planes: { key, at, scene, screen, name } */
+C.swapList = (order, viewer = 'cv', edit) => { const im = C.pic().img, pl = C.merge(im, order, edit);
+  return IP.synth.SORT.map(s => { const at = C.partAt(s.key), i = at[1] * im.w + at[0], scene = [im.d[3 * i], im.d[3 * i + 1], im.d[3 * i + 2]], screen = C.screen(C.stored(pl, ...at), viewer);
+    return { key: s.key, at, scene, screen, name: C.colourName(screen) }; }); };
+/* problem 4's example: cv.merge([r, g, b]) shown by cv.imshow at the lit orange part; the factory step: r = cv.multiply(r, 1.5), merged back as [b, g, r] */
+C.ex4 = () => ({ order: 'rgb', viewer: 'cv', at: C.partAt('orange'), gain: { ch: 'r', k: 1.5 } });
 })(typeof window !== 'undefined' ? window : globalThis);
